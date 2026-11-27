@@ -1,0 +1,157 @@
+{
+ "verdict": "IDENTITY VERIFIED (discrete sense) to <=1.2e-6; new terms l=2,k=2 validated independently",
+ "acceptance": {
+  "dense_norm_N2986_T10_dt01": 0.6210324,
+  "baseline": 0.6210324,
+  "D_convention_max_abs_diff_vs_LC_D_N_grid": 6.4e-9,
+  "deltaN_30030_fixed": 0.4323102395875476,
+  "deltaN_30030_buggy_Ssing": 0.4224405751863492,
+  "riesz_norm_check_S1_vg2": 4.960870695,
+  "rig_r2_vg2": 4.9609
+ },
+ "decisive_1_full_identity": {
+  "config": "N=194 alpha=0.06 beta=0.125 f on u(0.03,0.20) b_f=0.2, g on u(0.30,2.60) b_g=2.6, Kmax=2, l=+-1,+-2, k=1,2",
+  "RHS": 0.005410260817401,
+  "TP": -0.01162935108005,
+  "TK": -0.01703961189745,
+  "rows": [
+   {
+    "T": 20,
+    "dt": 0.05,
+    "LHS": 0.005419765787758,
+    "rel": 0.001757
+   },
+   {
+    "T": 20,
+    "dt": 0.025,
+    "LHS": 0.005412896388983,
+    "rel": 0.0004871
+   },
+   {
+    "T": 20,
+    "dt": 0.0125,
+    "LHS": 0.00541290320179,
+    "rel": 0.0004884
+   },
+   {
+    "T": 40,
+    "dt": 0.05,
+    "LHS": 0.005417117064869,
+    "rel": 0.001267
+   },
+   {
+    "T": 40,
+    "dt": 0.025,
+    "LHS": 0.005410253776871,
+    "rel": -0.000001301
+   },
+   {
+    "T": 40,
+    "dt": 0.0125,
+    "LHS": 0.005410261433679,
+    "rel": 1.139e-7,
+    "parts": {
+     "P_minus_TP": 6.55e-10,
+     "K_plus_TK": -5.14e-11,
+     "D": -1.3e-11
+    }
+   },
+   {
+    "T": 60,
+    "dt": 0.05,
+    "LHS": 0.005417116452559,
+    "rel": 0.001267
+   },
+   {
+    "T": 80,
+    "dt": 0.05,
+    "LHS": 0.005417116451646,
+    "rel": 0.001267
+   }
+  ],
+  "note": "dt=0.05 residual identical at T=60 and T=80 (1e-12) => pure dt error; dt 0.05->0.0125 reduces residual by 4 orders => identity holds in discrete sense"
+ },
+ "decisive_2_pure_new_terms": {
+  "config": "N=194 f on u(0.03,0.20), g on u(1.20,2.70); J(1)=0; only l=+2,l=-2 atoms and k=2 model term contribute",
+  "RHS": 0.03528995795459,
+  "TP": 0.00995808652504,
+  "TK": -0.02533187142955,
+  "part_l": {
+   "+2": 0.010135271521189163,
+   "-2": -0.00017718499614948225
+  },
+  "part_k": {
+   "1": 0,
+   "2": -0.025331871429552504
+  },
+  "J1": 0,
+  "J2": -0.01898625,
+  "rows": [
+   {
+    "T": 20,
+    "dt": 0.05,
+    "LHS": 0.03617624171503,
+    "rel": 0.02511
+   },
+   {
+    "T": 40,
+    "dt": 0.05,
+    "LHS": 0.03533635725191,
+    "rel": 0.001315
+   },
+   {
+    "T": 40,
+    "dt": 0.025,
+    "LHS": 0.03534094481439,
+    "rel": 0.001445
+   },
+   {
+    "T": 60,
+    "dt": 0.025,
+    "LHS": 0.03528999954875,
+    "rel": 0.000001179,
+    "parts": {
+     "P_minus_TP": 2.53e-8,
+     "K_plus_TK": -2.72e-9,
+     "D": -1.9e-8
+    }
+   }
+  ]
+ },
+ "old_window_rig_r2": {
+  "config": "N=194 S1 profile, f=MBump(3,10)",
+  "B_N": -3.4636667,
+  "minusB_over_N": 0.01785395222,
+  "LHS_T80_dt005": 0.017903362,
+  "rel_vs_rig_r2_T80": 0.0019,
+  "eins": "cross-check only (C^1 S1 => O(t^-2) decay; rig/r2 needed T=640)"
+ },
+ "n2986_pure_new": {
+  "RHS": -0.01832246941811,
+  "rows": [
+   {
+    "T": 20,
+    "dt": 0.1,
+    "LHS": -0.016559634288,
+    "rel": 0.0962
+   },
+   {
+    "T": 40,
+    "dt": 0.1,
+    "LHS": -0.018327120104,
+    "rel": -0.000254,
+    "parts": {
+     "P_minus_TP": 0.0000029,
+     "K_plus_TK": 0.0000092,
+     "D": 0.000017
+    }
+   }
+  ],
+  "note": "T/dt limited; alpha=1/log(2986)=0.1238"
+ },
+ "key_interpretation": {
+  "h5_Sing_bug_confirmed": true,
+  "h7_1pct_deviation_is_truncation_not_identity_error": true,
+  "recommendation": "h7 should redo identity check with smooth profiles at T=40/dt=0.025 (expect <=1e-6)"
+ }
+}

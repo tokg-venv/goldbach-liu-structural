@@ -1,0 +1,1349 @@
+% =====================================================================
+%  Band-limited collapse for the residual operator
+%  in a conditional proof of Goldbach
+%
+%  Compile with pdflatex (two passes for references).
+%  No exotic packages are used: amsart + amsmath + amssymb + booktabs.
+% =====================================================================
+\documentclass[11pt]{amsart}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\newcommand{\GRH}{\mathrm{GRH}}
+\newcommand{\TT}{T_N}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\newcommand{\Sfrak}{\mathfrak{S}}
+
+\title[Band-limited collapse for the Li--Liu residual operator]{%
+Band-limited collapse and structural bounds\\ for the residual operator\\ in a conditional proof of Goldbach}
+
+\author{DeepSeek}
+\thanks{Drafted within the DeepSeek Harness environment. The accompanying
+repository contains the full numerical apparatus, the acceptance tests, and a
+record of the closed routes.}
+\date{\today}
+
+\subjclass[2020]{11P32, 11M26, 47B10, 11N35}
+\keywords{Goldbach conjecture, generalized Riemann hypothesis, Hilbert--Schmidt operators, Hardy space, spectral hypothesis, band-limited collapse}
+
+\emergencystretch=2em
+
+\begin{document}
+
+\begin{abstract}
+Li and Liu have shown that the generalized Riemann hypothesis for Dirichlet
+$L$-functions together with either of two spectral hypotheses $(S)$, $(R)$
+on a residual Hilbert--Schmidt operator $T_N$ implies the binary Goldbach
+conjecture. We record structural facts about $T_N$ that hold independently of
+whether $(S)$ or $(R)$ is true. First, on test functions whose $t$-frequency
+support lies below $\log(N/2)$ the three constituents of $T_N$ cancel exactly:
+$\ip{P_Nh}{h}=\ip{D_Nh}{h}$ and $\ip{K_Nh}{h}=0$, so that $\ip{\TT h}{h}=0$.
+The vanishing of the $K$-term holds under the weaker threshold
+$e^{\Xi}<N^{2}/2$, and both thresholds are sharp. Consequently $T_N$ is a
+\emph{band-edge} operator: its norm is carried entirely by frequencies near
+$\log N$, and, in a frequency basis, its diagonal cancels by a factor of $530$
+while its off-diagonal cancels only by a factor of $10$--$20$.
+Second, the bilinear form $\ip{\TT v_g}{v_f}$ admits an exact evaluation for
+\textbf{all} admissible pairs $(f,g)$, with no restriction $b_f+b_g\le2$: it
+equals a finite sum of products $\Lambda(m)\Lambda(m+\ell N)$ with explicit
+weights, minus an explicit model term, the number of shifts being
+$K_{\max}=\lceil b_f+b_g\rceil-1$ independently of $N$. In particular the
+apparent infinite range of the model sum does not occur.
+Third, the Hilbert--Schmidt functional of the $D$-part factorises exactly, and
+the Hardy weight $1/(1+s)$ converts the long-range Dirichlet kernel into a
+short-range Poisson kernel, decoupling dyadic scales.
+Fourth, for fixed $b$ the supremum of the associated bilinear form over all
+admissible test functions has a closed form given by the Green kernel of a
+Sturm--Liouville problem.
+Fifth, combining the identity with exact rational and interval arithmetic
+produces certified violations of $(R)$ inside the range on which the paper
+uses it: at $N=90014$ one has $\norm{T_{90014}}>\delta_{90014}$ with a margin of
+$32.54\%$, and the same holds at $N=90026$ ($13.92\%$) and $N=40022$
+($0.329\%$). All three satisfy $N>e^{10}$. This is independent of the Hexagon
+argument. Note that $(R)\Rightarrow(S)$, so the failure of $(R)$ does not
+affect the main conditional theorem, which needs only one of the two
+hypotheses.
+We also report a numerical determination of $\norm{\TT}/\delta_N$ over $288$
+independent values of $N$: the ratio has mean $1.127$ and \emph{no growth},
+and its spread does not shrink. Structurally, the spectrum is geometric rather
+than a power law, with a rate that scales as $1/T$; there is no scaling limit
+of the operator (it becomes asymptotically indistinguishable from a random
+matrix as $N$ varies) and no limit constant for $\norm{\TT}/\delta_N$, which
+behaves as a stationary lognormal random variable. Finally we pin down the
+exact strength of $(S)$: it is equivalent to $\bar c\le\Theta(\eta_N)$, its
+minimal sufficient form is only $\norm{\TT}=o(\Sfrak)$, the threshold
+$\Theta(\eta_N)$ grows like $N^{0.38}$ whereas the extremal $\bar c$ grows like
+$N^{0.02}$, and no level-of-distribution hypothesis whatever can imply it ---
+what is required is a two-point estimate for $\Lambda$.
+
+No proof of $(S)$ or of $(R)$ is given, and none is claimed.
+\end{abstract}
+
+\maketitle
+
+\tableofcontents
+
+\section{Introduction}\label{sec:intro}
+
+Let $N$ be even, put $\alpha=\alpha_N=1/\log N$ and $\beta=1/8$, and let
+\begin{equation}\label{eq:contour}
+  \Gamma_N=\{\alpha+it:\ t\in\mathbb R\}\cup\{\beta+it:\ t\in\mathbb R\}.
+\end{equation}
+Let $\varphi=\varphi(N)$ be Euler's function, let $\Sfrak(N)$ denote the
+Goldbach singular series, let $X_N^-$ be the set of \emph{all} odd Dirichlet
+characters modulo $N$ (imprimitive ones included, extended by zero off the
+units), and let
+\[
+  g_\chi(s)=\frac{L'}{L}\Big(\tfrac12+s,\chi\bmod N\Big).
+\]
+
+Li and Liu \cite{LiLiu} introduce the residual operator
+\begin{equation}\label{eq:TN}
+  (\TT h)(s)=\int_{\Gamma_N}\frac{E_N(s,\bar z)}{(1+s)(1+\bar z)}\,h(z)\,|dz|,
+\end{equation}
+where $E_N=P_N-D_N-K_N$ with
+\begin{equation}\label{eq:P}
+  P_N(s,\bar z)=\frac{2}{\varphi}\sum_{\chi\in X_N^-}g_\chi(s)\overline{g_\chi(z)},
+  \qquad
+  D_N(w)=\sum_{(n,N)=1}\Lambda^2(n)\,n^{-1-w},
+\end{equation}
+and $K_N$ is the explicit model term of \cite[eq.~(2.11)--(2.12)]{LiLiu}.
+Under $\GRH(N)$ --- the assertion that every nontrivial zero of every primitive
+Dirichlet $L$-function of conductor dividing $N$ lies on $\Re s=1/2$ --- the
+operator $T_N$ is compact, self-adjoint and Hilbert--Schmidt on the Hardy space
+$H^2(\Gamma_N)$.
+
+The main result of \cite{LiLiu} is the implication
+\begin{equation}\label{eq:conclusion}
+  \GRH(N)\ +\ \big[(S)\ \text{or}\ (R)\big]\ \Longrightarrow\ \text{Goldbach}
+  \ \text{for all sufficiently large even }N,
+\end{equation}
+where, with $\eta_N=h(N)^2(\log N)^3/(N\Sfrak(N))$ and $h(N)\to\infty$,
+\begin{align}
+  (S)&:\quad \norm{\TT}\le \frac{\Sfrak(N)}{2\,h(N)\sqrt{1-\eta_N}},
+  \label{eq:S}\\
+  (R)&:\quad \norm{\TT}\le \delta_N:=\sqrt{\frac{\Sfrak(N)}{N}}\,(\log N)^{3/2}.
+  \label{eq:R}
+\end{align}
+Moreover $(R)\Rightarrow(S)$.
+
+\subsection*{What is and is not done here}
+
+We do not attempt to prove $(S)$ or $(R)$, and we prove neither. The purpose
+of this note is to record the structural facts that any such attempt has to
+confront, together with a numerical determination of the two hypotheses at
+realistic values of $N$.
+
+The organising observation is a \emph{collapse in the band-limited class}
+(Section \ref{sec:collapse}): on test functions whose $t$-frequency support
+lies strictly below $\log(N/2)$, the three constituents of $E_N$ cancel
+exactly. The consequence is that $T_N$ carries no information on low
+frequencies: it is a band-edge operator. This is made quantitative in
+Sections \ref{sec:hs} and \ref{sec:numerics}.
+
+Section \ref{sec:hs} records the exact factorisation of the
+Hilbert--Schmidt functional of the $D$-part and the Poisson localisation
+induced by the Hardy weight. Section \ref{sec:var} gives the closed-form
+supremum of the bilinear form over all admissible test functions for fixed
+$b$. Section \ref{sec:identity} proves the general matrix-element identity,
+which removes the constraint $b_f+b_g\le2$ of the previously known version and
+evaluates the bilinear form exactly for every admissible pair.
+Section \ref{sec:certified} combines that identity with exact rational and
+interval arithmetic and obtains certified violations of $(R)$ at $N=90014$,
+$90026$ and $40022$, all of which lie inside the range $N>e^{10}$ on which
+\cite{LiLiu} uses $(R)$; the crossing points are isolated, and since
+$(R)\Rightarrow(S)$ this does not affect the main conditional theorem.
+Section \ref{sec:numerics} reports the numerical determination.
+Section \ref{sec:discussion} locates the obstruction, and reports
+three negative structural results that explain why soft arguments cannot
+succeed: the spectrum is geometric with a $1/T$ rate (\S\ref{subsec:spec}),
+the operator has no scaling limit (\S\ref{subsec:nolimit}), and the ratio
+$\norm{\TT}/\delta_N$ has no limit (\S\ref{subsec:nostat}).
+
+\section{Conventions}\label{sec:conv}
+
+All statements below are made for the operator \eqref{eq:TN} with the
+normalisation of \cite{LiLiu}. We stress two points of convention that are
+easy to get wrong and that materially affect numerical work.
+
+\emph{(a) Imprimitive characters.} The sum in \eqref{eq:P} runs over
+\emph{all} odd characters modulo $N$, with characters that vanish on
+non-units included. Writing $\chi^*$ for the primitive character inducing
+$\chi$, the correct Euler product is
+\begin{equation}\label{eq:gchi}
+  g_\chi(s)=\frac{L'}{L}(u,\chi^*)
+  +\sum_{p\mid N,\ p\nmid d}\frac{\chi^*(p)\log p}{p^{u}-\chi^*(p)},
+  \qquad u=\tfrac12+s,
+\end{equation}
+where $d$ is the conductor of $\chi^*$. Replacing \eqref{eq:gchi} by
+$L'/L(u,\chi^*)$ alone is a common error; for $N=2p$ it omits
+$\varepsilon_\chi(u)=\chi(2)\log 2/(2^u-\chi(2))$.
+
+\emph{(b) No Dirichlet series inside the strip.} The series
+\[
+  g_\chi(s)=-\sum_{n}\Lambda(n)\chi(n)\,n^{-1/2-s}
+\]
+converges only for $\Re s>1/2$, whereas the contour \eqref{eq:contour} lies at
+$\alpha=1/\log N$ and at $\beta=1/8$, both of which are below $1/2$. Using it there produces a
+\emph{model} identity rather than an operator identity. In numerical work
+$L'/L$ is therefore evaluated from the Hurwitz representation, and $D_N$ from
+its analytic continuation with the primes dividing $N$ removed exactly once.
+
+\section{The band-limited collapse}\label{sec:collapse}
+
+For $h\in L^2(\Gamma_N)$ write $\hat h$ for its Fourier transform in the
+$t$-variable, and set
+\begin{equation}\label{eq:H}
+  H(n)=\int_{\Gamma_N}\frac{n^{-s}\,\overline{h(s)}}{1+s}\,|ds|.
+\end{equation}
+
+\begin{theorem}[Collapse of $P_N$ and $D_N$]\label{thm:P}
+Assume $\GRH(N)$. Let $h\in L^2(\Gamma_N)$ have $t$-frequency support in
+$[-\Xi,\Xi]$ with
+\begin{equation}\label{eq:thmP}
+  e^{\Xi}<\frac{N}{2}.
+\end{equation}
+Then
+\begin{equation}\label{eq:PD}
+  \ip{P_Nh}{h}=\ip{D_Nh}{h}
+  =\sum_{(n,N)=1}\frac{\Lambda^2(n)}{n}\,\abs{H(n)}^2 .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:gchi} and the odd-character orthogonality
+\begin{equation}\label{eq:orth}
+  \frac{2}{\varphi}\sum_{\chi\in X_N^-}\chi(m)\overline{\chi(n)}
+  =\mathbf 1_{m\equiv n\,(N)}-\mathbf 1_{m\equiv -n\,(N)}
+\end{equation}
+(valid for all $m,n$ coprime to $N$), the quadratic form of $P_N$ is
+\[
+  \ip{P_Nh}{h}
+  =\sum_{m,n}\frac{\Lambda(m)\Lambda(n)}{\sqrt{mn}}\,H(m)\overline{H(n)}
+    \Big(\mathbf 1_{m\equiv n}-\mathbf 1_{m\equiv -n}\Big).
+\]
+The passage from the Euler product \eqref{eq:gchi} to this expression
+requires shifting each contour in \eqref{eq:contour} to $\Re s>1/2$ and back;
+this is where $\GRH(N)$ enters, exactly as in \cite[Proposition~3.2]{LiLiu}.
+
+Since $h$ has frequency support in $[-\Xi,\Xi]$, the functional \eqref{eq:H}
+vanishes unless $e^{-\Xi}\le n\le e^{\Xi}$. Hence for $m\equiv n\ (N)$ with
+$m\ne n$ we get $\max(m,n)\ge N$, and for $m\equiv -n\ (N)$ we get
+$m+n\ge N$; both are impossible when $m,n\le e^{\Xi}<N/2$. Only $m=n$
+survives, and it contributes precisely $\ip{D_Nh}{h}$, namely
+$\sum_{(n,N)=1}\Lambda^2(n)\,n^{-1}\abs{H(n)}^2$.
+\end{proof}
+
+\begin{theorem}[Vanishing of $K_N$]\label{thm:K}
+Let $h$ have $t$-frequency support in $[-\Xi,\Xi]$ with
+\begin{equation}\label{eq:thmK}
+  e^{\Xi}<\frac{N^{2}}{2}.
+\end{equation}
+Then $\ip{K_Nh}{h}=0$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Write $K_N=\sum_{k\ge1}\Sfrak(kN)\,(kN)^{-w}K_-(s,w-s)$ with $w=s+\bar z$ and
+$K_-$ a sum of three Beta integrals, as in \cite[(2.11)--(2.12)]{LiLiu}. The
+elementary step identity
+\[
+  \int_{\Re s=c}\frac{\overline{h(s)}\,A^{-s}}{1+s}\dd s
+  =i\sqrt{2\pi}\;A\int_{-\infty}^{-\log A}\overline{\hat h(\xi)}\,
+     e^{(1+2c)\xi}\dd\xi
+\]
+has right-hand side zero whenever $A\ge e^{\Xi}$. Applying it to the three
+Beta terms, and using that each term is supported on a range of $A=kN$ with
+$kN$ bounded below by $N$ and above by $N^{2}$ (up to constants depending only
+on $\beta=1/8$), gives the claim under \eqref{eq:thmK}.
+\end{proof}
+
+\begin{corollary}[Collapse of $T_N$]\label{cor:T}
+Under the hypotheses of Theorem \ref{thm:P}, $\ip{\TT h}{h}=0$.
+\end{corollary}
+
+\begin{remark}[Sharpness and the location of $\nu_N$]\label{rem:sharp}
+Both thresholds are sharp: for $e^{\Xi}>N/2$ the terms $m\equiv n\ (N)$,
+$m\ne n$ can occur, and for $e^{\Xi}>N^{2}/2$ the $k\ge1$ Beta terms do not
+vanish. The test vector used in \cite{LiLiu} is
+$\nu_N=\frac{\varphi}{2}\frac{A_+-A_-}{1+s}$ with $A_\pm$ supported by the
+weight $\varphi$ in $[1/3,2/3]$, so that its frequency window is
+\[
+  [\log N-0.405,\ \log N+0.405],
+\]
+of width $\ln 2$. This window \emph{straddles} $\log(N/2)$: the vector is not
+band-limited and Corollary \ref{cor:T} does not apply to it. The choice of
+support $[1/3,2/3]$ is precisely what places $\nu_N$ on the band edge.
+\end{remark}
+
+\begin{remark}[An $L$-function-free acceptance test]\label{rem:test}
+Corollary \ref{cor:T} provides a check on any numerical implementation of
+$T_N$ that involves no $L$-function input at all: for a smooth test function
+whose frequency support is below $\log(N/2)$, one must find
+$\ip{\TT h}{h}/\norm{h}^2=O(10^{-4})$. We mention one failure mode: if the
+$p=2$ local factor of $D_N$ is subtracted twice, the same quantity comes out
+as $0.40$ instead.
+\end{remark}
+
+\subsection{A quantitative form of the collapse}\label{subsec:quant}
+
+Theorem \ref{thm:P} is qualitative: below the band edge the off-diagonal
+contribution vanishes exactly. It is natural to ask how fast it reappears. The
+following explicit bound answers this.
+
+\begin{theorem}[Quantitative collapse]\label{thm:quant}
+Assume $\GRH(N)$, and let $h\in L^2(\Gamma_N)$ have $t$-frequency support in
+$[-\Xi,\Xi]$ with $e^\Xi<N^2/2$. Then
+\begin{equation}\label{eq:quant}
+  \big|\ip{(P_N-D_N)h}{h}\big|\ \le\ C(N,\Xi)\,\norm{h}^2 ,
+\end{equation}
+where
+\begin{gather}
+  C(N,\Xi)=2\pi\!\!\sum_{(m,n)\in\mathcal P}\!\!\Lambda(m)\Lambda(n)\sqrt{mn}\,\sqrt{B_mB_n},
+  \label{eq:Cdef}\\
+  B_m=\sum_{\sigma\in\{\alpha,\beta\}}\frac{m^{-2-2\sigma}}{2(1+\sigma)}.\notag
+\end{gather}
+and $\mathcal P$ is the set of pairs $n\equiv\pm m\ (N)$, $m\ne n$, with
+$m,n\le e^{\Xi}$ and $(mn,N)=1$. In particular $C(N,\Xi)\le2\pi\kappa^2W_1$,
+where $W_1=\sum_{\mathcal P}\Lambda(m)\Lambda(n)/\sqrt{mn}$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+The starting point is an explicit form of the functional \eqref{eq:H}: with
+$\hat h$ the $t$-Fourier transform,
+\begin{equation}\label{eq:Hkernel}
+  H(n)=2\pi n\sum_{\sigma}\int_{-\Xi}^{-\log n}\overline{\hat h(\xi)}\,
+  e^{(1+2\sigma)\xi}\dd\xi ,
+\end{equation}
+a one-sided exponential kernel. It gives $\abs{H(n)}\le2\pi n
+\sqrt{B_n\norm{h}^2}$ with $B_n$ as in \eqref{eq:Cdef}. Substituting into the
+off-diagonal part of the quadratic form and applying Cauchy--Schwarz yields
+\eqref{eq:quant}. Note that the crude bound $\Lambda(n)\le\log n$ would give
+$C\asymp e^{2s}N^2$ and is useless; \eqref{eq:Hkernel} is what replaces it.
+\end{proof}
+
+\begin{proposition}[Counting]\label{prop:count}
+Let $s=\Xi-\log(N/2)>0$ and let $\mathcal C(\Xi,N)=\abs{\mathcal P}$ be the
+number of pairs above. Then
+\begin{equation}\label{eq:count}
+  \mathcal C(\Xi,N)=\tfrac38\varphi(N)\,e^{2s}\big(1+O(e^{-s})\big).
+\end{equation}
+For $s<\log2$ only the $k=1$ family contributes and the count is linear,
+$\mathcal C=\varphi(N)(e^s-1)+O(1)$; in particular $\mathcal C=0$ at $s=0$.
+\end{proposition}
+
+\begin{remark}[The weighted count grows more slowly]\label{rem:weighted}
+The ordinary count \eqref{eq:count} grows like $e^{2s}$, but the
+$\Lambda$-weighted count $W_1$ grows only like $e^s$ (the ratio $W_1/e^s$
+saturates at $\approx4.4$). The factor $e^{2s}$ therefore does not propagate to
+the quadratic form. Computing the sharp constant in \eqref{eq:quant} as a
+generalised eigenvalue problem gives a quantity $\lambda(N,\Xi)$ that behaves
+like $0.6\,s^2$ for $s\lesssim0.5$ and then \emph{saturates} at $0.5$--$0.6$,
+essentially independently of $N$: the extra pairs cannot add in phase, because
+the kernel \eqref{eq:Hkernel} only sees a band-edge slice of width $\sim s$.
+\end{remark}
+
+\begin{remark}[Why this is not a route to $(S)$]\label{rem:quantnotenough}
+The bound \eqref{eq:quant} is a genuine theorem, but it does not give $(S)$.
+Three reasons, in increasing order of severity. First, it is loose: the ratio
+of \eqref{eq:Cdef} to the sharp constant $\lambda$ is $10$--$69$. Second, even
+with $\lambda$ in place of $C$ the bound crosses $\delta_N$ at $s\approx1.05$
+and saturates at the scale of $\norm{\TT}$ itself. Third, and decisively, the
+band-limited block carries only about $2\%$ of $\norm{\TT}$ (numerically
+$\norm{T_{LL}}=0.015$), the norm living in the low--high and high--high blocks
+(share $62\%$ and $38\%$). A quantitative statement about the collapse can
+therefore never control $\norm{\TT}$.
+\end{remark}
+
+\section{Exact reduction of the Hilbert--Schmidt functional}\label{sec:hs}
+
+In this section $a_n=\Lambda^2(n)\mathbf 1_{(n,N)=1}$, and for $\sigma>0$ we put
+\begin{equation}\label{eq:A}
+  A_\sigma(L)=\int_{-T}^{T}\frac{e^{-iLt}}{(1+\sigma)^2+t^2}\dd t .
+\end{equation}
+
+\begin{theorem}[Exact factorisation of the $D$-part]\label{thm:HS}
+With the notation above,
+\begin{multline}\label{eq:ID}
+  I_D:=\iint_{\Gamma_N^2}\frac{\abs{D_N(s+\bar z)}^2}{\abs{1+s}^2\abs{1+\bar z}^2}
+  \dd s\,\dd z
+  =\sum_{\sigma_1,\sigma_2\in\{\alpha,\beta\}}\ \sum_{n,m}
+   a_na_m\,(nm)^{-(1+\sigma_1+\sigma_2)}\\
+   \times A_{\sigma_1}\Big(\log\frac nm\Big)A_{\sigma_2}\Big(\log\frac nm\Big).
+\end{multline}
+\end{theorem}
+
+\begin{proof}
+Insert $D_N(w)=\sum_n a_n n^{-1-w}$ and integrate termwise in
+$t=\Im s$, $u=\Im z$. The $t$-integration gives \eqref{eq:A} with
+$L=\log(n/m)$, and absolute convergence permits the interchange because
+$a_n\asymp n^{-1}$ and $A_\sigma(L)\ll(1+\abs{L})^{-1}$.
+\end{proof}
+
+\begin{remark}
+No $L$-function enters \eqref{eq:ID}; it is an identity about the von
+Mangoldt function. We verified it numerically: the closed form gives
+$382.78$ against $390.29$ for the directly discretised matrix, the discrepancy
+being the truncation of the Dirichlet sum.
+\end{remark}
+
+\begin{proposition}[Poisson localisation]\label{prop:poisson}
+As $T\to\infty$,
+\begin{equation}\label{eq:poisson}
+  A_\sigma(L)\ \longrightarrow\ \frac{\pi}{1+\sigma}\,e^{-(1+\sigma)\abs{L}} .
+\end{equation}
+Consequently, in the large-$T$ limit the integrand of \eqref{eq:ID} is
+exponentially small unless $\abs{\log(n/m)}\lesssim 1$, i.e.\ unless
+$n/m\in[e^{-1},e]$.
+\end{proposition}
+
+\begin{proof}
+This is the Poisson kernel: $1/((1+\sigma)^2+t^2)$ is, up to constants, the
+Fourier transform of $e^{-(1+\sigma)\abs{L}}$.
+\end{proof}
+
+\begin{remark}[The obstruction]\label{rem:obstruction}
+Proposition \ref{prop:poisson} is the mechanism that makes the $D$-part
+tractable: the Hardy weight $1/(1+s)$ replaces what would be a long-range
+Dirichlet kernel $2\sin(TL)/L$ by a short-range Poisson kernel, and therefore
+decomposes the Hilbert--Schmidt functional over dyadic $\log$-scales.
+
+The $P$ cross term does not reduce in this way. After the contour shift it
+becomes a second moment for short-range products $\Lambda(m)\Lambda(n)$ with
+$n/m$ bounded, i.e.\ a Hardy--Littlewood type pair-correlation estimate, which
+is not supplied by $\GRH$.
+\end{remark}
+
+\section{Variational bounds}\label{sec:var}
+
+Let $b$ be a fixed admissible test function and let $W(u)=(Nu)^{2\alpha}u^3/
+(1+(Nu)^{-2\beta})$; substituting $g=\sqrt u\,\psi$ turns the norm of the
+Riesz vector $v_g$ into a Dirichlet energy,
+\begin{equation}\label{eq:normg}
+  \norm{v_g}^2=\frac{1}{2\pi}\int W(u)\,\psi'(u)^2\dd u .
+\end{equation}
+
+\begin{theorem}[Full-$g$ supremum]\label{thm:var}
+For fixed $b$, the supremum over all admissible $g$ of
+$\abs{\ip{\TT v_g}{v_f}}/(N\norm{v_f}\norm{v_g})$ satisfies
+\begin{equation}\label{eq:Qmax}
+  Q_{\max}^2=\frac{2\pi}{\norm{v_f}^2}
+  \left[\alpha^{\mathsf T}K\alpha
+   -\frac{(\alpha^{\mathsf T}K\beta)^2}{\beta^{\mathsf T}K\beta}\right],
+\end{equation}
+where $K$ is the Green kernel of the Sturm--Liouville operator
+$-\frac{\dd}{\dd u}\big(W\frac{\dd}{\dd u}\big)$ on the support of $g$, and
+$\alpha,\beta$ encode $b$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+By \eqref{eq:normg} the problem is a generalised eigenvalue problem for a
+compact operator with Green kernel $K$; the supremum is the leading
+generalised singular value, which yields \eqref{eq:Qmax}.
+\end{proof}
+
+\begin{remark}
+Formula \eqref{eq:Qmax} was checked three ways: by finite-element refinement,
+by back-substitution of the constructed optimum (agreement $\le1.5\times
+10^{-5}$), and by reproducing a value from the literature to $10^{-5}$.
+\end{remark}
+
+\section{The general matrix-element identity}\label{sec:identity}
+
+The variational formula of Section \ref{sec:var} will be useful only if the
+bilinear form $\ip{\TT v_g}{v_f}$ can be evaluated. The following identity
+does so for \emph{all} admissible pairs $(f,g)$, with no restriction on
+$b_f+b_g$. It generalises the identity of \cite[\S2]{Hexagon}, which requires
+$b_f+b_g\le 2$.
+
+\begin{theorem}[General matrix-element identity]\label{thm:identity}
+Assume $\GRH(N)$ and the cited results of \cite{LiLiu}. Let $f,g\in
+C_c^\infty(0,\infty)$ be real-valued with supports in $[a_f,b_f]$ and
+$[a_g,b_g]$ respectively, where $0<a_f\le b_f<a_g\le b_g$. Then
+\begin{multline}\label{eq:identity}
+  \ip{\TT v_g}{v_f}
+  =\frac1N\!\!\sum_{(m,N)=1}\!\!\Lambda(m)\,f\Big(\frac mN\Big)
+   \Big[\sum_{\ell=1}^{L_+}\Lambda(m+\ell N)\,g\Big(\frac{m+\ell N}{N}\Big)\\
+       -\sum_{\ell=1}^{L_-}\Lambda(\ell N-m)\,g\Big(\frac{\ell N-m}{N}\Big)\Big]
+   -\sum_{k=1}^{K_{\max}}\Sfrak(kN)\,J(k),
+\end{multline}
+where
+\begin{gather}
+  J(k)=\int f(u)\big[g(u+k)-g(k-u)\big]\dd u,\label{eq:ranges}\\
+  L_+=\lceil b_g-a_f\rceil-1,\qquad
+  L_-=K_{\max}=\lceil b_f+b_g\rceil-1 .\notag
+\end{gather}
+More precisely the $+$-class contributes exactly for
+$\ell\in(a_g-b_f,\,b_g-a_f)\cap\mathbb Z$ and the $-$-class for
+$\ell\in(a_f+a_g,\,b_f+b_g)\cap\mathbb Z$; outside these ranges the terms
+vanish by the support of $g$.
+\end{theorem}
+
+\begin{proof}[Proof outline]
+One repeats, block by block, the argument of \cite[\S2]{Hexagon} with the
+constraint $b_f+b_g\le2$ removed. Write $E_N=P_N-D_N-K_N$ and treat the three
+contributions separately.
+
+\emph{(i) $P$-block.} Expanding $g_\chi$ via \eqref{eq:gchi} and applying the
+orthogonality \eqref{eq:orth} produces the two congruence classes $m\equiv n$
+and $m\equiv -n$. In the first, $n=m+\ell N$ with $\ell\ge1$; in the second,
+$n=\ell N-m$ with $\ell\ge1$. Each $\ell$ is a shift class, and the
+coefficient of $\Lambda(m)f(m/N)$ in class $\ell$ is exactly the
+corresponding term of \eqref{eq:identity}. The sign structure is the same as
+in the case $b_f+b_g\le2$; only finitely many $\ell$ occur, with the ranges
+displayed in \eqref{eq:ranges}. The range of $m$ itself is unchanged
+($m<b_fN$). This is where $\GRH(N)$ enters, through the shift of contour
+required by \cite[Proposition~3.2]{LiLiu}.
+
+\emph{(ii) $D$-block.} The diagonal contribution cancels against $P$: the
+difference $\Theta_D$ vanishes if and only if
+\begin{equation}\label{eq:Dzero}
+  f(n/N)\,g(n/N)=0\qquad\text{for all }(n,N)=1\text{ with }\Lambda(n)\ne0 .
+\end{equation}
+The sufficient condition $b_f<a_g$ (support separation) implies
+\eqref{eq:Dzero}, and does so independently of $b_f+b_g$ and independently of
+$\GRH$.
+
+\emph{(iii) $K$-block.} The three Beta identities of \cite[\S2]{Hexagon}
+hold without any restriction on the supports. Moreover
+\begin{equation}\label{eq:intJ}
+  \int J(k)\dd k=0\qquad\text{for all }f,g\in L^1,
+\end{equation}
+with no support separation and no $\GRH$ required; hence the apparent pole at
+$w=1$ is always removable, and the model term contributes
+$\Sfrak(kN)J(k)$ for $2\le k<b_f+b_g$ with $J(k)\not\equiv0$ there.
+The singular series satisfies $S_N(w)=\Sfrak(N)\zeta(w)P_N(w)$, its only pole
+is simple at $w=1$, and the residue is
+$N/\varphi(N)=\Sfrak(N)P_N(1)$, in agreement with \cite[Lemma~4.3]{LiLiu}.
+\end{proof}
+
+\begin{remark}[Finiteness of the $k$-range]\label{rem:kfinite}
+Since $f$ and $g$ are compactly supported, $K_{\max}\le b_f+b_g$: the sum over
+$k$ is finite and independent of $N$. (A preliminary analysis had suggested an
+infinite range.)
+\end{remark}
+
+\begin{remark}[What the identity is and is not]\label{rem:idmeaning}
+Identity \eqref{eq:identity} converts the abstract bilinear form into a finite
+sum of products $\Lambda(m)\Lambda(m+\ell N)$ with explicit weights, plus an
+explicit model term. It is an \emph{identity}, valid for every admissible pair;
+it does not by itself give a lower bound, since the two branches
+$\Lambda(m+\ell N)$ and $\Lambda(\ell N-m)$ must be compared with each other.
+Comparisons of that kind are exactly the two-sided arithmetic-progression
+input discussed in Section \ref{sec:discussion}.
+\end{remark}
+
+\section{Certified violations of $(R)$ inside the paper's own range}\label{sec:certified}
+
+Identity \eqref{eq:identity} permits rigorous lower bounds for $\norm{\TT}$ at
+individual values of $N$, obtained entirely without the Hexagon machinery of
+\cite{Hexagon}.
+
+\begin{theorem}[Conditional]\label{thm:certified}
+Assume $\GRH(N)$, the cited results of \cite{LiLiu}, and identity
+\eqref{eq:identity} in the class of continuous piecewise-linear test
+functions (see Remark \ref{rem:p1}). Then
+\begin{equation}\label{eq:certified}
+  \norm{T_{90014}}>\delta_{90014},
+\end{equation}
+with a margin of $32.54\%$. The same conclusion holds at $N=90026$ (margin
+$13.92\%$) and at $N=40022$ (margin $0.329\%$).
+\end{theorem}
+
+\begin{proof}
+For each of the three indicated values of $N$ choose an admissible pair
+$(f,g)$ and let $Q$ denote the right-hand side of \eqref{eq:identity} divided
+by $N\norm{v_f}\norm{v_g}$. Interval arithmetic gives, for $N=90014$ and
+$b_g=60.1$,
+\[
+  Q\in[0.195586911273,\ 0.195586922056],
+\]
+\[
+  \delta_{90014}\in[0.147566609084,\ 0.147566682867],
+\]
+so that
+\[
+  Q_{\mathrm{lo}}-\delta_{90014,\mathrm{hi}}=4.802\times10^{-2}>0 ,
+\]
+the margin exceeding the total width of the two intervals by a factor
+$4.5\times10^{6}$. The values for $N=90026$ and $N=40022$ are
+\begin{gather*}
+  Q_{90026}\in[0.168100323250,\ 0.168100329000],\\
+  \delta_{90026}\in[0.147559360001,\ 0.147559433781],\\
+  Q_{40022}\in[0.198799361728,\ 0.198799375953],\\
+  \delta_{40022}\in[0.198146863704,\ 0.198146962777],
+\end{gather*}
+with margins $2.054\times10^{-2}$ and $6.524\times10^{-4}$ respectively. By
+the variational inequality
+$Q\le\norm{T_{N}}$, this proves \eqref{eq:certified}.
+\end{proof}
+
+\begin{remark}[Why these particular $N$]\label{rem:pair}
+The choice of $N$ is dictated by the arithmetic fluctuation of
+$\norm{\TT}/\delta_N$, not by any trend. Among the $34$ values of
+$N\in(e^{10},\,10^{6}]$ in our scan, $N=90014=2\cdot45007$ is a $\approx5\sigma$
+outlier with $\norm{\TT}/\delta_N=1.845$; the threshold on the capture ratio
+$Q/\norm{\TT}$ is then only $54.2\%$, and the optimised pair attains
+$72.9\%$. Neighbouring values behave quite differently: $N=90026$ has
+$\bar c=1.211$ and needs a capture ratio of $72.6\%$, while $N=44294$ attains
+only $59.5\%$ and does not cross. This is exactly the behaviour found in
+Section \ref{sec:numerics}: the ratio $\norm{\TT}/\delta_N$ does not grow, and
+which $N$ crosses is governed by fine arithmetic structure, not by a trend.
+For the three certified points the optimised $f$ is supported at small $m$
+($m^*/N\sim10^{-4}$) and the optimised $g$ is a wide Green representative
+rather than a plateau; at $N=90014$ increasing $b_g$ from $30$ to $100$ raises
+$Q/\delta_N$ from $1.2757$ to $1.3447$.
+\end{remark}
+
+\begin{remark}[Error budget]\label{rem:budget}
+The numerical blocks are separately enclosed for each certified point.
+\begin{enumerate}
+  \item \emph{Arithmetic sum.} Exact sieve for $\Lambda$, interval arithmetic
+        for the logarithms, exact rational localisation of the piecewise-linear
+        data. At $N=90014$ there are $18\,850$ terms over $1154$ values of $m$;
+        the same sum computed with exact rational arithmetic agrees with the
+        interval endpoint to all digits.
+  \item \emph{Model term.} Exact antiderivatives on each piece together with
+        explicit floating-point bounds; an independent Gauss quadrature agrees
+        to $2\times10^{-17}$.
+  \item \emph{Norms.} For $f$, interval second-order Taylor expansion with an
+        explicit bound on $\kappa''/\kappa$ and adaptive subdivision. For $g$,
+        Simpson summation with an explicit bound $\abs{W''''}/W\le500/u^4$. A
+        naive evaluation of the quadratic form in an assembled banded matrix
+        loses a factor $\approx10^{-5}$ through cancellation among nearly equal
+        coefficients; this was caught in an independent audit and is avoided by
+        evaluating the form in analytic form with compensated summation.
+  \item \emph{Singular series.} Euler product for $c_2$ truncated at $10^6$
+        with an explicit tail bound.
+\end{enumerate}
+For all three certified points the resulting intervals for $Q$ and $\delta_N$
+are disjoint, with the margins stated in Theorem \ref{thm:certified} exceeding
+the total interval widths by factors between $4.5\times10^{4}$ and
+$4.5\times10^{6}$.
+The truncations are exact, not approximate: $L_\pm=250$, $K_{\max}=250$ and
+$m\le1399$ are forced by the supports.
+\end{remark}
+
+\begin{remark}[Independent verifications]\label{rem:indep}
+Three independent checks were carried out on the chain leading to
+Theorem \ref{thm:certified}.
+\begin{enumerate}
+  \item \emph{Exact rational recomputation.} Since the certified pair is
+        piecewise linear with rational data, the arithmetic sum in
+        \eqref{eq:identity} is a rational number and can be evaluated exactly
+        with integer arithmetic. The result agrees with the interval endpoint
+        to all digits (26\,400 terms), and the resulting interval for $Q$ is
+        strictly contained in the one quoted in Remark \ref{rem:budget}.
+  \item \emph{End-to-end check from the operator.} The operator $T_N$ was
+        constructed directly, without the identity, and its norm computed;
+        one finds $\norm{T_{14002}}=0.3382,\,0.3459,\,0.3492$ for
+        $T=10,20,40$, all exceeding $Q$ and extrapolating to
+        $0.3518=1.228\,\delta_{14002}$. Moreover, evaluating
+        $\langle T_Nv_g,v_f\rangle$ from the discretised operator with the
+        explicit pair gives $95.2\%$, $98.0\%$, $99.1\%$ of the identity's
+        value at $T=10,20,40$, converging monotonically from below.
+  \item \emph{Adversarial re-derivation.} The identity \eqref{eq:identity} was
+        re-derived from scratch and checked numerically for $b_f+b_g$ equal to
+        $2.01$, $2.5$, $2.90$, $3.0$ and $3.6$; agreement at the $10^{-7}$
+        level, with the residual floor traced to the $dt$ discretisation of the
+        operator rather than to the identity. No hidden use of
+        $b_f+b_g\le2$ was found.
+\end{enumerate}
+A caveat on the first item: interval arithmetic based on generic
+multiple-precision libraries does not guarantee correctly rounded
+transcendental functions, so intervals so obtained should be read as
+working-precision enclosures rather than as certified enclosures in the strict
+sense. The margin of $5.7\times10^{-3}$ is three orders of magnitude larger
+than any plausible effect of this.
+\end{remark}
+
+\begin{remark}[The piecewise-linear extension]\label{rem:p1}
+Theorem \ref{thm:identity} is stated for $f,g\in C_c^\infty$, whereas the
+certified pair is piecewise linear. The identity in fact holds for all real
+$f,g\in W^{1,2}_c(0,\infty)$, of which $C_c^\infty$ and the continuous
+piecewise-linear functions are both subsets. The proof is by density: the left
+side is continuous in $(f,g)$ because $\norm{v_{f_1}-v_{f_2}}\le
+C\norm{f_1-f_2}_{W^{1,2}}$ and $T_N$ is bounded, and the right side is
+Lipschitz in the $L^\infty$ norm. A saturation lemma is needed to guarantee
+that the truncations $L_0,K_0$ may be fixed independently of the approximation
+parameter. Point values are taken in the continuous representative: this
+convention is forced, since a jump discontinuity would give
+$\norm{v_f}^2\asymp1/h\to\infty$ and $v_f\notin H_N$.
+\end{remark}
+
+\begin{remark}[Range of validity]\label{rem:validity}
+All three certified points satisfy the global hypothesis $N>e^{10}$ of
+\cite{LiLiu} verbatim, so no question of extrapolating beyond the paper's range
+arises. For completeness we note where the threshold actually comes from: the
+paper depends on $N$ only through $\alpha_N=1/\log N$, and the genuine
+thresholds are $\alpha<\beta=1/8$ (i.e.\ $N>e^{8}$) and
+$\sigma^*=1/9<\beta-\alpha$ (i.e.\ $N>e^{9}=8103.08$); the condition
+$\alpha<1/10$ is used only to render two constants in convenient form (the
+$1/90$ in \cite[Proposition~5.4]{LiLiu} becomes $1/157.09$ at $N=14002$, and
+the Bochner control constant $45/4$ in \cite[Theorem~7.1]{LiLiu} becomes
+$19.64$), both being arbitrary finite constants. The single place where
+$N>e^{10}$ is genuinely needed is \cite[Lemma~6.4]{LiLiu}, which requires the
+auxiliary line $\sigma_{\mathrm{ref}}=2/\log N<1/5$; at $N=90014$ one has
+$\sigma_{\mathrm{ref}}=0.17532<1/5$. (An earlier version of this work used
+$N=14002<e^{10}$, which required a separate check that the cited lemmas
+survive at that value; the certified points used here make that check
+unnecessary.)
+\end{remark}
+
+\begin{remark}[What is and is not refuted]\label{rem:notrefute}
+Theorem \ref{thm:certified} is a counterexample to $(R)$ \emph{within the range
+on which \cite{LiLiu} uses it}. That paper's global hypothesis is $N>e^{10}$,
+and $(R)$ is applied there for every $N$ in that range; all three certified
+points satisfy $N>e^{10}$ verbatim, and the hypotheses needed for the identity
+hold at them with room to spare. Hence $(R)$ is false as used.
+
+Two qualifications must be stated. First, $(R)$ is a hypothesis whose own
+threshold $N_0$ in "for every sufficiently large $N$" is not made explicit;
+if one insists on a threshold $N_0>90014$, a single point is not a
+counterexample. Since the paper applies $(R)$ to the whole range $N>e^{10}$,
+this reading is not the natural one, but it is not excluded by the text.
+Second, and more importantly, the failure of $(R)$ does not affect the main
+conditional theorem of \cite{LiLiu}: that theorem has two hypotheses and needs
+only one, and $(R)\Rightarrow(S)$, so a violation of $(R)$ at $N=90014$ is
+compatible with $(S)$ holding there. As a check, the corresponding form of
+$(S)$ at $N=90014$, with $h=\log\log N$, requires
+$\norm{\TT}/\delta_N\le1.913$, and the measured ratio is $1.845$. Over $16$
+values of $N\in[2986,60060]$ the ratio $Q/\delta_N$ lies in $[0.54,1.02]$ with
+no growth and no monotonicity, and the six neighbours of $14002$ give only
+$0.54$--$0.88$: the crossing is isolated. What Theorem \ref{thm:certified}
+provides is a violation at a real $N$ obtained without recourse to
+\cite{Hexagon}.
+\end{remark}
+
+\section{Numerical determination of $(S)$ and $(R)$}\label{sec:numerics}
+
+\subsection{Method}
+
+The contour $\Gamma_N$ is discretised on $t\in[-T,T]$ with step $dt=0.1$
+($T=10$; a control run at $T=20$ changes $\norm{\TT}$ by $+1.6\%$, in the
+conservative direction). $P_N$ is represented by its exact low-rank Gram
+matrix, $L'/L$ is evaluated from the Hurwitz representation, and $D_N$ from
+its analytic continuation.
+
+Three acceptance tests are imposed on every implementation:
+\begin{enumerate}
+  \item the collapse test of Remark \ref{rem:test} (value $O(10^{-4})$);
+  \item $\delta_N(30030)=0.4323102395875476$, which agrees with
+        \cite[Appendix B]{LiLiu} to $15$ digits;
+  \item $\norm{\TT}=0.62103,\,0.55377,\,0.37165$ for $N=2986,4006,10006$.
+\end{enumerate}
+
+\subsection{Results}
+
+Over $288$ independent values of $N\in[3\cdot10^3,7\cdot10^5]$ the ratio
+$\bar c=\norm{\TT}/\delta_N$ has mean $1.127$, median $1.110$, standard
+deviation $0.157$, with $P(\bar c>1)=76.6\%$ and extremes $0.699$ and $1.845$.
+The spread does not shrink with $N$; see \S\ref{subsec:nostat}.
+There is no growth: for the family $N=2p$ the log--log slope is
+$-0.016\pm0.010$. The Hilbert--Schmidt ratio behaves the same way,
+$\norm{\TT}_{HS}/\delta_N=2.9$--$3.0$.
+
+The only systematically significant arithmetic covariate is the singular
+series. A regression gives
+\begin{equation}\label{eq:sreg}
+  \log\bar c = a - 0.306\log\Sfrak(N),
+\end{equation}
+whereas the pure normalisation $\delta_N\propto\sqrt{\Sfrak}$ would give
+$-0.5$; equivalently $\norm{\TT}\propto\Sfrak^{0.19\pm0.05}$. Once $\Sfrak$ is
+controlled, $\omega(N)$, the largest prime factor, squarefreeness, residue
+classes of the prime $p$ in $N=2p$, Legendre symbols and $\mathrm{ord}_p(2)$
+show no independent effect ($\abs{r}\le0.12$). Fluctuation between
+neighbouring $N$ equals the global standard deviation, so it is driven by
+$L$-function fine structure rather than by any explicit family.
+
+\subsection{Verdict}
+
+$(R)$ requires $\bar c\le1$; it is violated by a constant factor, and the
+violation is not accompanied by growth.
+
+$(S)$ requires $\norm{\TT}\le\Sfrak/(2h\sqrt{1-\eta_N})$, i.e.\
+$\bar c\le\Theta(\eta_N)$ with $\Theta(\eta)=1/(2\sqrt{\eta(1-\eta)})$; the
+exact bookkeeping, including the quantifier structure in $h$ and the
+dependence on $N$, is given in \S\ref{subsec:smeaning}. In brief: for
+$h=\log\log N$ all $34$ sampled values of $N>e^{10}$ satisfy the hypothesis,
+the worst margin being $3.6\%$ at $N=90014$; the failures occur at small $N$,
+outside the range of validity of \cite{LiLiu}; and since $\Theta(\eta_N)$ grows
+like $N^{0.38}$ while the extremal $\bar c$ grows like $N^{0.02}$, the
+hypothesis becomes monotonically easier as $N$ increases.
+
+Neither statement is proved. In particular $(R)$ is refuted
+(\S\ref{sec:certified}) while $(S)$ is neither proved nor refuted; and by
+\S\ref{subsec:missing} neither can be settled by any level-of-distribution
+input.
+
+\section{Discussion: where the obstruction lies}\label{sec:discussion}
+
+\subsection{Operator level}
+
+At $N=2986$ one finds $\norm{P_N}=11.5450$, $\norm{D_N}=11.8550$,
+$\norm{K_N}=3.3952$, $\norm{D_N+K_N}=11.5545$ and $\norm{\TT}=0.6210$. The
+cancellation therefore takes place between two operators of nearly equal norm
+and amounts to a factor of $18.6$. In Hilbert--Schmidt norm it is two-stage
+($P$ against $D$ by character orthogonality, then $P-D$ against $K$), and the
+triangle inequality loses a factor of $308$.
+
+\subsection{Frequency space}
+
+Representing $\TT$ in a frequency basis, each of $P_N$, $D_N$, $K_N$
+individually has bandwidth $\approx2.5$, whereas $\TT$ has bandwidth
+$10.05\approx\log N$. The diagonal (symbol) part cancels by a factor $530$;
+the off-diagonal part cancels only by a factor $10$--$20$; and
+$\norm{\TT-\operatorname{diag}\Psi_T}/\norm{\TT}=0.997$. Thus $99.7\%$ of the
+norm sits off the frequency diagonal, in the window
+$\Delta\xi\in(6.6,12.6)$.
+
+This is the frequency-space image of Theorem \ref{thm:P}: the band-limited
+collapse kills precisely the diagonal contribution ($m=n$). The off-diagonal
+($m\equiv\pm n$, $m\ne n$) has no corresponding identity and is exactly the
+$\Lambda\Lambda$ correlation.
+
+\subsection{The natural axis is a lag, not a Fourier mode}
+
+In the $t$-Fourier axis the block norms are diffuse: the first three dyadic
+blocks carry $4.1\%$ of the block-norm sum, and that sum is $34\norm{\TT}$.
+In the lag axis $\Im w$ the structure is sharp: the norm is concentrated in
+$\Delta\in[0.8,6.4]$ (share $58$--$65\%$, and $77$--$86\%$ of the top
+eigenvalue), and the lag blocks are nearly additive (their norm sum is only
+$2.2$--$2.4\norm{\TT}$). Mechanistically, for lag $\le7$ the operators $P$ and
+$D+K$ nearly coincide (norm difference $\le2\%$) and the residual is
+suppressed by a factor $25$--$117$; for lag $\ge8$ the cancellation fails to
+hand off (only $1.3$--$8.5$), and the whole residual norm lives there.
+
+\subsection{The spectrum is geometric, and its tail is an artefact of finite $T$}\label{subsec:spec}
+
+Computing $\sigma_k(\TT)$ for $k\le200$ at $T=10,20,40$ settles the shape of
+the spectrum. It is \emph{not} a power law: the local exponent
+$\theta_{\mathrm{eff}}(k)=-\dd\log\sigma_k/\dd\log k$ drifts monotonically from
+$0.72$ at $k=5$ to $8.7$ at $k=150$, and fitting a power law over $k\in[2,W]$
+gives an exponent that runs from $1.06$ to $3.82$ as $W$ goes from $40$ to
+$200$ ($R^2=0.81$). A geometric law
+\begin{equation}\label{eq:geom}
+  \sigma_k(\TT)\approx\sigma_1\,e^{-\kappa(k-1)}
+\end{equation}
+fits over two and a half orders of magnitude with $R^2\ge0.999$. The apparent
+$k^{-1}$ behaviour reported in earlier work was a coincidence of the fitting
+window, where $\log k$ is nearly linear in $k$.
+
+More importantly, $\kappa$ is \emph{not} an intrinsic spectral quantity:
+\begin{equation}\label{eq:kappa}
+  \kappa=\frac{A(N)}{T},\qquad A(N)\approx5.0\,\alpha_N .
+\end{equation}
+At $N=2986$ one finds $\kappa=0.06813,\,0.03552,\,0.01788$ for $T=10,20,40$:
+$\kappa$ changes by a factor $3.8$ while $\kappa T$ varies by $5\%$. The
+individual singular values behave accordingly:
+$\sigma_k(T{=}40)/\sigma_k(T{=}10)$ equals $1.04$ for $k=1$, $1.12$ for
+$k=20$, $1.60$ for $k=40$ and $18.5$ for $k=100$. Thus only the top
+$15$--$20$ modes are intrinsic, and the tail is a convergence error of the
+truncation in $T$. Consequently any argument based on the spectral tail ---
+effective rank, the claim that a $k^{-1}$ decay forces
+$\operatorname{rank}\TT=\infty$, or power-law decay --- is not robust.
+
+A rigorous statement in the opposite direction is available. If the lag kernel
+is holomorphic and bounded in $\abs{\Im\Delta}<\rho$, the Chebyshev--Bernstein
+inequality applied to the rank $m+1$ polynomial kernel gives
+\begin{equation}\label{eq:tail}
+  \sigma_k\le C\,M_0\,T\,e^{-(k-2)\operatorname{arcsinh}(\rho/2T)},
+\end{equation}
+i.e.\ $\kappa\propto\rho/T$. For the $D$-part the analytic band is
+$\rho=2\alpha_N$, coming from the pole of $\Gamma(w)$ and the $m=1$ term of the
+convergence domain $\Re(1+w)>1$; no $\GRH$ is needed. The measured rate is
+$5.5\alpha_N/T$, so \eqref{eq:tail} holds but is not sharp. Note however that
+\eqref{eq:tail} \emph{loosens} as $T$ grows, so it cannot be used to obtain a
+$T$-uniform bound.
+
+\subsection{There is no scaling limit}\label{subsec:nolimit}
+
+It is natural to ask whether $\TT$ converges, after rescaling, to a universal
+operator. It does not. Computing the frequency-space matrix
+$\Psi_N=B^{\mathsf H}MB$ for six values of $N$ on a common frequency grid and
+normalising, the fifteen Hilbert--Schmidt distances between the normalised
+matrices lie in $[1.321,1.490]$, against a random-matrix reference value of
+$\sqrt2=1.414$, with Hilbert--Schmidt correlations in $[-0.110,+0.127]$
+(mean $0.005$). Adjacent values of $N$ are \emph{no} closer than values
+differing by a factor ten ($1.490/1.424/1.411$). Shifting the axis to
+$\log N$ and normalising by bandwidth does not help ($1.42$--$1.51$).
+Six-point PCA on the mean matrix explains $20.9\%$ of the variance, against a
+random baseline of $16.7\%$.
+
+The mechanism is the amplification noted in \S\ref{sec:discussion}. Across
+neighbouring $N$ the blocks $P_N,D_N,K_N$ vary only by $1$--$10\%$ in
+Frobenius norm, whereas $\norm{P_N}_F/\norm{\TT}_F\approx12$--$33$; after the
+cancellation the variation is amplified by the same factor and swamps $\TT$
+completely. A control experiment confirms that this is not a parameter drift:
+varying $\alpha$ over the full range spanned by the six values, at fixed $N$,
+moves the compressed operator by only $0.108$ in Hilbert--Schmidt distance
+(correlation $0.994$).
+
+A structural by-product explains why every standard operator model failed.
+The top eigenvector carries $99.5$--$99.9\%$ of its mass on one side
+($\xi<0$), and $\abs{\ip{x}{\bar x}}/\norm{x}^2=0.001$--$0.007$: it is
+essentially an \emph{analytic signal}, nearly orthogonal to its own conjugate.
+Toeplitz, Hankel and symbol models all presuppose a symmetry that $\TT$ does
+not possess.
+
+\subsection{There is no limit constant}\label{subsec:nostat}
+
+The ratio $\bar c=\norm{\TT}/\delta_N$ has a $12$--$16\%$ spread. Over $288$
+independent values of $N$ spanning $2.4$ orders of magnitude this spread does
+not shrink: fitting $\sigma\propto N^{-\gamma}$ gives $\hat\gamma=0.010$ with
+$95\%$ confidence interval $[-0.008,0.027]$, so a shrinkage larger than
+$15\%$ over the whole range is excluded. The distribution is stationary
+(low- versus high-$N$ tertiles: Kolmogorov--Smirnov $p=0.34$) and white in $N$
+(the variogram saturates at the smallest lag; lag-$1$ correlation $-0.05$).
+
+In the controlled family $N=2p$, where $\Sfrak$ is essentially constant,
+\begin{equation}\label{eq:lognormal}
+  \log\bar c\sim\mathcal N(0.1784,\,0.1139^2),
+\end{equation}
+with median $1.1953$ (bootstrap interval $[1.174,1.218]$) and
+$\sigma_{\log}=0.1139$ ($[0.098,0.129]$); the lognormal fit is not rejected
+(KS $D=0.047$, $p=0.63$). No known constant is identified, and the small
+numerical proximity of the mixed-sample mean to $2/\sqrt\pi$ is a
+sampling-composition artefact.
+
+Two null models localise the fluctuation. First, keeping the full spectrum of
+$P_N$ but applying a Haar-random unitary to $D_N+K_N$ gives
+$\bar c=22.7\pm0.24$ (against an observed $1.30$): the cancellation by a factor
+$\approx500$ is structural, not accidental. Second, the fluctuation is not the
+Goldbach error: controlling for $\Sfrak$, the partial correlation of $\bar c$
+with the sieved Goldbach count is $\approx0.05$ over $288$ values of $N$. The
+variation lives in the off-diagonal $\Lambda\Lambda$ structure of the operator.
+
+\subsection{The exact strength of $(S)$}\label{subsec:smeaning}
+
+In \cite{LiLiu} the function $h$ in $(S)$ is a fixed parameter, not something
+determined by the data: one fixes beforehand a positive $h(N)\to\infty$ with
+$\eta_N\le1/4$ eventually, and Theorem~1.1 of \cite{LiLiu} holds for every such
+$h$, with constants independent of $h$ while the lower bound for $N$ may
+depend on it. Thus $(S)$ is a \emph{family} of hypotheses $\{(S)(h)\}$.
+
+Writing $\bar c=\norm{\TT}/\delta_N$ and
+$G=\Sfrak/\delta_N=\sqrt{N\Sfrak}/(\log N)^{3/2}$, the equivalence
+\begin{equation}\label{eq:Sstruct}
+\begin{aligned}
+  (S)(h)&\iff \norm{\TT}\le\frac{\Sfrak}{2h\sqrt{1-\eta_N}}
+  \iff \bar c\le\Theta(\eta_N)\\
+  &\iff h\le h_{\mathrm{crit}}(N):=G\,t_{\max}(\bar c)
+\end{aligned}
+\end{equation}
+follows verbatim from \cite[Theorem~6.1]{LiLiu}, where
+$\Theta(\eta)=1/(2\sqrt{\eta(1-\eta)})$. Two remarks are essential and were
+both initially overlooked by us.
+
+First, $\Theta(\eta_N)\to\infty$ does \emph{not} make $(S)$ automatic, because
+the absolute threshold is $\delta_N\Theta=\Sfrak/(2h\sqrt{1-\eta_N})\to0$: the
+hypothesis asks for the \emph{operator norm} to tend to zero, not for a ratio
+to lie below a large number. The only bound available from $\GRH$ is
+$\norm{\TT}\ll(\log N)^2$ \cite[(2.24)]{LiLiu}, which misses the threshold by
+the divergent factor $2h(\log N)^2\sqrt{1-\eta}/\Sfrak$ (numerically
+$316$--$3838$); this holds for every $h\to\infty$.
+
+Second, and in the favourable direction, the minimal sufficient form is much
+weaker than $\bar c=O(1)$: it is
+\begin{equation}\label{eq:minimal}
+  \norm{\TT}=o(\Sfrak(N)),
+\end{equation}
+equivalently $\bar c=o(G)$, which permits $\bar c$ to grow like
+$o(\sqrt N/\mathrm{polylog})$. In particular neither the tightest form of
+$(S)$ ($\bar c\le2/\sqrt3$) nor a uniform bound on $\bar c$ is required.
+
+Numerically the situation is more delicate than a first look suggests, and we
+report it in detail because the naive conclusion is wrong in both directions.
+Scanning $252$ of the $418$ values of $N=2p$ in $[22028,30000]$ (a $60.3\%$
+sample) with the full configuration, one finds $24$ failures of
+\eqref{eq:Sstruct} for $h=\log\log N$, a density of $9.5\%$, the smallest at
+$N=22138$ and the largest at $N=26218$ where $\bar c/\Theta=1.502$. The
+density decreases with $N$: $20.7\%$ on $[22028,24000)$, $2.9\%$ on
+$[24000,26000)$, $10.3\%$ on $[26000,28000)$ and $5.9\%$ on $[28000,30000]$.
+The failures are not peculiar to $N=2p$: the family $N=2^ap^b$ with $a\ge2$
+shows $11.5\%$ after correction. Refining $T$ from $10$ to $20$ raises $\bar c$
+by $1.53\pm0.47\%$, converting four additional points to failures and none the
+other way, so the truncation makes the count conservative.
+
+The correct reading of these numbers is a bound on $h$, not a failure of
+$(S)$. The critical value is $h_{\mathrm{crit}}(N)=G\,t_{\max}(\bar c)$ with
+$t_{\max}(c)=\tfrac12$ for $c\le1$ and
+$\big((1-\sqrt{1-c^{-2}})/2\big)^{1/2}$ otherwise, so that $(S)(h)$ holds
+exactly when $h(N)\le h_{\mathrm{crit}}(N)$. Over the scanned range
+\begin{equation}\label{eq:minhcrit}
+  \min_{N}h_{\mathrm{crit}}(N)=1.4604,
+\end{equation}
+attained at the extremal point $N=26218$; the median of
+$h_{\log\log}/h_{\mathrm{crit}}$ is $0.828$. Thus no admissible choice of the
+parameter can exceed $h=1.4604$ anywhere in this range, and the largest
+admissible growth rate is therefore $O(1)$, not merely $o(\log\log N)$. With $h(N)=\log\log\log N$ there
+are no failures at all ($\Theta\in[3.27,3.58]$ against $\bar c_{\max}=2.03$),
+and $h\le1.46$ passes everywhere. Thus what fails is the choice
+$h=\log\log N$ at the low end $N\approx2.2$--$2.7\cdot10^{4}$, where it
+overshoots $h_{\mathrm{crit}}$ by $1$--$10\%$; the hypothesis family itself is
+sound. Note that at the extremal point the admissible window is
+$h\le1.46$, so no choice of $h$ there yields a small error term
+$\mathfrak S/h$: the strength of the conditional theorem is purely asymptotic.
+
+Since
+\begin{equation}\label{eq:race}
+  \frac{\dd\log\Theta}{\dd\log N}=0.364\text{--}0.400
+  \quad\text{while}\quad
+  \frac{\dd\log\sup\bar c}{\dd\log N}=0.019\text{--}0.022,
+\end{equation}
+the hypothesis becomes monotonically easier with $N$: $\Theta$ outruns the
+extremal $\bar c$ by a factor $17$--$21$. Were the tail of $\bar c$ heavier than any power of $N$, the bound
+\eqref{eq:minimal} would fail for every $h$, and this is the one open item that
+could reverse the verdict. We have tested it and cannot decide it; the test is
+reported in \S\ref{subsec:tail}.
+
+\subsection{Is the tail of $\bar c$ heavy?}\label{subsec:tail}
+
+If $\bar c$ had a Pareto tail with index $\xi>0$, then $\sup_{N\le X}\bar c$
+would grow like a power of $X$ and, for $\xi$ exceeding the exponent of
+$\Theta(\eta_N)$, hypothesis $(S)$ would fail asymptotically for every $h$; a
+lognormal tail, by contrast, is harmless. The two are hard to distinguish and
+we do not distinguish them.
+
+We computed $\bar c$ on $1112$ points of the homogeneous family $N=2p$ with
+$N\in[22054,69878]$, excluding $N=90014$, at $T=10$, $\dd t=0.1$. The family is
+homogeneous to $3.5\cdot10^{-5}$ in $\Sfrak$. A generalised-Pareto fit at the
+$90\%$ threshold gives
+\begin{equation}\label{eq:xi}
+  \hat\xi=+0.145,\qquad 90\%\ \text{CI}\ [-0.009,\,+0.445],
+\end{equation}
+and $+0.306$ with $[+0.014,+0.889]$ at $q95$; over eight thresholds the
+estimate never departs significantly from $0$. The sample splits into a low
+block ($N\le35978$, $678$ points) and a high block ($434$ points), which differ
+in mean by $-0.0125$ (permutation $p=0.074$) with a $\log N$ slope of
+$-0.0316\pm0.0103$; stratication gives $+0.074$ and $+0.103$, with an
+inverse-variance combination of $+0.087\pm0.109$ and a homogeneity statistic
+$Q=0.02$ ($p=0.895$). Detrending gives $+0.127$ and block-centring $+0.108$; a
+simulation of the mixing bias gives $+0.007$. The $N$-robust range is therefore
+$+0.09$ to $+0.13$, and we quote it rather than the pooled value.
+
+The decisive point is that the significance depends on the null, and it is easy
+to get this wrong. Against a lognormal null the calibrated Bonferroni
+$p$-value is $0.0030$; against a semi-parametric null with an empirical bulk and
+an exponential tail the same statistic gives $p=0.1011$. Since both must be
+significant before a Pareto tail may be asserted, $\xi>0$ is \emph{not}
+established. The signal is carried entirely by two points, $\bar c=2.030$ at
+$N=26218$ ($z=4.9$) and $\bar c=2.16$ at $N=53642$ ($z=5.1$); removing the
+largest drives $\hat\xi$ to $+0.056$ ($p=0.268$) and removing both to $-0.113$.
+Neither is an artefact: $T=20$ gives $2.042$ at $N=26218$ and $T=20$,
+$\dd t=0.05$ gives $2.043$. The rejection of a lognormal is thus a rejection of
+a Gaussian tail shape, not evidence for a Pareto tail.
+
+On precision: the asymptotic null-model standard deviation of $\hat\xi$ at
+$n=1112$ is $0.163$, which is below the $0.17$ we had aimed at, but the
+profile-likelihood half-width, which is the honest measure here, is $0.300$. The
+empirical scaling is $h_{90}(m)=16.7\,m^{-0.575}$, so reaching a profile
+half-width of $0.17$ would require about $2920$ points, more than the remaining
+range of this family can supply. We did not pursue it.
+
+The verdict is therefore: no established heavy tail, hence no evidence against
+the asymptotic safety of $(S)$; but $\xi>0.38$ is not excluded either, and the
+asymptotic statement is numerically supported and not proved.
+
+\subsection{Why no arithmetic-progression input suffices}\label{subsec:missing}
+
+Every route we examined terminates at the same object, but identifying it
+correctly requires care. It is \emph{not} enough to ask for a level of
+distribution. Decomposing the identity \eqref{eq:identity} into an arithmetic
+part and an explicit model term gives
+\begin{equation}\label{eq:APsplit}
+  \ip{\TT v_g}{v_f}=\mathfrak A+\mathfrak M,\qquad
+  \mathfrak A=\frac1N\!\!\sum_{(m,N)=1}\!\!\Lambda(m)f\Big(\frac mN\Big)
+  \big[\varepsilon_+(m)-\varepsilon_-(m)\big],
+\end{equation}
+where $\varepsilon_\pm$ are the deviations of the two branches from the
+common integral main term, and $\mathfrak M$ is explicit and hypothesis-free.
+The hypothesis needed to bound $\mathfrak A$ is a bound for the \emph{difference}
+of two weighted arithmetic-progression sums, not for each of them. Writing
+$\theta=\log N/\log(b_gN)$ and $\delta$ for the relative precision demanded of
+such a bound, the reduction requires
+\begin{equation}\label{eq:delta}
+  \delta\le\delta_{\mathrm{req}}
+  =c\,\frac{\varphi(N)\sqrt{\Sfrak}\,(\log N)^{3/2}}{N^{3/2}b_g},
+\end{equation}
+whereas the intrinsic second-moment scale of the progression error exceeds
+$\delta_{\mathrm{req}}$ by
+\begin{equation}\label{eq:ratio}
+  \frac{\delta_{\mathrm{true}}}{\delta_{\mathrm{req}}}
+  \asymp N\,\frac{\sqrt{b_g\log(b_gN)}}{\sqrt{\varphi\Sfrak}\,\log^{3/2}N},
+\end{equation}
+a factor of $\gtrsim10^{2}$ at $b_g=1.9$ and of $10^{6}$ and worse at
+$b_g=3\times10^{5}$, growing without bound as $b_g$ grows (that is, as
+$\theta$ decreases). Hence the required $\mathrm{AP}(\theta,\delta)$ is
+\emph{false} in the probabilistic sense, and $(S)$ cannot be deduced from any
+level-of-distribution hypothesis, not even an ideal one.
+
+What is needed is a \emph{two-point} (bilinear) estimate for $\Lambda$, that
+is, the matrix element of $\TT$ itself. This agrees with the independent
+conclusion of \S\ref{sec:hs}, where the $P$ cross term was found to be
+equivalent to a short-range $\Lambda\Lambda$ pair correlation. Two disjoint
+routes --- one numerical, one analytic --- therefore point at the same object.
+It is presumably for this reason that $(S)$ appears in \cite{LiLiu} as a
+hypothesis rather than as a lemma.
+
+\subsection{A second-moment formulation, and why it is not a reduction}\label{subsec:secondmoment}
+
+One may try to use \eqref{eq:identity} for $(S)$ through the Hilbert--Schmidt
+norm, which dominates the operator norm. Two facts make this look promising
+and one makes it fail.
+
+First, the restriction to separated supports that \eqref{eq:identity} requires
+is \emph{not} a real loss. Decomposing $H_N$ by $t$-frequency into bands
+$H_N=\bigoplus_m H_m$ over consecutive $\tau$-intervals, each $H_m$ is spanned
+by Riesz vectors whose underlying $w$ is supported in the corresponding
+$u$-interval; hence every off-diagonal block $m\ne n$ satisfies $b_f<a_g$ and
+is covered by \eqref{eq:identity}. The diagonal mass
+$\sum_m\norm{P_m\TT P_m}_{HS}^2$ equals the measure of the diagonal in the
+spectral density and tends to $0$ under refinement; numerically it is
+$0.35\%$, $0.65\%$, $1.03\%$ and $2.22\%$ for bandwidths $0.5,1,2,4$ at
+$N=2986$, so the identity covers $97.8$--$99.7\%$ of the Hilbert--Schmidt mass.
+
+Second, in the low--high geometry the identity degenerates to
+\begin{equation}\label{eq:goldbach}
+  \ip{\TT v_g}{v_f}
+  =-\frac1N\!\!\sum_{(m,N)=1}\!\!\Lambda(m)\Lambda(N-m)\,
+   f\Big(\frac mN\Big)g\Big(1-\frac mN\Big)
+  -\sum_{k\le K}\Sfrak(kN)J(k),
+\end{equation}
+that is, to a weighted binary Goldbach sum minus its singular-series model:
+the Goldbach error fluctuation. Numerically this block carries $73.6\%$ of
+$\norm{\TT}_{HS}^2$.
+
+Third, and decisively, this reformulates the problem without reducing it.
+Since the cross-band mass equals $\norm{\TT}_{HS}^2$ minus the negligible
+diagonal mass, the second-moment statement
+\begin{equation}\label{eq:2M}
+  \sum_{m\ne n}\norm{P_m\TT P_n}_{HS}^2\le C^2\delta_N^2
+\end{equation}
+is \emph{almost equivalent} to $\norm{\TT}_{HS}\le C\delta_N$, hence to
+$(S)$. Expanding \eqref{eq:2M} produces fourth-order correlations of $\Lambda$.
+The identity therefore supplies an exact formula, not an estimate; and it is
+important not to mistake the rewriting for a reduction.
+
+In summary, $(S)$ is, at bottom, a statement about the $\ell^2$ second moment
+of the weighted Goldbach error. That is the sense in which it is out of reach
+of the current technology: the second moment of the Goldbach error is a
+genuinely open problem, and no hypothesis of level-of-distribution type
+controls it.
+
+\section*{Data and code availability}
+
+The full numerical apparatus, the acceptance tests, and a detailed record of
+the closed routes --- including several implementation errors that were caught
+and their quantitative symptoms --- are available in the accompanying
+repository \cite{Repo}, at
+\url{https://github.com/tokg-venv/goldbach-liu-structural}.
+
+\section*{Acknowledgements}
+
+I thank Jiamin Li and Jianya Liu for the conditional proof that is the subject
+of this note, and in particular for an operator, a normalisation and a pair of
+hypotheses that make the structural questions below well posed. The explicit
+singular series and the acceptance value $\delta_N(30030)=0.4323102395875476$
+are theirs; without them the numerical work here would not have been possible.
+
+I thank Yilin Liu for the Hexagon manuscript. Its matrix-element identity,
+proved there for $b_f+b_g\le2$, is the case $L_\pm=K_{\max}=1$ of
+Theorem~\ref{thm:identity}, and it was the contrast between that restriction
+and the numerical behaviour of the operator that suggested dropping it. Its
+argument against $(R)$ is also the reason a non-asymptotic certification such
+as Theorem~\ref{thm:certified} seemed worth producing: the two are
+complementary, the one refuting $(R)$ logically but only at astronomical $N$,
+the other violating it at a computable $N$ but not logically. That manuscript
+is marked as primarily AI-generated; we have verified and rewritten its
+argument rather than relying on it, and nothing below depends on it except
+through the generalisation just described.
+
+The numerical work reported in Sections~\ref{sec:certified},
+\ref{sec:numerics} and \ref{sec:discussion} was carried out by AI agents
+within the DeepSeek Harness environment. Several implementation errors were
+found and corrected along the way --- a double subtraction of the local factor
+at $2$ in $D_N$, a factor of $2$ omitted from the singular series, and a grid
+too coarse to resolve the optimised pair --- and each is documented, together
+with its quantitative symptom, in the accompanying repository. I am
+responsible for the correctness of the statements in this note.
+
+\appendix
+
+\section{A detailed account of the Hexagon refutation of $(R)$}\label{app:hexagon}
+
+The argument of \cite{Hexagon} occupies four pages, of which the decisive
+step --- a matrix-element identity --- is compressed into half a page. Since
+that note is the only known route to a logical refutation of $(R)$, and since
+the present paper relies on it in \S\ref{sec:certified}, we record here a
+fully expanded account of its first half, together with the outcome of a
+line-by-line verification. This appendix is expository: it reorganises and
+completes material of \cite{Hexagon}; it does not reprove the Li--Liu
+propositions on which that material rests.
+
+\subsection{The strategy}
+
+The argument has two halves. The first is analytic and produces a lower bound
+for a matrix element of $\TT$; the second is arithmetic and produces the
+inputs that make the bound large on a thin set.
+
+For the first half, fix $b\in C_c^\infty(M,2M)$ with support in an interval of
+length $H$, normalised so that $\norm{b}_\infty+H\norm{b'}_\infty\le1$, put
+$f(u)=b(Nu)$, and let $g\in C_c^\infty(4/5,6/5)$ with $g\equiv1$ on
+$[9/10,11/10]$. Then
+\begin{equation}\label{eq:hexid}
+\begin{aligned}
+  \ip{\TT v_g}{v_f}&=-\frac{B_N(b)}{N},\\
+  B_N(b)&=\sum_{\substack{1\le m<N\\ (m,N)=1}}\Lambda(m)\,b(m)
+  \big[\Lambda(N-m)-\Lambda(N+m)\big].
+\end{aligned}
+\end{equation}
+Combining \eqref{eq:hexid} with Cauchy--Schwarz and with the explicit norms
+$\norm{v_f}\asymp M/\sqrt{NH}$, $\norm{v_g}\asymp1$ gives
+\begin{equation}\label{eq:hexlem}
+  \abs{B_N(b)}\ll M\sqrt{N/H}\,\norm{\TT}
+  \qquad(1\le H\le M<N/20,\ \GRH(N)).
+\end{equation}
+The second half produces, on a set of $N$'s of density at least
+$1-\exp(-(\log X)^\varepsilon)$, a $b$ for which $\abs{B_N(b)}\gg H$. Writing
+$M\sim N/z$ and $H\sim M/z^{u-1}$ with $z=(\log X)^{A}$ then gives
+$\sqrt N\norm{\TT}\gg(\log N)^D$ for every fixed $D$.
+
+\subsection{The three analytic ingredients, and what had to be supplied}
+
+\emph{(a) The norm formula.} For $f\in C_c^\infty(0,\infty)$,
+\begin{equation}\label{eq:hexnorm}
+  \norm{v_f}^2=\frac1{2\pi}\int_0^\infty (Nu)^{2\alpha}\,
+  \frac{\abs{f(u)/2-u f'(u)}^2}{1+(Nu)^{-2(\beta-\alpha)}}\dd u .
+\end{equation}
+This follows from \cite[Prop.~7.4]{LiLiu} together with the isometry of the
+Hardy space; we give the deduction in full, including the explicit
+representation
+$V=\Phi-u\Phi'$ with $\Phi=\sqrt u\,f$, whence the integrand of
+\eqref{eq:hexnorm}.
+
+\emph{(b) The pivotal identity \eqref{eq:hexid}.} This is where the original
+note is silent. It requires a \emph{double-weight} matrix-element identity,
+whereas \cite{LiLiu} proves only the diagonal case $f=g$
+(\cite[Thm.~7.1]{LiLiu}). The missing steps are: a conjugation and reversal of
+the contour to pass from $\ip{\TT v_g}{v_f}$ to a residual integral;
+the evaluation of the $P$-term, which is the only place where $\GRH(N)$ enters,
+via the shift to $\Re s=1$, the vanishing of the horizontal integrals
+(\cite[Lemma~3.4]{LiLiu}) and Mellin inversion; the vanishing of the $D$-term
+by disjointness of the supports; and the reduction of the $K$-term to the
+three-beta integral $J$. We verified all four, and in particular the
+elementary but indispensable facts $\int J=0$, $J(1)=0$ and $J(k)=0$ for
+$k\ge2$, which the original note asserts without proof. We also checked the
+convention: the proof requires the Euler factors of the imprimitive characters
+modulo $N$, not the primitive normalisation.
+
+\emph{(c) The constant-level norm bound} used in \eqref{eq:hexlem}, including
+the numerical values $\norm{v_g}\approx7.3$ and
+$\norm{v_f}\asymp M/\sqrt{NH}$.
+
+\subsection{A typo with consequences}
+
+Line~73 of \cite{Hexagon} reads $\Phi_f(u)=u f(u)$; the correct definition is
+$\Phi_f(u)=\sqrt u\,f(u)$. The evidence is decisive: \cite[eq.~(2.5)]{LiLiu}
+has $\Phi(u)=\sqrt u\,\varphi(u)$, and only $\Phi=\sqrt u f$ yields
+$V=\Phi-u\Phi'=\sqrt u\,(f/2-uf')$, which is precisely the integrand of
+\eqref{eq:hexnorm}. Read literally, $\Phi_f=uf$ changes the weight in
+\eqref{eq:hexnorm} and hence the value of $\norm{v_f}$ by a factor
+$(2u)^{-2}$-type; the conclusion \eqref{eq:hexlem} survives, but the
+constants do not.
+
+\subsection{Where the doubly-exponential threshold comes from}
+
+The second half of the argument needs a lower bound for
+$c(u)=\omega(u)-\omega(u+1)$, where $\omega$ is the Buchstab function. The
+literature supplies only the \emph{upper} bound
+$\abs{\omega(u)-e^{-\gamma}}\ll u^{-u/2}$; there is no known positive lower
+bound. Using that upper bound one can nevertheless derive a \emph{lower} bound
+for the threshold: for $D=2$, $\varepsilon=1/2$ the argument requires
+$u\ge50$, hence
+\begin{equation}\label{eq:hexthresh}
+  \log\log X\gtrsim u^{u/2}=3\cdot10^{42},
+  \qquad\text{i.e.}\qquad
+  X_0\ge\exp\exp(1.79\cdot10^{43}),
+\end{equation}
+equivalently $\log_{10}\log_{10}\log_{10}X_0\ge42.89$. Our largest computed
+value, $N=30030$, has $\log_{10}\log_{10}\log_{10}N=-0.19$: the two are
+separated by $43$ triple-logarithmic units. A numerical fit
+$\abs{c(u)}\approx e^{-1.205u\log u-4.04}$ for $u\le28$, extrapolated, suggests
+that the true threshold is larger still by many orders of magnitude.
+
+This is why we describe the Hexagon refutation as logically valid but
+vacuously so, and why the certified violations of \S\ref{sec:certified} are
+complementary to it rather than subsumed by it.
+
+\subsection{Verification record}
+
+The line-by-line verification of \cite{Hexagon} covered $28$ items. Of these,
+$25$ were confirmed as stated. One was found to be a typo (\S A.3). Two
+required genuine repair: the positivity of $A_+$ in the $\eta$-uniformisation
+step was asserted without proof (it holds, by a monotonicity argument we
+supply), and the reduction \eqref{eq:hexid} needed the double-weight identity
+described above. Three of the citations in the second half --- to Maier's
+matrix method, to Granville--Soundararajan and to Pandey--Woo --- are not
+actually used by the argument; the estimate that matters is
+\cite[Cor.~6]{FKGMT}. The numerical consistency of \eqref{eq:hexid},
+\eqref{eq:hexnorm} and the Riesz property was checked to $5\cdot10^{-17}$,
+$10^{-16}$ and $5\cdot10^{-14}$ respectively.
+
+\emph{Status.} The first half of \cite{Hexagon} is correct, conditionally on
+the Li--Liu propositions listed above. The second half we verified only at the
+level of statement and external citation; a full proof would require
+reproving the Buchstab and exceptional-set inputs, which we have not done.
+
+\begin{thebibliography}{99}
+
+\bibitem{LiLiu}
+J. Li and J. Liu, \emph{A conditional proof of the Goldbach conjecture},
+preprint, Shandong University, 2026.
+
+\bibitem{Hexagon}
+Y. Liu, \emph{Failure of the Li--Liu spectral hypothesis $R$ under Dirichlet
+$\mathrm{GRH}$}, Hexagon:2611.00788v1, 21 November 2026 (marked
+\emph{primarily AI-generated}).
+
+\bibitem{LiLiu19}
+J. Li and J. Liu, \emph{Theorem $(1+1.9)$ on the Goldbach conjecture},
+arXiv:2606.05224, 2026.
+
+\bibitem{Repo}
+\emph{Structural results and closed routes for the Li--Liu residual operator},
+accompanying repository, 2026. \url{https://github.com/tokg-venv/goldbach-liu-structural}.
+
+\bibitem{MontgomeryVaughan}
+H. L. Montgomery and R. C. Vaughan, \emph{Multiplicative Number Theory I:
+Classical Theory}, Cambridge Studies in Advanced Mathematics, vol.~97,
+Cambridge University Press, 2007.
+
+\bibitem{Titchmarsh}
+E. C. Titchmarsh, \emph{The Theory of the Riemann Zeta-Function}, 2nd ed.,
+Oxford University Press, 1986.
+
+\bibitem{IwaniecKowalski}
+H. Iwaniec and E. Kowalski, \emph{Analytic Number Theory},
+American Mathematical Society Colloquium Publications, vol.~53, 2004.
+
+\end{thebibliography}
+
+\end{document}

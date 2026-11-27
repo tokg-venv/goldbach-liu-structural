@@ -1,0 +1,89 @@
+{
+  "checks": {
+    "delta_30030": 0.4323102395875476,
+    "paper_value": 0.4323102395875476,
+    "abs_diff": 0.0,
+    "Theta_quarter": 1.1547005383792517,
+    "2_over_sqrt3": 1.1547005383792517,
+    "delta_equals_S_over_h_times_sqrt_eta": true
+  },
+  "rows": [
+    {
+      "N": 2986,
+      "S(N)": 1.3212091606,
+      "delta_N": 0.47611675792807573,
+      "h=loglogN": 2.079653,
+      "eta_N": 0.5616495809744815,
+      "eta<=1/4": false,
+      "Theta(eta)": null,
+      "S-threshold(=delta*Theta)": null,
+      "absolute S-threshold(=S/(2h sqrt(1-eta)))": 0.4797776792380168
+    },
+    {
+      "N": 10006,
+      "S(N)": 1.3205876436,
+      "delta_N": 0.3211510224232691,
+      "h=loglogN": 2.220392,
+      "eta_N": 0.2915704044078845,
+      "eta<=1/4": false,
+      "Theta(eta)": null,
+      "S-threshold(=delta*Theta)": null,
+      "absolute S-threshold(=S/(2h sqrt(1-eta)))": 0.35331269756075157
+    },
+    {
+      "N": 22054,
+      "S(N)": 1.3204433889,
+      "delta_N": 0.24473584681064955,
+      "h=loglogN": 2.30271,
+      "eta_N": 0.18215206413316612,
+      "eta<=1/4": true,
+      "Theta(eta)": 1.2954381267873933,
+      "S-threshold(=delta*Theta)": 0.3170401469501143,
+      "absolute S-threshold(=S/(2h sqrt(1-eta)))": 0.3170401469501143
+    },
+    {
+      "N": 30030,
+      "S(N)": 5.1212552987,
+      "delta_N": 0.4323102395875476,
+      "h=loglogN": 2.33311,
+      "eta_N": 0.038788992083402814,
+      "eta<=1/4": true,
+      "Theta(eta)": 2.5894431997256073,
+      "S-threshold(=delta*Theta)": 1.119442810071723,
+      "absolute S-threshold(=S/(2h sqrt(1-eta)))": 1.119442810071723
+    },
+    {
+      "N": 100000,
+      "S(N)": 1.7604315089,
+      "delta_N": 0.16390345415232793,
+      "h=loglogN": 2.44347,
+      "eta_N": 0.051754974113538195,
+      "eta<=1/4": true,
+      "Theta(eta)": 2.2570109696422676,
+      "S-threshold(=delta*Theta)": 0.3699318939840626,
+      "absolute S-threshold(=S/(2h sqrt(1-eta)))": 0.3699318939840627
+    },
+    {
+      "N": 1000000,
+      "S(N)": 1.7604315089,
+      "delta_N": 0.06813338643068834,
+      "h=loglogN": 2.625792,
+      "eta_N": 0.010327668692167433,
+      "eta<=1/4": true,
+      "Theta(eta)": 4.945647299355859,
+      "S-threshold(=delta*Theta)": 0.33696369859690295,
+      "absolute S-threshold(=S/(2h sqrt(1-eta)))": 0.33696369859690295
+    },
+    {
+      "N": 10000000,
+      "S(N)": 1.7604315089,
+      "delta_N": 0.027150645521741904,
+      "h=loglogN": 2.779943,
+      "eta_N": 0.0018382040079844473,
+      "eta<=1/4": true,
+      "Theta(eta)": 11.672736401974493,
+      "S-threshold(=delta*Theta)": 0.3169223283187425,
+      "absolute S-threshold(=S/(2h sqrt(1-eta)))": 0.31692232831874245
+    }
+  ]
+}

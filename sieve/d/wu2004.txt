@@ -1,0 +1,317 @@
+Chen’s double sieve, Goldbach’s conjecture and the twin
+prime problem
+Jie Wu
+
+To cite this version:
+Jie Wu. Chen’s double sieve, Goldbach’s conjecture and the twin prime problem. Acta Arithmetica, 2004, 114
+(no. 3), pp.215–273. ⟨10.4064/aa114-3-2⟩. ⟨hal-00145781⟩
+
+HAL Id: hal-00145781
+https://hal.science/hal-00145781v1
+Submitted on 11 May 2007
+
+HAL is a multi-disciplinary open access archive
+for the deposit and dissemination of scientific research documents, whether they are published or not.
+The documents may come from teaching and research
+institutions in France or abroad, or from public or private research centers.
+
+L’archive ouverte pluridisciplinaire HAL, est destinée au dépôt et à la diffusion de documents scientifiques de niveau recherche, publiés ou non, émanant
+des établissements d’enseignement et de recherche
+français ou étrangers, des laboratoires publics ou
+privés.
+
+HAL Authorization
+
+Acta Arithmetica 114 (2004), 215–273
+
+Chen’s double sieve,
+Goldbach’s conjecture and the twin prime problem
+J. Wu
+
+hal-00145781, version 1 - 11 May 2007
+
+Abstract. For every even integer N , denote by D(N ) and D1,2 (N ) the number
+of representations of N as a sum of two primes and as a sum of a prime and an
+integer having at most two prime factors, respectively. In this paper, we give a
+new upper bound for D(N ) and a new lower bound for D1,2 (N ), which improve
+the corresponding results of Chen. We also obtain similar results for the twin prime
+problem
+
+Contents
+§ 1. Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 2. Preliminary lemmas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 3. Chen’s double sieve . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 4. Weighted inequalities for sieve function . . . . . . . . . . . . .
+§ 5. Functional inequalities between H and h . . . . . . . . . . . . .
+§ 6. Proofs of Propositions 3 and 4 . . . . . . . . . . . . . . . . . . . . .
+§ 7. Proof of Theorem 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 8. Proof of Theorem 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 9. Chen’s system of weights . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 10. Proofs of Theorems 2 and 5 . . . . . . . . . . . . . . . . . . . . . . .
+§ 11. Proof of Theorem 4 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+1
+5
+9
+15
+22
+28
+30
+32
+33
+38
+42
+47
+
+§ 1. Introduction
+Let Ω(n) be the number of all prime factors of the integer n with the convention Ω(1) = 0.
+For an even integer N ⩾ 4, we define D(N ) as the number of representations of N as a sum of
+two primes:
+D(N ) := |{p ⩽ N : Ω(N − p) = 1}|,
+where and in what follows, the letter p, with or without subscript, denotes a prime number.
+The well known Goldbach conjecture can be stated as D(N ) ⩾ 1 for every even integer N ⩾ 4.
+A more precise version of this conjecture was proposed by Hardy & Littlewood [15]:
+(1.1)
+
+D(N ) ∼ 2Θ(N )
+
+(N → ∞),
+
+2000 Mathematics Subject Classification: 11P32, 11N35, 11N05.
+
+2
+where
+
+J. Wu
+
+CN N
+Θ(N ) :=
+(log N )2
+
+and
+
+CN :=
+
+Y
+
+p|N, p>2
+
+
+
+p−1 Y
+1
+1−
+.
+p − 2 p>2
+(p − 1)2
+
+Certainly, the asymptotic formula (1.1) is extremely difficult. Although the lower bound problem
+remains open, the upper bound problem has a rich history. In 1949 Selberg [25] proved
+(1.2)
+
+D(N ) ⩽ {16 + o(1)}Θ(N )
+
+with the help of his well known λ2 -upper bound sieve. By applying Linnik’s large sieve method,
+C.D. Pan [20] in 1964 improved 16 to 12. In 1966, Bombieri & Davenport [1] obtained 8 instead.
+Their proof is based on the linear sieve formulas and the mean value theorem of Bombieri–
+Vinogradov. It seems very difficult to prove (1.2) with a constant strictly less than 8 by the
+method in [1]. Firstly the linear sieve formulas (see Lemma 2.2 below)
+(1.3)
+
+XV (z)f
+
+
+
+log Q
+log z
+
+
+
++ error ⩽ S(A; P, z) ⩽ XV (z)F
+
+
+
+log Q
+log z
+
+
+
++ error
+
+are the best possible in the sense that taking
+A = Bν := {n : 1 ⩽ n ⩽ x, Ω(n) ≡ ν (mod2)}
+
+(ν = 1, 2),
+
+the upper and lower bounds in (1.3) are respectively attained by ν = 1 and ν = 2 (see [14],
+page 239). Secondly it is hopeless to try to improve the level of distribution 21 in Bombieri–
+Vinogradov’s theorem.
+In 1978, Chen [10] introduced a new idea in Selberg’s sieve and proved
+(1.4)
+
+D(N ) ⩽ 7.8342 Θ(N )
+
+(N ⩾ N0 ).
+
+His sieve machine involves two variables and is quite complicated. Roughly speaking, for the
+sequence
+A = {N − p : p ⩽ N }
+he introduced two new functions h(s) and H(s) such that (1.3) holds with f (s) + h(s) and
+F (s) − H(s) in place of f (s) and F (s), respectively. The key innovation is to prove h(s) > 0
+and H(s) > 0 via three weighted inequalities (see [10], (23), (47), (64), (90), and (91)). It is
+worth pointing out that he did not give complete proofs for these three inequalities. Among
+the three inequalities, the third one is the most complicated (with 43 terms) and it seems quite
+difficult to reconstruct a proof. Indeed, combining any one of these three inequalities with the
+Chen–Iwaniec switching principle (see [7] and [16]) leads to a constant less than 8. In order to
+derive a better result, Chen further introduced a very complicated iterative method. In 1980,
+C.B. Pan [19] applied essentially the first weighted inequality of Chen to get 7.988. According
+to [22], Chen’s proof is very long and somewhat difficult to follow, but his idea is clear.
+In this paper, inspired by the ideas in [26] we shall first try to give a more comprehensive
+treatment on Chen’s double sieve and prove an upper bound sharper than (1.4).
+Theorem 1. For sufficiently large N , we have
+D(N ) ⩽ 7.8209 Θ(N ).
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+3
+
+The improvement comes from a new weighted inequality (see Lemma 4.2 below), which is
+still quite complicated with 21 terms, but much simpler than Chen’s third and more powerful
+than his second and third inequality. Recently Cai & Lu [6] give another weighted inequality
+(with 31 terms), which is simpler but slightly weaker than Chen’s third.
+One way of approaching the lower bound problem in (1.1) is to give a non trivial lower
+bound for the quantity
+D1,2 (N ) := |{p ⩽ N : Ω(N − p) ⩽ 2}|.
+In this direction, Chen [7] proved, by his system of weights and switching principle, the following
+famous theorem: Every sufficiently large even integer can be written as sum of a prime and an
+integer having at most two prime factors. More precisely he established
+(1.5)
+
+D1,2 (N ) ⩾ 0.67 Θ(N )
+
+(N ⩾ N0 ).
+
+Then Halberstam & Richert [14] obtained a better constant 0.689 in place of 0.67 by a careful
+numerical calculation. As they indicated in [14], it would be interesting to know whether a more
+elaborate weighting procedure could be adapted to the purpose of (1.5). This might lead to
+numerical improvements and could be important. In 1978 Chen improved the constant 0.689 of
+Halberstam & Richert to 0.7544 and to 0.81 by two more elaborate systems of weights ([8], [9]).
+Very recently by improving Chen’s weighting device Cai and Lu [5] obtained 0.8285, which they
+described as being near to the limit of what could be obtained by the method employed.
+The second aim of this paper is to propose a larger constant.
+Theorem 2. For sufficiently large N , we have
+D1,2 (N ) ⩾ 0.836 Θ(N ).
+The proof of Theorem 2 is based on a modified version of Chen’s weights (see Lemma 9.2
+below), the linear sieve and the mean value theorems of Pan & Ding [21] and of Fouvry [11].
+A conjecture of the same nature is the twin prime problem, which can be stated as
+π2 (x) := |{p ⩽ x : Ω(p + 2) = 1}| → ∞ (x → ∞).
+Similar to (1.1), Hardy & Littlewood [15] conjectured
+(1.6)
+where
+
+π2 (x) ∼ Π(x)
+Cx
+Π(x) :=
+(log x)2
+
+and
+
+(x → ∞),
+Y
+1−
+C := 2
+p>2
+
+
+1
+.
+(p − 1)2
+
+The methods of Selberg, Pan, Bombieri & Davenport and Chen work in a similar way and give
+upper bounds of this type
+(1.7)
+
+π2 (x) ⩽ {a + o(1)}Π(x),
+
+where the constant a is half of the corresponding constant in the Goldbach problem. Due to the
+sieve of Rosser–Iwaniec and mean value theorems of Bombieri, Fouvry, Friedlander and Iwaniec,
+the history of (1.7) is much richer than that of (1.2). We refer the reader to [26] and [6] for a
+detailed historical description of this problem. In particular Wu [26] obtained 3.418 in place of
+a + o(1) by placing these new mean value theorems in Chen’s method. The main difficulty for
+applying these mean value theorems in [26] is to not destroy the fact that the error terms are
+affected by well factorisable coefficients. Recently Cai & Lu [6] improved the constant 3.418 to
+3.406. Our argument in proving Theorem 1 allows us to give a better result.
+
+4
+
+J. Wu
+
+Theorem 3. For sufficiently large x, we have
+π2 (x) ⩽ 3.3996 Π(x).
+As an analogue of Theorem 2, Chen [7] proved that
+(1.8)
+
+π1,2 (x) ⩾ 0.335 Π(x)
+
+(x ⩾ x0 ),
+
+where
+π1,2 (x) := |{p ⩽ x : Ω(p + 2) ⩽ 2}|.
+The constant 0.335 was improved by many mathematicians. Like (1.7), the history of (1.8) is
+much richer than that of (1.5). A detailed historical description on this problem can be found
+in the recent paper of Cai [3]. In particular he obtained 1.0974 in place of 0.335, which is an
+improvement of Wu’s constant 1.05 [26]. Here we can propose a slightly better result.
+Theorem 4. For sufficiently large x, we have
+π1,2 (x) ⩾ 1.104 Π(x).
+Remark 1. (i) Theorems 1 and 3 show that the principal terms in the linear sieve formulas
+can be improved in the special cases A = {N − p : p ⩽ N } or A = {p + 2 : p ⩽ x} (see the
+end of Section 3). This seems to be interesting and important. Our argument is quite general,
+which works for all sequences satisfying the Chen–Iwaniec switching principle.
+(ii) Certainly we could obtain a better constant than 3.3996 in Theorem 3 if we used mean
+value theorems of ([11], Corollary 2), ([12], Lemma 6) and ([18], Proposition) as in the proof of
+Theorem 4. But the numerical computation involved would be quite complicated.
+The Chen theorem in short intervals was first studied by Ross [23]. Let α ∈ (0, 1) be a fixed
+constant and define, for θ ∈ (0, 1), x ⩾ 2 and even integer N ⩾ 4,
+D1,2 (N, θ) := |{αN ⩽ p ⩽ αN + N θ : Ω(N − p) ⩽ 2}|,
+π1,2 (x, θ) := |{x ⩽ p ⩽ x + xθ : Ω(p + 2) ⩽ 2}|.
+
+He proved (see [28]) that for θ ⩾ 0.98, N ⩾ N0 (θ) and x ⩾ x0 (θ),
+D1,2 (N, θ) ≫ Ξ(N, θ),
+where
+
+Nθ
+Ξ(N, θ) :=
+(log N )2
+
+and
+Π(x, θ) :=
+
+Y
+
+p|N, p>2
+
+π1,2 (x, θ) ≫ Π(x, θ),
+
+
+1
+p−1 Y
+1−
+p − 2 p>2
+(p − 1)2
+
+
+
+2xθ Y
+1
+1
+−
+.
+(log x)2 p>2
+(p − 1)2
+
+The constant 0.98 was further improved to 0.973 by Wu [28], to 0.9729 by Salerno & Vitolo [24]
+and to 0.972 by Cai & Lu [4].
+Our method allows us to take a smaller exponent.
+
+

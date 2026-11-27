@@ -1,0 +1,69 @@
+NEW points: 109
+EXISTING points: 143
+COMBINED n=252  mean=1.1286 std=0.1797 median=1.1288
+  frac>1=0.762  frac>1.3=0.147  max=1.845 min=0.699
+  quantiles 5/25/50/75/95/99: [0.816 1.011 1.129 1.237 1.403 1.668]
+  skew=0.40 excess kurt=1.55
+--- Pearson corr with c:
+  S         r=-0.624
+  omega     r=-0.576
+  log maxp  r=+0.420
+  sqfree    r=+0.188
+  logN      r=-0.045
+  partial corr(omega,c | S) = -0.079
+  partial corr(S,c | omega) = -0.302
+  partial corr(maxp,c | S) = +0.052
+--- NEW component stats: nP 208.7-334.2  nD 200.2-235.5  nK 43.4-182.8  nDK 207.2-327.1  nT 0.161-0.880
+--- corr(c, component):
+  nP       r=-0.501
+  nD       r=+0.085
+  nK       r=-0.587
+  nDK      r=-0.514
+  trP      r=+0.245
+  g2mean   r=+0.245
+  g2q99    r=+0.173
+  logN     r=+0.051
+--- corr(nT, component):
+  nP       r=+0.330
+  nDK      r=+0.305
+  nK       r=+0.566
+  trP      r=-0.883
+  g2mean   r=-0.883
+  g2max    r=-0.835
+--- cancellation ratio nT/max(nP,nDK): mean=0.00184 std=0.00048  corr with c=0.292
+  window W6000 n=48: c mean=1.0908 std=0.1356  corr(c,omega)=-0.661 corr(c,S)=-0.739
+  window W20000 n=27: c mean=1.0639 std=0.1839  corr(c,omega)=-0.618 corr(c,S)=-0.699
+--- local fine-scale on combined:
+  dN=  4 n=118 mean|dc|=0.2075
+  dN=  8 n=116 mean|dc|=0.2096
+  dN= 12 n=118 mean|dc|=0.1477
+  dN= 20 n=107 mean|dc|=0.2050
+  dN=200 n=  2 mean|dc|=0.0455
+  dense2986-3220: n=50 mean=1.1254 std=0.1777
+  dense6000-6300: n=49 mean=1.0924 std=0.1347
+  dense20000-20200: n=27 mean=1.0639 std=0.1839
+--- 2p mod class tests (n=132):
+  mod 3:  r1(n=64,1.235) r2(n=68,1.185)
+  mod 4:  r1(n=59,1.177) r3(n=73,1.235)
+  mod 5:  r1(n=32,1.210) r2(n=34,1.242) r3(n=34,1.187) r4(n=32,1.196)
+  mod 7:  r1(n=22,1.190) r2(n=27,1.160) r3(n=19,1.236) r4(n=20,1.295) r5(n=23,1.161) r6(n=21,1.239)
+  mod 8:  r1(n=30,1.201) r3(n=36,1.251) r5(n=29,1.153) r7(n=37,1.218)
+  mod11:  r1(n=15,1.191) r2(n=14,1.253) r3(n=10,1.245) r4(n=10,1.196) r5(n=19,1.193) r6(n=17,1.298) r7(n=8,1.208) r8(n=15,1.184) r9(n=12,1.144) r10(n=12,1.157)
+  mod12:  r1(n=34,1.188) r5(n=25,1.162) r7(n=30,1.288) r11(n=43,1.198)
+  permutation test mod3: max|class mean - overall| = 0.0258  p=0.043
+  permutation test mod5: max|class mean - overall| = 0.0329  p=0.412
+  permutation test mod7: max|class mean - overall| = 0.0858  p=0.018
+  permutation test mod8: max|class mean - overall| = 0.0561  p=0.052
+--- trend tests:
+  all              n=252 loglog slope=-0.0105  linear slope=-0.000  mean=1.1286 std=0.1797
+  2p               n=132 loglog slope=-0.0112  linear slope=-0.000  mean=1.2090 std=0.1486
+  composite(S>1.4) n=103 loglog slope=-0.0395  linear slope=-0.000  mean=1.0156 std=0.1533
+--- tail by N decade:
+  [3e+03,1e+04): n=157 mean=1.130 p90=1.324 max=1.511  frac>1=0.80
+  [1e+04,3e+04): n=63 mean=1.115 p90=1.322 max=1.752  frac>1=0.68
+  [3e+04,1e+05): n=19 mean=1.197 p90=1.478 max=1.845  frac>1=0.84
+  [1e+05,1e+06): n= 9 mean=1.029 p90=1.197 max=1.308  frac>1=0.56
+--- 2p loglog slope by p mod 3:
+  p=1 mod 3: n=64 slope=+0.005 mean=1.235
+  p=2 mod 3: n=68 slope=-0.024 mean=1.185
+saved combined.csv

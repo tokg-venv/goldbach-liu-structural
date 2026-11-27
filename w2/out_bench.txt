@@ -1,0 +1,4 @@
+N=40022 nch=10005 c=1.34850 secs=5.51 peakMB=339 herm=4.70e-13
+N=53026 nch=13256 c=1.09996 secs=10.07 peakMB=434 herm=5.60e-13
+N=60094 nch=15023 c=1.08213 secs=10.69 peakMB=439 herm=7.23e-13
+N=69962 nch=17490 c=1.18450 secs=12.39 peakMB=524 herm=5.90e-13

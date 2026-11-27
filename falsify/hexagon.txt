@@ -1,0 +1,265 @@
+                               Failure of the Li–Liu spectral hypothesis R
+                                           under Dirichlet GRH
+                                                                     Yilin Liu
+                                                                  21 November 2026
+
+                                                                     Abstract
+                                 Under Dirichlet GRH, the Li–Liu spectral hypothesis R fails. For every fixed D > 0 and
+                             0 < ε < 1, each sufficiently
+                                                    √     large interval [X, 2X] contains at least X exp(−(log X)ε ) even
+                             integers N for which N ∥TN ∥ > (log N )D . We construct these integers unconditionally
+                             and use GRH only at the modulus N to obtain the norm bound. Each has at least
+                             (log N )D representations as a sum of two distinct primes. The proof isolates a matrix
+                             entry in which the continuous model cancels and the two arithmetic terms have different
+                             Buchstab densities.
+
+
+                       1     Introduction
+
+
+
+
+hexagon:2611.00788v1
+                       Li and Liu [5] attach a compact self-adjoint operator TN to each even N > e10 satisfying
+                       GRH(N ), the Riemann hypothesis for the primitive Dirichlet L-functions of conductor
+                       dividing N , including the Riemann zeta function. Their hypothesis R places every zero of an
+                       auxiliary spectral product on the line ℜs = 1/2 for every sufficiently large such N . By their
+                       Theorem 6.1, this is equivalent at N to
+                               √                         q                           Y            1
+                                                                                                           Y
+                                                                                                               p−1
+                                   N ∥TN ∥ ≤ (log N )3/2 S(N ),          S(N ) = 2         1−                      .        (1)
+                                                                                     p>2
+                                                                                                (p − 1)2   p|N
+                                                                                                               p−2
+                                                                                                           p>2
+
+                       Theorem 1.1. Fix D > 0 and 0 < ε < 1. There exists C = C(D, ε) such that, for every
+                       sufficiently large X, at least X exp(−(log X)ε ) even integers N ∈ [X, 2X] have both of the
+                       following properties.
+
+                           1. N has at least (log N )D distinct representations N = p + q by primes p < q with
+                              p ≤ (log N )C .
+                                                     √
+                           2. If GRH(N ) holds, then N ∥TN ∥ > (log N )D .
+
+                           Since S(N ) ≪ N/φ(N ) ≪ log log N , taking D = 2 contradicts (1) under global Dirichlet
+                       GRH. The first conclusion holds unconditionally on the same set of moduli.
+                           Maier’s matrix method detects fluctuations of primes in short intervals [6]. Granville
+                       and Soundararajan developed the connection between intervals and progressions for general
+                       arithmetic sequences [3], and Pandey and Woo obtained related results for systems of prime
+                       linear forms [7]. Here the shifts N − m and N + m occur in the same matrix entry. Their
+                       continuous contributions agree, while their progression averages sample Buchstab’s function
+                       at two consecutive arguments.
+
+
+                       2     Two opposite shifts
+                       Write Λ for the von Mangoldt function. For a smooth real weight b supported in (0, N/10),
+                       set                          X
+                                          BN (b) =       Λ(m)b(m){Λ(N − m) − Λ(N + m)}.
+                                                       1≤m<N
+                                                       (m,N )=1
+
+
+
+                                                                          1
+Lemma 2.1. Assume GRH(N ). Suppose 1 ≤ H ≤ M < N/20 and b is supported in [M, 2M ]
+and in an interval of length H. If ∥b∥∞ + H∥b′ ∥∞ ≤ 1, then
+                                                       q
+                                        |BN (b)| ≪ M       N/H ∥TN ∥.
+                                                                       √
+Proof.
+R∞
+        Put α = 1/ log N , β = 1/8. For f ∈ Cc∞ (0, ∞) write Φf (u) = u f (u) and Φ b (s) =
+                                                                                     f
+   Φ   (u)us−1 du. On  the Hardy  strip α < ℜs < β, let v  represent the functional
+ 0   f                                                   f
+
+                           1
+                                 Z
+                  h 7−→                 N s (1 + s)Φ
+                                                   b (s)h(s) ds,
+                                                    f                   α < σ ≤ 1/9.
+                          2πi     (σ)
+
+With arc length on the two boundary lines, the norm formula of [5, Prop. 7.4] is
+
+                                                (N u)2α |f (u)/2 − uf ′ (u)|2
+                                          Z ∞
+                                      1
+                         ∥vf ∥2 =                                             du.              (2)
+                                     2π    0        1 + (N u)−2(β−α)
+
+Indeed, writing h(s) = R esx A(x) dx, the functional pairs A(x) with (Φf − uΦ′f )(e−x /N ).
+                          R
+
+Parseval on the two boundary lines gives (2) for these supports.
+   Take f (u) = b(N u) and fix g ∈ Cc∞ (4/5, 6/5) equal to one on [9/10, 11/10]. We claim
+that
+                                ⟨TN vg , vf ⟩ = −BN (b)/N.                             (3)
+To evaluate the entry, apply the two functionals to the reproducing kernel of [5, Prop. 5.4].
+The factors 1 + s cancel its denominators. In the character term, move each contour to real
+part one and expand the logarithmic derivatives. The odd characters are nonprincipal, and
+GRH(N ) makes the shift pole-free. Mellin inversion gives N −1 f (m/N )g(n/N ). Orthogonality
+on units gives the equal residue class with a plus sign and the opposite class with a minus
+sign. The supports select n = N + m and n = N − m, respectively, and exclude the diagonal.
+    For the continuous term extend f, g by zero and put
+                         Z ∞
+                J(y) =          [f (u)g(u + y) + g(u)f (u + y) − f (u)g(y − u)] du.
+                          0
+
+The three beta integrals in the Li–Liu kernel give this expression   under Mellin inversion [5,
+                                                                R ∞ −1/2−s
+Lemma 7.2]. For example, the first integral of the powers is 0 u            (u + y)−1/2−t du =
+y −s−t B(1/2 − s, s + t). Interchanging s, t gives the second, and integration over 0 < u < y
+gives the third. Also 0∞ J(y) dy = 0, since the first two terms partition the double integral
+                       R
+
+of f (u)g(v), which the third subtracts. The Mellin transform of J therefore cancels the pole
+at w = 1 of k≥1 S(kN )k −w . Moving the w = s + t contour to ℜw = 3/2 and expanding
+              P
+       P
+gives k≥1 S(kN )J(k). The tests are smooth with compact support, so the Mellin integrals
+converge absolutely on the shifted lines. Only k = 1 can contribute, and g(1+u) = g(1−u) = 1
+on the support of f . Thus J(1) = 0, proving (3).
+     Finally (2) gives ∥vg ∥ ≪ 1. The support of f has√ length at most H/N , and there
+N u ≤ 2M and |uf ′ (u)| ≤ 2M/H. Hence ∥vf ∥ ≪ M/ N H. Apply Cauchy–Schwarz to
+(3).
+
+
+3    The progression average
+Put L = log X, d = ε/3, z = Ld , and P =
+                                                   Q
+                                                     p≤z p. We use an even divisor Q of P with two
+properties. First, for an absolute c > 0,
+                                 y           √
+                                     + O(Xe−c L )
+              X
+                       Λ(n) =                                  (X/2 ≤ y ≤ 3X, (r, Q) = 1).     (4)
+             n≤y
+                                φ(Q)
+           n≡r mod Q
+
+
+                                                       2
+Second, for fixed v > 4, c0 > 0, and W ∈ Cc∞ (0, ∞),
+
+                             n               c0 z v        ∞                              Q
+            X                                          Z                     
+                    W                    =          ω(v)     W (t) dt + o(1) ,                ≍ log z,     (5)
+            n≥1
+                            c0 z v           log z       0                               φ(Q)
+          (n,Q)=1
+
+where ω is Buchstab’s function.
+     To choose Q, use the exceptional prime of Ford, Green, Konyagin, Maynard and Tao [2,
+Cor. 6 and (7.2)]. It is√a number ℓ equal to one or a prime ≫ log log X. Take Q = P/(P, ℓ).
+Since log Q ≪ z = o( L), their estimate (7.2) applies to each conductor r > 1 dividing
+Q. Summing its primitive character bounds over r | Q costs at most Q/φ(Q) ≪ log z, by
+P
+   r|Q φ(r) = Q. Orthogonality and the ordinary prime number theorem give (4), absorbing
+this factor in the exponential error. Passing from a primitive character to its induced character
+removes only prime powers above primes dividing Q, of total weight O(log Q log X).
+     Mertens’ theorem gives the product estimate in (5). For Q = P , the weighted estimate
+is partial summation from Buchstab’s asymptotic [1, (1.3)]. If a prime ℓ is removed, write
+Φ(Y, z) = #{1 ≤ n ≤ Y : (n, P ) = 1}. For Y ≍ z v , the extra integers up to Y number at
+most
+                          X                     Y     √
+                              Φ(Y /ℓj , z) ≪         + Y = o(Y / log z).
+                          j≥1
+                                             ℓ log z
+           √
+For ℓj ≤ Y use Buchstab’s bound Φ(t, z) ≪ t/ log z for t ≥ z 2 , and sum the remaining
+geometric tail trivially. This proves (5).
+
+Proof of Theorem 1.1. Choose a fixed u > 4 so large that
+
+                                 ω(u) > ω(u + 1),                  d(u/2 − 1) > D + 2.                     (6)
+
+Such u occur arbitrarily far out. If ω(t) ≤ ω(t + 1) eventually, the equation tω ′ (t) =
+ω(t − 1) − ω(t) makes ω nonincreasing on a tail. It must then be constant there. The same
+equation propagates a constant tail backwards to (1, 2), where ω(t) = 1/t.
+    Set H = z u and M = zH. Fix nonnegative w, v ∈ Cc∞ (1, 2) of integral one. For each
+integer a put
+                                                                X
+  ba (m) = w(m/M )v((m − a)/H),                         Sa =           Λ(m)ba (m){1(a−m,Q)=1 − 1(a+m,Q)=1 }.
+                                                               m odd
+
+Summing the first term over a separates the m-sum from the sum over h = m − a. The
+prime number theorem and (5) at H give (M H/ log z)(ω(u) + o(1)). For the second term
+put t = a + m. Uniformly on its support 2M − 2H ≤ t ≤ 4M ,
+                    X                                                     H
+                            Λ(m)w(m/M )v((2m − t)/H) =                      w(t/(2M )) + o(H).
+                m odd
+                                                                          2
+
+Indeed H = M u/(u+1) > M 4/5 . Huxley’s prime number theorem in short intervals [4] gives
+ψ(y +s)−ψ(y) = s+o(H) uniformly for y ≍ M , 0 ≤ s ≤ 2H: use his asymptotic for s ≥ M 2/3
+and the trivial bound below M 2/3 . Partial summation against the smooth weight gives the
+formula, since H/M → 0 and the powers of two cost O(log M ). There are O(M/ log z)
+admissible t by (5). Summing over (t, Q) = 1 and applying (5) at 2M gives the second term
+(M H/ log z)(ω(u + 1) + o(1)). Thus
+                                     X              MH
+                                             Sa =         {ω(u) − ω(u + 1) + o(1)}.
+                                         a          log z
+
+
+                                                               3
+Only O(M ) values of a occur, and odd a contribute zero because 2 | Q. Fix an even a with
+Sa ≫ H/ log z.
+   Let A = {N ∈ [X, 2X] : N ≡ a mod Q}, so K = |A| = X/Q + O(1). For odd m = pj in
+the support of ba , (4) gives
+                                            X                      √
+                                                1(a±m,Q)=1 + O(Xe−c L ).
+                     X
+                              Λ(N ± m) =
+                     N ∈A
+                                           φ(Q)
+                   (m,N )=1
+
+In a nonunit class every nonzero term is a power of a single prime dividing (a ± m, Q). Terms
+removed by p | N are powers of p. Each costs O(log X) in total. Since m Λ(m)ba (m) ≪ H
+                                                                         P
+
+by the short-interval estimate, we obtain
+                          1 X                X
+                                 BN (ba ) =       Sa + o(H) ≫ H.
+                          K N ∈A            Kφ(Q)
+          √
+Here Qe−c L = o(1). Pointwise |BN (ba )| ≪ H log X, so BN (ba ) ≫ H for ≫ X/(Q log X)
+members of A, with a fixed positive lower-bound constant.
+    Discard
+      √      any such N within 2M of a proper prime power in [X/2, 3X]. This removes
+O(M X log X) integers. Since log Q ≪ Ld and d < ε, at least X exp(−Lε ) moduli remain.
+For each of them the sum with Λ(N − m) alone has weight ≫√H and every positive term
+has N − m prime. Proper prime powers m ≤ 2M contribute O( M log2 (2M ) log X) = o(H)
+by (6). Each remaining pair contributes O(log(2M ) log X), so there are at least (log N )D
+distinct prime pairs with smaller prime at most 2M ≤ (log N )d(u+1)+1 .
+    Finally ∥ba ∥∞ + H∥b′a ∥∞ ≪ 1 uniformly in a, X. At each of these moduli satisfying
+GRH(N ), Lemma 2.1 and (6) give
+                     √               H 3/2
+                         N ∥TN ∥ ≫         = (log X)d(u/2−1) > (log N )D .
+                                      M
+
+
+Acknowledgment. The author used OpenAI’s GPT-6.2 Astra to formulate the results,
+develop and review the proofs, and draft the manuscript.
+
+
+References
+[1] K. Fan, Numerically explicit estimates for the distribution of rough numbers, J. Number
+    Theory 260 (2024), 120–150.
+[2] K. Ford, B. Green, S. Konyagin, J. Maynard and T. Tao, Long gaps between primes, J.
+    Amer. Math. Soc. 31 (2018), 65–105.
+[3] A. Granville and K. Soundararajan, An uncertainty principle for arithmetic sequences,
+    Ann. of Math. (2) 165 (2007), 593–635.
+[4] M. N. Huxley, On the difference between consecutive primes, Invent. Math. 15 (1972),
+    164–170.
+[5] J. Li and J. Liu, A conditional proof of the Goldbach conjecture, preprint, 2026.
+[6] H. Maier, Primes in short intervals, Michigan Math. J. 32 (1985), 221–225.
+[7] M. Pandey and K. Woo, Small-scale distribution of linear patterns of primes, J. Lond.
+    Math. Soc. (2) 110 (2024), e13001.
+
+
+                                               4
+

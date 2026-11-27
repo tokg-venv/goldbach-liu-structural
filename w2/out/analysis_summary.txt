@@ -1,0 +1,56 @@
+w2 tail-index analysis  n=1112  runtime 93s
+composition: {"n": 1112, "Nmin": 22054, "Nmax": 69878, "n_w1": 678, "n_w2": 434, "n_low_stratum": 678, "n_high_stratum": 434, "high_stratum_coverage": 0.26019184652278177, "dedupe": {"n_records": 441, "n_unique": 434, "n_duplicate_N": 7, "max_abs_rel_diff": 0.0}}
+
+GPD threshold scan (observed):
+  q=0.750 n_u=278 xi=-0.040 [-0.12,+0.07] ucb95=+0.07 LR=0.76 xi_dropmax=-0.082
+  q=0.800 n_u=222 xi=-0.000 [-0.10,+0.15] ucb95=+0.15 LR=0.00 xi_dropmax=-0.050
+  q=0.850 n_u=167 xi=+0.047 [-0.07,+0.29] ucb95=+0.23 LR=0.53 xi_dropmax=-0.012
+  q=0.875 n_u=139 xi=+0.067 [-0.08,+0.35] ucb95=+0.29 LR=0.89 xi_dropmax=+0.003
+  q=0.900 n_u=111 xi=+0.145 [-0.06,+0.53] ucb95=+0.45 LR=2.77 xi_dropmax=+0.068
+  q=0.925 n_u= 83 xi=+0.150 [-0.08,+0.57] ucb95=+0.51 LR=2.26 xi_dropmax=+0.064
+  q=0.950 n_u= 56 xi=+0.306 [-0.06,+1.08] ucb95=+0.91 LR=4.29 xi_dropmax=+0.188
+  q=0.975 n_u= 28 xi=+0.110 [-0.30,+1.06] ucb95=+0.83 LR=0.38 xi_dropmax=+0.008
+
+calibrated p (one-sided, vs lognormal null B=1000):
+  q=0.750 xi=-0.040 p_xi=0.001 | LR=0.76 p_LR=1.000
+  q=0.800 xi=-0.000 p_xi=0.001 | LR=0.00 p_LR=1.000
+  q=0.850 xi=+0.047 p_xi=0.001 | LR=0.53 p_LR=0.970
+  q=0.875 xi=+0.067 p_xi=0.001 | LR=0.89 p_LR=0.902
+  q=0.900 xi=+0.145 p_xi=0.001 | LR=2.77 p_LR=0.536
+  q=0.925 xi=+0.150 p_xi=0.004 | LR=2.26 p_LR=0.491
+  q=0.950 xi=+0.306 p_xi=0.002 | LR=4.29 p_LR=0.179
+  q=0.975 xi=+0.110 p_xi=0.064 | LR=0.38 p_LR=0.700
+global tests: G_xi p=0.002 z=3.34 | G_LR p=0.478 z=0.71 | G_hill p=0.001 z=4.10 | p_bonf=0.003
+calibrated p (one-sided, vs semiparametric null H0' B=800):
+  q=0.750 xi=-0.040 p_xi=0.091 | LR=0.76 p_LR=0.898
+  q=0.800 xi=-0.000 p_xi=0.104 | LR=0.00 p_LR=0.999
+  q=0.850 xi=+0.047 p_xi=0.071 | LR=0.53 p_LR=0.593
+  q=0.875 xi=+0.067 p_xi=0.064 | LR=0.89 p_LR=0.483
+  q=0.900 xi=+0.145 p_xi=0.071 | LR=2.77 p_LR=0.110
+  q=0.925 xi=+0.150 p_xi=0.076 | LR=2.26 p_LR=0.174
+  q=0.950 xi=+0.306 p_xi=0.010 | LR=4.29 p_LR=0.065
+  q=0.975 xi=+0.110 p_xi=0.180 | LR=0.38 p_LR=0.583
+global tests H0': G_xi p=0.034 z=2.20 | G_LR p=0.206 z=1.61 | G_hill p=0.225 z=1.78 | p_bonf=0.101
+power: {"0.05": {"xi_alt": 0.05, "power_Gxi": 0.8666666666666667, "power_GLR": 0.0033333333333333335, "power_Ghill": 0.8866666666666667, "power_q90_xi": 0.6966666666666667, "power_q90_LR": 0.0033333333333333335, "power_Gxi_sp": 0.24666666666666667, "power_Ghill_sp": 0.41, "mean_xi_q90": 0.021870336831667007}, "0.10": {"xi_alt": 0.1, "power_Gxi": 0.96, "power_GLR": 0.013333333333333334, "power_Ghill": 0.9733333333333334, "power_q90_xi": 0.85, "power_q90_LR": 0.016666666666666666, "power_Gxi_sp": 0.5, "power_Ghill_sp": 0.6666666666666666, "mean_xi_q90": 0.07899513926991145}, "0.15": {"xi_alt": 0.15, "power_Gxi": 0.9766666666666667, "power_GLR": 0.06333333333333334, "power_Ghill": 0.9866666666666667, "power_q90_xi": 0.8966666666666666, "power_q90_LR": 0.07333333333333333, "power_Gxi_sp": 0.6366666666666667, "power_Ghill_sp": 0.79, "mean_xi_q90": 0.11645322221185561}, "0.17": {"xi_alt": 0.17, "power_Gxi": 0.9866666666666667, "power_GLR": 0.07, "power_Ghill": 0.99, "power_q90_xi": 0.9433333333333334, "power_q90_LR": 0.08333333333333333, "power_Gxi_sp": 0.7833333333333333, "power_Ghill_sp": 0.8833333333333333, "mean_xi_q90": 0.14446206273881548}, "0.25": {"xi_alt": 0.25, "power_Gxi": 0.9933333333333333, "power_GLR": 0.25, "power_Ghill": 1.0, "power_q90_xi": 0.9633333333333334, "power_q90_LR": 0.29333333333333333, "power_Gxi_sp": 0.9133333333333333, "power_Ghill_sp": 0.9633333333333334, "mean_xi_q90": 0.22805506932750244}}
+MDE80: {"power_Gxi": 0.05, "power_GLR": null, "power_Ghill": 0.05, "power_q90_xi": 0.08369565217391307, "power_Gxi_sp": 0.1802564102564103, "power_Ghill_sp": 0.15214285714285714}
+model comparison: lognormal AIC=-1640.67, t dAIC=-3.89 Vuong p=0.495, spliced xi=+0.152 dAIC=-16.84 Vuong p=0.201
+GOF: KS D=0.0289 p_boot=0.020, Shapiro p=3.97e-06, z_max=5.11 p_max_boot=0.002
+VERDICT: D3_UNDETERMINED
+xi(q90)=+0.145 90%CI=[-0.009,+0.445] ucb95=+0.451 ; xi(q95)=+0.306 90%CI=[+0.014,+0.889]
+
+=== w2: N-mixing control (low N<=35978 vs high N>35978) ===
+  low n=678 mean=0.1454 sd=0.1186 ; high n=434 mean=0.1329 sd=0.1103 ; diff=-0.0125 (perm p2=0.074)
+  KS D=0.0776 p_asym=0.077 p_perm=0.073 ; slope vs logN all=-0.0316+-0.0103 (p=0.002)
+  mixing-sim bias on pooled xi(q90): +0.007 (fitted slope) / +0.000 (w1 slope)
+=== w2: pooled vs stratified tail index (q90/q95, 90% profile CI) ===
+  low_q90            xi=+0.074 CI90=[-0.119,+0.451]
+  high_q90           xi=+0.103 CI90=[-0.093,+0.553]
+  adj_q90            xi=+0.127 CI90=[-0.039,+0.391]
+  blkcenter_q90      xi=+0.108 CI90=[-0.030,+0.387]
+  strcenter_q90      xi=+0.118 CI90=[-0.034,+0.406]
+  meta_combined_q90  xi=+0.087 CI90=[-0.092,+0.266]
+  consistency inconsistent=False
+=== w2 VERDICT: D3_UNDETERMINED [CI contains 0 but h90=0.300 > 0.17: equivalence NOT established; report required n]
+  h90(q90)=0.300 contains0=True ; h90(q95)=0.583 contains0=False ; need n~3453 for h90=0.17
+  width conventions: profile-max-side h90=0.300 | profile half-width=0.227 | asymptotic-normal h90=0.163 | bootstrap h90=0.361
+

@@ -1,0 +1,2 @@
+3961650 0.20 smooth_large
+9699690 0.20 smooth_1e7

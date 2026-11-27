@@ -1,0 +1,9 @@
+{
+ "V1_factor_identity_max_rel_err": 3.730667607062545e-13,
+ "V2_two_routes_g_imprim_max_rel_err": 1.7829998861941028e-09,
+ "V3_mpmath_vs_hurwitz_g_imprim_max_rel_err": 2.588799228666307e-10,
+ "V4_e_chi_series_absdiff": 2.244775076384473e-16,
+ "V5_llcore_g_chi_vs_our_g_prim_max_rel_err": 2.799338579132254e-09,
+ "e_chi_sample_abs_max": 1.4479388633445496,
+ "g_prim_sample_abs_median": 2.0328541038934813
+}

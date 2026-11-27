@@ -1,0 +1,173 @@
+=== N=194 alpha=0.04  delta_R=1.0027  (sigma grid 0.045..0.120)
+  GLOBAL best : sigma=0.065 tau_s=+0.25 tau_z=+0.25  |E|=3.301  B=0.7484  ratio=0.746
+  best OFF    : sigma=0.070 tau_s=-1.25 tau_z=+1.25  B=0.6985  ratio=0.697
+  best DIAG   : sigma=0.065 tau=+0.25  B=0.7484  ratio=0.746
+  per-sigma profile (sigma: fac, |E| at best, B_best, B_diag, B_off):
+    sigma=0.045 fac=0.062 |E|max=   6.325  B_best=0.3423 B_diag=0.3423 B_off=0.2678
+    sigma=0.050 fac=0.123 |E|max=   5.333  B_best=0.5623 B_diag=0.5623 B_off=0.4489
+    sigma=0.055 fac=0.179 |E|max=   4.526  B_best=0.6891 B_diag=0.6891 B_off=0.5642
+    sigma=0.060 fac=0.229 |E|max=   3.859  B_best=0.7452 B_diag=0.7452 B_off=0.6478
+    sigma=0.065 fac=0.271 |E|max=   3.301  B_best=0.7484 B_diag=0.7484 B_off=0.6907
+    sigma=0.070 fac=0.304 |E|max=   2.831  B_best=0.7137 B_diag=0.7137 B_off=0.6985
+    sigma=0.075 fac=0.327 |E|max=   5.629  B_best=0.6773 B_diag=0.6533 B_off=0.6773
+    sigma=0.080 fac=0.339 |E|max=   5.105  B_best=0.6333 B_diag=0.5774 B_off=0.6333
+    sigma=0.085 fac=0.339 |E|max=   4.632  B_best=0.5724 B_diag=0.4938 B_off=0.5724
+    sigma=0.090 fac=0.327 |E|max=   4.206  B_best=0.5001 B_diag=0.4085 B_off=0.5001
+    sigma=0.095 fac=0.304 |E|max=   3.822  B_best=0.4212 B_diag=0.3261 B_off=0.4212
+    sigma=0.100 fac=0.271 |E|max=   3.475  B_best=0.3401 B_diag=0.2496 B_off=0.3401
+    sigma=0.105 fac=0.229 |E|max=   3.161  B_best=0.2601 B_diag=0.1812 B_off=0.2601
+    sigma=0.110 fac=0.179 |E|max=   2.878  B_best=0.1843 B_diag=0.1219 B_off=0.1843
+    sigma=0.115 fac=0.123 |E|max=   2.622  B_best=0.1148 B_diag=0.0731 B_off=0.1148
+    sigma=0.120 fac=0.062 |E|max=   2.390  B_best=0.0530 B_diag=0.0341 B_off=0.0530
+----------------------------------------------------------------------------------------------------
+=== N=194 alpha=0.06  delta_R=1.0027  (sigma grid 0.065..0.120)
+  GLOBAL best : sigma=0.085 tau_s=-1.25 tau_z=+1.25  |E|=4.632  B=0.4110  ratio=0.410
+  best OFF    : sigma=0.085 tau_s=-1.25 tau_z=+1.25  B=0.4110  ratio=0.410
+  best DIAG   : sigma=0.080 tau=+0.25  B=0.3649  ratio=0.364
+  per-sigma profile (sigma: fac, |E| at best, B_best, B_diag, B_off):
+    sigma=0.065 fac=0.062 |E|max=   3.301  B_best=0.1716 B_diag=0.1716 B_off=0.1584
+    sigma=0.070 fac=0.121 |E|max=   2.831  B_best=0.2833 B_diag=0.2833 B_off=0.2773
+    sigma=0.075 fac=0.172 |E|max=   5.629  B_best=0.3571 B_diag=0.3445 B_off=0.3571
+    sigma=0.080 fac=0.214 |E|max=   5.105  B_best=0.4003 B_diag=0.3649 B_off=0.4003
+    sigma=0.085 fac=0.243 |E|max=   4.632  B_best=0.4110 B_diag=0.3546 B_off=0.4110
+    sigma=0.090 fac=0.258 |E|max=   4.206  B_best=0.3947 B_diag=0.3224 B_off=0.3947
+    sigma=0.095 fac=0.258 |E|max=   3.822  B_best=0.3572 B_diag=0.2765 B_off=0.3572
+    sigma=0.100 fac=0.243 |E|max=   3.475  B_best=0.3047 B_diag=0.2237 B_off=0.3047
+    sigma=0.105 fac=0.214 |E|max=   3.161  B_best=0.2430 B_diag=0.1693 B_off=0.2430
+    sigma=0.110 fac=0.172 |E|max=   2.878  B_best=0.1775 B_diag=0.1174 B_off=0.1775
+    sigma=0.115 fac=0.121 |E|max=   2.622  B_best=0.1129 B_diag=0.0719 B_off=0.1129
+    sigma=0.120 fac=0.062 |E|max=   2.390  B_best=0.0528 B_diag=0.0340 B_off=0.0528
+----------------------------------------------------------------------------------------------------
+=== N=262 alpha=0.04  delta_R=0.9364  (sigma grid 0.045..0.120)
+  GLOBAL best : sigma=0.065 tau_s=+0.00 tau_z=+0.00  |E|=8.268  B=1.9779  ratio=2.112
+  best OFF    : sigma=0.070 tau_s=-1.75 tau_z=-0.25  B=0.4862  ratio=0.519
+  best DIAG   : sigma=0.065 tau=+0.00  B=1.9779  ratio=2.112
+  per-sigma profile (sigma: fac, |E| at best, B_best, B_diag, B_off):
+    sigma=0.045 fac=0.062 |E|max=  15.792  B_best=0.9035 B_diag=0.9035 B_off=0.2030
+    sigma=0.050 fac=0.123 |E|max=  13.247  B_best=1.4757 B_diag=1.4757 B_off=0.3369
+    sigma=0.055 fac=0.179 |E|max=  11.227  B_best=1.8054 B_diag=1.8054 B_off=0.4172
+    sigma=0.060 fac=0.229 |E|max=   9.598  B_best=1.9567 B_diag=1.9567 B_off=0.4564
+    sigma=0.065 fac=0.271 |E|max=   8.268  B_best=1.9779 B_diag=1.9779 B_off=0.4748
+    sigma=0.070 fac=0.304 |E|max=   7.170  B_best=1.9059 B_diag=1.9059 B_off=0.4862
+    sigma=0.075 fac=0.327 |E|max=   6.254  B_best=1.7697 B_diag=1.7697 B_off=0.4772
+    sigma=0.080 fac=0.339 |E|max=   5.484  B_best=1.5919 B_diag=1.5919 B_off=0.4515
+    sigma=0.085 fac=0.339 |E|max=   4.833  B_best=1.3899 B_diag=1.3899 B_off=0.4130
+    sigma=0.090 fac=0.327 |E|max=   4.278  B_best=1.1775 B_diag=1.1775 B_off=0.3652
+    sigma=0.095 fac=0.304 |E|max=   3.802  B_best=0.9652 B_diag=0.9652 B_off=0.3114
+    sigma=0.100 fac=0.271 |E|max=   3.392  B_best=0.7607 B_diag=0.7607 B_off=0.2546
+    sigma=0.105 fac=0.229 |E|max=   3.037  B_best=0.5698 B_diag=0.5698 B_off=0.1972
+    sigma=0.110 fac=0.179 |E|max=   2.728  B_best=0.3964 B_diag=0.3964 B_off=0.1415
+    sigma=0.115 fac=0.123 |E|max=   2.458  B_best=0.2429 B_diag=0.2429 B_off=0.0893
+    sigma=0.120 fac=0.062 |E|max=   2.222  B_best=0.1106 B_diag=0.1106 B_off=0.0418
+----------------------------------------------------------------------------------------------------
+=== N=262 alpha=0.06  delta_R=0.9364  (sigma grid 0.065..0.120)
+  GLOBAL best : sigma=0.080 tau_s=+0.00 tau_z=+0.00  |E|=5.484  B=1.0061  ratio=1.074
+  best OFF    : sigma=0.085 tau_s=+0.25 tau_z=+1.75  B=0.2966  ratio=0.317
+  best DIAG   : sigma=0.080 tau=+0.00  B=1.0061  ratio=1.074
+  per-sigma profile (sigma: fac, |E| at best, B_best, B_diag, B_off):
+    sigma=0.065 fac=0.062 |E|max=   8.268  B_best=0.4536 B_diag=0.4536 B_off=0.1089
+    sigma=0.070 fac=0.121 |E|max=   7.170  B_best=0.7566 B_diag=0.7566 B_off=0.1930
+    sigma=0.075 fac=0.172 |E|max=   6.254  B_best=0.9330 B_diag=0.9330 B_off=0.2516
+    sigma=0.080 fac=0.214 |E|max=   5.484  B_best=1.0061 B_diag=1.0061 B_off=0.2854
+    sigma=0.085 fac=0.243 |E|max=   4.833  B_best=0.9980 B_diag=0.9980 B_off=0.2966
+    sigma=0.090 fac=0.258 |E|max=   4.278  B_best=0.9293 B_diag=0.9293 B_off=0.2882
+    sigma=0.095 fac=0.258 |E|max=   3.802  B_best=0.8185 B_diag=0.8185 B_off=0.2641
+    sigma=0.100 fac=0.243 |E|max=   3.392  B_best=0.6816 B_diag=0.6816 B_off=0.2281
+    sigma=0.105 fac=0.214 |E|max=   3.037  B_best=0.5323 B_diag=0.5323 B_off=0.1842
+    sigma=0.110 fac=0.172 |E|max=   2.728  B_best=0.3818 B_diag=0.3818 B_off=0.1363
+    sigma=0.115 fac=0.121 |E|max=   2.458  B_best=0.2389 B_diag=0.2389 B_off=0.0878
+    sigma=0.120 fac=0.062 |E|max=   2.222  B_best=0.1102 B_diag=0.1102 B_off=0.0416
+----------------------------------------------------------------------------------------------------
+=== N=382 alpha=0.04  delta_R=0.8545  (sigma grid 0.045..0.120)
+  GLOBAL best : sigma=0.065 tau_s=-0.50 tau_z=-0.50  |E|=5.677  B=1.1128  ratio=1.302
+  best OFF    : sigma=0.070 tau_s=-0.50 tau_z=+0.50  B=0.8125  ratio=0.951
+  best DIAG   : sigma=0.065 tau=-0.50  B=1.1128  ratio=1.302
+  per-sigma profile (sigma: fac, |E| at best, B_best, B_diag, B_off):
+    sigma=0.045 fac=0.062 |E|max=  10.718  B_best=0.4989 B_diag=0.4989 B_off=0.2606
+    sigma=0.050 fac=0.123 |E|max=   8.995  B_best=0.8169 B_diag=0.8169 B_off=0.4567
+    sigma=0.055 fac=0.179 |E|max=   7.644  B_best=1.0037 B_diag=1.0037 B_off=0.6042
+    sigma=0.060 fac=0.229 |E|max=   6.560  B_best=1.0940 B_diag=1.0940 B_off=0.7059
+    sigma=0.065 fac=0.271 |E|max=   5.677  B_best=1.1128 B_diag=1.1128 B_off=0.7788
+    sigma=0.070 fac=0.304 |E|max=   4.947  B_best=1.0795 B_diag=1.0795 B_off=0.8125
+    sigma=0.075 fac=0.327 |E|max=   4.337  B_best=1.0090 B_diag=1.0090 B_off=0.8109
+    sigma=0.080 fac=0.339 |E|max=   3.822  B_best=0.9135 B_diag=0.9135 B_off=0.7789
+    sigma=0.085 fac=0.339 |E|max=   3.383  B_best=0.8025 B_diag=0.8025 B_off=0.7220
+    sigma=0.090 fac=0.327 |E|max=   3.007  B_best=0.6837 B_diag=0.6837 B_off=0.6459
+    sigma=0.095 fac=0.304 |E|max=   2.682  B_best=0.5633 B_diag=0.5633 B_off=0.5563
+    sigma=0.100 fac=0.271 |E|max=   2.468  B_best=0.4586 B_diag=0.4460 B_off=0.4586
+    sigma=0.105 fac=0.229 |E|max=   2.298  B_best=0.3578 B_diag=0.3354 B_off=0.3578
+    sigma=0.110 fac=0.179 |E|max=   2.138  B_best=0.2582 B_diag=0.2340 B_off=0.2582
+    sigma=0.115 fac=0.123 |E|max=   1.989  B_best=0.1636 B_diag=0.1438 B_off=0.1636
+    sigma=0.120 fac=0.062 |E|max=   1.849  B_best=0.0768 B_diag=0.0656 B_off=0.0768
+----------------------------------------------------------------------------------------------------
+=== N=382 alpha=0.06  delta_R=0.8545  (sigma grid 0.065..0.120)
+  GLOBAL best : sigma=0.080 tau_s=+0.50 tau_z=+0.50  |E|=3.822  B=0.5773  ratio=0.676
+  best OFF    : sigma=0.085 tau_s=-0.50 tau_z=+0.50  B=0.5185  ratio=0.607
+  best DIAG   : sigma=0.080 tau=+0.50  B=0.5773  ratio=0.676
+  per-sigma profile (sigma: fac, |E| at best, B_best, B_diag, B_off):
+    sigma=0.065 fac=0.062 |E|max=   5.677  B_best=0.2552 B_diag=0.2552 B_off=0.1786
+    sigma=0.070 fac=0.121 |E|max=   4.947  B_best=0.4285 B_diag=0.4285 B_off=0.3226
+    sigma=0.075 fac=0.172 |E|max=   4.337  B_best=0.5320 B_diag=0.5320 B_off=0.4275
+    sigma=0.080 fac=0.214 |E|max=   3.822  B_best=0.5773 B_diag=0.5773 B_off=0.4923
+    sigma=0.085 fac=0.243 |E|max=   3.383  B_best=0.5762 B_diag=0.5762 B_off=0.5185
+    sigma=0.090 fac=0.258 |E|max=   3.007  B_best=0.5396 B_diag=0.5396 B_off=0.5098
+    sigma=0.095 fac=0.258 |E|max=   2.682  B_best=0.4777 B_diag=0.4777 B_off=0.4718
+    sigma=0.100 fac=0.243 |E|max=   2.468  B_best=0.4109 B_diag=0.3996 B_off=0.4109
+    sigma=0.105 fac=0.214 |E|max=   2.298  B_best=0.3343 B_diag=0.3133 B_off=0.3343
+    sigma=0.110 fac=0.172 |E|max=   2.138  B_best=0.2488 B_diag=0.2255 B_off=0.2488
+    sigma=0.115 fac=0.121 |E|max=   1.989  B_best=0.1609 B_diag=0.1415 B_off=0.1609
+    sigma=0.120 fac=0.062 |E|max=   1.849  B_best=0.0765 B_diag=0.0654 B_off=0.0765
+----------------------------------------------------------------------------------------------------
+=== N=1594 alpha=0.04  delta_R=0.5767  (sigma grid 0.045..0.120)
+  GLOBAL best : sigma=0.065 tau_s=-0.50 tau_z=+0.50  |E|=2.857  B=0.5600  ratio=0.971
+  best OFF    : sigma=0.065 tau_s=-0.50 tau_z=+0.50  B=0.5600  ratio=0.971
+  best DIAG   : sigma=0.060 tau=-0.50  B=0.4968  ratio=0.861
+  per-sigma profile (sigma: fac, |E| at best, B_best, B_diag, B_off):
+    sigma=0.045 fac=0.062 |E|max=   5.291  B_best=0.2463 B_diag=0.2463 B_off=0.2265
+    sigma=0.050 fac=0.123 |E|max=   4.311  B_best=0.3915 B_diag=0.3915 B_off=0.3852
+    sigma=0.055 fac=0.179 |E|max=   3.709  B_best=0.4871 B_diag=0.4679 B_off=0.4871
+    sigma=0.060 fac=0.229 |E|max=   3.252  B_best=0.5423 B_diag=0.4968 B_off=0.5423
+    sigma=0.065 fac=0.271 |E|max=   2.857  B_best=0.5600 B_diag=0.4929 B_off=0.5600
+    sigma=0.070 fac=0.304 |E|max=   2.515  B_best=0.5487 B_diag=0.4669 B_off=0.5487
+    sigma=0.075 fac=0.327 |E|max=   2.218  B_best=0.5159 B_diag=0.4265 B_off=0.5159
+    sigma=0.080 fac=0.339 |E|max=   1.959  B_best=0.4682 B_diag=0.3778 B_off=0.4682
+    sigma=0.085 fac=0.339 |E|max=   1.733  B_best=0.4111 B_diag=0.3249 B_off=0.4111
+    sigma=0.090 fac=0.327 |E|max=   1.536  B_best=0.3492 B_diag=0.2713 B_off=0.3492
+    sigma=0.095 fac=0.304 |E|max=   1.363  B_best=0.2863 B_diag=0.2192 B_off=0.2863
+    sigma=0.100 fac=0.271 |E|max=   1.211  B_best=0.2251 B_diag=0.1703 B_off=0.2251
+    sigma=0.105 fac=0.229 |E|max=   1.078  B_best=0.1679 B_diag=0.1257 B_off=0.1679
+    sigma=0.110 fac=0.179 |E|max=   0.961  B_best=0.1161 B_diag=0.0862 B_off=0.1161
+    sigma=0.115 fac=0.123 |E|max=   0.858  B_best=0.0706 B_diag=0.0521 B_off=0.0706
+    sigma=0.120 fac=0.062 |E|max=   0.768  B_best=0.0319 B_diag=0.0234 B_off=0.0319
+----------------------------------------------------------------------------------------------------
+=== N=1594 alpha=0.06  delta_R=0.5767  (sigma grid 0.065..0.120)
+  GLOBAL best : sigma=0.080 tau_s=-0.50 tau_z=+0.50  |E|=1.959  B=0.2959  ratio=0.513
+  best OFF    : sigma=0.080 tau_s=-0.50 tau_z=+0.50  B=0.2959  ratio=0.513
+  best DIAG   : sigma=0.080 tau=+0.50  B=0.2388  ratio=0.414
+  per-sigma profile (sigma: fac, |E| at best, B_best, B_diag, B_off):
+    sigma=0.065 fac=0.062 |E|max=   2.857  B_best=0.1284 B_diag=0.1130 B_off=0.1284
+    sigma=0.070 fac=0.121 |E|max=   2.515  B_best=0.2178 B_diag=0.1853 B_off=0.2178
+    sigma=0.075 fac=0.172 |E|max=   2.218  B_best=0.2720 B_diag=0.2249 B_off=0.2720
+    sigma=0.080 fac=0.214 |E|max=   1.959  B_best=0.2959 B_diag=0.2388 B_off=0.2959
+    sigma=0.085 fac=0.243 |E|max=   1.733  B_best=0.2952 B_diag=0.2333 B_off=0.2952
+    sigma=0.090 fac=0.258 |E|max=   1.536  B_best=0.2756 B_diag=0.2141 B_off=0.2756
+    sigma=0.095 fac=0.258 |E|max=   1.363  B_best=0.2428 B_diag=0.1859 B_off=0.2428
+    sigma=0.100 fac=0.243 |E|max=   1.211  B_best=0.2017 B_diag=0.1526 B_off=0.2017
+    sigma=0.105 fac=0.214 |E|max=   1.078  B_best=0.1569 B_diag=0.1175 B_off=0.1569
+    sigma=0.110 fac=0.172 |E|max=   0.961  B_best=0.1118 B_diag=0.0831 B_off=0.1118
+    sigma=0.115 fac=0.121 |E|max=   0.858  B_best=0.0695 B_diag=0.0513 B_off=0.0695
+    sigma=0.120 fac=0.062 |E|max=   0.768  B_best=0.0317 B_diag=0.0233 B_off=0.0317
+----------------------------------------------------------------------------------------------------
+
+==============================================================================================================
+ SUMMARY: point-value lower bound vs (R) threshold delta_R = sqrt(S(N)/N)(log N)^{3/2}
+==============================================================================================================
+     N  alpha  delta_R   sig*   tau_s   tau_z   sup|E|    B_max    B/dR    B_off  off/dR   B_diag
+   194  0.040   1.0027  0.065   +0.25   +0.25    3.301   0.7484   0.746   0.6985   0.697   0.7484
+   194  0.060   1.0027  0.085   -1.25   +1.25    4.632   0.4110   0.410   0.4110   0.410   0.3649
+   262  0.040   0.9364  0.065   +0.00   +0.00    8.268   1.9779   2.112   0.4862   0.519   1.9779
+   262  0.060   0.9364  0.080   +0.00   +0.00    5.484   1.0061   1.074   0.2966   0.317   1.0061
+   382  0.040   0.8545  0.065   -0.50   -0.50    5.677   1.1128   1.302   0.8125   0.951   1.1128
+   382  0.060   0.8545  0.080   +0.50   +0.50    3.822   0.5773   0.676   0.5185   0.607   0.5773
+  1594  0.040   0.5767  0.065   -0.50   +0.50    2.857   0.5600   0.971   0.5600   0.971   0.4968
+  1594  0.060   0.5767  0.080   -0.50   +0.50    1.959   0.2959   0.513   0.2959   0.513   0.2388

@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Large binary data (regenerable from code)
+*.npz
+*.npy
+*.pkl
+*.h5
+
+# Third-party sources (cited, not redistributed)
+*.pdf
+
+# Logs and scratch
+*.log
+logs/
+.DS_Store
+*.out
+
+# Agent scratch and editor state
+.workbuddy/
+.vscode/
+.idea/

@@ -1,0 +1,38 @@
+n pts 143
+overall mean 1.1310 std 0.1837 median 1.1420 min 0.699 max 1.840 skew 0.35 kurt 1.38
+quantiles [0.8129 1.0019 1.142  1.2422 1.3986 1.8402]
+frac>1 0.7482517482517482 frac>1.3 0.14685314685314685
+--- N bins:
+  [     0,  5000) n= 61 mean=1.1342 std=0.1669 med=1.1597 frac>1=0.79
+  [  5000, 10000) n= 28 mean=1.1192 std=0.1514 med=1.1316 frac>1=0.75
+  [ 10000, 20000) n= 26 mean=1.1461 std=0.1852 med=1.1523 frac>1=0.73
+  [ 20000, 38000) n= 13 mean=1.1483 std=0.2081 med=1.1886 frac>1=0.77
+  [ 38000,100000) n=  6 mean=1.2043 std=0.3170 med=1.0764 frac>1=0.67
+  [100000,1000000) n=  9 mean=1.0290 std=0.1789 med=1.1157 frac>1=0.56
+--- correlations (c vs X):
+  S        pearson=-0.625  spearman-ish(log)=-0.682
+  omega    pearson=-0.555  spearman-ish(log)=-0.579
+  maxp     pearson=-0.015  spearman-ish(log)=0.389
+  sqfree   pearson=0.003  spearman-ish(log)=nan
+  N        pearson=-0.184  spearman-ish(log)=-0.112
+  logN     pearson=-0.087  spearman-ish(log)=-0.100
+--- 2p subset n=80 mean=1.1974 std=0.1465
+--- composite (S>1.4) n=54 mean=1.0133 std=0.1656
+--- 2p mod class means (2p subset):
+  mod  3:  r1(n=37,1.219) r2(n=43,1.179)
+  mod  4:  r1(n=35,1.175) r3(n=45,1.215)
+  mod  5:  r1(n=18,1.197) r2(n=20,1.219) r3(n=25,1.189) r4(n=17,1.185)
+  mod  7:  r1(n=13,1.188) r2(n=16,1.155) r3(n=11,1.185) r4(n=10,1.291) r5(n=18,1.157) r6(n=12,1.257)
+  mod  8:  r1(n=18,1.207) r3(n=22,1.244) r5(n=17,1.141) r7(n=23,1.187)
+  mod 11:  r1(n=7,1.221) r2(n=8,1.247) r3(n=7,1.291) r4(n=7,1.177) r5(n=14,1.175) r6(n=10,1.268) r8(n=8,1.186) r9(n=7,1.133) r10(n=8,1.094)
+  mod 12:  r1(n=20,1.181) r5(n=15,1.166) r7(n=17,1.263) r11(n=28,1.186)
+  mod 16:  r1(n=10,1.198) r3(n=9,1.182) r5(n=7,1.151) r7(n=10,1.179) r9(n=8,1.218) r11(n=13,1.287) r13(n=10,1.134) r15(n=13,1.194)
+--- 2p Legendre (2/p),(3/p),(5/p) class means:
+  (2/p): -1(n=39,mean=1.199) 1(n=40,mean=1.198)
+  (3/p): -1(n=32,mean=1.218) 1(n=47,mean=1.185)
+  (5/p): -1(n=45,mean=1.202) 1(n=34,mean=1.193)
+--- fine-scale: c̄ autocorrelation in N
+  |dN|=  4  n= 39 mean|dc|=0.2264  std|dc|=0.1753
+  |dN|= 20  n= 37 mean|dc|=0.2224  std|dc|=0.1591
+  |dN|=100  n= 23 mean|dc|=0.2140  std|dc|=0.1394
+  |dN|<=4: n=39 mean|dc|=0.2264 max=0.7246

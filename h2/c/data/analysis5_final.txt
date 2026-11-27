@@ -1,0 +1,12 @@
+nn 110
+W6000 2p n= 16: corr(log nT, log trP)=-0.133  log nP=+0.067  g2mean=-0.133  g2q99=-0.211  g2max=-0.060
+        trP: 5477..5521 (rel range 0.81%) | nT: 0.405..0.532 | c std=0.0935
+W6000 all n= 48: corr(log nT, log trP)=-0.639  log nP=+0.693  g2mean=-0.639  g2q99=-0.621  g2max=-0.392
+W20000 all n= 27: corr(log nT, log trP)=-0.300  log nP=+0.350  g2mean=-0.300  g2q99=-0.312  g2max=+0.169
+ALL 2p n= 53: corr(log nT, log trP)=-0.938  log nP=-0.933  g2mean=-0.938  g2q99=-0.938  g2max=-0.896
+        trP: 5477..8004 (rel range 46.15%) | nT: 0.161..0.564 | c std=0.1497
+ALL all n=110: corr(log nT, log trP)=-0.923  log nP=+0.164  g2mean=-0.923  g2q99=-0.927  g2max=-0.893
+2p all n=53 corr(logN, log trP)=+1.000 corr(logN, log nT)=-0.938
+log nT = -30.53 + 4.44 log trP + -0.97 log N ; R2=0.881  (2p only)
+N=74986 c=1.1133 nT=0.1757 nP=233.95 nDK=233.78 nK=44.07 trP=7816.7 g2mean=19.4445 g2q99=76.8478
+N=90014 c=1.8447 nT=0.2722 nP=235.58 nDK=235.46 nK=43.42 trP=8004.2 g2mean=19.9109 g2q99=79.4196

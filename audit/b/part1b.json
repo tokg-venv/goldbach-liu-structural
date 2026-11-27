@@ -1,0 +1,30 @@
+{
+ "runs": [
+  {
+   "T": 80.0,
+   "dt": 0.04,
+   "npts": 4001,
+   "P_paper": 0.3182572105183097,
+   "P_prim": 0.3182571388066665,
+   "b_paper_vs_minus_Pchi_absmax": 9.378466270518466e-05,
+   "b_prim_vs_minus_Pchi_prim_absmax": 9.665449310916885e-05,
+   "P_paper_minus_PN": -7.601153427239105e-07,
+   "P_prim_minus_PN": -8.318269859031169e-07,
+   "P_paper_minus_Pprim": 7.171164317920642e-08,
+   "sec": 13.447707176208496
+  },
+  {
+   "T": 40.0,
+   "dt": 0.01,
+   "npts": 8001,
+   "P_paper": 0.31841681804583477,
+   "P_prim": 0.3184180240260817,
+   "b_paper_vs_minus_Pchi_absmax": 0.002060416041983992,
+   "b_prim_vs_minus_Pchi_prim_absmax": 0.0019746239370734935,
+   "P_paper_minus_PN": 0.00015884741218236131,
+   "P_prim_minus_PN": 0.0001600533924293046,
+   "P_paper_minus_Pprim": -1.2059802469247907e-06,
+   "sec": 27.444928884506226
+  }
+ ]
+}

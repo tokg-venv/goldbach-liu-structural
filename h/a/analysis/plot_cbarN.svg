@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+<rect width="900" height="520" fill="white"/>
+<line x1="98.1" y1="70" x2="98.1" y2="450" stroke="#e8e8e8"/>
+<text x="98.1" y="472" font-size="14" text-anchor="middle" fill="#333">10^3.5</text>
+<line x1="238.9" y1="70" x2="238.9" y2="450" stroke="#e8e8e8"/>
+<text x="238.9" y="472" font-size="14" text-anchor="middle" fill="#333">10^4</text>
+<line x1="379.6" y1="70" x2="379.6" y2="450" stroke="#e8e8e8"/>
+<text x="379.6" y="472" font-size="14" text-anchor="middle" fill="#333">10^4.5</text>
+<line x1="520.4" y1="70" x2="520.4" y2="450" stroke="#e8e8e8"/>
+<text x="520.4" y="472" font-size="14" text-anchor="middle" fill="#333">10^5</text>
+<line x1="661.1" y1="70" x2="661.1" y2="450" stroke="#e8e8e8"/>
+<text x="661.1" y="472" font-size="14" text-anchor="middle" fill="#333">10^5.5</text>
+<line x1="801.9" y1="70" x2="801.9" y2="450" stroke="#e8e8e8"/>
+<text x="801.9" y="472" font-size="14" text-anchor="middle" fill="#333">10^6</text>
+<line x1="70" y1="422.9" x2="830" y2="422.9" stroke="#f0f0f0"/>
+<text x="60" y="427.9" font-size="14" text-anchor="end" fill="#333">0.7</text>
+<line x1="70" y1="395.7" x2="830" y2="395.7" stroke="#f0f0f0"/>
+<text x="60" y="400.7" font-size="14" text-anchor="end" fill="#333">0.8</text>
+<line x1="70" y1="368.6" x2="830" y2="368.6" stroke="#f0f0f0"/>
+<text x="60" y="373.6" font-size="14" text-anchor="end" fill="#333">0.9</text>
+<line x1="70" y1="341.4" x2="830" y2="341.4" stroke="#f0f0f0"/>
+<text x="60" y="346.4" font-size="14" text-anchor="end" fill="#333">1.0</text>
+<line x1="70" y1="314.3" x2="830" y2="314.3" stroke="#f0f0f0"/>
+<text x="60" y="319.3" font-size="14" text-anchor="end" fill="#333">1.1</text>
+<line x1="70" y1="287.1" x2="830" y2="287.1" stroke="#f0f0f0"/>
+<text x="60" y="292.1" font-size="14" text-anchor="end" fill="#333">1.2</text>
+<line x1="70" y1="260.0" x2="830" y2="260.0" stroke="#f0f0f0"/>
+<text x="60" y="265.0" font-size="14" text-anchor="end" fill="#333">1.3</text>
+<line x1="70" y1="232.9" x2="830" y2="232.9" stroke="#f0f0f0"/>
+<text x="60" y="237.9" font-size="14" text-anchor="end" fill="#333">1.4</text>
+<line x1="70" y1="205.7" x2="830" y2="205.7" stroke="#f0f0f0"/>
+<text x="60" y="210.7" font-size="14" text-anchor="end" fill="#333">1.5</text>
+<line x1="70" y1="178.6" x2="830" y2="178.6" stroke="#f0f0f0"/>
+<text x="60" y="183.6" font-size="14" text-anchor="end" fill="#333">1.6</text>
+<line x1="70" y1="151.4" x2="830" y2="151.4" stroke="#f0f0f0"/>
+<text x="60" y="156.4" font-size="14" text-anchor="end" fill="#333">1.7</text>
+<line x1="70" y1="124.3" x2="830" y2="124.3" stroke="#f0f0f0"/>
+<text x="60" y="129.3" font-size="14" text-anchor="end" fill="#333">1.8</text>
+<line x1="70" y1="97.1" x2="830" y2="97.1" stroke="#f0f0f0"/>
+<text x="60" y="102.1" font-size="14" text-anchor="end" fill="#333">1.9</text>
+<line x1="70" y1="70.0" x2="830" y2="70.0" stroke="#f0f0f0"/>
+<text x="60" y="75.0" font-size="14" text-anchor="end" fill="#333">2.0</text>
+<line x1="70" y1="450" x2="830" y2="450" stroke="#333"/>
+<line x1="70" y1="70" x2="70" y2="450" stroke="#333"/>
+<text x="450.0" y="502" font-size="15" text-anchor="middle" fill="#222">N (log scale)</text>
+<text x="18" y="260.0" font-size="15" text-anchor="middle" fill="#222" transform="rotate(-90 18 260.0)">c = ||T_N|| / delta_N</text>
+<line x1="70" y1="293.9" x2="830" y2="293.9" stroke="#1f77b4" stroke-dasharray="6,4" stroke-width="1.5"/>
+<text x="824" y="285.9" font-size="13" text-anchor="end" fill="#1f77b4">2p mean c = 1.175</text>
+<line x1="70" y1="400.9" x2="830" y2="400.9" stroke="#d62728" stroke-dasharray="6,4" stroke-width="1.5"/>
+<text x="824" y="416.9" font-size="13" text-anchor="end" fill="#d62728">composite mean c = 0.781</text>
+<circle cx="507.5" cy="245.3" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="485.2" cy="310.7" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="537.4" cy="295.7" r="4.2" fill="#9467bd" fill-opacity="0.85"/>
+<circle cx="655.7" cy="307.4" r="4.2" fill="#2ca02c" fill-opacity="0.85"/>
+<circle cx="561.5" cy="257.7" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="654.7" cy="344.5" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="717.1" cy="375.0" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="758.3" cy="303.0" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="719.7" cy="402.3" r="4.2" fill="#d62728" fill-opacity="0.85"/>
+<circle cx="756.6" cy="406.3" r="4.2" fill="#d62728" fill-opacity="0.85"/>
+<circle cx="408.3" cy="330.7" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="457.9" cy="364.1" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="507.5" cy="112.2" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="605.1" cy="310.0" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="91.1" cy="258.8" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="127.1" cy="266.4" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="239.0" cy="298.8" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="280.0" cy="292.4" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="335.6" cy="297.5" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="373.3" cy="394.1" r="4.2" fill="#d62728" fill-opacity="0.85"/>
+<circle cx="605.1" cy="310.0" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="801.8" cy="320.0" r="4.2" fill="#1f77b4" fill-opacity="0.85"/>
+<circle cx="88" cy="86" r="4.2" fill="#1f77b4"/>
+<text x="100" y="91" font-size="13" fill="#222">2p (S~1.32)</text>
+<circle cx="88" cy="106" r="4.2" fill="#d62728"/>
+<text x="100" y="111" font-size="13" fill="#222">composite (S large)</text>
+<circle cx="88" cy="126" r="4.2" fill="#2ca02c"/>
+<text x="100" y="131" font-size="13" fill="#222">2p^2</text>
+</svg>

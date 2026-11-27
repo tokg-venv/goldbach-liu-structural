@@ -1,0 +1,6701 @@
+Chen’s double sieve, Goldbach’s conjecture and the twin
+prime problem
+Jie Wu
+
+To cite this version:
+Jie Wu. Chen’s double sieve, Goldbach’s conjecture and the twin prime problem. Acta Arithmetica, 2004, 114
+(no. 3), pp.215–273. ⟨10.4064/aa114-3-2⟩. ⟨hal-00145781⟩
+
+HAL Id: hal-00145781
+https://hal.science/hal-00145781v1
+Submitted on 11 May 2007
+
+HAL is a multi-disciplinary open access archive
+for the deposit and dissemination of scientific research documents, whether they are published or not.
+The documents may come from teaching and research
+institutions in France or abroad, or from public or private research centers.
+
+L’archive ouverte pluridisciplinaire HAL, est destinée au dépôt et à la diffusion de documents scientifiques de niveau recherche, publiés ou non, émanant
+des établissements d’enseignement et de recherche
+français ou étrangers, des laboratoires publics ou
+privés.
+
+HAL Authorization
+
+Acta Arithmetica 114 (2004), 215–273
+
+Chen’s double sieve,
+Goldbach’s conjecture and the twin prime problem
+J. Wu
+
+hal-00145781, version 1 - 11 May 2007
+
+Abstract. For every even integer N , denote by D(N ) and D1,2 (N ) the number
+of representations of N as a sum of two primes and as a sum of a prime and an
+integer having at most two prime factors, respectively. In this paper, we give a
+new upper bound for D(N ) and a new lower bound for D1,2 (N ), which improve
+the corresponding results of Chen. We also obtain similar results for the twin prime
+problem
+
+Contents
+§ 1. Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 2. Preliminary lemmas . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 3. Chen’s double sieve . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 4. Weighted inequalities for sieve function . . . . . . . . . . . . .
+§ 5. Functional inequalities between H and h . . . . . . . . . . . . .
+§ 6. Proofs of Propositions 3 and 4 . . . . . . . . . . . . . . . . . . . . .
+§ 7. Proof of Theorem 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 8. Proof of Theorem 3 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 9. Chen’s system of weights . . . . . . . . . . . . . . . . . . . . . . . . . .
+§ 10. Proofs of Theorems 2 and 5 . . . . . . . . . . . . . . . . . . . . . . .
+§ 11. Proof of Theorem 4 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+References . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+
+1
+5
+9
+15
+22
+28
+30
+32
+33
+38
+42
+47
+
+§ 1. Introduction
+Let Ω(n) be the number of all prime factors of the integer n with the convention Ω(1) = 0.
+For an even integer N ⩾ 4, we define D(N ) as the number of representations of N as a sum of
+two primes:
+D(N ) := |{p ⩽ N : Ω(N − p) = 1}|,
+where and in what follows, the letter p, with or without subscript, denotes a prime number.
+The well known Goldbach conjecture can be stated as D(N ) ⩾ 1 for every even integer N ⩾ 4.
+A more precise version of this conjecture was proposed by Hardy & Littlewood [15]:
+(1.1)
+
+D(N ) ∼ 2Θ(N )
+
+(N → ∞),
+
+2000 Mathematics Subject Classification: 11P32, 11N35, 11N05.
+
+2
+where
+
+J. Wu
+
+CN N
+Θ(N ) :=
+(log N )2
+
+and
+
+CN :=
+
+Y
+
+p|N, p>2
+
+
+
+p−1 Y
+1
+1−
+.
+p − 2 p>2
+(p − 1)2
+
+Certainly, the asymptotic formula (1.1) is extremely difficult. Although the lower bound problem
+remains open, the upper bound problem has a rich history. In 1949 Selberg [25] proved
+(1.2)
+
+D(N ) ⩽ {16 + o(1)}Θ(N )
+
+with the help of his well known λ2 -upper bound sieve. By applying Linnik’s large sieve method,
+C.D. Pan [20] in 1964 improved 16 to 12. In 1966, Bombieri & Davenport [1] obtained 8 instead.
+Their proof is based on the linear sieve formulas and the mean value theorem of Bombieri–
+Vinogradov. It seems very difficult to prove (1.2) with a constant strictly less than 8 by the
+method in [1]. Firstly the linear sieve formulas (see Lemma 2.2 below)
+(1.3)
+
+XV (z)f
+
+
+
+log Q
+log z
+
+
+
++ error ⩽ S(A; P, z) ⩽ XV (z)F
+
+
+
+log Q
+log z
+
+
+
++ error
+
+are the best possible in the sense that taking
+A = Bν := {n : 1 ⩽ n ⩽ x, Ω(n) ≡ ν (mod2)}
+
+(ν = 1, 2),
+
+the upper and lower bounds in (1.3) are respectively attained by ν = 1 and ν = 2 (see [14],
+page 239). Secondly it is hopeless to try to improve the level of distribution 21 in Bombieri–
+Vinogradov’s theorem.
+In 1978, Chen [10] introduced a new idea in Selberg’s sieve and proved
+(1.4)
+
+D(N ) ⩽ 7.8342 Θ(N )
+
+(N ⩾ N0 ).
+
+His sieve machine involves two variables and is quite complicated. Roughly speaking, for the
+sequence
+A = {N − p : p ⩽ N }
+he introduced two new functions h(s) and H(s) such that (1.3) holds with f (s) + h(s) and
+F (s) − H(s) in place of f (s) and F (s), respectively. The key innovation is to prove h(s) > 0
+and H(s) > 0 via three weighted inequalities (see [10], (23), (47), (64), (90), and (91)). It is
+worth pointing out that he did not give complete proofs for these three inequalities. Among
+the three inequalities, the third one is the most complicated (with 43 terms) and it seems quite
+difficult to reconstruct a proof. Indeed, combining any one of these three inequalities with the
+Chen–Iwaniec switching principle (see [7] and [16]) leads to a constant less than 8. In order to
+derive a better result, Chen further introduced a very complicated iterative method. In 1980,
+C.B. Pan [19] applied essentially the first weighted inequality of Chen to get 7.988. According
+to [22], Chen’s proof is very long and somewhat difficult to follow, but his idea is clear.
+In this paper, inspired by the ideas in [26] we shall first try to give a more comprehensive
+treatment on Chen’s double sieve and prove an upper bound sharper than (1.4).
+Theorem 1. For sufficiently large N , we have
+D(N ) ⩽ 7.8209 Θ(N ).
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+3
+
+The improvement comes from a new weighted inequality (see Lemma 4.2 below), which is
+still quite complicated with 21 terms, but much simpler than Chen’s third and more powerful
+than his second and third inequality. Recently Cai & Lu [6] give another weighted inequality
+(with 31 terms), which is simpler but slightly weaker than Chen’s third.
+One way of approaching the lower bound problem in (1.1) is to give a non trivial lower
+bound for the quantity
+D1,2 (N ) := |{p ⩽ N : Ω(N − p) ⩽ 2}|.
+In this direction, Chen [7] proved, by his system of weights and switching principle, the following
+famous theorem: Every sufficiently large even integer can be written as sum of a prime and an
+integer having at most two prime factors. More precisely he established
+(1.5)
+
+D1,2 (N ) ⩾ 0.67 Θ(N )
+
+(N ⩾ N0 ).
+
+Then Halberstam & Richert [14] obtained a better constant 0.689 in place of 0.67 by a careful
+numerical calculation. As they indicated in [14], it would be interesting to know whether a more
+elaborate weighting procedure could be adapted to the purpose of (1.5). This might lead to
+numerical improvements and could be important. In 1978 Chen improved the constant 0.689 of
+Halberstam & Richert to 0.7544 and to 0.81 by two more elaborate systems of weights ([8], [9]).
+Very recently by improving Chen’s weighting device Cai and Lu [5] obtained 0.8285, which they
+described as being near to the limit of what could be obtained by the method employed.
+The second aim of this paper is to propose a larger constant.
+Theorem 2. For sufficiently large N , we have
+D1,2 (N ) ⩾ 0.836 Θ(N ).
+The proof of Theorem 2 is based on a modified version of Chen’s weights (see Lemma 9.2
+below), the linear sieve and the mean value theorems of Pan & Ding [21] and of Fouvry [11].
+A conjecture of the same nature is the twin prime problem, which can be stated as
+π2 (x) := |{p ⩽ x : Ω(p + 2) = 1}| → ∞ (x → ∞).
+Similar to (1.1), Hardy & Littlewood [15] conjectured
+(1.6)
+where
+
+π2 (x) ∼ Π(x)
+Cx
+Π(x) :=
+(log x)2
+
+and
+
+(x → ∞),
+Y
+1−
+C := 2
+p>2
+
+
+1
+.
+(p − 1)2
+
+The methods of Selberg, Pan, Bombieri & Davenport and Chen work in a similar way and give
+upper bounds of this type
+(1.7)
+
+π2 (x) ⩽ {a + o(1)}Π(x),
+
+where the constant a is half of the corresponding constant in the Goldbach problem. Due to the
+sieve of Rosser–Iwaniec and mean value theorems of Bombieri, Fouvry, Friedlander and Iwaniec,
+the history of (1.7) is much richer than that of (1.2). We refer the reader to [26] and [6] for a
+detailed historical description of this problem. In particular Wu [26] obtained 3.418 in place of
+a + o(1) by placing these new mean value theorems in Chen’s method. The main difficulty for
+applying these mean value theorems in [26] is to not destroy the fact that the error terms are
+affected by well factorisable coefficients. Recently Cai & Lu [6] improved the constant 3.418 to
+3.406. Our argument in proving Theorem 1 allows us to give a better result.
+
+4
+
+J. Wu
+
+Theorem 3. For sufficiently large x, we have
+π2 (x) ⩽ 3.3996 Π(x).
+As an analogue of Theorem 2, Chen [7] proved that
+(1.8)
+
+π1,2 (x) ⩾ 0.335 Π(x)
+
+(x ⩾ x0 ),
+
+where
+π1,2 (x) := |{p ⩽ x : Ω(p + 2) ⩽ 2}|.
+The constant 0.335 was improved by many mathematicians. Like (1.7), the history of (1.8) is
+much richer than that of (1.5). A detailed historical description on this problem can be found
+in the recent paper of Cai [3]. In particular he obtained 1.0974 in place of 0.335, which is an
+improvement of Wu’s constant 1.05 [26]. Here we can propose a slightly better result.
+Theorem 4. For sufficiently large x, we have
+π1,2 (x) ⩾ 1.104 Π(x).
+Remark 1. (i) Theorems 1 and 3 show that the principal terms in the linear sieve formulas
+can be improved in the special cases A = {N − p : p ⩽ N } or A = {p + 2 : p ⩽ x} (see the
+end of Section 3). This seems to be interesting and important. Our argument is quite general,
+which works for all sequences satisfying the Chen–Iwaniec switching principle.
+(ii) Certainly we could obtain a better constant than 3.3996 in Theorem 3 if we used mean
+value theorems of ([11], Corollary 2), ([12], Lemma 6) and ([18], Proposition) as in the proof of
+Theorem 4. But the numerical computation involved would be quite complicated.
+The Chen theorem in short intervals was first studied by Ross [23]. Let α ∈ (0, 1) be a fixed
+constant and define, for θ ∈ (0, 1), x ⩾ 2 and even integer N ⩾ 4,
+D1,2 (N, θ) := |{αN ⩽ p ⩽ αN + N θ : Ω(N − p) ⩽ 2}|,
+π1,2 (x, θ) := |{x ⩽ p ⩽ x + xθ : Ω(p + 2) ⩽ 2}|.
+
+He proved (see [28]) that for θ ⩾ 0.98, N ⩾ N0 (θ) and x ⩾ x0 (θ),
+D1,2 (N, θ) ≫ Ξ(N, θ),
+where
+
+Nθ
+Ξ(N, θ) :=
+(log N )2
+
+and
+Π(x, θ) :=
+
+Y
+
+p|N, p>2
+
+π1,2 (x, θ) ≫ Π(x, θ),
+
+
+1
+p−1 Y
+1−
+p − 2 p>2
+(p − 1)2
+
+
+
+2xθ Y
+1
+1
+−
+.
+(log x)2 p>2
+(p − 1)2
+
+The constant 0.98 was further improved to 0.973 by Wu [28], to 0.9729 by Salerno & Vitolo [24]
+and to 0.972 by Cai & Lu [4].
+Our method allows us to take a smaller exponent.
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+5
+
+Theorem 5. For every θ ⩾ 0.971, N ⩾ N0 (θ) and x ⩾ x0 (θ), we have
+D1,2 (N, θ) ⩾ 0.012 Ξ(N, θ),
+
+π1,2 (x, θ) ⩾ 0.006 Π(x, θ).
+
+Acknowledgement. The author would like to thank E. Fouvry for his generous help in writing
+this article, and the referee for his very careful reading of the manuscript.
+§ 2. Preliminary lemmas
+This section is devoted to present the formula of the Rosser–Iwaniec linear sieve and some
+mean value theorem on the distribution of primes in arithmetic progressions, which will be
+needed later. Before stating these results, it is necessary to recall some definitions.
+Let k be a positive integer and τk (n) the number of ways of writing n as the product of k
+positive integers. An arithmetical function λ(q) is of level Q and of order k if
+λ(q) = 0
+
+for q > Q
+
+and
+
+|λ(q)| ⩽ τk (q)
+
+for q ⩾ 1.
+
+We say that λ is well factorable if for every decomposition Q = Q1 Q2 (Q1 , Q2 ⩾ 1) there exist
+two arithmetical functions λ1 and λ2 of level Q1 , Q2 and of order k such that λ = λ1 ∗ λ2 .
+Lemma 2.1. If λ′ is an arithmetical function of level Q′ (⩽ Q) and of order k ′ , then λ ∗ λ′ is
+well factorable of level QQ′ and of order k + k ′ .
+Let A be a finite sequence of integers and P a set of prime numbers. For z ⩾ 2, we put
+Q
+P (z) := p<z, p∈P p and define the sieve function
+S(A; P, z) := |{a ∈ A : (a, P (z)) = 1}|.
+If d is a square-free integer with all its prime factors belonging to P, we denote by Ad the set
+of elements of A divisible by d and we write the following approximate formula
+(2.1)
+
+|Ad | =
+
+w(d)
+X + r(A, d),
+d
+
+where X > 1 is independent of d, and w(d) is a multiplicative function satisfying
+(2.2)
+
+0 ⩽ w(p) < p
+
+for
+
+p ∈ P.
+
+We also define
+V (z) :=
+
+
+Y
+w(p)
+1−
+p
+p<z
+
+and suppose that there exists an absolute constant K > 1 such that
+(2.3)
+
+
+
+K
+log z2
+V (z1 )
+1+
+⩽
+V (z2 )
+log z1
+log z1
+
+(z2 ⩾ z1 ⩾ 2).
+
+The formula of the Rosser–Iwaniec linear sieve [17] is stated as follows.
+
+6
+
+J. Wu
+
+Lemma 2.2. Let 0 < ε < 18 and 2 ⩽ z ⩽ Q1/2 . Under the assumptions (2.1), (2.2) and (2.3),
+we have
+
+ X X
+ 
+log Q
+λ+
++E +
+(2.4)
+S(A; P, z) ⩽ XV (z) F
+l (q)r(A, q)
+log z
+l<L q|P (z)
+
+and
+ 
+
+ X X
+log Q
+S(A; P, z) ⩾ XV (z) f
+λ−
++E −
+l (q)r(A, q).
+log z
+
+(2.5)
+
+l<L q|P (z)
+
+In these formulas, L depends only on ε, the λ±
+l are well factorable functions of order 1 and of
+level Q, and E ≪ ε + ε−8 eK /(log Q)1/3 . The functions F, f are defined by
+F (u) = 2eγ /u,
+
+(2.6)
+
+(uF (u))′ = f (u − 1),
+
+f (u) = 0
+
+(0 < u ⩽ 2),
+
+(uf (u))′ = F (u − 1) (u > 2),
+
+where γ is Euler’s constant.
+As usual, we denote by µ(q) Möbius’ function, ϕ(q) Euler’s function and ν(q) the number
+of distinct prime factors of q. Define
+Z y
+X
+dt
+π(y; q, a, m) :=
+1,
+li(y) :=
+log
+t
+2
+mp⩽y
+mp≡a(mod q)
+
+and
+E 0 (y; q, a, m) := π(y; q, a, m) −
+
+li(y/m)
+.
+ϕ(q)
+
+The next lemma is due to Pan & Ding [21], which implies Bombieri–Vinogradov’s theorem.
+Here we state it in the form of ([22], Corollary 8.12).
+Lemma 2.3. Let f (m) ≪ 1 and α ∈ (0, 1]. Let r1 (y) be a positive function depending on x
+and satisfying
+r1 (y) ≪ xα ,
+y ⩽ x.
+Let r2 (m) be a positive function depending on x and y, and satisfying
+mr2 (m) ≪ x,
+
+m ⩽ xα ,
+
+y ⩽ x.
+
+Then for every A > 0, there exists a constant B = B(A) > 0 such that
+X
+X
+f (m)E 0 (y; q, a, m) ≪
+µ(q)2 3ν(q) max max
+√
+q⩽ x/(log x)B
+
+y⩽x (a,q)=1
+
+X
+
+µ(q)2 3ν(q) max max
+
+X
+
+µ(q)2 3ν(q) max max
+
+√
+q⩽ x/(log x)B
+
+√
+q⩽ x/(log x)B
+
+y⩽x (a,q)=1
+
+y⩽x (a,q)=1
+
+m⩽x1−α
+(m,q)=1
+
+x
+,
+(log x)A
+
+X
+
+f (m)E 0 (mr1 (y); q, a, m) ≪
+
+x
+,
+(log x)A
+
+X
+
+f (m)E 0 (mr2 (m); q, a, m) ≪
+
+x
+.
+(log x)A
+
+m⩽x1−α
+(m,q)=1
+
+m⩽x1−α
+(m,q)=1
+
+In order to prove Theorem 5, it is necessary to generalize the mean value theorem of Pan
+& Ding in short intervals. Such a result was established by Wu ([27], theorem 2).
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+7
+
+Lemma 2.4. Let f (m) ≪ 1, ε be an arbitrarily small positive number and define
+H(y, h, q, a, m) := π(y + h; q, a, m) − π(y; q, a, m) −
+
+li((y + h)/m) − li(y/m)
+.
+ϕ(q)
+
+Then for any A > 0, there exists a constant B = B(A) > 0 such that
+X
+
+X
+
+µ(q)2 3ν(q) max max max
+
+(a,q)=1 h⩽xθ x/2<y⩽x
+
+q⩽Q
+
+m⩽M, (m,q)=1
+
+f (m)H(y, h, q, a, m) ≪
+
+xθ
+(log x)A
+
+for x ⩾ 10, 35 + ε ⩽ θ ⩽ 1, Q = xθ−1/2 /(log x)B and M = x(5θ−3)/2−ε .
+In the proofs of Theorem 3 and 4, we shall need some mean value theorems with well
+factorable or almost well factorable coefficients.
+Let M ⩾ 1, N ⩾ 1 and X := M N . Let {αm } and {βn } be two sequences of order k
+supported in [M, 2M ] and [N, 2N ] respectively. We also suppose the conditions below:
+(i) For all B, the equality
+X
+X
+
+1
+βn + OB,k N τk (d)/(log 2N )B
+βn =
+ϕ(k)
+n≡n0 (mod k), (n,d)=1
+
+(n,dk)=1
+
+holds for d ⩾ 1, k ⩾ 1 and (k, n0 ) = 1.
+(ii) If n has a prime factor p with p < exp{(log log n)2 }, then βn = 0.
+
+The following result is an immediate consequence of Corollary 2 of [11], Lemma 6 of [12]
+and the proposition of [18].
+Lemma 2.5. Under the conditions (i) and (ii) above, for any A and for any ε > 0 we have
+
+
+X
+X
+X
+X
+1
+αm βn −
+αm βn ≪ε,A
+λ(q)
+ϕ(q)
+(log X)A
+(q,a)=1
+
+mn≡a(mod q)
+
+(mn,q)=1
+
+uniformly for |a| ⩽ (log X)A and ν := log N/ log X (ε ⩽ ν ⩽ 1 − ε). Here λ(q) is a well
+factorisable function of order 1 and of level Q := X θ(ν)−ε , where θ(ν) is given by
+ 6−5ν
+1
+for ε ⩽ ν ⩽ 15
+,
+
+10
+
+
+
+
+1
+1
+1
+
+for 15
+⩽ ν ⩽ 10
+,
+
+
+2 +ν
+
+
+
+1
+3
+5−2ν
+
+for 10 ⩽ ν ⩽ 14 ,
+
+8
+
+
+
+
+ 3+2ν for 3 ⩽ ν ⩽ 1 ,
+6
+14
+4
+θ(ν) =
+2−ν
+1
+2
+
+for
+⩽
+ν
+⩽
+
+3
+4
+7,
+
+
+
+
+2+ν
+
+for 27 ⩽ ν ⩽ 25 ,
+
+
+4
+
+
+
+
+1 − ν for 25 ⩽ ν ⩽ 12 ,
+
+
+
+
+1
+for 12 ⩽ ν ⩽ 1 − ε.
+2
+
+Proof. The value (6 − 5ν)/10 in [ε, 1/15] comes from Corollary 2 (ii) of [11]. The intervals
+[1/15, 1/10] and [1/10, 3/14] follow from the proposition of [18] by decomposing λ = λ1 ∗ λ2 with
+Q1 = Q = x1/2−ε ,
+
+Q2 = R = N x−ε
+
+and
+Q1 = Q = x5/8−ε N −5/4 ,
+respectively. The remaining case is Lemma 6 of [12].
+
+Q2 = R = N x−ε ,
+
+
+8
+
+J. Wu
+
+The next lemma is Corollary 2 (i) of [11]. This is the first result, which is valid uniformly
+for |a| ⩽ X and has the level of distribution > 21 .
+Lemma 2.6. Under the conditions (i) and (ii) above, for any A and for any ε > 0 we have
+X
+
+(q,a)=1
+
+
+λ(q)
+
+X
+
+mn≡a(mod q)
+
+αm βn −
+
+1
+ϕ(q)
+
+X
+
+(mn,q)=1
+
+
+αm βn ≪ε,A
+
+X
+(log X)A
+
+1
+uniformly for |a| ⩽ X and ε ⩽ ν := log N/ log X ⩽ 10
+. Here λ(q) is a well factorisable function
+5(1−ν)9−ε
+of order 1 and of level Q := X
+.
+
+As usual define
+X
+
+π(y; q, a) :=
+
+1.
+
+p⩽y, p≡a(mod q)
+
+The following result is due to Bombieri, Friedlander & Iwaniec ([2], theorem 10).
+Lemma 2.7. Let λ be a well factorable function of order k and of level Q = x4/7−ε . For any
+ε > 0 and any A, we have uniformly for x ⩾ 3 and |a| ⩽ (log x)A ,
+X
+
+(q,a)=1
+
+
+
+x
+li(x)
+≪ε,k,A
+.
+λ(q) π(x; q, a) −
+ϕ(q)
+(log x)A
+
+When we use the weighted inequality, some coefficients are merely “almost well factorable”.
+So we need the following results, due to Fouvry & Grupp ([13], theorem 2 and the corollary).
+Lemma 2.8. Let λ be a well factorable function of level Q1 and of order k, ξ an arithmetical
+function satisfying the conditions |ξ(q2 )| ⩽ log x and ξ(q2 ) = 0 (q2 > Q2 ) and let Λ be the von
+Mangoldt function. Then we have for any integer a, any ε > 0 and any A > 0,
+
+
+X
+x
+li(x)
+≪a,ε,k,A
+,
+λ(q1 )ξ(q2 ) π(x; q1 q2 , a) −
+ϕ(q1 q2 )
+(log x)A
+(q1 q2 ,a)=1
+
+so long as one of the following three conditions is true:
+(C.1)
+
+Q2 ⩽ Q1 ,
+
+Q1 Q2 ⩽ x4/7−ε ,
+
+(C.2)
+
+Q2 ⩾ Q1 ,
+
+Q1 Q62 ⩽ x2−ε ,
+
+(C.3)
+
+ξ(q) = Λ(q),
+
+Q1 Q2 ⩽ x11/20−ε ,
+
+Q2 ⩽ x1/3−ε .
+
+The next two lemmas also are useful when we apply the switching principle.
+Lemma 2.9 ([26], Lemma 7). Let λ be a well factorable function of level Q := x4/7−ε and
+of order k. Let η > 0 and {εi }1⩽i⩽r be real numbers such that
+εi ⩾ η,
+
+ε1 + ε2 + · · · + εr = 1.
+
+Then for any integer a, any ε > 0 and any A > 0, we have
+X
+
+(q,a)=1
+
+
+λ(q)
+
+X
+
+p1 ···pr ≡a(mod q)
+xεi <pi ⩽2xεi (1⩽i⩽r)
+
+1−
+
+1
+ϕ(q)
+
+X
+
+(p1 ···pr ,q)=1
+(xεi <pi ⩽2xεi (1⩽i⩽r)
+
+
+1 ≪a,ε,k,A
+
+x
+.
+(log x)A
+
+9
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+Lemma 2.10 ([26], Lemma 12). Let x ⩾ 2 and y = x1/u . Then
+
+
+X
+x
+x
+1=
+,
+ω(u) + O
+log y
+(log y)2
+n⩽x
+p|n⇒p⩾y
+
+where ω(u) is Buchstab’s function defined by
+′
+uω(u) = ω(u − 1) (u ⩾ 2).
+
+ω(u) = 1/u (1 ⩽ u ⩽ 2) and
+
+Moreover we have ω(u) ⩽ 0.561522 (u ⩾ 3.5) and ω(u) ⩽ 0.567144 (u ⩾ 2).
+§ 3. Chen’s double sieve
+We shall sieve the sequence
+A := {N − p : p ⩽ N }.
+Let δ > 0 be a sufficiently small number and k ∈ Z. Put
+Q := N 1/2−δ ,
+
+d := Q/d,
+
+L := log N,
+
+−4
+
+Wk := N δ
+
+1+k
+
+.
+
+−4
+
+Let ∆ be a real number with 1 + L ⩽ ∆ < 1 + 2L . We put P(N ) := {p : (p, N ) = 1} and
+denote by π[Y,Z) the characteristic function of the set P(N ) ∩ [Y, Z). For k ∈ Z+ and N ⩾ 2,
+let Uk (N ) be the set of all arithmetical functions σ which can be written as the form
+σ = π[V1 /∆,V1 ) ∗ · · · ∗ π[Vi /∆,Vi ) ,
+where i is an integer with 0 ⩽ i ⩽ k, and V1 , . . . , Vi are real numbers satisfying
+ 2
+V1 ⩽ Q,
+
+
+
+2
+
+
+ V1 V2 ⩽ Q,
+(3.1)
+·············
+
+
+
+
+V · · · Vi−1 Vi2 ⩽ Q,
+
+ 1
+V1 ⩾ V2 ⩾ · · · ⩾ Vi ⩾ Wk .
+By convention, σ is the characteristic function of the set {1} if i = 0. From this definition and
+Lemma 2.1, we see immediately the following result.
+Lemma 3.1. (i) We have Uk (N ) ⊂ Uk+1 (N ) for k ∈ Z+ .
+(ii) Let σ = π[V1 /∆,V1 ) ∗ · · · ∗ π[Vi /∆,Vi ) ∈ Uk (N ). Then σ is well factorable of level V :=
+V1 · · · Vi and of order i. If λ is well factorable of level Q/V and of order 1, then σ ∗ λ is well
+factorable of level Q and of order k + 1.
+Let F and f be defined as in (2.6) and let
+and
+
+a(s) := sf (s)/2eγ ,
+
+We introduce the notation
+X
+Φ(N, σ, s) :=
+σ(d)S(Ad ; P(dN ), d1/s ),
+
+Θ(N, σ) := 4li(N )
+
+(3.2)
+
+A(s) := sF (s)/2eγ
+
+d
+
+X σ(d)CdN
+d
+
+ϕ(d) log d
+
+.
+
+For k ∈ Z+ , N0 ⩾ 2 and s ∈ [1, 10], we define Hk,N0 (s) and hk,N0 (s) as the supremum of
+h ⩾ −∞ such that for all N ⩾ N0 and σ ∈ Uk (N ) one has the following inequalities
+Φ(N, σ, s) ⩽ {A(s) − h} Θ(N, σ)
+and
+Φ(N, σ, s) ⩾ {a(s) + h} Θ(N, σ)
+respectively.
+From this definition, we deduce immediately the following result.
+
+10
+
+J. Wu
+
+Lemma 3.2. For k ∈ Z+ , N ⩾ N0 , s ∈ [1, 10] and σ ∈ Uk (N ), we have
+Φ(N, σ, s) ⩽ {A(s) − Hk,N0 (s)}Θ(N, σ)
+
+(3.3)
+and
+
+Φ(N, σ, s) ⩾ {a(s) + hk,N0 (s)}Θ(N, σ).
+
+(3.4)
+
+Obviously Hk,N0 (s), hk,N0 (s) are decreasing on N0 , and they are also decreasing on k by
+Lemma 3.1. Hence we can write
+Hk (s) := lim Hk,N0 (s),
+
+hk (s) := lim hk,N0 (s),
+
+H(s) := lim Hk (s),
+
+h(s) := lim hk (s).
+
+N0 →∞
+
+N0 →∞
+
+k→∞
+
+k→∞
+
+Lemma 3.3. For N ⩾ 2 and σ = π[V1 /∆,V1 ) ∗ · · · ∗ π[Vi /∆,Vi ) ∈ Uk (N ), we have
+X
+L−5k ≪δ,k
+(3.5)
+σ(d)/d ≪δ,k 1,
+d
+
+X
+
+(3.6)
+
+d
+
+σ(d) ≪δ,k V1 · · · Vi ,
+
+Θ(N, σ) ≫δ,k N/L5k+2 .
+
+(3.7)
+
+Proof. Let σ = π[V1 /∆,V1 ) ∗ · · · ∗ π[Vi /∆,Vi ) ∈ Uk (N ). We have
+X σ(d)
+
+(3.8)
+
+d
+
+d
+
+pj ∈P(N )∩[Vj /∆,Vj )
+
+X
+
+1⩽j⩽i pj ∈P(N )∩[Vj /∆,Vj )
+
+The prime number theorem of the form
+X
+
+Y
+
+=
+
+P
+
+1
+.
+pj
+
+p⩽x 1 = li(x) + O(x e
+
+−2(log x)1/2
+
+) implies
+
+X
+1
+1
+−
+pj
+pj
+Vj /∆⩽pj <Vj
+Vj /∆⩽pj <Vj , pj |N
+
+
+
+
+1/2
+log Vj
+L
+= log
++ O e− log (Vj /∆) +
+.
+log(Vj /∆)
+Vj log L
+
+1
+=
+pj
+
+X
+
+Therefore our choice of ∆ and (3.1) give us
+X
+(3.9)
+
+pj ∈P(N )∩[Vj /∆,Vj )
+
+1/pj ≍δ,k L−5 .
+
+Now (3.5) follows from (3.8) and (3.9).
+Since σ(d) 6= 0 implies d ⩽ V1 · · · Vi , the second inequality in (3.5) implies (3.6). Noticing
+P
+Θ(N, σ) ≫ N L−2 d σ(d)/d, we obtain (3.7) by the first inequality in (3.5).
+
+Proposition 1. For k ∈ Z+ and s ∈ [1, 10], we have
+Hk (s) ⩾ 0
+
+and
+
+hk (s) ⩾ 0.
+
+Proof. We shall prove only the first inequality. The second one can be treated similarly. Let
+σ = π[V1 /∆,V1 ) ∗ · · · ∗ π[Vi /∆,Vi ) ∈ Uk (N ). We use Lemma 2.2 with
+
+li(N )
+p/(p − 1) if p ∈ P(N ),
+X=
+,
+w(p) =
+ϕ(d)
+0
+otherwise
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+11
+
+to estimate σ(d)S(Ad ; P(dN ), d1/s ). By Merten’s formula and (3.1), we can infer that for any
+ε>0
+(3.10)
+
+2sCdN
+V (d1/s ) = {1 + Oδ,k (ε)} γ
+.
+e log d
+
+By using Lemma 2.2 and (3.10), we deduce
+(3.11)
+
+1/s
+
+σ(d)S(Ad ; P(dN ), d
+
+
+
+ 
+σ(d)CdN
+log(Q/V )
+) ⩽ 4li(N )
++ Oδ,k (ε)
+A
+ϕ(d) log d
+log d1/s
+X
+X
++
+λ+
+σ(d)
+l (q)r(Ad , q),
+l<L
+
+q|P (d1/s )
+
+where λ+
+l (q) is well factorable of level Q/V with V := V1 · · · Vi and of order 1.
+If σ(d) 6= 0, we have d ∈ [V /∆i , V ], which implies 0 ⩽ log V −log d ⩽ i log ∆ ⩽ 2kL−4 . From
+
+this we deduce that A log(Q/V )/ log d1/s = A(s)+ Oδ,k (ε). Inserting (3.11) and summing over
+d, we obtain
+(3.12)
+
+Φ(N, σ, s) ⩽ {A(s) + Oδ,k (ε)}Θ(N, σ) + R,
+
+where
+R :=
+
+XX
+
+σ(d)
+
+l<L d
+
+X
+
+λ+
+l (q)r(Ad , q).
+
+q|P (d1/s )
+
+Let q | P (d1/s ). It is clear that µ(q)2 = 1 and (N d, q) = 1. Thus we have
+r(Ad , q) = |Adq | − li(N )/ϕ(dq)
+= π(N ; dq, N ) − li(N )/ϕ(dq).
+Hence we can see, by using Lemmas 3.1(ii) and 2.3, that
+X
+R ≪ε
+(3.13)
+τk+1 (q)|π(N ; dq, N ) − li(N )/ϕ(dq)|
+q⩽Q
+
+≪δ,k,ε N/L5k+3 .
+From (3.7), (3.12) and (3.13), we deduce
+Φ(N, σ, s) ⩽ {A(s) + Oδ,k (ε)}Θ(N, σ),
+which implies, by the definition of Hk,N0 (s), for any ε > 0 and sufficiently large N0
+Hk,N0 (s) ⩾ −Oδ,k (ε).
+First making N0 → ∞ and then ε → 0, we obtain Hk (s) ⩾ 0.
+Proposition 2. For 2 ⩽ s ⩽ s′ ⩽ 10, we have
+h(s) ⩾ h(s′ ) +
+
+Z s′ −1
+s−1
+
+and
+H(s) ⩾ H(s′ ) +
+
+H(t)
+dt
+t
+
+Z s′ −1
+s−1
+
+h(t)
+dt.
+t
+
+
+
+12
+
+J. Wu
+
+Proof. We shall only prove the first inequality as the second one can be established in the same
+way.
+Let k ⩾ 0 and σ = π[V1 /∆,V1 ) ∗ · · · ∗ π[Vi /∆,Vi ) ∈ Uk (N ). By Buchstab’s identity, we write
+X
+
+Φ(N, σ, s) = Φ(N, σ, s′ ) −
+
+(3.14)
+
+σ(d)
+
+d
+
+′
+
+X
+
+d1/s ⩽p<d1/s
+
+S(Adp ; P(dN ), p).
+
+Next we shall give an upper bound for the last double sums S. The idea is to prove that
+the characteristic function of dp belongs to Uk+1 (N ). Thus S can be estimated by a function
+′
+Hk+1,N0 . We put V := V1 · · · Vi , V := Q/V and αj := V 1/s ∆j . Let r be the integer satisfying
+′
+′
+αr ⩽ V 1/s < αr+1 . Noticing that σ(d) 6= 0 ⇒ V 1/s ⩽ d1/s and V 1/s ⩽ d1/s , we deduce
+S⩽
+
+(3.15)
+
+X
+
+α0 ⩽p<αr
+
+d
+
+X X
+
+=
+
+X
+
+σ(d)
+
+1⩽j⩽r d, p
+
+S(Adp ; P(dN ), p) + R1
+∗
+
+σ(d)π[αj−1 ,αj ) (p)S(Adp ; P(dpN ), (dp)1/s ) + R1 ,
+
+where s∗ := log d/ log p − 1 and
+R1 :=
+
+X
+
+X
+
+σ(d)
+
+d
+
+S(Adp ; P(dN ), p).
+
+αr ⩽p<d1/s
+
+We would prove that σ ∗ π[αj−1 ,αj ) ∈ Uk+1 (N ). It suffices to verify that V1 , V2 , . . . , Vi , αj
+satisfy (3.1) for j ⩽ r. If Vi ⩾ αj , then V1 V2 · · · Vi α2j ⩽ V V 2/s = Q2/s V 1−2/s ⩽ Q and
+′
+
+1/s′
+
+1/s′
+
+αj ⩾ V 1/s ⩾ Vi
+⩾ Wk
+⩾ Wk+1 . If V1 ⩾ · · · ⩾ Vl ⩾ αj ⩾ Vl+1 ⩾ · · · ⩾ Vi , we have
+V1 · · · Vl αj Vl+1 · · · Vn2 ⩽ V α2j ⩽ V V 2/s ⩽ Q for l < n ⩽ i. Thus σ ∗ π[αj−1 ,αj ) ∈ Uk+1 (N ).
+Since s∗ depends on d and p, we replace it by a suitable quantity independent of d and
+p such that we can use (3.3) with Hk+1,N0 . For this we introduce s1 := log(V /αj )/ log αj ,
+s2 := log(V /αj−i−1 )/ log αj−1 . Noticing that σ(d)π[αj−1 ,αj ) (p) 6= 0 ⇒ s1 ⩽ s∗ ⩽ s2 , we deduce
+from (3.15) that
+X X
+
+S⩽
+
+1⩽j⩽r d, p
+
+σ(d)π[αj−1 ,αj ) (p)S(Adp ; P(dpN ), (dp)1/s1 ) + R1 + R2
+
+where
+R2 :=
+
+X X
+
+1⩽j⩽r d, p
+
+
+∗
+σ(d)π[αj−1 ,αj ) (p) S(Adp ; P(dpN ), (dp)1/s ) − S(Adp ; P(dpN ), (dp)1/s1 ) .
+
+Now we can use (3.3) in Lemma 3.2 to write
+S⩽
+
+X
+
+1⩽j⩽r
+
+{A(s1 ) − Hk+1,N0 (s1 )}Θ(N, σ ∗ π[αj−1 ,αj ) ) + R1 + R2
+
+⩽ 4li(N )
+
+X σ(d)CdN
+
+α0 ⩽p<αr
+
+X σ(d)CdN
+
+X
+
+d
+
+⩽ 4li(N )
+
+d
+
+ϕ(d) log d
+
+X
+
+ϕ(d) log d 1/s′
+d
+
+A(s∗ ) − Hk+1,N0 (s∗ )
++ R1 + R2
+(p − 2)(1 − log p/ log d)
+A(s∗ ) − Hk+1,N0 (s∗ )
++ R1 + R2 + R3 ,
+(p − 2)(1 − log p/ log d)
+1/s
+
+⩽p<d
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+13
+
+where we have used the fact that A(s) − Hk+1,N0 (s) is increasing on s, and the notation
+R3 := 4li(N )
+
+X σ(d)CdN
+
+ϕ(d) log d
+
+d
+
+′
+
+X
+
+A(s∗ ) − Hk+1,N0 (s∗ )
+.
+ϕ(p)(1 − log p/ log d)
+1/s′
+
+V 1/s ⩽p<d
+
+Applying the prime number theorem, an integration by parts shows that
+
+′
+
+X
+
+Z s′ −1
+
+A(s∗ ) − Hk+1,N0 (s∗ )
+=
+(p − 2)(1 − log p/ log d)
+1/s
+
+s−1
+
+d1/s ⩽p<d
+
+A(t) − Hk+1,N0 (t)
+dt + Oδ,k (ε).
+t
+
+Hence
+(3.16)
+
+S⩽
+
+ Z s′ −1
+s−1
+
+
+A(t) − Hk+1,N0 (t)
+dt + Oδ,k (ε) Θ(N, σ) + R1 + R2 + R3 .
+t
+
+It remains to estimate R1 , R2 , R3 . Observing that σ(d) 6= 0 ⇒ V /∆i ⩽ d < V , we have
+d1/s ⩽ V 1/s ∆i/s . Thus log(log d1/s / log αr ) ⩽ log(1 + log ∆1+i/s / log(V 1/s /∆)) ≪δ,k L−5 . By
+using the prime number theorem and the previous estimate, we have
+(3.17)
+
+R1 ≪
+
+X
+
+σ(d)
+
+d
+
+αr
+−5
+
+≪ NL
+
+X
+
+X
+
+N/dp
+
+⩽p<d1/s
+
+σ(d)/ϕ(d)
+
+d
+
+≪δ,k Θ(N, σ)/L3 .
+Similarly we can show that
+R3 ≪δ,k Θ(N, σ)/L3 .
+
+(3.18)
+
+By the definition of R2 , we easily see that
+R2 ≪
+
+X
+
+σ(d)
+
+X
+
+X
+
+N/dpp′ .
+
+α0 ⩽p<αr (dp)1/s∗ ⩽p′ <(dp)1/s1
+
+d
+
+Using a similar preceding argument, we can show that
+(3.19)
+
+R2 ≪δ,k
+≪δ,k
+
+N X σ(d)
+L4
+ϕ(d) log d
+d
+
+′
+
+X
+
+V 1/s ⩽p<V
+
+1
+p
+1/s
+
+Θ(N, σ)
+.
+L3
+
+Combining (3.16)–(3.19), we obtain the desired upper bound, for N ⩾ N0 ,
+(3.20)
+
+S⩽
+
+ Z s′ −1
+s−1
+
+
+A(t) − Hk+1,N0 (t)
+dt + Oδ,k (ε) Θ(N, σ).
+t
+
+Inserting it in (3.14), estimating the first sum on the right-hand side of (3.14) by (3.9) and
+noticing the relation
+Z s′
+′
+A(t − 1) dt,
+a(s ) − a(s) =
+s
+
+14
+
+J. Wu
+
+we find that, for N ⩾ N0 (ε, δ, k),
+Z s′ −1
+n
+o
+Hk+1,N0 (t)
+′
+Φ(N, σ, s) ⩾ a(s) + hk,N0 (s ) +
+dt + Oδ,k (ε) Θ(N, σ).
+t
+s−1
+From the definition of hk,N0 (s), we deduce that, for any ε > 0 and for sufficiently large N0 ,
+′
+
+hk,N0 (s) ⩾ hk,N0 (s ) +
+
+Z s′ −1
+s−1
+
+Hk+1,N0 (t)
+dt + Oδ,k (ε).
+t
+
+Taking N0 → ∞ and then ε → 0, we obtain
+hk (s) ⩾ hk (s′ ) +
+
+Z s′ −1
+s−1
+
+Hk+1 (t)
+dt
+t
+
+which implies the required inequality. This completes the proof.
+
+
+
+Corollary 1. The function H(s) is decreasing on [1, 10]. The function h(s) is increasing on
+[1, 2] and is decreasing on [2, 10].
+Proof. According to the definition, we easily see that Hk,N0 (s) is decreasing on [1, 3] since
+A(s) = 1 for 1 ⩽ s ⩽ 3. Thus H(s) is also decreasing on [1, 3]. When 3 ⩽ s ⩽ 10, the required
+result follows immediately from Propositions 2 and 1.
+Similarly the definition of hk,N0 (s) and the fact that a(s) = 0 for 1 ⩽ s ⩽ 2 show that
+h(s) is increasing on [1, 2]. Propositions 2 and 1 imply that h(s) is decreasing on [2, 10]. This
+concludes the proof.
+
+The central results in this section are Propositions 3 and 4 below. Before stating it, it is
+necessary to introduce some notation.
+Let 1 ⩽ s ⩽ 3 ⩽ s′ ⩽ 5 and s ⩽ κ3 ⩽ κ2 ⩽ κ1 ⩽ s′ . Define
+α2 := s′ − 2,
+
+α1 := κ1 − 2,
+
+α4 := s′ − s′ /κ2 − 1,
+
+α3 := s′ − s′ /s − 1,
+
+α5 := s′ − s′ /κ3 − 1,
+
+α7 := s′ − s′ /κ1 − s′ /κ3 ,
+
+α6 := s′ − 2s′ /κ2 ,
+
+α8 := s′ − s′ /κ1 − s′ /κ2 ,
+
+α9 := κ1 − κ1 /κ2 − 1.
+
+Let 1[a,b] (t) be the characteristic function of the interval [a, b]. We put
+σ(a, b, c) :=
+
+Z b
+a
+
+log
+
+c dt
+,
+t−1 t
+
+σ0 (t) :=
+
+σ(3, t + 2, t + 1)
+.
+1 − σ(3, 5, 4)
+
+We can prove that H(s) satisfies some functional inequalities.
+Proposition 3. For 5 ⩾ s′ ⩾ 3 ⩾ s ⩾ 2 and s′ − s′ /s ⩾ 2, we have
+Z 3
+(3.21)
+H(s) ⩾ Ψ1 (s) +
+H(t)Ξ1 (t; s) dt,
+1
+
+where Ψ1 (s) is defined as in Lemma 5.1 below and Ξ1 (t; s) = Ξ1 (t; s, s′ ) is given by
+
+
+16
+σ0 (t)
+log
+Ξ1 (t; s) :=
+2t
+(s − 1)(s′ − 1)
+
+
+1[α2 ,3] (t)
+(t + 1)2
++
+log
+2t
+(s − 1)(s′ − 1)
+
+
+1[α3 ,α2 ] (t)
+t+1
++
+.
+log
+2t
+(s − 1)(s′ − 1 − t)
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+15
+
+Proposition 4. Let 5 ⩾ s′ ⩾ 3 ⩾ s ⩾ 2 and s ⩽ κ3 < κ2 < κ1 ⩽ s′ satisfy
+s′ − s′ /s ⩾ 2,
+
+1 ⩽ αi ⩽ 3 (1 ⩽ i ⩽ 9),
+
+α1 < α4 ,
+
+α5 < α8 .
+
+Then we have
+(3.22)
+
+H(s) ⩾ Ψ2 (s) +
+
+Z 3
+
+H(t)Ξ2 (t; s) dt,
+
+1
+
+where Ψ2 (s) is defined as in Lemma 5.2 below, and Ξ2 (t; s) = Ξ2 (t; s, s′ , κ1 , κ2 , κ3 ) is given by
+
+
+σ0 (t)
+1024
+log
+5t
+(s − 1)(s′ − 1)(κ1 − 1)(κ2 − 1)(κ3 − 1)
+
+
+1[α2 ,3] (t)
+(t + 1)5
+log
++
+5t
+(s − 1)(s′ − 1)(κ1 − 1)(κ2 − 1)(κ3 − 1)
+
+
+1[α9 ,α1 ] (t)
+t+1
++
+log
+5t
+(κ2 − 1)(κ1 − 1 − t)
+
+
+1[α5 ,α2 ] (t)
+t+1
++
+log
+5t
+(κ3 − 1)(s′ − 1 − t)
+
+
+1[α3 ,α2 ] (t)
+t+1
++
+log
+5t
+(s − 1)(s′ − 1 − t)
+
+
+1[α1 ,α2 ] (t)
+(t + 1)2
+log
++
+5t
+(κ1 − 1)(κ2 − 1)
+
+
+1[α7 ,α5 ] (t)
+s′2
++
+log
+5t(1 − t/s′ )
+(κ1 s′ − s′ − κ1 t)(κ3 s′ − s′ − κ3 t)
+
+ ′ ′
+1[α5 ,α8 ] (t)
+s (s − 1 − t)
++
+log
+5t(1 − t/s′ )
+κ 1 s′ − s′ − κ 1 t
+
+
+1[α6 ,α8 ] (t)
+s′
++
+log
+5t(1 − t/s′ )
+κ 2 s′ − s′ − κ 2 t
+1[α8 ,α2 ] (t)
++
+log(s′ − 1 − t).
+5t(1 − t/s′ )
+
+Ξ2 (t; s) :=
+
+We shall prove these two propositions in Section 6. It is easy to see that Ξi (t; s) is positive
+and that for s ∈ [1, 3) there exist parameters s′ , κi such that Ψi (s) > 0. Therefore H(s) > 0 for
+s ∈ [1, 3) and then Proposition 2 implies that h(s) > 0 for s ∈ [1, 3). In Sections 7 and 8, we
+shall give numeric solution of (3.20) and (3.21), and prove Theorems 1 and 3.
+§ 4. Weighted inequalities for sieve function
+The aim of this section is to present two weighted inequalities for sieve function. The first
+is essentially due to Chen ([10], (23)). The second is new, which is not only much simpler than
+the third weighted inequality of Chen ([10], (64), (90) and (91)) but also more powerful.
+Lemma 4.1. Let 1 ⩽ s < s′ ⩽ 10. For N ⩾ 2, k ⩾ 0 and σ ∈ Uk (N ), we have
+2Φ(N, σ, s) ⩽
+
+X
+d
+
+σ(d)(Ω1 − Ω2 + Ω3 ) + Oδ,k (N 1−η ),
+
+16
+
+J. Wu
+
+where η = η(δ, k) > 0 and Ωi = Ωi (d) is given by
+′
+
+Ω1 := 2S(Ad ; P(dN ), d1/s ),
+Ω2 :=
+′
+
+′
+
+X
+
+d1/s ⩽p<d1/s
+(p,N )=1
+
+Ω3 :=
+d
+
+S(Adp ; P(dN ), d1/s ),
+
+XXX
+
+1/s′
+
+1/s
+
+S(Adp1 p2 p3 ; P(dp1 N ), p2 ).
+
+⩽p1 <p2 <p3 <d
+(p1 p2 p3 ,N )=1
+
+Proof. By the Buchstab identity, we have
+2S(Ad ; P(dN ), d1/s ) = Ω1 − 2
+
+(4.1)
+
+d
+
+1/s′
+
+X
+
+′
+
+X
+
+(4.2)
+d
+
+1/s
+
+S(Adp1 ; P(dN ), p1 ) = Ω0 +
+
+⩽p1 <d
+(p1 ,N )=1
+
+(4.3)
+
+1/s′
+
+X
+
+1/s
+
+S(Adp ; P(dN ), p),
+
+⩽p<d
+(p,N )=1
+
+XX
+
+′
+d1/s ⩽p1 ⩽p3 <d1/s
+
+S(Adp1 p3 ; P(dp1 N ), p3 ),
+
+(p1 p3 ,N )=1
+
+d1/s ⩽p3 <d1/s
+(p3 ,N )=1
+
+S(Adp3 ; P(dN ), p3 ) = Ω2 −
+
+XX
+
+′
+d1/s ⩽p1 <p3 <d1/s
+
+S(Adp1 p3 ; P(dN ), p1 ),
+
+(p1 p3 ,N )=1
+
+where
+Ω0 :=
+′
+
+X
+
+d1/s ⩽p1 <d1/s
+(p1 ,N )=1
+
+S(Adp1 ; P(dN ), d1/s ).
+
+Inserting (4.2)–(4.3) into (4.1), dropping the term Ω0 (which is non-negative) and replacing
+p1 ⩽ p3 by p1 < p3 , we find that
+2S(Ad ; P(dN ), d1/s ) ⩽ Ω1 − Ω2 + ∆1 ,
+where
+∆1 :=
+
+(4.4)
+
+′
+
+XX
+
+d1/s ⩽p1 <p3 <d1/s
+(p1 p3 ,N )=1
+
+=
+
+XXX
+
+
+S(Adp1 p3 ; P(dN ), p1 ) − S(Adp1 p3 ; P(dp1 N ), p3 )
+
+′
+d1/s ⩽p1 ⩽p2 <p3 <d1/s
+
+S(Adp1 p2 p3 ; P(dp1 N ), p2 ).
+
+(p1 p2 p3 ,N )=1
+
+By the inequality S(Adp21 p3 ; P(dN ), p1 ) ≪ N/dp21 p3 and the fact that d ⩾ Wk , we easily see
+
+d
+
+1/s′
+
+XX
+
+⩽p1 <p3 <d1/s
+
+S(Adp21 p3 ; P(dN ), p1 ) ≪
+
+d
+
+1/s′
+
+XX
+
+⩽p1 <p3 <d1/s
+
+N/dp21 p3 ≪δ,k N 1−η /d
+
+for some η = η(δ, k) > 0. Inserting it in (4.4), we obtain that
+(4.5)
+
+∆1 = Ω3 + Oδ,k (N 1−η /d).
+
+Finally we complete the proof with (3.5).
+
+
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+17
+
+Lemma 4.2. Let 1 ⩽ s ⩽ κ3 < κ2 < κ1 ⩽ s′ ⩽ 10. For N ⩾ 2, k ⩾ 0 and σ ∈ Uk (N ), we have
+5Φ(N, σ, s) ⩽
+
+X
+d
+
+σ(d)(Γ1 − Γ2 − Γ3 − Γ4 + Γ5 + · · · + Γ21 ) + Oδ,k (N 1−η ),
+
+where η = η(δ, k) > 0 and Γi = Γi (d) is given by
+′
+
+Γ1 := 4S(Ad ; P(dN ), d1/s ) + S(Ad ; P(dN ), d1/κ1 ),
+′
+
+′
+
+X
+
+S(Adp ; P(dN ), d1/s ),
+
+′
+
+X
+
+S(Adp ; P(dN ), d1/s ),
+
+′
+
+X
+
+S(Adp ; P(dN ), d1/s ),
+
+′
+
+XX
+
+Γ2 :=
+
+d1/s ⩽p<d1/s
+(p,N )=1
+
+Γ3 :=
+
+′
+
+d1/s ⩽p<d1/κ2
+(p,N )=1
+
+Γ4 :=
+
+′
+
+d1/s ⩽p<d1/κ3
+(p,N )=1
+
+Γ5 :=
+
+d1/s ⩽p1 <p2 <d1/κ2
+(p1 p2 ,N )=1
+
+Γ6 :=
+′
+
+′
+
+S(Adp1 p2 ; P(dN ), d1/s ),
+′
+
+X X
+
+d1/s ⩽p1 <d1/κ1 , d1/κ2 ⩽p2 <d1/κ3
+(p1 p2 ,N )=1
+
+Γ7 :=
+d
+
+1/s′
+
+<d1/κ1
+
+S(Adp1 p2 ; P(dN ), p1 ),
+
+⩽p1 <p2
+(p1 p2 ,N )=1
+
+Γ8 :=
+d
+
+XX
+
+S(Adp1 p2 ; P(dN ), d1/s ),
+
+1/s′
+
+X X
+
+⩽p1 <d1/κ1 ⩽p2 <d1/κ2
+
+S(Adp1 p2 ; P(dN ), p1 ),
+
+(p1 p2 ,N )=1
+
+X X X
+
+Γ9 :=
+
+d1/κ1 ⩽p1 <p2 <p3 <d1/κ3
+(p1 p2 p3 ,N )=1
+
+S(Adp1 p2 p3 ; P(dN ), p2 ),
+
+X X X
+
+Γ10 :=
+
+d1/κ1 ⩽p1 <p2 <d1/κ2 ⩽p3 <d1/s
+
+S(Adp1 p2 p3 ; P(dN ), p2 ),
+
+(p1 p2 p3 ,N )=1
+
+X X X
+
+Γ11 :=
+
+d1/κ1 ⩽p1 <d1/κ2 ⩽p2 <p3 <d1/κ3
+
+S(Adp1 p2 p3 ; P(dN ), p2 ),
+
+(p1 p2 p3 ,N )=1
+
+Γ12 :=
+d
+
+1/s′
+
+X X X
+
+⩽p1 <p2 <d1/κ1 , d1/κ3 ⩽p3 <d1/s
+
+S(Adp1 p2 p3 ; P(dN ), p2 ),
+
+(p1 p2 p3 ,N )=1
+
+Γ13 :=
+d
+
+1/s′
+
+X X X
+
+⩽p1 <d1/κ1 ⩽p2 <d1/κ2 ⩽p3 <d1/s
+
+S(Adp1 p2 p3 ; P(dN ), p2 ),
+
+(p1 p2 p3 ,N )=1
+
+Γ14 :=
+d
+
+1/s′
+
+X X X
+
+⩽p1 <d1/κ1 , d1/κ2 ⩽p2 <p3 <d1/s
+(p1 p2 p3 ,N )=1
+
+S(Adp1 p2 p3 ; P(dN ), p2 ),
+
+18
+
+J. Wu
+
+X X X
+
+Γ15 :=
+
+d1/κ1 ⩽p1 <d1/κ2 ⩽p2 <d1/κ3 ⩽p3 <d1/s
+(p1 p2 p3 ,N )=1
+
+Γ16 :=
+
+X X X X
+
+d1/κ2 ⩽p1 <p2 <p3 <p4 <d1/κ3
+(p1 p2 p3 p4 ,N )=1
+
+Γ17 :=
+
+S(Adp1 p2 p3 p4 ; P(dN ), p3 ),
+
+X X X X
+
+S(Adp1 p2 p3 p4 ; P(dN ), p3 ),
+
+X X X X
+
+S(Adp1 p2 p3 p4 ; P(dN ), p3 ),
+
+d1/κ2 ⩽p1 <p2 <p3 <d1/κ3 ⩽p4 <d1/s
+(p1 p2 p3 p4 ,N )=1
+
+Γ18 :=
+
+S(Adp1 p2 p3 ; P(dN ), p2 ),
+
+d1/κ2 ⩽p1 <p2 <d1/κ3 ⩽p3 <p4 <d1/s
+(p1 p2 p3 p4 ,N )=1
+
+X X X X
+
+Γ19 :=
+
+d1/κ1 ⩽p1 <d1/κ2 , d1/κ3 ⩽p2 <p3 <p4 <d1/s
+
+S(Adp1 p2 p3 p4 ; P(dN ), p3 ),
+
+(p1 p2 p3 p4 ,N )=1
+
+X X X X X
+
+Γ20 :=
+
+d1/κ2 ⩽p1 <d1/κ3 ⩽p2 <p3 <p4 <p5 <d1/s
+
+S(Adp1 p2 p3 p4 p5 ; P(dN ), p4 ),
+
+(p1 p2 p3 p4 p5 ,N )=1
+
+Γ21 :=
+
+X X X X X X
+
+d1/κ3 ⩽p1 <p2 <p3 <p4 <p5 <p6 <d1/s
+
+S(Adp1 p2 p3 p4 p5 p6 ; P(dN ), p5 ).
+
+(p1 p2 p3 p4 p5 p6 ,N )=1
+
+Proof. Let S := S(Ad ; P(dN ), d1/s ). By using the Buchstab identity, we have
+(4.6)
+
+′
+
+2S = 2S(Ad ; P(dN ), d1/s ) −
+d
+
+− Γ3 +
+
+′
+
+XX
+
+d1/s ⩽p1 <p2 <d1/κ2
+(p1 p2 ,N )=1
+
+1/s′
+
+X
+
+S(Adp ; P(dN ), p)
+
+1/s
+
+⩽p<d
+(p,N )=1
+
+S(Adp1 p2 ; P(dN ), p1 ) −
+
+X
+
+d1/κ2 ⩽p<d1/s
+(p,N )=1
+
+S(Adp ; P(dN ), p)
+
+′
+
+=: 2S(Ad ; P(dN ), d1/s ) − E1 − Γ3 + D1′ − E2 .
+We can also write, always by Buchstab’s identity,
+′
+
+S = S(Ad ; P(dN ), d1/s ) −
+
+(4.7)
+
+d
+
+1/s′
+
+X
+
+⩽p<d1/κ3
+
+S(Adp ; P(dN ), p)
+
+(p,N )=1
+
+−
+
+X
+
+d1/κ3 ⩽p<d1/s
+
+S(Adp ; P(dN ), p).
+
+(p,N )=1
+
+But we have
+
+1/s′
+
+d
+
+X
+
+⩽p<d1/κ3
+
+S(Adp ; P(dN ), p) = Γ4 − Γ7 − Γ8 −
+
+X X
+
+d1/κ1 ⩽p1 <p2 <d1/κ3
+
+S(Adp1 p2 ; P(dN ), p1 )
+
+(p1 p2 ,N )=1
+
+(p,N )=1
+
+− Γ6 +
+
+1/s′
+
+d
+
+X X X
+
+⩽p1 <p2 <d1/κ1 , d1/κ2 ⩽p3 <d1/κ3
+(p1 p2 p3 ,N )=1
+
+S(Adp1 p2 p3 ; P(dN ), p1 ).
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+Inserting these relations into (4.7), it yields that
+′
+
+S = S(Ad ; P(dN ), d1/s ) − Γ4 + Γ6 + Γ7 + Γ8
+X
+X X
+−
+S(Adp ; P(dN ), p) +
+
+(4.8)
+
+d1/κ3 ⩽p<d1/s
+
+d1/κ1 ⩽p1 <p2 <d1/κ3
+
+(p,N )=1
+
+(p1 p2 ,N )=1
+
+−
+
+1/s′
+
+d
+
+X X X
+
+S(Adp1 p2 ; P(dN ), p1 )
+
+S(Adp1 p2 p3 ; P(dN ), p1 )
+
+⩽p1 <p2 <d1/κ1 , d1/κ2 ⩽p3 <d1/κ3
+(p1 p2 p3 ,N )=1
+′
+
+=: S(Ad ; P(dN ), d1/s ) − Γ4 + Γ6 + Γ7 + Γ8 − E3 + D2 − E4 .
+Similar to (4.8), we can prove that
+(4.9)
+
+′
+
+S = S(Ad ; P(dN ), d1/s ) − Γ2 + Γ5 −
+
+X X X
+
+1/s′
+
+d
+
++
+
+n
+
+′
+
+X X
+
++
+
+<d1/κ2
+
+⩽p1 <p2 <p3
+(p1 p2 p3 ,N )=1
+
+X X
+
+d1/κ2 ⩽p1 <p2 <d1/s
+(p1 p2 ,N )=1
+
+d1/s ⩽p1 <d1/κ2 ⩽p2 <d1/s
+(p1 p2 ,N )=1
+
+S(Adp1 p2 p3 ; P(dN ), p1 )
+
+o
+
+S(Adp1 p2 ; P(dN ), p1 )
+
+′
+
+=: S(Ad ; P(dN ), d1/s ) − Γ2 + Γ5 − E5 + D1′′ + D1′′′ .
+Finally we write
+(4.10)
+
+S = S(Ad ; P(dN ), d1/κ1 ) −
+
+For p1 < d1/κ3 < d1/s , we have
+X
+S(Adp ; P(dN ), p) ⩾
+
+<d1/κ3
+
+p⩽p1
+(p1 ,N )=1
+
+n
+
+X
+
++
+
+d1/κ1 ⩽p<d1/κ3
+(p,N )=1
+
+S(Adpp1 ; P(dN ), p1 ) +
+
+X
+
+o
+
+X
+
+S(Adpp1 ; P(dN ), p1 ).
+
+d1/κ3 ⩽p<d1/s
+(p,N )=1
+
+d1/κ3 ⩽p1 <d1/s
+
+S(Adp ; P(dN ), p).
+
+(p1 ,N )=1
+
+This implies
+X
+
+d1/κ1 ⩽p<d1/κ3
+(p,N )=1
+
+S(Adp ; P(dN ), p) ⩾
+
+X X
+
+d1/κ1 ⩽p1 <p2 <d1/κ3
+(p1 p2 ,N )=1
+
++
+
+S(Adp1 p2 ; P(dN ), p2 )
+
+X X
+
+d1/κ1 ⩽p1 <d1/κ3 ⩽p2 <d1/s
+(p1 p2 ,N )=1
+
+S(Adp1 p2 ; P(dN ), p2 ).
+
+Inserting it into (4.10), we obtain
+(4.11)
+
+S ⩽ S(Ad ; P(dN ), d1/κ1 ) −
+
+X X
+
+d1/κ1 ⩽p1 <p2 <d1/κ3
+
+S(Adp1 p2 ; P(dN ), p2 )
+
+(p1 p2 ,N )=1
+
+−
+
+X X
+
+d1/κ1 ⩽p1 <d1/κ3 ⩽p2 <d1/s
+
+S(Adp1 p2 ; P(dN ), p2 ) −
+
+(p1 p2 ,N )=1
+1/κ1
+
+=: S(Ad ; P(dN ), d
+
+X
+
+d1/κ3 ⩽p<d1/s
+(p,N )=1
+
+) − E6 − E7 − E3 .
+
+S(Adp ; P(dN ), p)
+
+19
+
+20
+
+J. Wu
+
+Now by adding up the inequalities (4.6), (4.8), (4.9) and (4.11) and by noticing the estimate
+D2 − E6 ⩽ Γ9 + Oδ,k (N 1−η /d), we get
+5S ⩽ Γ1 − Γ2 − Γ3 − Γ4 + Γ5 + · · · + Γ9 + ∆2 + Oδ,k (N 1−η /d)
+
+(4.12)
+where
+
+∆2 := D1 − E1 − E2 − 2E3 − E4 − E5 − E7
+and
+D1 := D1′ + D1′′ + D1′′′ =
+1/s′
+
+X X
+
+⩽p1 <p2 <d
+(p1 p2 ,N )=1
+
+d
+
+1/s
+
+S(Adp1 p2 ; P(dN ), p1 ).
+
+Clearly we have
+E1 ⩾
+′
+
+XX
+
+d1/s ⩽p1 <p2 <d1/s
+(p1 p2 ,N )=1
+
+S(Adp1 p2 ; P(dN ), p2 ).
+
+Thus an application of Bechstab’s identity gives us
+D1 − E1 ⩽
+d
+
+X X X
+
+1/s′
+
+⩽p1 <p2 <p3 <d1/s
+(p1 p2 p3 ,N )=1
+
+S(Adp1 p2 p3 ; P(dN ), p2 ) + Oδ,k (N 1−η /d).
+
+From this, we can deduce
+D1 − E1 − E5 ⩽
+
+X X X
+
+1/s′
+
+1/s
+
+S(Adp1 p2 p3 ; P(dN ), p2 )
+
+⩽p1 <p2 <p3 <d
+(p1 p2 p3 ,N )=1
+
+d
+
+−
+d
+
+X X X
+
+1/s′
+
+X X X
+
+=
+1/s′
+
+d
+
+⩽p1 <p2 <p3 <d1/κ2
+(p1 p2 p3 ,N )=1
+
+S(Adp1 p2 p3 ; P(dN ), p2 ) + Oδ,k (N 1−η /d)
+
+⩽p1 <p2 <d1/κ2 ⩽p3 <d1/s
+
+S(Adp1 p2 p3 ; P(dN ), p2 )
+
+(p1 p2 p3 ,N )=1
+
++
+d
+
+1/s′
+
+X X X
+
+⩽p1 <d1/κ2 ⩽p2 <p3 <d1/s
+
+S(Adp1 p2 p3 ; P(dN ), p2 )
+
+(p1 p2 p3 ,N )=1
+
++
+
+X X X
+
+d1/κ2 ⩽p1 <p2 <p3 <d1/s
+(p1 p2 p3 ,N )=1
+
+S(Adp1 p2 p3 ; P(dN ), p2 ) + Oδ,k (N 1−η /d)
+
+=: D3 + D4 + D5 + Oδ,k (N 1−η /d).
+We have
+D3 − E4 ⩽ Γ10 + Γ12 + Γ13 .
+By splitting D4 into 4 subsums, we have
+D4 = Γ11 + Γ14 + Γ15 +
+
+X X X
+
+d1/κ1 ⩽p1 <d1/κ2 , d1/κ3 ⩽p2 <p3 <d1/s
+(p1 p2 p3 ,N )=1
+
+S(Adp1 p2 p3 ; P(dN ), p2 ).
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+Similarly by splitting E7 into 2 subsums, we have
+X X
+E7 = E8 +
+
+d1/κ1 ⩽p1 <d1/κ2 , d1/κ3 ⩽p2 <d1/s
+
+S(Adp1 p2 ; P(dN ), p2 )
+
+(p1 p2 ,N )=1
+
+X X X
+
+⩾ E8 +
+
+d1/κ1 ⩽p1 <d1/κ2 , d1/κ3 ⩽p2 <p3 <d1/s
+
+S(Adp1 p2 p3 ; P(dN ), p3 ),
+
+(p1 p2 p3 ,N )=1
+
+where
+X X
+
+E8 :=
+
+d1/κ2 ⩽p1 <d1/κ3 ⩽p2 <d1/s
+(p1 p2 ,N )=1
+
+By noticing that
+X X X
+
+d1/κ1 ⩽p1 <d1/κ2 , d1/κ3 ⩽p2 <p3 <d1/s
+(p1 p2 p3 ,N )=1
+
+S(Adp1 p2 ; P(dN ), p2 ).
+
+
+S(Adp1 p2 p3 ; P(dN ), p2 ) − S(Adp1 p2 p3 ; P(dN ), p3 )
+
+= Γ19 + Oδ,k (N 1−η /d),
+we can deduce
+D4 − E7 ⩽ Γ11 + Γ14 + Γ15 + Γ19 − E8 + Oδ,k (N 1−η /d).
+Since
+E2 ⩾
+
+X X X
+
+d1/κ2 ⩽p1 <p2 <p3 <d1/s
+(p1 p2 p3 ,N )=1
+
+S(Adp1 p2 p3 ; P(dN ), p3 ),
+
+we have
+D5 − E2 ⩽
+
+X X X X
+
+d1/κ2 ⩽p1 <p2 <p3 <p4 <d1/s
+(p1 p2 p3 p4 ,N )=1
+
+S(Adp1 p2 p3 p4 ; P(dN ), p3 ) + Oδ,k (N 1−η /d)
+
+=: D6 + Oδ,k (N 1−η /d).
+Similarly
+X X X X
+
+E3 ⩾
+
+d1/κ3 ⩽p1 ⩽p2 <p3 <p4 <d1/s
+(p1 p2 p3 p4 ,N )=1
+
+E3 ⩾
+
+S(Adp1 p2 p3 p4 ; P(dN ), p4 ) =: E3′ ,
+
+X X X X X
+
+S(Adp1 p2 p3 p4 p5 ; P(dN ), p5 ) =: E3′′ ,
+
+X X X X
+
+S(Adp1 p2 p3 p4 ; P(dN ), p4 ) =: E8′ ,
+
+d1/κ3 ⩽p1 ⩽p2 <p3 <p4 <p5 <d1/s
+(p1 p2 p3 p4 p5 ,N )=1
+
+E8 ⩾
+
+d1/κ2 ⩽p1 <d1/κ3 ⩽p2 ⩽p3 <p4 <d1/s
+(p1 p2 p3 p4 ,N )=1
+
+D6 = Γ16 + Γ17 + Γ18 +
+
+X X X X
+
+d1/κ2 ⩽p1 <d1/κ3 ⩽p2 <p3 <p4 <d1/s
+(p1 p2 p3 p4 ,N )=1
+
++
+
+X X X X
+
+d1/κ3 ⩽p1 <p2 <p3 <p4 <d1/s
+(p1 p2 p3 p4 ,N )=1
+
+S(Adp1 p2 p3 p4 ; P(dN ), p3 )
+
+S(Adp1 p2 p3 p4 ; P(dN ), p3 )
+
+=: Γ16 + Γ17 + Γ18 + D6′ + D6′′ .
+
+21
+
+22
+
+J. Wu
+
+Since
+D6′ − E8′ = Γ20 + Oδ,k (N 1−η /d)
+and
+D6′′ − E3′ − E3′′ =
+
+X X X X X
+
+d1/κ3 ⩽p1 <p2 <p3 <p4 <p5 <d1/s
+(p1 p2 p3 p4 p5 ,N )=1
+
+−
+
+S(Adp1 p2 p3 p4 p5 ; P(dN ), p4 )
+
+X X X X X
+
+d1/κ3 ⩽p1 <p2 <p3 <p4 <p5 <d1/s
+
+S(Adp1 p2 p3 p4 p5 ; P(dN ), p5 ) + Oδ,k (N 1−η /d)
+
+(p1 p2 p3 p4 p5 ,N )=1
+
+= Γ21 + Oδ,k (N 1−η /d),
+we have
+
+D6 − 2E3 − E8 ⩽ Γ16 + Γ17 + Γ18 + D6′ + D6′′ − E3′ − E3′′ − E8′
+
+= Γ16 + Γ17 + Γ18 + Γ20 + Γ21 + Oδ,k (N 1−η /d).
+
+Combining these estimations leads to the following inequalities
+∆2 ⩽ D3 + D4 + D5 − E2 − 2E3 − E4 − E7
+(4.13)
+
+⩽ Γ10 + · · · + Γ15 + Γ19 + D6 − 2E3 − E8 + Oδ,k (N 1−η /d)
+⩽ Γ10 + · · · + Γ21 + Oδ,k (N 1−η /d).
+
+Now the desired result follows from (4.12) and (4.13).
+
+
+
+§ 5. Functional inequalities between H(s) and h(s)
+In this section, we start from two weighted inequalities for the sieve function to deduce two
+functional inequalities between H(s) and h(s). They will be used to prove Propositions 3 and 4
+in the next section.
+Lemma 5.1. For 5 ⩾ s′ ⩾ 3 ⩾ s ⩾ 2 and s′ − s′ /s ⩾ 2, we have
+H(s) ⩾ Ψ1 (s) +
+
+1
+2
+
+Z 1−1/s′
+1−1/s
+
+h(s′ t)
+dt + H(s′ ),
+t(1 − t)
+
+where Ψ1 (s) = Ψ1 (s, s′ ) is given by
+Ψ1 (s) := −
+
+Z s′ −1
+2
+
+1
+log(t − 1)
+dt +
+t
+2
+
+Z 1−1/s′
+1−1/s
+
+log(s′ t − 1)
+dt − I1 (s)
+t(1 − t)
+
+and I1 (s) = I1 (s, s′ ) is given by
+I1 (s) := max
+φ⩾2
+
+Z Z Z
+
+ω
+
+
+
+φ−t−u−v
+u
+
+
+
+dt du dv
+.
+tu2 v
+
+1/s′ ⩽t⩽u⩽v⩽1/s
+
+Proof. Our starting point is the inequality in Lemma 4.1. We need to estimate all terms in the
+right-hand side of this inequality.
+Firstly, (3.3) of Lemma 3.2 gives us
+(5.1)
+
+X
+d
+
+
+σ(d)Ω1 ⩽ 2 A(s′ ) − Hk,N0 (s′ ) Θ(N, σ).
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+23
+
+Secondly, by an argument similar to the proof of (3.20), we can prove, for any ε > 0 and
+N ⩾ N0 (ε, δ, k),
+X
+
+(5.2)
+
+σ(d)Ω2 ⩾
+
+ Z 1−1/s′
+1−1/s
+
+d
+
+
+a(s′ t) + hk+1,N0 (s′ t)
+dt − ε Θ(N, σ).
+t(1 − t)
+
+Finally we apply the switching principle to estimate
+
+P
+
+d σ(d)Ω3 . For this, we introduce
+
+E := {e : e = dnp1 p2 , σ(d) 6= 0, (n, p1 , p2 ) satisfies (5.3) below},
+where
+(5.3)
+
+′
+
+d1/s ⩽ p1 < p2 < d1/s ,
+
+n ⩽ N/dp1 p22 ,
+
+(p1 p2 , dN ) = 1,
+
+(n, N P (p2 )/p1 ) = 1;
+
+and
+B := {b : b = N − ep3 , e ∈ E, p2 < p3 ⩽ κ(d, e)},
+where κ(d, e) := min{N/e, d1/s }. The set B is a multiset and an element b may occur more
+than once.
+P
+Clearly d σ(d)Ω3 does not exceed the number of primes in the set B. Thus
+X
+σ(d)Ω3 ⩽ S(B; P(N ), Q1/2) + O(Q1/2 ).
+d
+
+In the set E, d is not determined uniquely by e. This causes technical difficulty. In order to avoid
+it, we define E ′ and B ′ , similar to E and B, with the condition (n, N P (p2 )/p1 ) = 1 replaced
+by (n, dN P (p2 )/p1 ) = 1 and E by E ′ respectively. Obviously the difference S(B; P(N ), Q1/2 ) −
+S(B ′ ; P(N ), Q1/2 ) is
+X
+X
+X X X
+1 ≪δ,k N 1−η
+⩽
+σ(d)
+d
+
+d1/s ⩽p1 <p2 <p3 <d1/s n⩽N/dp1 p2 p3
+(n,d)=1
+′
+
+where η = η(δ, k) > 0. Hence
+X
+(5.4)
+σ(d)Ω3 ⩽ S(B ′ ; P(N ), Q1/2 ) + Oδ,k (N 1−η ).
+d
+
+In order to estimate S(B ′ ; P(N ), Q1/2 ), we use Theorem 5.2 in [14] with
+
+X
+X
+q/ϕ(q) if µ(q)2 = (q, N ) = 1
+X :=
+1,
+w(q) =
+0
+otherwise
+e∈E ′ p2 <p3 ⩽κ(d,e)
+to write
+S(B; P(N ), Q1/2) ⩽ 8(1 + ε)
+
+(5.5)
+
+CN X
++ O(R1 + R2 ),
+log N
+
+where
+R1 :=
+
+3ν1 (q)
+
+X
+
+3ν1 (q) /ϕ(q)
+
+q<Q
+q|P (Q1/2 )
+
+R2 :=
+
+X 
+
+X
+
+q<Q
+q|P (Q1/2 )
+
+e∈E ′
+(e,q)=1
+
+X
+
+p2 <p3 ⩽κ(d,e)
+ep3 ≡N (mod q)
+
+X
+
+X
+
+1−
+
+e∈E ′ p2 <p3 ⩽κ(d,e)
+(e,q)>1
+
+1.
+
+1
+ϕ(q)
+
+X
+
+p2 <p3 ⩽κ(d,e)
+
+
+1 ,
+
+24
+
+J. Wu
+
+We first estimate R2 . Noticing that for e ∈ E ′ we have e ⩽ N 1−η and the smallest prime
+1/s′
+factor of e is ⩾ min{p1 , Vk /∆} ⩾ Wk , we can deduce
+R2 ⩽ N
+
+X 3ν1 (q)
+ϕ(q)
+
+q⩽Q
+
+1
+e
+
+X
+
+e⩽N 1−η
+1/s′
+
+(e,q)⩾Wk
+
+1
+m
+1/s′
+
+X
+
+≪ NL
+
+m⩾Wk
+
+(5.6)
+
+X
+
+q⩽Q
+q≡0(mod m)
+
+1
+m
+1/s′
+
+1/3s′
+
+X
+
+≪ N Wk
+
+m⩾Wk
+
+3ν1 (q)
+ϕ(q)
+
+X
+
+q⩽Q
+q≡0(mod m)
+
+1
+q
+
+1
+2
+m
+1/s′
+
+1/2s′
+
+X
+
+≪ N Wk
+
+m⩾Wk
+
+Θ(N, σ)
+.
+L3
+P
+Next we estimate R1 . Let g(a) := e∈E ′ ,e=a 1. Obviously for each e = dnp1 p2 ∈ E ′ , the
+integers d, n, p1 , p2 are pairwisely coprime. Therefore they are uniquely determined by e. Thus
+g(a) ⩽ 1 and there are some injections r0 (e) = d and r(e) = p2 . Then we have
+≪δ,k
+
+R1 ≪
+
+X
+
+µ(q)2 3ν1 (q)
+
+q⩽Q
+(q,N )=1
+
+X
+
+
+g(a)
+
+a∈I(a)
+(a,q)=1
+
+X
+
+1−
+
+p2 <p3 ⩽κ(d,a)
+ap3 ≡N (mod q)
+
+1
+ϕ(q)
+
+X
+
+p2 <p3 ⩽κ(d,a)
+
+
+1 ,
+
+′
+′
+where I(a) := r0 (a)r0 (a)2/s , N/r0 (a)1/s .
+′
+
+Since d1/s < r(e) < d1/s and er(e) ⩽ N , we can write
+(1)
+
+(2)
+
+(3)
+
+R1 ≪ R1 + R1 + R1 ,
+where
+(1)
+
+R1 :=
+
+(2)
+R1 :=
+
+(3)
+
+R1 :=
+
+q⩽Q
+(q,N )=1
+
+X
+
+a∈I1 (a)
+(a,q)=1
+
+
+g(a)
+
+X
+
+µ(q)2 3ν1 (q)
+
+q⩽Q
+(q,N )=1
+
+X
+
+a∈I2 (a)
+(a,q)=1
+
+
+g(a)
+
+X
+
+µ(q)2 3ν1 (q)
+
+X
+
+
+g(a)
+
+X
+
+µ(q)2 3ν1 (q)
+
+q⩽Q
+(q,N )=1
+
+a∈I(a)
+(a,q)=1
+
+1−
+
+1
+ϕ(q)
+
+X
+
+1−
+
+1
+ϕ(q)
+
+X
+
+1−
+
+1
+ϕ(q)
+
+X
+
+p3 ⩽r0 (a)1/s
+ap3 ≡N (mod q)
+
+p3 ⩽N/a
+ap3 ≡N (mod q)
+
+p3 ⩽r(a)
+ap3 ≡N (mod q)
+
+X
+
+p3 ⩽r0 (a)1/s
+
+X
+
+p3 ⩽N/a
+
+
+1 ,
+
+X
+
+
+1 ,
+
+p3 ⩽r(a)
+
+′
+
+′
+and I1 (a) := r0 (a)r0 (a)2/s , N/r0 (a)1/s , I2 (a) := N/r0 (a)1/s , N/r0 (a)1/s .
+
+(j)
+
+Applying Lemma 2.3 yields R1 ≪δ,k N/L5k+5 for j = 1, 2, 3. Hence
+
+(5.7)
+
+R1 ≪ Θ(N, σ)/L3 .
+
+
+1 ,
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+25
+
+Replacing (n, N P (p2 )/p1 ) = 1 by (n, N P (p2 )) = 1 in the definition of X, the difference is
+′
+≪δ,k N L2 /dd1/s ≪δ,k N/L2 d. Thus we can obtain, by Lemma 2.10, that
+n
+o
+X
+X X X
+X
+X=
+σ(d)
+1 + Oδ,k (N/L2 d)
+d
+
+⩽ (1 + ε)
+
+′
+d1/s ⩽p1 <p2 <p3 <d1/s n⩽N/dp1 p2 p3
+(n, N P (p2 ))=1
+(p1 p2 ,dN )=1
+
+X
+d
+
+
+σ(d)
+
+X X X
+′
+
+
+
+N ω(log(N/dp1 p2 p3 )/ log p2 )
+N
+.
++ Oδ,k
+dp1 p2 p3 log p2
+L2 d
+1/s
+
+d1/s ⩽p1 <p2 <p3 <d
+
+By applying the prime number theorem, we can deduce
+
+
+Z Z Z
+X σ(d)
+φd,N − t − u − v dt du dv
+X ⩽ (1 + ε)N
+ω
+,
+d log d
+u
+tu2 v
+d
+
+1/s′ ⩽t⩽u⩽v⩽1/s
+
+where φd,N := log(N/d)/ log d. Obviously σ(d) 6= 0 implies φd,N ⩾ 2. Thus
+X σ(d)
+X σ(d)
+(5.8)
+X ⩽ (1 + ε)I1 (s)N
+⩽ (1 + ε)I1 (s)N
+.
+d log d
+ϕ(d) log d
+d
+
+d
+
+Combining (5.4)–(5.8) and noticing CN ⩽ CdN , we obtain, for any ε > 0 and N ⩾ N0 (ε, δ, k),
+X
+(5.9)
+σ(d)Ω3 ⩽ {2I1 (s) + ε}Θ(N, σ).
+d
+
+Inserting (5.1), (5.2) and (5.9) into the inequality of Lemma 4.1 and noticing that
+Z s′ −1
+log(t − 1)
+dt,
+a(s′ t) = log(s′ t − 1),
+(5.10)
+A(s′ ) = A(s) +
+t
+2
+we find that
+Φ(N, σ, s) ⩽
+
+
+
+1
+A(s) − Ψ1 (s) −
+2
+
+Z 1−1/s′
+1−1/s
+
+
+hk+1,N0 (s′ t)
+′
+dt − Hk,N0 (s ) + ε Θ(N, σ).
+t(1 − t)
+
+By the definition of Hk,N0 (s), we must have
+′
+Z
+1 1−1/s hk+1,N0 (s′ t)
+dt + Hk,N0 (s′ ) − ε.
+Hk,N0 (s) ⩾ Ψ1 (s) +
+2 1−1/s
+t(1 − t)
+
+Making N0 → ∞ and then ε → 0 yields
+Hk (s) ⩾ Ψ1 (s) +
+
+1
+2
+
+Z 1−1/s′
+1−1/s
+
+hk+1 (s′ t)
+dt + Hk (s′ ).
+t(1 − t)
+
+Now it remains to take k → ∞ to get the desired result.
+
+Lemma 5.2. For 5 ⩾ s′ ⩾ 3 ⩾ s ⩾ 2, s′ − s′ /s ⩾ 2 and s ⩽ κ3 < κ2 < κ1 ⩽ s′ , we have
+′
+Z
+4
+1
+1 1−1/s h(s′ t)
+′
+H(s) ⩾ Ψ2 (s) + H(s ) + H(κ1 ) +
+dt
+5
+5
+5 1−1/s t(1 − t)
+′
+′
+Z
+Z
+1 1−1/s h(s′ t)
+1 1−1/s h(s′ t)
+dt +
+dt
++
+5 1−1/κ2 t(1 − t)
+5 1−1/κ3 t(1 − t)
+Z
+Z
+1 1/κ2 dt 1/κ2 H(s′ − s′ t − s′ u)
+du
++
+5 1/s′ t t
+u(1 − t − u)
+Z
+Z
+1 1/κ1 dt 1/κ3 H(s′ − s′ t − s′ u)
++
+du
+5 1/s′ t 1/κ2
+u(1 − t − u)
+Z
+Z
+1 1/κ1 dt 1/κ2 H((1 − t − u)/t)
+du,
++
+5 1/s′ t t
+u(1 − t − u)
+
+
+
+26
+
+J. Wu
+
+where Ψ2 (s) = Ψ2 (s, s′ , κ1 , κ2 , κ3 ) is given by
+Z ′
+Z
+Z
+2 s −1 log(t − 1)
+2 κ1 −1 log(t − 1)
+1 κ2 −1 log(t − 1)
+Ψ2 (s) := −
+dt −
+dt −
+dt
+5 2
+t
+5 2
+t
+5 2
+t
+′
+Z
+Z
+21
+1 1−1/κ1 log(κ1 t − 1)
+2X
+1 1−1/s log(s′ t − 1)
+I2,i (s)
+dt +
+dt −
++
+5 1−1/s
+t(1 − t)
+5 1−1/κ3
+t(1 − t)
+5 i=9
+and I2,i (s) = I2,i (s, s′ , κ1 , κ2 , κ3 ) is given by
+
+
+Z
+φ − t − u − v dt du dv
+ω
+I2,i (s) := max
+(i = 9, . . . , 15),
+φ⩾2 D2,i
+u
+tu2 v
+
+
+Z
+φ − t − u − v − w dt du dv dw
+(i = 16, . . . , 19),
+I2,i (s) := max
+ω
+φ⩾2 D
+v
+tuv 2 w
+2,i
+
+
+Z
+φ − t − u − v − w − x dt du dv dw dx
+I2,20 (s) := max
+,
+ω
+φ⩾2 D2,20
+w
+tuvw2 x
+
+
+Z
+φ − t − u − v − w − x − y dt du dv dw dx dy
+I2,21 (s) := max
+ω
+.
+φ⩾2 D
+x
+tuvwx2 y
+2,21
+The sets D2,i (9 ⩽ i ⩽ 21) are defined as follows:
+D2,9 := {(t, u, v) : 1/κ1 ⩽ t ⩽ u ⩽ v ⩽ 1/κ3 },
+D2,10 := {(t, u, v) : 1/κ1 ⩽ t ⩽ u ⩽ 1/κ2 ⩽ v ⩽ 1/s},
+D2,11 := {(t, u, v) : 1/κ1 ⩽ t ⩽ 1/κ2 ⩽ u ⩽ v ⩽ 1/κ3 },
+
+D2,12 := {(t, u, v) : 1/s′ ⩽ t ⩽ u ⩽ 1/κ1 , 1/κ3 ⩽ v ⩽ 1/s},
+
+D2,13 := {(t, u, v) : 1/s′ ⩽ t ⩽ 1/κ1 ⩽ u ⩽ 1/κ2 ⩽ v ⩽ 1/s},
+
+D2,14 := {(t, u, v) : 1/s′ ⩽ t ⩽ 1/κ1 , 1/κ2 ⩽ u ⩽ v ⩽ 1/s},
+
+D2,15 := {(t, u, v) : 1/κ1 ⩽ t ⩽ 1/κ2 ⩽ u ⩽ 1/κ3 ⩽ v ⩽ 1/s},
+D2,16 := {(t, u, v, w) : 1/κ2 ⩽ t ⩽ u ⩽ v ⩽ w ⩽ 1/κ3 },
+D2,17 := {(t, u, v, w) : 1/κ2 ⩽ t ⩽ u ⩽ v ⩽ 1/κ3 ⩽ w ⩽ 1/s},
+D2,18 := {(t, u, v, w) : 1/κ2 ⩽ t ⩽ u ⩽ 1/κ3 ⩽ v ⩽ w ⩽ 1/s},
+D2,19 := {(t, u, v, w) : 1/κ1 ⩽ t ⩽ 1/κ2 , 1/κ3 ⩽ u ⩽ v ⩽ w ⩽ 1/s},
+D2,20 := {(t, u, v, w, x) : 1/κ2 ⩽ t ⩽ 1/κ3 ⩽ u ⩽ v ⩽ w ⩽ x ⩽ 1/s},
+D2,21 := {(t, u, v, w, x, y) : 1/κ3 ⩽ t ⩽ u ⩽ v ⩽ w ⩽ x ⩽ y ⩽ 1/s}.
+Proof. By (3.3) of Lemma 3.2, we have
+X
+
+(5.11)
+σ(d)Γ1 ⩽ 4A(s′ ) + A(κ1 ) − 4Hk,N0 (s′ ) − Hk,N0 (κ1 ) Θ(N, σ).
+d
+
+Similar to (3.20), we can prove
+
+ Z 1−1/s′
+X
+a(s′ t) + hk+1,N0 (s′ t)
+(5.12)
+dt − ε Θ(N, σ),
+σ(d)Γ2 ⩾
+t(1 − t)
+1−1/s
+d
+
+ Z 1−1/s′
+X
+a(s′ t) + hk+1,N0 (s′ t)
+(5.13)
+dt − ε Θ(N, σ),
+σ(d)Γ3 ⩾
+t(1 − t)
+1−1/κ2
+d
+′
+
+
+Z
+1−1/s
+X
+a(s′ t) + hk+1,N0 (s′ t)
+σ(d)Γ4 ⩾
+(5.14)
+dt − ε Θ(N, σ).
+t(1 − t)
+1−1/κ3
+d
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+27
+
+Similar to (3.20) and in view of A(s′ − s′ t − s′ u) = A((1 − t − u)/t) = 1, we have
+(5.15)
+(5.16)
+(5.17)
+
+ Z 1/κ2
+
+dt
+t
+
+Z 1/κ2
+
+ Z 1/κ1
+
+dt
+t
+
+Z 1/κ2
+
+
+1 − Hk+2,N0 (s′ − s′ t − s′ u)
+σ(d)Γ5 ⩽
+du + ε Θ(N, σ),
+u(1 − t − u)
+1/s′
+t
+d
+
+ Z 1/κ1
+Z
+X
+dt 1/κ3 1 − Hk+2,N0 (s′ − s′ t − s′ u)
+du + ε Θ(N, σ),
+σ(d)Γ6 ⩽
+t 1/κ2
+u(1 − t − u)
+1/s′
+d
+
+
+Z
+Z
+1/κ1
+X
+dt 1/κ1 1 − Hk+2,N0 ((1 − t − u)/t)
+σ(d)Γ7 ⩽
+du + ε Θ(N, σ),
+t t
+u(1 − t − u)
+1/s′
+X
+
+d
+
+(5.18)
+
+X
+
+σ(d)Γ8 ⩽
+
+1/s′
+
+d
+
+1/κ1
+
+
+1 − Hk+2,N0 ((1 − t − u)/t)
+du + ε Θ(N, σ).
+u(1 − t − u)
+
+We have also, for i = 9, . . . , 21,
+X
+(5.19)
+σ(d)Γi ⩽ {2I2,i (s) + ε}Θ(N, σ).
+d
+
+As before, inserting (5.11)–(5.19) into the inequality of Lemma 4.2 and using the definition of
+Hk,N0 (s), we can deduce
+5Hk,N0 (s) ⩾ A(s, s′ ) + B(s, s′ ) − ε,
+
+(5.20)
+where
+
+A(s, s′ ) := 5A(s) − 4A(s′ ) − A(κ1 ) + 4Hk,N0 (s′ ) + Hk,N0 (κ1 )
+Z 1−1/s′
+
+a(s′ t)
+dt +
+t(1 − t)
+
+Z 1−1/s′
+
+Z 1−1/s′
+a(s′ t)
+a(s′ t)
++
+dt +
+dt
+1−1/s
+1−1/κ2 t(1 − t)
+1−1/κ3 t(1 − t)
+Z 1/κ1 Z 1/κ3
+Z 1/κ2 Z 1/κ2
+21
+X
+dt du
+dt du
+I2,i (s)
+−
+−2
+−
+tu(1 − t − u)
+tu(1 − t − u)
+1/s′
+t
+1/s′
+t
+i=9
+ Z 1−1/s′
+
++
+
+Z 1−1/s′
+
++
+
+Z 1/κ2
+
+dt
+t
+
+Z 1/κ2
+
++
+
+Z 1/κ1
+
+dt
+t
+
+Z 1/κ3
+
++
+
+Z 1/κ1
+
+dt
+t
+
+Z 1/κ2
+
+du
+=
+u(1 − t − u)
+
+Z 1/b
+
+and
+′
+
+B(s, s ) :=
+
+1−1/s
+
+1/s′
+
+1/s′
+
+1/s′
+
+1−1/κ2
+
+t
+
+1/κ2
+
+t
+
++
+
+Z 1−1/s′ 
+1−1/κ3
+
+hk+1,N0 (s′ t)
+dt
+t(1 − t)
+
+Hk+2,N0 (s′ − s′ t − s′ u)
+du
+u(1 − t − u)
+
+Hk+2,N0 (s′ − s′ t − s′ u)
+du
+u(1 − t − u)
+Hk+2,N0 ((1 − t − u)/t)
+du.
+u(1 − t − u)
+
+For a ⩾ b > 2, we have
+Z 1/b
+1/a
+
+dt
+t
+
+Z 1/b
+t
+
+1/a
+
+Z 1/b
+
+du
+u
+
+Z u
+
+dt
+t(1
+−
+t − u)
+1/a
+
+log(a − 1 − au) − log(1/u − 2)
+du
+u(1 − u)
+1/a
+Z a−1
+Z 1−1/a
+log(t − 1)
+log(at − 1)
+dt −
+dt,
+=
+t(1 − t)
+t
+b−1
+1−1/b
+
+=
+
+28
+
+J. Wu
+
+where we have used the change of variables t = 1 − u and t = 1/u − 1 respectively.
+Similarly for a ⩾ b ⩾ c ⩾ d > 2, we have
+Z 1/b
+Z 1−1/c
+Z 1−1/c
+Z
+dt 1/d
+log(at − 1)
+log(bt − 1)
+du
+=
+dt −
+dt.
+t
+u(1
+−
+t
+−
+u)
+t(1
+−
+t)
+t(1 − t)
+1/a
+1−1/d
+1−1/d
+1/c
+By using these two relations and (5.10), a simple calculation shows
+A(s, s′ ) = 5Ψ2 (s) + 4Hk,N0 (s′ ) + Hk,N0 (κ1 ).
+Inserting this into (5.20) and making N → ∞, ε → 0 and k → ∞, we obtain the desired
+inequality. This completes the proof.
+
+§ 6. Proofs of Propositions 3 and 4
+We first prove a preliminary lemma. Let 1[a,b] (t) be the characteristic function of the
+interval [a, b]. We put
+Z b
+σ(3, t + 2, t + 1)
+c dt
+,
+σ0 (t) :=
+.
+σ(a, b, c) :=
+log
+t−1 t
+1 − σ(3, 5, 4)
+a
+
+Lemma 6.1. Let 3 ⩽ s′ ⩽ 5, 0 < a < b < 1 and 2 ⩽ ac < bc ⩽ 4. Then we have
+Z 3
+σ0 (t)
+H(t)
+(6.1)
+dt.
+h(4) ⩾
+t
+1
+
+
+
+
+
+Z 3
+1[s′ −2,3] (t)
+4
+t+1
+σ0 (t)
+(6.2)
++
+dt,
+log ′
+log
+H(s′ ) ⩾
+H(t)
+t
+s −1
+t
+s′ − 1
+1
+Z 3
+
+Z b
+σ0 (t) + 1[bc−1,3] (t)
+h(ct)
+b − ab
+(6.3)
+dt ⩾ log
+dt
+H(t)
+t(1
+−
+t)
+a
+−
+ab
+t
+a
+1
+
+
+Z 3
+1[ac−1,bc−1] (t)
+(1 − a)(t + 1)
++
+H(t)
+dt.
+log
+t
+a(c − 1 − t)
+1
+
+Proof. By Proposition 2, we have
+
+Z 3
+Z 4
+Z 4 
+dt du
+h(u)
+′
+H(t)
+h(4) +
+H(s ) ⩾
+(6.4)
+du ⩾
+t
+u
+u−1
+s′ −1 u
+s′ −1
+
+ Z 3
+
+
+1[s′ −2,3] (t)
+4
+t+1
+= h(4) log ′
+H(t)
++
+dt.
+log ′
+s −1
+t
+s −1
+1
+
+From Proposition 2 and (6.4), we deduce
+Z 3
+Z 5
+σ(3, t + 2, t + 1)
+H(v)
+dv ⩾ h(4)σ(3, 5, 4) +
+H(t)
+dt,
+h(4) ⩾
+v
+t
+1
+3
+
+which implies the inequality (6.1).
+The inequality (6.2) follows immediately from (6.4) and (6.1).
+By using Proposition 2, we have
+
+
+Z 3
+Z bc
+Z bc
+Z b
+dt
+h(u)
+du
+h(ct)
+h(4) +
+H(t)
+dt = c
+du ⩾ c
+t
+u−1
+ac u(c − u)
+ac u(c − u)
+a t(1 − t)
+
+
+
+
+Z 3
+1[bc−1,3] (t)
+b − ab
+= h(4) +
+H(t)
+dt log
+t
+a
+− ab
+1
+
+
+Z 3
+1[ac−1,bc−1] (t)
+(1 − a)(t + 1)
+dt,
+log
++
+H(t)
+t
+a(c − 1 − t)
+1
+which combines (6.1) to give (6.3). This completes the proof.
+
+
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+29
+
+Proof of Proposition 3. By using Lemma 6.1, a simple calculation shows
+′
+Z 3
+Z
+1 1−1/s h(s′ t)
+′
+dt + H(s ) ⩾
+H(t)Ξ1 (t; s) dt,
+2 1−1/s t(1 − t)
+1
+which, together with Lemma 4.1, implies the desired result.
+
+
+
+Proof of Proposition 4. From (6.1)–(6.3), we can deduce
+(6.5)
+
+Z 1−1/s′
+1−1/s
+
+Z 1−1/s′
+Z 1−1/s′
+h(s′ t)
+h(s′ t)
+h(s′ t)
+dt +
+dt +
+dt + 4H(s′ ) + H(κ1 )
+t(1 − t)
+1−1/κ2 t(1 − t)
+1−1/κ3 t(1 − t)
+
+
+Z 3
+1[α2 ,3] (t)
+(t + 1)5
+dt
+log
+⩾
+H(t)
+t
+(s − 1)(s′ − 1)(κ1 − 1)(κ2 − 1)(κ3 − 1)
+1
+
+
+Z 3
+σ0 (t)
+1024
++
+H(t)
+dt
+log
+′
+t
+(s − 1)(s − 1)(κ1 − 1)(κ2 − 1)(κ3 − 1)
+1
+
+
+Z 3
+1[α ,α ] (t)
+t+1
+dt
+log
++
+H(t) 5 2
+t
+(κ3 − 1)(s′ − 1 − t)
+1
+
+
+Z 3
+1[α ,α ] (t)
+t+1
++
+H(t) 4 2
+dt
+log
+t
+(κ2 − 1)(s′ − 1 − t)
+1
+
+
+Z 3
+1[α3 ,α2 ] (t)
+t+1
++
+H(t)
+dt
+log
+t
+(s − 1)(s′ − 1 − t)
+1
+
+
+Z 3
+1[α ,α ] (t)
+t+1
+dt.
+log
++
+H(t) 1 2
+t
+κ1 − 1
+1
+
+By the change of variable v = s′ (1 − t − u), we have
+Z 1/κ2
+1/s′
+
+dt
+t
+
+Z 1/κ2
+t
+
+H(s′ − s′ t − s′ u)
+du =
+u(1 − t − u)
+
+Z 1/κ2
+1/s′
+
+dt
+t
+
+Z s′ (1−2t)
+
+s′ H(v)
+dv.
+′
+′
+s′ (1−1/κ2 −t) v(s − s t − v)
+
+Interchanging the order of integration and a simple calculation show that
+
+
+
+Z 1/κ2
+Z 3
+Z
+1[α6 ,α4 ] (t)
+dt 1/κ2 H(s′ − s′ t − s′ u)
+s′
+(6.6)
+H(t)
+du =
+log
+t t
+u(1 − t − u)
+t(1 − t/s′ )
+κ 2 s′ − s′ − κ 2 t
+1/s′
+1
+
+1[α4 ,α2 ] (t)
+′
++
+log(s − 1 − t) dt.
+t(1 − t/s′ )
+Similarly we can prove
+Z 3
+Z
+Z 1/κ1
+dt 1/κ3 H(s′ − s′ t − s′ u)
+du =
+H(t)L1 (t) dt
+(6.7)
+t 1/κ2
+u(1 − t − u)
+1
+1/s′
+where
+
+and
+(6.8)
+
+
+
+1[α7 ,α5 ] (t)
+s′2
+L1 (t) :=
+log
+t(1 − t/s′ )
+(κ1 s′ − s′ − κ1 t)(κ3 s′ − s′ − κ3 t)
+ ′ ′
+
+1[α5 ,α8 ] (t)
+s (s − 1 − t)
+log
++
+t(1 − t/s′ )
+κ 1 s′ − s′ − κ 1 t
+
+ ′
+1[α8 ,α4 ] (t)
+(s − 1 − t)(κ2 s′ − s′ − κ2 t)
++
+,
+log
+t(1 − t/s′ )
+s′
+Z 1/κ1
+1/s′
+
+dt
+t
+
+Z 1/κ2
+t
+
+H((1 − t − u)/t)
+du =
+u(1 − t − u)
+
+Z 3
+1
+
+H(t)L2 (t) dt
+
+30
+
+J. Wu
+
+with
+
+
+
+1[α9 ,α1 ] (t)
+t+1
+L2 (t) :=
+log
+t
+(κ2 − 1)(κ1 − 1 − t)
+
+
+1[α4 ,α2 ] (t)
+1[α1 ,α4 ] (t)
+t+1
++
+log
+log(s′ − 1 − t).
++
+t
+κ2 − 1
+t
+Now by inserting (6.5)–(6.8) into Lemma 5.2, we easily deduce the required result.
+
+
+
+§ 7. Proof of Theorem 1
+We need to resolve the functional inequalities (3.21) and (3.22). It seems very difficult to
+give the exact solutions, because we only know that H(s) is decreasing. Next we shall give a
+numeric lower bound for solution by using discretion, which is sufficient to prove Theorem 1.
+Put s0 := 1 and si := 2 + 0.1 × (i + 1) for i = 1, . . . , 9. Since H(s) is decreasing on [1, 10],
+Proposition 4 allows us to deduce
+(7.1)
+
+H(si ) ⩾ Ψ2 (si ) +
+
+9
+X
+
+ai,j H(sj ),
+
+j=1
+
+where
+ai,j :=
+
+Z sj
+
+Ξ2 (t, si ) dt
+
+(i = 1, . . . , 4; j = 1, . . . , 9).
+
+sj−1
+
+Similarly Proposition 3 implies
+(7.2)
+
+H(si ) ⩾ Ψ1 (si ) +
+
+9
+X
+
+ai,j H(sj ),
+
+j=1
+
+where
+ai,j :=
+
+Z sj
+
+Ξ1 (t, si ) dt
+
+(i = 5, . . . , 9; j = 1, . . . , 9)
+
+sj−1
+
+Table 1. Choice of parameters
+i
+
+si
+
+s′i
+
+κ1,i
+
+κ2,i
+
+κ3,i
+
+1
+
+2.2
+
+4.54
+
+3.53
+
+2.90
+
+2.44
+
+0.015826357
+
+2
+
+2.3
+
+4.50
+
+3.54
+
+2.88
+
+2.43
+
+0.015247971
+
+3
+
+2.4
+
+4.46
+
+3.57
+
+2.87
+
+2.40
+
+0.013898757
+
+4
+
+2.5
+
+4.12
+
+3.56
+
+2.91
+
+2.50
+
+0.011776059
+
+5
+
+2.6
+
+3.58
+
+0.009405211
+
+6
+
+2.7
+
+3.47
+
+0.006558950
+
+7
+
+2.8
+
+3.34
+
+0.003536751
+
+8
+
+2.9
+
+3.19
+
+0.001056651
+
+9
+
+3.0
+
+3.00
+
+0.000000000
+
+Ψ1 (si )
+
+Ψ2 (si )
+
+The parameters s′i , κ1,i , κ2,i and κ3,i are chosen such that Ψ1 (si ) or Ψ2 (si ) is maximal.
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+31
+
+We put
+
+
+
+a1,1
+
+A :=  ...
+a9,1
+
+
+· · · a1,9
+..  ,
+. 
+
+
+
+
+H(s1 )
+
+
+H :=  ...  ,
+H(s9 )
+
+· · · a9,9
+
+
+Ψ2 (s1 )
+ .. 
+ . 
+
+
+ Ψ2 (s4 ) 
+
+B := 
+ Ψ (s )  .
+ 1 5 
+ . 
+ .. 
+
+
+Ψ1 (s9 )
+
+Then (7.1) and (7.2) can be written as
+(7.3)
+
+(I − A)H ⩾ B,
+
+where I is the unit matrix.
+In order to resolve (7.3), we first solve the system of linear equations
+(7.4)
+
+(I − A)X = B,
+
+by using Maple and obtain
+
+0.0223939 · · ·
+ 0.0217196 · · · 
+
+
+ 0.0202876 · · · 
+
+
+ 0.0181433 · · · 
+
+
+
+
+X =  0.0158644 · · ·  .
+
+
+ 0.0129923 · · · 
+
+
+ 0.0100686 · · · 
+
+
+ 0.0078162 · · · 
+
+
+0.0072943 · · ·
+
+From (7.3) and (7.4), we deduce that
+(I − A)(H − X) ⩾ 0.
+Since all elements of (I − A)−1 are positive, it follows that
+H ⩾ X.
+In particular we have
+H(2.2) ⩾ 0.0223939.
+Now taking σ = {1} and s = 2.2 in (3.3) of Lemma 3.2, we find, for δ sufficiently small, N0
+sufficiently large and N ⩾ N0 ,
+
+D(N ) ⩽ S A; P(N ), N (1/2−δ)/2.2 = Φ(N, {1}, 2.2)
+
+4CN li(N )
+⩽ A(2.2) − Hk,N0 (2.2)
+log(N 1/2−δ )
+⩽ 8(1 − 0.0223938)Θ(N )
+⩽ 7.82085Θ(N ).
+This completes the proof of Theorem 1.
+
+32
+
+J. Wu
+
+Remark 2. (i) The constant s1 = 2.2 comes from the fact that Ψ2 (s) attains the maximal
+value at s = s1 (approximately). Since H(s) is decreasing on [1, 10], we have H(2.1) ⩾ 0.0223939.
+In order to obtain a better lower (which leads to a smaller constant than 7.82085), we must look
+for a new weighted inequality (as in Lemma 4.1 and 4.2) such that the corresponding main term
+Ψ(2.1) has a lager lower bound than 0.015826357.
+(ii) If we divide the interval [2, 3] into more subintervals than 9, it is certain that we can
+obtain a better result. But the improvement is very minuscule.
+§ 8. Proof of Theorem 3
+In the case of the twin primes problem, we need to sieve the following sequence
+B := {p + 2 : p ⩽ x}.
+Thinking to Lemmas 2.7 and 2.9, we have 47 for the level of distribution in place 12 in the
+Bombieri–Vinogradov theorem. Thus we can take Q := x4/7−δ and d := Q/d in the definitions
+described in Section 3. As before, we can prove the corresponding Propositions 3 and 4 with
+the following modification: In the definition of Ψ1 (s) we add a factor 78 before I1 (s), and in the
+7
+definition of Ψ2 (s) we replace the factor 52 before the sum by 20
+. When we use the switching
+principle to treat the terms Ω3 and Γi for 5 ⩽ i ⩽ 21, the related error terms can be estimated
+by using Lemma 2.9 which has 74 for the level of distribution (see [26], page 380).
+Table 2. Choice of parameters
+i
+
+si
+
+s′i
+
+κ1,i
+
+κ2,i
+
+κ3,i
+
+1
+
+2.1
+
+4.93
+
+3.62
+
+2.86
+
+2.34
+
+0.020914508
+
+2
+
+2.2
+
+4.91
+
+3.62
+
+2.85
+
+2.33
+
+0.020399717
+
+3
+
+2.3
+
+5.00
+
+3.63
+
+2.82
+
+2.30
+
+0.019005124
+
+4
+
+2.4
+
+4.52
+
+3.64
+
+2.87
+
+2.40
+
+0.016618139
+
+5
+
+2.5
+
+3.72
+
+0.013597508
+
+6
+
+2.6
+
+3.62
+
+0.010644985
+
+7
+
+2.7
+
+3.49
+
+0.007155027
+
+8
+
+2.8
+
+3.35
+
+0.003741586
+
+9
+
+2.9
+
+3.19
+
+0.001087780
+
+10 3.0
+
+3.00
+
+0.000000000
+
+Ψ1 (si )
+
+Ψ2 (si )
+
+As before we can prove
+H(2.1) ⩾ 0.0287118.
+Thus for δ sufficiently small, x0 sufficiently large and x ⩾ x0 , we have
+
+π2 (x) ⩽ S B; P(2), x(1/2−δ)/2.1
+⩽ 3.5(1 − 0.0287117) Π(x)
+⩽ 3.39951 Π(x).
+This completes the proof of Theorem 3.
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+33
+
+§ 9. Chen’s system of weights
+Let
+A := {N − p : p ⩽ N },
+
+P(q) := {p : (p, q) = 1}.
+
+1
+1
+1
+1
+The inequality (9.1) below appeared in [9] (page 479, (11)) with (κ, σ) = ( 12
+, 3.047
+), ( 9.2
+, 3.41
+)
+without proof. Cai [3] gave a proof with an extra assumption 3σ + κ > 1. Here we present a
+proof without Cai’s assumption. This removal is important in our argument.
+
+Lemma 9.1. Let 0 < κ < σ < 31 . Then we have
+(9.1)
+
+D1,2 (N ) ⩾ S(A; P(N ), N κ ) − 21 S1 − S2 − 21 S3 + 12 S4 + O(N 1−κ ),
+
+where Si = Si (κ, σ) (1 ⩽ i ⩽ 4) are defined by
+S1 :=
+κ
+
+X
+
+N ⩽p<N
+(p,N )=1
+
+S2 :=
+σ
+
+σ
+
+S(Ap ; P(N ), N κ ),
+
+X X
+
+N ⩽p1 <p2 <(N/p1 )
+(p1 p2 ,N )=1
+
+1/2
+
+S(Ap1 p2 ; P(N p1 ), p2 ),
+
+X X
+
+S3 :=
+
+N κ ⩽p1 <N σ ⩽p2 <(N/p1 )1/2
+(p1 p2 ,N )=1
+
+S4 :=
+
+X X X
+
+N κ ⩽p1 <p2 <p3 <N σ
+(p1 p2 p3 ,N )=1
+
+S(Ap1 p2 ; P(N p1 ), p2 ),
+
+S(Ap1 p2 p3 ; P(N p1 ), p2 ).
+
+Proof. Clearly the desired inequality (9.1) is equivalent to
+(9.2)
+
+D1,2 (N ) ⩾
+
+X
+
+a∈A, (a,P (N κ ))=1
+
+
+1 − 12 s1 (a) − s2 (a) − 21 s3 (a) + 12 s4 (a) + O(N 1−κ ),
+
+where
+
+X
+
+s1 (a) :=
+
+1,
+
+N κ ⩽p<N σ
+p|a, (p,N )=1
+
+X X
+
+s2 (a) :=
+
+1,
+
+N σ ⩽p1 <p2 <(N/p1 )1/2
+p1 p2 |a, (p1 p2 ,N )=1
+p|(a/p1 p2 )⇒p⩾p2
+
+X X
+
+s3 (a) :=
+
+1,
+
+N κ ⩽p1 <N σ ⩽p2 <(N/p1 )1/2
+p1 p2 |a, (p1 p2 ,N )=1
+p|(a/p1 p2 )⇒p⩾p2
+
+s4 (a) :=
+
+X X X
+
+1.
+
+N κ ⩽p1 <p2 <p3 <N σ
+p1 p2 p3 |a, (p1 p2 p3 ,N )=1
+p|(a/p1 p2 p3 )⇒p⩾p2
+
+Let
+∗
+
+δ (a) :=
+
+
+
+1
+0
+
+if Ω(a) ⩽ 2,
+otherwise.
+
+34
+
+J. Wu
+
+Then it is easy to see
+X
+
+D1,2 (N ) ⩾
+
+X
+
+δ ∗ (a) =
+
+a∈A, (a,P (N κ ))=1
+
+µ(a)2 δ ∗ (a) + O(N 1/2 ),
+
+a∈A, (a,P (N κ ))=1
+
+where we have used the fact that
+X
+
+a∈A
+(a,P (N κ ))=1
+
+{1 − µ(a)2 }δ ∗ (a) ⩽
+
+X
+
+N κ ⩽p⩽N 1/2
+
+1 ≪ N 1/2 .
+
+Similarly if we write
+δ(a) := 1 − 12 s1 (a) − s2 (a) − 21 s3 (a) + 21 s4 (a),
+we can show that
+X
+
+a∈A, (a,P (N κ ))=1
+
+δ(a) =
+
+X
+
+µ(a)2 δ(a) + O(N 1−κ ).
+
+a∈A, (a,P (N κ ))=1
+
+Thus in order to prove (9.2) it suffices to verify that
+(9.3)
+
+δ ∗ (a) ⩾ δ(a)
+
+for a ∈ A, µ(a)2 = 1 and (a, P (N κ )) = (a, N ) = 1.
+We first observe that (9.3) is trivial if Ω(a) ⩽ 2, since δ ∗ (a) = 1 and s4 (a) = 0 in this case.
+It remains to show that δ(a) ⩽ 0 in all other cases, which can be verified as follows:
+If Ω(a) = 3 and s1 (a) = 0, then s2 (a) = 1 and s3 (a) = s4 (a) = 0. Thus δ(a) = 0.
+If Ω(a) = 3 and s1 (a) = 1, then s3 (a) = 1 and s2 (a) = s4 (a) = 0. Thus δ(a) = 0.
+If Ω(a) = 3 and s1 (a) = 2, then s2 (a) = s3 (a) = s4 (a) = 0. Thus δ(a) = 0.
+If Ω(a) = 3 and s1 (a) = 3, then s2 (a) = s3 (a) = 0 and s4 (a) = 1. Thus δ(a) = 0.
+If Ω(a) ⩾ 4 and s1 (a) = 1, then s3 (a) = 1 and s2 (a) = s4 (a) = 0. Thus δ(a) = 0.
+If Ω(a) ⩾ 4 and s1 (a) = 2, then s2 (a) = s3 (a) = s4 (a) = 0. Thus δ(a) = 0.
+If Ω(a) ⩾ 4 and s1 (a) ⩾ 3, then s2 (a) = s3 (a) = 0 and s4 (a) = s1 (a) − 2. Thus δ(a) = 0.
+This completes the proof.
+
+The main difference between (9.1) and Chen’s other weighted inequalities (see (34) of [7]
+and page 425 of [8]) is the additional positive term S4 . However a direct application of sieve
+to S4 leads to zero contribution. In order to take advantage of S4 , Chen used (9.1) with two
+different couples of parameters (κ, σ). Then an agreeable application of the Buchstab identity
+and switching principle leads to some compensation. This idea was also used by Cai & Lu [4]
+and Cai [3]. Here we make some modifications of their argument such that this process is more
+powerful.
+Lemma 9.2. Let 0 < κ1 < κ2 < ρ < σ2 < σ1 < 13 such that 3κ1 + ρ ⩾ 21 . Then we have
+(9.4)
+
+4D1,2 (N ) ⩾ 4S(A; P(N ), N κ1 ) − Υ1 − Υ2 − Υ3 + Υ4 + Υ5 + Υ6 − 2Υ7
+
+− 2Υ8 − Υ9 − Υ10 + Υ11 + Υ12 − Υ13 − Υ14 + Υ15 + O(N 1−κ1 ),
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+where
+Υ1 :=
+
+X
+
+S(Ap ; P(N ), p),
+
+X
+
+S(Ap ; P(N ), N κ1 ),
+
+N κ1 ⩽p<N κ2
+(p,N )=1
+
+Υ2 :=
+
+N κ1 ⩽p<N σ1
+(p,N )=1
+
+X
+
+Υ3 :=
+
+S(Ap ; P(N ), N κ1 ),
+
+N κ1 ⩽p<N σ2
+(p,N )=1
+
+X X
+
+Υ4 :=
+
+N κ1 ⩽p1 <p2 <N κ2
+(p1 p2 ,N )=1
+
+S(Ap1 p2 ; P(N ), N κ1 ),
+
+X X
+
+Υ5 :=
+
+N κ1 ⩽p1 <N κ2 ⩽p2 <N 1/2−2κ1 /p1
+
+S(Ap1 p2 ; P(N ), N κ1 ),
+
+(p1 p2 ,N )=1
+
+X X
+
+Υ6 :=
+
+N κ1 ⩽p1 <N κ2 ,N ρ ⩽p2 <N σ2
+
+S(Ap1 p2 ; P(N ), p1 ),
+
+(p1 p2 ,N )=1
+
+Υ7 :=
+
+X X
+
+S(Ap1 p2 ; P(N p1 ), p2 ),
+
+X X
+
+S(Ap1 p2 ; P(N p1 ), p2 ),
+
+N σ1 ⩽p1 <p2 <(N/p1 )1/2
+(p1 p2 ,N )=1
+
+Υ8 :=
+
+N σ2 ⩽p1 <p2 <(N/p1 )1/2
+(p1 p2 ,N )=1
+
+Υ9 :=
+
+X X
+
+S(Ap1 p2 ; P(N p1 ), p2 ),
+
+X X
+
+S(Ap1 p2 ; P(N p1 ), N σ1 ),
+
+N κ1 ⩽p1 <N σ1 ⩽p2 <(N/p1 )1/2
+(p1 p2 ,N )=1
+
+Υ10 :=
+
+N κ2 ⩽p1 <N σ2 ⩽p2 <(N/p1 )1/2
+(p1 p2 ,N )=1
+
+Υ11 :=
+
+X X X
+
+N κ2 ⩽p1 <p2 <p3 <N σ2
+(p1 p2 p3 ,N )=1
+
+Υ12 :=
+
+S(Ap1 p2 p3 ; P(N ), p2 ),
+
+X X X
+
+N κ2 ⩽p1 <N σ2 , N σ1 ⩽p2 <p3 <(N/p1 )1/2
+(p1 p2 p3 ,N )=1
+
+Υ13 :=
+
+X X X X
+
+N κ1 ⩽p1 <p2 <p3 <p4 <N κ2
+(p1 p2 p3 p4 ,N )=1
+
+Υ14 :=
+
+S(Ap1 p2 p3 ; P(N p1 ), p2 ),
+
+S(Ap1 p2 p3 p4 ; P(N ), p2 ),
+
+X X X X
+
+N κ1 ⩽p1 <p2 <p3 <N κ2 ⩽p4 <N 1/2−2κ1 /p3
+
+S(Ap1 p2 p3 p4 ; P(N ), p2 ),
+
+(p1 p2 p3 p4 ,N )=1
+
+Υ15 :=
+
+X X X X
+
+N κ2 ⩽p1 <N σ2 ⩽p2 <p3 <p4 <N σ1
+(p1 p2 p3 p4 ,N )=1
+
+S(Ap1 p2 p3 p4 ; P(N ), p3 ).
+
+Proof. The inequality (9.1) with (κ, σ) = (κ2 , σ2 ) implies
+(9.5)
+
+2D1,2 (N ) ⩾ 2S(A; P(N ), N κ2 ) − S1 (κ2 , σ2 ) − 2Υ8 − S3 (κ2 , σ2 ) + Υ11 + O(N 1−κ2 ).
+
+35
+
+36
+
+J. Wu
+
+Buchstab’s identity, when applied three times, gives the equality
+X
+2S(A; P(N ), N κ2 ) = 2S(A; P(N ), N κ1 ) − Υ1 −
+S(Ap ; P(N ), N κ1 )
+N κ1 ⩽p<N κ2
+(p,N )=1
+
++ Υ4 −
+
+X X X
+
+N κ1 ⩽p1 <p2 <p3 <N κ2
+(p1 p2 p3 ,N )=1
+
+S(Ap1 p2 p3 ; P(N ), p1 ).
+
+Similarly a simple application of Buchstab’s identity yields
+X
+X X
+S1 (κ2 , σ2 ) =
+S(Ap ; P(N ), N κ1 ) −
+N κ2 ⩽p<N σ2
+(p,N )=1
+
+N κ1 ⩽p1 <N κ2 ⩽p2 <N ρ
+(p1 p2 ,N )=1
+
+S(Ap1 p2 ; P(N ), p1 ) − Υ6 .
+
+Clearly p1 < N σ2 and σ2 < σ1 < 31 imply that N σ1 < (N/p1 )1/2 . Thus by Buchstab’s identity,
+we can write
+X X
+S3 (κ2 , σ2 ) =
+S(Ap1 p2 ; P(N p1 ), N σ1 )
+N κ2 ⩽p1 <N σ2 ⩽p2 <N σ1
+(p1 p2 ,N )=1
+
+X X X
+
++
+
+N κ2 ⩽p1 <N σ2 ⩽p2 <p3 <N σ1
+(p1 p2 p3 ,N )=1
+
+S(Ap1 p2 p3 ; P(N p1 ), p3 ) + O(N 1−σ2 )
+
+X X
+
++
+
+N κ2 ⩽p1 <N σ2 , N σ1 ⩽p2 <(N/p1 )1/2
+
+S(Ap1 p2 ; P(N p1 ), N σ1 )
+
+(p1 p2 ,N )=1
+
+−
+
+X X X
+
+N κ2 ⩽p1 <N σ2 , N σ1 ⩽p2 <p3 <(N/p1 )1/2
+(p1 p2 p3 ,N )=1
+
+= Υ10 − Υ12 +
+
+X X X
+
+S(Ap1 p2 p3 ; P(N p1 ), p2 )
+
+N κ2 ⩽p1 <N σ2 ⩽p2 <p3 <N σ1
+(p1 p2 p3 ,N )=1
+
+S(Ap1 p2 p3 ; P(N p1 ), p3 ) + O(N 1−σ2 ).
+
+Inserting these into (9.5), we find that
+(9.6) 2D1,2 (N ) ⩾ 2S(A; P(N ), N κ1 )−Υ1 −Υ3 +Υ4 +Υ6 −2Υ8 −Υ10 +Υ11 +Υ12 +∆+O(N 1−κ2 ),
+where
+∆ := −
+−
++
+
+X X X
+
+N κ1 ⩽p1 <p2 <p3 <N κ2
+(p1 p2 p3 ,N )=1
+
+S(Ap1 p2 p3 ; P(N p1 ), p1 )
+
+X X X
+
+N κ2 ⩽p1 <N σ2 ⩽p2 <p3 <N σ1
+(p1 p2 p3 ,N )=1
+
+X X
+
+N κ1 ⩽p1 <N κ2 ⩽p2 <N ρ
+(p1 p2 ,N )=1
+
+S(Ap1 p2 p3 ; P(N p1 ), p3 )
+
+S(Ap1 p2 ; P(N ), p1 ).
+
+Next we shall further decompose ∆. In view of 3κ1 + ρ ⩾ 12 , we have N ρ ⩾ N 1/2−2κ1 /p1
+provided p1 ⩾ N κ1 . Thus Buchstab’s identity allows us to write
+X X
+S(Ap1 p2 ; P(N ), p1 ) ⩾ Υ5
+N κ1 ⩽p1 <N κ2 ⩽p2 <N ρ
+(p1 p2 ,N )=1
+
+−
+
+X X X
+
+S(Ap1 p2 p3 ; P(N ), p1 ).
+
+N κ1 ⩽p1 <p2 <N κ2 ⩽p3 <N 1/2−2κ1 /p2
+(p1 p2 p3 ,N )=1
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+37
+
+Thus we have
+∆ ⩾ Υ5 + ∆1 ,
+where
+∆1 := −
+−
+−
+
+X X X
+
+N κ1 ⩽p1 <p2 <p3 <N κ2
+(p1 p2 p3 ,N )=1
+
+S(Ap1 p2 p3 ; P(N ), p1 )
+
+X X X
+
+N κ1 ⩽p1 <p2 <N κ2 ⩽p3 <N 1/2−2κ1 /p2
+(p1 p2 p3 ,N )=1
+
+X X X
+
+N κ2 ⩽p1 <N σ2 ⩽p2 <p3 <N σ1
+(p1 p2 p3 ,N )=1
+
+S(Ap1 p2 p3 ; P(N ), p1 )
+
+S(Ap1 p2 p3 ; P(N p1 ), p3 ).
+
+Now the inequality (9.6) becomes
+2D1,2 (N ) ⩾ 2S(A; P(N ), N κ1 ) − Υ1 − Υ3 + Υ4 + Υ5 + Υ6
+
+(9.7)
+
+− 2Υ8 − Υ10 + Υ11 + Υ12 + ∆1 + O(N 1−κ2 ).
+The inequality (9.1) with (κ, σ) = (κ1 , σ1 ) gives us
+(9.8)
+
+2D1,2 (N ) ⩾ 2S(A; P(N ), N κ1 ) − Υ2 − 2Υ7 − Υ9 + S4 (κ1 , σ1 ) + O(N 1−κ1 ).
+
+Adding (9.7) to (9.8) yields
+4D1,2 (N ) ⩾ 4S(A; P(N ), N κ1 ) − Υ1 − Υ2 − Υ3 + Υ4 + Υ5 + Υ6
+
+(9.9)
+
+− 2Υ7 − 2Υ8 − Υ9 − Υ10 + Υ11 + Υ12 + ∆2 + O(N 1−κ1 ),
+where
+∆2 := ∆1 +
+
+X X X
+
+N κ1 ⩽p1 <p2 <p3 <N σ1
+(p1 p2 p3 ,N )=1
+
+S(Ap1 p2 p3 ; P(N ), p2 ).
+
+Clearly all domains of summation in the three terms on the right-hand side of ∆1 are distinct
+and are contained in the domain of summation of the last triple sums on the right-hand side of
+∆2 (since 3κ1 + σ1 > 3κ1 + ρ ⩾ 12 ). Therefore we have
+∆2 ⩾ −
+−
++
+
+X X X
+
+N κ1 ⩽p1 <p2 <p3 <N κ2
+(p1 p2 p3 ,N )=1
+
+
+S(Ap1 p2 p3 ; P(N ), p1 ) − S(Ap1 p2 p3 ; P(N ), p2 )
+
+X X X
+
+N κ1 ⩽p1 <p2 <N κ2 ⩽p3 <N 1/2−2κ1 /p2
+(p1 p2 p3 ,N )=1
+
+X X X
+
+N κ2 ⩽p1 <N σ2 ⩽p2 <p3 <N σ1
+(p1 p2 p3 ,N )=1
+
+
+S(Ap1 p2 p3 ; P(N ), p1 ) − S(Ap1 p2 p3 ; P(N ), p2 )
+
+
+S(Ap1 p2 p3 ; P(N ), p2 ) − S(Ap1 p2 p3 ; P(N ), p3 )
+
+= −Υ13 − Υ14 + Υ15 + O(N 1−κ1 ).
+Combining this with (9.9), we obtain the required result. This completes the proof.
+
+
+
+38
+
+J. Wu
+
+Remark 3. Lemmas 9.1 and 9.2 are also valid for
+A′ := {p + 2 : p ⩽ x},
+
+A′′ := {p + 2 : x < p ⩽ x + xθ },
+
+A′′′ := {N − p : αN < p ⩽ αN + N θ },
+
+if we make some suitable modifications. For example, we have
+(9.10)
+
+4π1,2 (x) ⩾ 4S(A′ ; P(2), xκ1 ) − Υ′1 − Υ′2 − Υ′3 + Υ′4 + Υ′5 + Υ′6 − 2Υ′7
+
+− 2Υ′8 − Υ′9 − Υ′10 + Υ′11 + Υ′12 − Υ′13 − Υ′14 + Υ′15 + O(N 1−κ1 ),
+
+where Υ′j is similarly defined as Υj with the difference that A is replaced by A′ , P(N ) by P(2),
+P(N p1 ) by P(2p1 ), (N/p1 )1/2 by (x/p1 )1/2 , N 1/2−2κ1 /p2 by x4/7−2κ1 /p2 (in Υ5 and Υ14 ), N ρ by
+xρ , N κi by xκi , N σi by xσi and that the conditions (p, N ) = 1, (p1 p2 , N ) = 1, (p1 p2 p3 , N ) = 1
+and (p1 p2 p3 p4 , N ) = 1 are eliminated. The assumption on the parameters is
+3κ1 + ρ ⩾ 47 .
+
+0 < κ1 < κ2 < ρ < σ2 < σ1 < 31 ,
+
+The last condition is necessary in the proof of ∆ ⩾ Υ′5 + ∆1 .
+§ 10. Proofs of Theorems 2 and 5
+For simplicity, we write L := log N and use B to denote a suitable positive constant
+determined by Lemma 2.3. We shall estimate all terms Υi in the inequality (9.4). For this we
+suppose that
+(10.1)
+
+1
+1
+12 = κ1 < κ2 ⩽ 8 ,
+
+1
+1
+4 = ρ < σ2 < σ1 < 3 ,
+
+3σ1 + κ1 > 1,
+
+2σ1 + σ2 + κ2 > 1.
+
+1◦ Lower bound of S(A; P(N ), N κ1 )
+We apply (2.5) of Lemma 2.2 with
+X = li(N ),
+
+w(p) =
+
+
+
+p/ϕ(p) if p ∈ P(N ),
+0
+
+otherwise,
+
+z=N
+
+κ1
+
+,
+
+√
+N
+Q= B .
+L
+
+Since |λ±
+l (q)| ⩽ 1, Lemma 2.3 with the choice f (1) = 1 and f (m) = 0 if m ⩾ 2 implies that
+X X
+
+l<L q|P (z)
+
+λ±
+l (q)r(A, q) ≪ε
+
+X
+
+√
+
+q⩽ N /LB
+
+µ(q)2 max max π(y; q, a) −
+y⩽N (a,q)=1
+
+li(y)
+N
+≪ε 3 .
+ϕ(q)
+L
+
+In view of V (z) ∼ 2e−γ CN / log z (γ is the Euler constant) and CN ≫ 1, we can deduce
+(10.2)
+
+S(A; P(N ), N κ1 ) ⩾ {F0 + O(ε)} Θ(N )
+
+with
+
+F0 := 2f (1/2κ1)/κ1 eγ .
+
+2◦ Upper bounds of Υ1 , Υ2 and Υ3
+We apply (2.4) of Lemma 2.2 with
+li(N )
+,
+X=
+ϕ(p)
+
+w(p) =
+
+
+
+p/ϕ(p) if p ∈ P(N ),
+0
+otherwise,
+
+z = p,
+
+√
+N
+Q=
+pLB
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+39
+
+to S(Ap ; P(N ), p). The contribution of the error term in (2.4) is
+X
+X
+≪ε
+|r(A, pq)|
+√
+N κ1 ⩽p<N κ2 , (p,N )=1 q⩽ N /pLB , q|P (p)
+
+≪ε
+
+X
+
+√
+d⩽ N /LB
+
+µ(d)2 max max π(y; d, a) −
+y⩽N (a,d)=1
+
+N
+li(y)
+≪ε 3
+ϕ(d)
+L
+
+by Lemma 2.3 with the same choice of f as above. Thus
+√
+
+ 
+
+X
+{1 + O(ε)}N
+N
+V (p)
+log( N/p)
+Υ1 ⩽
++O
+.
+F
+3
+L
+ϕ(p)
+log
+p
+L
+κ2
+κ1
+N
+
+⩽p<N
+
+The standard procedure for replacing sums over primes by integrals yields
+(10.3)
+
+Υ1 ⩽ {F1 + O(ε)} Θ(N ),
+
+where
+2
+F1 := γ
+e
+
+Z κ2
+κ1
+
+4
+F (1/2t − 1)
+dt = γ
+2
+t
+e
+
+Z 1/2κ1 −1
+
+F (t) dt.
+
+1/2κ2 −1
+
+Similarly we can prove
+(10.4)
+
+Υi ⩽ {Fi + O(ε)} Θ(N )
+
+where
+4
+F2 := γ
+e
+
+Z (1/2−κ1 )/κ1
+(1/2−σ1 )/κ1
+
+◦
+
+(i = 2, 3),
+
+4
+F3 := γ
+e
+
+F (t)
+dt,
+1 − 2κ1 t
+
+Z (1/2−κ1 )/κ1
+(1/2−σ2 )/κ1
+
+F (t)
+dt.
+1 − 2κ1 t
+
+3 Lower bounds of Υ4 and Υ5
+As before we can deduce, from Lemmas 2.2 and 2.3, that
+(10.5)
+where
+
+Υi ⩾ {Fi + O(ε)} Θ(N )
+
+(i = 4, 5),
+
+
+Z κ2 
+1/2 − t − u du
+f
+,
+κ1
+u
+t
+κ1
+
+
+Z
+Z κ2
+dt 1/2−2κ1 −t
+1/2 − t − u du
+2
+f
+.
+F5 :=
+κ 1 e γ κ1 t κ2
+κ1
+u
+2
+F4 :=
+κ1 e γ
+
+Z κ2
+
+dt
+t
+
+We have used the following fact to remove the condition (p1 p2 , N ) = 1:
+X
+
+X
+
+p1 |N N κ ⩽p2 <N
+p1 ⩾N κ
+
+N
++
+p
+1 p2
+σ
+
+X
+
+N κ ⩽p1 <N σ
+
+X
+
+p2 |N
+p2 ⩾N κ
+
+N
+≪ N 1−κ L.
+p1 p2
+
+4◦ Upper bounds of Υi for i = 7, 8, 9, 10, 13, 14
+We shall only majorize Υ7 and the others can be treated similarly.
+Since σ1 > 41 , the quantity Υ7 is equal to the number of primes p ⩽ N such that N − p =
+p1 p2 p3 with N σ1 ⩽ p1 < p2 < (N/p1 )1/2 , p3 ⩾ p2 and (p1 p2 p3 , N ) = 1. Define
+M := {m : m = p1 p2 , N σ1 ⩽ p1 < p2 < (N/p1 )1/2 , (p1 p2 , N ) = 1},
+B := {b : b = N − mp ⩽ N, m ∈ M, p ⩽ N/m}.
+
+40
+
+J. Wu
+
+It is clear that
+Υ7 ⩽ S(B; P(N ), N 1/2 ) + O(N 1/2 ).
+By applying (2.4) of Lemma 2.2 with
+X=
+
+X
+
+m∈M
+
+N 
+,
+li
+m
+
+w(p) =
+
+
+
+p/ϕ(p) if p ∈ P(N ),
+0
+
+√
+
+N
+,
+LB
+
+Q=
+
+otherwise,
+
+we obtain
+(10.6)
+
+√
+
+8 CN X
+{1 + O(ε)} + Oε N + R3 + R4 ,
+log N
+
+Υ7 ⩽
+
+where
+R3 :=
+
+R4 :=
+
+X
+
+X
+
+2
+
+µ(q)
+
+√
+q⩽ N /LB
+(q,N )=1
+
+m∈M
+(q,m)=1
+
+X
+
+√
+q⩽ N /LB , (q,N )=1
+
+µ(q)2
+ϕ(q)
+
+
+
+X
+
+mp⩽N
+mp≡N (mod q)
+
+X
+
+m∈M, (q,m)>1
+
+li(N/m)
+1−
+ϕ(q)
+
+
+
+,
+
+N 
+li
+.
+m
+
+Let f (m) be the characteristic function of M. Since m ⩽ N 3/4 for m ∈ M, Lemma 2.3 implies
+(10.7)
+
+R3 =
+
+X
+
+µ(q)2
+
+√
+q⩽ N /LB
+(q,N )=1
+
+X
+
+m⩽N 5/6
+(q,m)=1
+
+
+f (m)
+
+X
+
+mp⩽N
+mp≡N (mod q)
+
+1−
+
+li(N/m)
+ϕ(q)
+
+
+
+≪
+
+N
+.
+L3
+
+Noticing that (d, m) > 1 implies (d, m) ⩾ N σ1 for m ∈ M, we have
+R4 ≪
+
+N X µ(q)2
+L √ ϕ(q)
+
+≪
+
+N X µ(q)2
+L
+ϕ(q)
+
+q⩽ N
+
+q⩽N
+
+≪N
+≪N
+
+m⩽N 3/4 , (q,m)⩾N σ1
+
+X
+
+1
+d
+σ1
+
+X
+
+1
+d
+σ1
+
+d|q, d⩾N
+
+X µ(q)2
+≪N
+ϕ(q)
+√
+q⩽ N
+
+X
+
+d|q, d⩾N
+
+X
+
+1
+d
+
+X
+
+µ(d)2
+dϕ(d)
+
+N σ1 <d⩽N
+
+N σ1 <d⩽N
+
+X
+
+√
+l⩽ N/d
+
+X
+
+1
+m
+
+n⩽N 3/4 /d
+
+1
+n
+
+µ(dl)2
+ϕ(dl)
+
+X
+
+√
+l⩽ N/d
+
+µ(l)2
+.
+ϕ(l)
+
+Since the function µ(n)2 /ϕ(n) is multiplicative and µ(pν )2 /ϕ(pν ) = 1/(p − 1) for ν = 1 and = 0
+for ν ⩾ 2, it is plain to see that
+X µ(n)2
+≍ log t.
+ϕ(n)
+l⩽t
+
+Thus
+(10.8)
+
+R4 ≪ N 1−σ1 L2 .
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+41
+
+By the prime number theorem, we obtain
+X = {1 + o(1)}
+(10.9)
+
+= {1 + o(1)}
+= {1 + o(1)}
+
+X X
+
+N σ1 ⩽p1 <p2 <(N/p1 )
+
+N
+L
+
+N
+L
+
+Z 1/3
+σ1
+
+N
+p1 p2 log(N/p1 p2 )
+1/2
+
+log(1/t − 2)
+dt
+t(1 − t)
+
+Z 1/σ1 −1
+2
+
+log(t − 1)
+dt.
+t
+
+Inserting (10.7)–(10.9) into (10.6) yields
+(10.10)
+
+Υ7 ⩽ {F7 + O(ε)} Θ(N ),
+
+where
+F7 := 8
+
+Z 1/σ1 −1
+2
+
+log(t − 1)
+dt.
+t
+
+Similarly we can prove that
+(10.11)
+
+Υi ⩽ {Fi + O(ε)} Θ(N )
+
+where
+
+(i = 8, 10),
+
+Z 1/σ2 −1
+
+log(t − 1)
+dt,
+t
+Z σ2
+log(1/σ2 − 1 − t/σ2 )
+F10 := 8
+dt.
+t(1 − t)
+κ2
+F8 := 8
+
+2
+
+[We need to use the assumption 2σ1 + σ2 + κ2 > 1 in Υ10 .]
+For the terms Υ9 , Υ13 and Υ14 with p1 ⩽ N 1/10 , we can apply Lemma 2.6 instead of Lemma
+2.3. A similar argument allows us to show that
+(10.12)
+
+Υi ⩽ {Fi + O(ε)} Θ(N )
+
+(i = 9, 13, 14),
+
+where
+Z σ1
+log(1/σ1 − 1 − t/σ1 )
+log(1/σ1 − 1 − t/σ1 )
+dt + 8
+dt,
+2
+t(1
+−
+t)
+t(1 − t)
+1/10
+κ1
+
+
+Z
+Z κ2
+Z
+Z
+1 − t1 − t2 − t3 − t4 dt4
+dt2 κ2 dt3 κ2
+dt1
+36 1/10
+ω
+F13 :=
+5 κ1
+t1 (1 − t1 ) t1 t22 t2 t3 t3
+t2
+t4
+
+Z κ2
+Z κ2
+Z κ2 
+Z κ2
+dt2
+dt3
+1 − t1 − t2 − t3 − t4 dt4
+dt1
+,
+ω
++8
+2
+t
+t
+t
+t2
+t4
+1
+3
+t1
+t2
+t3
+1/10
+2
+
+
+Z
+Z κ2
+Z
+Z
+dt2 κ2 dt3 1/2−2κ1 −t3
+1 − t1 − t2 − t3 − t4 dt4
+dt1
+36 1/10
+ω
+F14 :=
+5 κ1
+t1 (1 − t1 ) t1 t22 t2 t3 κ2
+t2
+t4
+
+Z κ2
+Z κ2
+Z κ2
+Z 1/2−2κ1 −t3 
+dt1
+dt2
+dt3
+1 − t1 − t2 − t3 − t4 dt4
++8
+.
+ω
+2
+t2 t2 t3 κ2
+t2
+t4
+1/10 t1
+t1
+36
+F9 :=
+5
+
+Z 1/10
+
+[We need to use the assumption 3σ1 + κ1 > 1 in Υ9 and Lemma 2.10 in Υ13 and Υ14 .]
+By inserting (10.2)–(10.5), (10.10)–(10.12) and by using the trivial lower bounds Υi ⩾ 0
+(i = 6, 11, 12, 15) into (9.4), we get the following inequality
+D1,2 (N ) ⩾ {F (κ1 , κ2 , ρ, σ2 , σ1 ) + O(ε)} Θ(N ),
+
+42
+
+J. Wu
+
+where
+
+F (κ1 , κ2 , ρ, σ2 , σ1 ) := 41 (4F0 − F1 − F2 − F3 + F4 + F5
+− 2F7 − 2F8 − F9 − F10 − F13 − F14 ).
+
+1
+29
+141
+41
+Taking κ1 = 12
+, κ2 = 250
+, ρ = 41 , σ2 = 500
+and σ1 = 125
+, a numerical computation gives us
+
+F (κ1 , κ2 , ρ, σ2 , σ1 ) ⩾ 14 (4 × 13.473613 − 3.891854 − 20.432098 − 17.327241
++ 0.697375 + 2.118119 − 2 × 0.004609 − 2 × 0.434368
+− 5.161945 − 5.468377 − 0.023310 − 0.182860)
+> 0.83607.
+[For the integrals F13 and F14 , we make use of ω(u) ⩽ 0.561522 for u ⩾ 3.5.] This completes
+the proof of Theorem 2.
+
+Theorem 5 can be proved in the same way. The only difference is to replace Lemmas 2.3
+and 2.6 by Lemma 2.4. Here, the choice of parameters is
+(θ, κ1 , κ2 , ρ, σ2 , σ1 ) = (0.971, (2θ − 1)/12, 0.111, (2θ − 1)/4, 0.271, 0.313).
+
+
+
+§ 11. Proof of Theorem 4
+The proof of Theorem 4 is very similar to that of Theorem 2. But we must use Lemmas 2.5,
+2.7 and 2.8 in place of Lemmas 2.3 and 2.6. In order to take the advantage of these lemmas, we
+must carry out a more careful and delicate analysis. Thus the proof will be slightly complicated.
+Suppose that the parameters satisfy the following conditions:
+1
+2
+21 = κ1 < κ2 ⩽ 7 ,
+
+2
+29
+1
+7 = ρ < σ2 < 100 < σ1 < 3 ,
+
+3σ1 + κ1 > 1,
+
+2σ1 + σ2 + κ2 > 1.
+
+1◦ Lower bounds of S(A′ ; P(2), xκ1 )
+By (2.5) of Lemma 2.2 and Lemma 2.7, we can easily prove
+(11.1)
+
+S(A′ ; P(2), xκ1 ) ⩾ {G0 + O(ε)} Π(x)
+
+with G0 := f (4/7κ1)/κ1 eγ .
+
+2◦ Upper bounds of Υ′1 , Υ′2 and Υ′3
+We divide the interval [xκ1 , xκ2 ] into O(L) subintervals of the form [P, 2P ) and apply (2.4)
+of Lemma 2.2 to S(A′p ; P(2), p) for p ∈ [P, 2P ). We have
+{1 + O(ε)}x V (p)
+F
+S(A′p ; P(2), p) ⩽
+L
+
+ϕ(p)
+
+
+
+log(Q/P )
+log p
+
+
+
++
+
+X X
+
+′
+λ+
+l (q)r(A , pq)
+
+l<L q|P (p)
+
+where Q = x4/7−ε and λ+
+l (q) is well factorable of level Q/P and of order 1.
+Denote by πP the characteristic function of the primes in the interval [P, 2P ). Noticing
+that P ⩽ xκ2 ⇒ P ⩽ Q/P , Lemma 2.1 shows that πP ∗ λ+
+l is well factorable of level Q and of
+order 2. Thus Lemma 2.7 allows us to deduce that
+X
+
+X X
+
+P ⩽p<2P l<L q|P (p)
+
+′
+4
+λ+
+l (q)r(A , pq) ≪ε x/(log x)
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+and
+
+{1 + O(ε)}x
+Υ′1 ⩽
+
+X
+
+log x
+
+xκ1 ⩽p<x
+
+43
+
+
+
+
+
+x
+V (p)
+log(Q/p)
++O
+.
+F
+ϕ(p)
+log p
+(log x)4
+κ2
+
+Since V (p) ∼ e−γ C/ log p, the prime number theorem implies that
+Υ′1 ⩽ {G1 + O(ε)} Π(x)
+
+(11.2)
+
+with
+
+7
+G1 := γ
+4e
+
+Z 4/7κ1 −1
+
+F (t) dt.
+
+4/7κ2 −1
+
+We divide the interval of summation [xκ1 , xσ1 ] of Υ′2 into three parts:
+[xκ1 , x2/7−ε ],
+
+[x2/7−ε , x29/100 ],
+
+[x29/100 , xσ1 ],
+
+and use (2.4) of Lemma 2.2 to handle each sum. As before we apply Lemma 2.7, the condition
+(C.2) and (C.3) of Lemma 2.8, respectively, to control the corresponding error terms. We find
+Υ′2 ⩽ {G2 + O(ε)} Π(x),
+
+(11.3)
+where
+1
+G2 :=
+κ1 e γ
+
+ Z 4/7κ1 −1
+
+F (t)
+dt +
+4/7κ1 − t
+
+2/7κ1
+
+Z 2/7κ1
+
+F (t)
+dt +
+13/50κ1 2/κ1 − t
+
+Z 13/50κ1
+
+
+F (t)
+dt .
+(11/20−σ1 )/κ1 11/20κ1 − t
+
+Similarly
+Υ′3 ⩽ {G3 + O(ε)} Π(x),
+where
+(11.4)
+
+G3 :=
+
+1
+κ1 e γ
+
+ Z (4/7−κ1 )/κ1
+2/7κ1
+
+F (t)
+dt +
+4/7κ1 − t
+
+Z 2/7κ1
+
+
+F (t)
+dt .
+(2−6σ2 )/κ1 2/κ1 − t
+
+3◦ Lower bounds of Υ′4 and Υ′5
+In view of 3κ2 ⩽ 37 < 74 , a similar argument proving (11.2) implies that
+Υ′4 ⩾ {G4 + O(ε)} Π(x),
+
+(11.5)
+where
+G4 :=
+
+1
+κ1 e γ
+
+Z κ2
+κ1
+
+dt
+t
+
+
+Z κ2 
+4/7 − t − u du
+f
+.
+κ1
+u
+t
+
+Our assumptions on κ1 and ρ imply that p21 p2 ⩽ x4/7−ε and p21 ⩽ x4/7−ε . As before we can
+apply (2.5) of Lemma 2.2 and Lemma 2.7 to get
+Υ′5 ⩾ {G5 + O(ε)} Π(x),
+
+(11.6)
+where
+G5 :=
+
+1
+κ1 e γ
+
+Z κ2
+κ1
+
+dt
+t
+
+
+Z 4/7−2κ1 −t 
+4/7 − t − u du
+.
+f
+κ1
+u
+κ2
+
+4◦ Upper bounds of Υ′i for i = 7, 8, 9, 10, 13, 14
+We shall apply the technique of [12]. Since σ1 > 27 , the quantity Υ′7 is equal to the number
+of primes p ⩽ x such that p + 2 = p1 p2 p3 with xσ1 ⩽ p1 < p2 < (x/p1 )1/2 and p3 ⩾ p2 .
+
+44
+
+J. Wu
+
+Introduce the set
+B := {b − 2 : b = p1 p2 p3 ⩽ x, xσ1 ⩽ p1 < p2 < p3 }.
+Then we have
+Υ′7 = S(B; P(2), x1/2 ) + O(x1/2 ).
+Let ∆ := 1 + L−4 . We cover the set B by cuboids
+
+B(t1 , t2 , t3 ) := b − 2 : b = p1 p2 p3 ⩽ x, pi ∈ [∆ti , ∆ti +1 ) for 1 ⩽ i ⩽ 3
+where ti are integers satisfying xσ1 ⩽ ∆t1 ⩽ ∆t2 ⩽ ∆t3 and ∆t1 +t2 +t3 +3 ⩽ x. In view of
+x2/7 ⩽ p2 ⩽ x(1−σ2 )/2 ⩽ x2/5 , Lemma 2.5 with the choice
+
+
+1 if m = p1 p3
+1 if n = p2
+αm =
+,
+βn =
+0 otherwise
+0 otherwise
+implies the inequality
+X
+
+
+
+λ+
+l (q)
+
+(q,2)=1
+
+|B(t1 , t2 , t3 )|
+|B(t1 , t2 , t3 )q | −
+ϕ(q)
+
+
+
+≪
+
+x
+,
+(log x)18
+
+θ(t2 )
+where λ+
+with θ(t2 ) = (2 + t2 )/4.
+l (q) is well factorable of order 1 and of level Q = x
+Thus we find by (2.4) of Lemma 2.2,
+1/2
+
+S(B(t1 , t2 , t3 ); P(2), x
+
+
+
+x
+2C{1 + O(ε)}
+.
+|B(t1 , t2 , t3 )| + O
+)⩽
+θ(t2 )L
+(log x)18
+
+
+Since the number of cuboids B(t1 , t2 , t3 ) is O (log x)15 , we have
+X
+
+(t1 ,t2 ,t3 )
+
+
+
+4x
+x
++O
+p1 p2 log(x/p1 p2 )(2 + log p2 / log x)
+(log x)2
+xσ1 ⩽p1 <p2 ⩽(x/p1 )1/2
+Z Z
+dt du
+4x{1 + O(ε)}
+.
+=
+log x
+tu(1 − t − u)(2 + u)
+
+|B(t1 , t2 , t3 )|
+=
+θ(t2 )
+
+X X
+
+σ1 ⩽t⩽u⩽(1−t)/2
+
+Combining these estimates, we obtain
+Υ′7 ⩽ {G7 + O(ε)} Π(x),
+
+(11.7)
+where
+G7 := 8
+
+Z Z
+σ1 ⩽t⩽u⩽(1−t)/2
+
+dt du
+.
+tu(1 − t − u)(2 + u)
+
+Analogously we have
+Υ′8 ⩽ {G8 + O(ε)} Π(x),
+
+(11.8)
+where
+G8 := 8
+
+Z Z
+σ2 ⩽t⩽u⩽(1−t)/2
+
+dt du
+.
+tu(1 − t − u)(2 + u)
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+45
+
+For Υ′9 , the assumption 3σ1 + κ1 > 1 allows us to write
+Υ′9 = S(B ′ ; P(2), x1/2 ) + O(x1/2 )
+with
+(11.9)
+
+B ′ := {b − 2 : b = p1 p2 p3 ⩽ x, xκ1 ⩽ p1 < xσ1 ⩽ p2 < p3 }.
+
+We decompose B ′ = B1′ ∪ · · · ∪ B6′ , where B1′ , . . ., B6′ are defined as in (11.9) but we add
+respectively the extra conditions
+p1 ⩽ x1/10 in B1′ ;
+p1 > x1/10 and p1 p2 ⩽ x1/2 in B2′ ;
+3
+′
+8
+p1 > x1/10 and p−2
+1 p2 > x in B3 ;
+8
+3
+′
+p2 > x2/5 and p−2
+1 p2 ⩽ x in B4 ;
+
+x(1−σ2 )/2 < p2 ⩽ x2/5 and p1 p2 > x1/2 in B5′ ;
+p2 ⩽ x(1−σ2 )/2 and p1 p2 > x1/2 in B6′ .
+Again we can use Lemma 2.5 with
+θ(log p1 / log x) = (1 + 2 log p1 / log x)/2 for B1′ ;
+θ(log p1 / log x) = (5 − 2 log p1 / log x)/8 for B2′ and B3′ ;
+θ(log p2 / log x) = 1 − log p2 / log x for B4′ ;
+θ(log p2 / log x) = (2 + log p2 / log x)/4 for B5′ and B6′ .
+Then we have
+Υ′9 ⩽ {G9 + O(ε)} Π(x),
+
+(11.10)
+where
+
+Z Z
+
+G9 = 4
+
+κ1 ⩽t⩽σ1 ⩽u⩽(1−t)/2
+t⩽1/10
+
++ 16
+
+dt du
+tu(1 − t − u)(1 + 2t)
+
+Z Z
+κ1 ⩽t⩽σ1 ⩽u⩽(1−t)/2
+t⩾1/10, t+u⩽1/2
+
++ 16
+
+Z Z
+κ1 ⩽t⩽σ1 ⩽u⩽(1−t)/2
+t⩾1/10, 8u⩾2t+3
+
++2
+
+Z Z
+κ1 ⩽t⩽σ1 ⩽u⩽(1−t)/2
+u⩾2/5, 8u⩽2t+3
+
++8
+
+dt du
+tu(1 − t − u)(5 − 2t)
+dt du
+tu(1 − t − u)(5 − 2t)
+
+dt du
+tu(1 − t − u)(1 − u)
+
+Z Z
+κ1 ⩽t⩽σ1 ⩽u⩽(1−t)/2
+(1−σ1 )/2⩽u⩽2/5, t+u⩾1/2
+
++8
+
+Z Z
+κ1 ⩽t⩽σ1 ⩽u⩽(1−t)/2
+u⩽(1−σ1 )/2, t+u⩾1/2
+
+dt du
+tu(1 − t − u)(2 + u)
+
+dt du
+.
+tu(1 − t − u)(2 + u)
+
+46
+
+J. Wu
+
+Similarly in view of the assumption 2σ1 + σ2 + κ2 > 1, we can prove
+Υ′10 ⩽ {G10 + O(ε)} Π(x),
+
+(11.11)
+where
+
+Z Z
+
+G10 = 16
+
+κ2 ⩽t⩽σ2 ⩽u⩽(1−t)/2
+t+u⩽1/2
+
+dt du
+tu(1 − t − u)(5 − 2t)
+
+Z Z
+
++ 16
+
+κ2 ⩽t⩽σ2 ⩽u⩽(1−t)/2
+8u⩾2t+3
+
+Z Z
+
++2
+
+κ2 ⩽t⩽σ2 ⩽u⩽(1−t)/2
+2/5⩽u⩽(2κ2 +3)/8
+
+dt du
+tu(1 − t − u)(1 − u)
+
+Z Z
+
++2
+
+dt du
+tu(1 − t − u)(5 − 2t)
+
+κ2 ⩽t⩽σ2 ⩽u⩽(1−t)/2
+u⩾(2κ2 +3)/8, 8u⩽2t+3
+
+dt du
+tu(1 − t − u)(1 − u)
+
+Z Z
+
++8
+
+κ2 ⩽t⩽σ2 ⩽u⩽(1−t)/2
+1/2−κ2 ⩽u⩽2/5, t+u⩾1/2
+
+dt du
+tu(1 − t − u)(2 + u)
+
+Z Z
+
++8
+
+κ2 ⩽t⩽σ2 ⩽u⩽(1−t)/2
+(1−σ2 )/2⩽u⩽1/2−κ2 , t+u⩾1/2
+
+Z Z
+
++8
+
+κ2 ⩽t⩽σ2 ⩽u⩽(1−t)/2
+u⩽(1−σ2 )/2, t+u⩾1/2
+
+dt du
+tu(1 − t − u)(2 + u)
+
+dt du
+.
+tu(1 − t − u)(2 + u)
+
+More easily we can prove that
+(11.12)
+
+Υi ⩽ {Gi + O(ε)} Θ(N )
+
+(i = 13, 14),
+
+where
+Z 1/10
+
+
+
+Z κ2
+Z
+Z
+dt1
+dt2 κ2 dt3 κ2
+1 − t1 − t2 − t3 − t4 dt4
+G13 := 4
+ω
+t1 (1 + 2t1 ) t1 t22 t2 t3 t3
+t2
+t4
+κ1
+
+
+Z κ2
+Z κ2
+Z
+Z
+dt1
+dt2 κ2 dt3 κ2
+1 − t1 − t2 − t3 − t4 dt4
++ 16
+,
+ω
+t22 t2 t3 t3
+t2
+t4
+1/10 t1 (5 − 2t1 ) t1
+Z κ2
+
+
+Z 4/7−2κ1 −t3 
+1 − t1 − t2 − t3 − t4 dt4
+ω
+t2
+t4
+t1
+t2
+κ2
+κ1
+
+Z κ2
+Z κ2
+Z κ2
+Z 4/7−2κ1 −t3 
+dt2
+dt3
+dt1
+1 − t1 − t2 − t3 − t4 dt4
+.
+ω
++ 16
+2
+t2 t2 t3 κ2
+t2
+t4
+1/10 t1 (5 − 2t1 ) t1
+
+G14 := 4
+
+Z 1/10
+
+dt1
+t1 (1 + 2t1 )
+
+dt2
+t22
+
+Z κ2
+
+dt3
+t3
+
+Inserting these estimations and the trivial lower bounds Υ′i ⩾ 0 (i = 6, 11, 12, 15) into
+(9.10), we obtain
+π1,2 (x) ⩾ {G(κ1 , κ2 , ρ, σ2 , σ1 ) + O(ε)} Π(x),
+where
+
+G(κ1 , κ2 , ρ, σ2 , σ1 ) := 14 (4G0 − G1 − G2 − G3 + G4 + G5
+− 2G7 − 2G8 − G9 − G10 − G13 − G14 ).
+
+Chen’s double sieve, Goldbach’s conjecture and the twin prime problem
+
+47
+
+2
+13
+36
+332
+Taking κ1 = 21
+, κ2 = 100
+, ρ = 72 , σ2 = 125
+and σ1 = 1000
+, a numerical computation gives us
+
+G(κ1 , κ2 , ρ, σ2 , σ1 ) ⩾ 14 (4 × 5.894705 − 1.611441 − 7.921437 − 6.736885
++ 0.270916 + 0.913995 − 2 × 0.000124 − 2 × 0.145114
+− 1.790090 − 1.930545 − 0.006814 − 0.059690)
+> 1.10409.
+[For the integrals F13 and F14 , we make use of ω(u) ⩽ 0.561522 for u ⩾ 3.5 and ω(u) ⩽ 0.567144
+for u ⩾ 2.] This completes the proof of Theorem 4.
+
+
+References
+[1] E. Bombieri & H. Davenport, Small differences between prime numbers, Proc. Roy.
+Soc. Ser. A 239 (1966), 1–18.
+[2] E. Bombieri, J.B. Friedlander & H. Iwaniec, Primes in arithmetic progressions to
+large moduli, Acta Math. 156 (1986), 203–251.
+[3] Y.C. Cai, A remark on Chen’s theorem, Acta Arith. 102 (2002), 339–352.
+[4] Y.C. Cai & M.G. Lu, Chen’s theorem in short intervals, Acta Arith. 91 (1999), 311–323.
+[5] Y.C. Cai & M.G. Lu, On Chen’s theorem, in: Analytic number theory (Beijing/Kyoto,
+1999), 99–119, Dev. Math. 6, Kluwer Acad. Publ., Dordrecht, 2002.
+[6] Y.C. Cai & M.G. Lu, On the upper bound for π2 (x), Acta Arith., to appear.
+[7] J.R. Chen, On the representation of a large even integer as the sum of a prime and the
+product of at most two primes, Sci. Sinica 16 (1973), 157–176.
+[8] J.R. Chen, On the representation of a large even integer as the sum of a prime and the
+product of at most two primes (II), Sci. Sinica 21 (1978), 421–430.
+[9] J.R. Chen, Further improvement on the constant in the proposition ‘1+2’: On the representation of a large even integer as the sum of a prime and the product of at most two
+primes (II) (in Chinese), Sci. Sinica 21 (1978), 477–494.
+[10] J.R. Chen, On the Goldbach’s problem and the sieve methods, Sci. Sinica 21 (1978),
+701–739.
+[11] E. Fouvry, Autour du théorème de Bombieri–Vinogradov, Ann. scient. Ec. Norm. Sup.
+20 (1987), 617–640.
+[12] E. Fouvry & F. Grupp, On the switching principle in sieve theory, J. reine angew. Math.
+370 (1986), 101–125.
+[13] E. Fouvry & F. Grupp, Weighted sieves and twin prime type equations, Duke J. Math.
+58 (1989), 731–748.
+[14] H. Halberstam & H.-E. Richert, Sieve Methods, Academic Press, London, 1974.
+[15] G.H. Hardy & J.E. Littlewood, Some problems of ‘partitio numerorum’ III : On the
+expression of a number as a sum of primes, Acta Math. 44 (1923), 1–70.
+[16] H. Iwaniec, Primes of the type φ(x, y) + A where φ is a quadratic form, Acta Arith. 21
+(1972), 203–234.
+[17] H. Iwaniec, A new form of the error term in the linear sieve, Acta Arith. 37 (1980),
+307–320.
+[18] H. Iwaniec & J. Pomykala, Sums and difference of quartic norms, Mathematik 40 (1993),
+233–245.
+
+48
+
+J. Wu
+
+[19] C.B. Pan, On the upper bound of the number of ways to represent an even integer as a
+sum of two primes, Sci. Sinica 23 (1980), 1367–1377.
+[20] C.D. Pan, A new application of the Yu.V. Linnik large sieve method, Chinese Math. Acta
+5 (1964), 642–652.
+[21] C.G. Pan & X.X. Ding, A new mean value theorem, Sci. Sinica (1979), Special Issue II
+on Math., 149–161.
+[22] C.D. Pan & C.B. Pan, Goldbach Conjecture, Science Press, Beijing, China, 1992.
+[23] P.M. Ross, A short intervals result in additive prime number theory, J. London Math.
+Soc. (2), 17 (1978), 219–227.
+[24] S. Salerno & A. Vitolo, p + 2 = P2 in short intervals, Note Mat. 13 (1993), 309–328.
+[25] A. Selberg, On elementary methods in prime number theory and their limitations, Den
+11te Skandinaviske Matemtikerkongnes, Trondheim, 1949, Johan Grundt Tanums Forlag,
+Oslo, 1952, 13–22.
+[26] J. Wu, Sur la suite des nombres premiers jumeaux, Acta Arith. 55 (1990), 365–394.
+[27] J. Wu, Théorèmes généralisés de Bombieri–Vinogradov dans les petits intervalles, Quart.
+J. Math. Oxford (2), 44 (1993), 109–128.
+[28] J. Wu, Sur l’équation p + 2 = P2 dans les petits intervalles, J. London Math. Soc. (2), 49
+(1994), 61–72.
+Institut Elie Cartan
+UMR 7502 UHP-CNRS-INRIA
+Université Henri Poincaré (Nancy 1)
+54506 Vandœuvre–lès–Nancy
+FRANCE
+e–mail: wujie@iecn.u-nancy.fr
+
+

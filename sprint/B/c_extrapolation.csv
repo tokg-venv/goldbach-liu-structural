@@ -1,0 +1,3 @@
+kind,N,family,T,dt,n,method,normT,c,cancel_ratio,herm,secs,peak_mb,model,cinf,resid,note
+obs,22054,T,10.0,0.1,402,dense,0.284314550686,1.1617200929,48.78,1.68e-13,1.2,914,,,,
+obs,22054,T,20.0,0.1,802,dense,0.288878804498,1.1803698079,47.37,1.68e-13,3.1,914,,,,

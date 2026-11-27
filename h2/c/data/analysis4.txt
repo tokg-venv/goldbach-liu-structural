@@ -1,0 +1,22 @@
+n= 238
+  log c vs log S: all n=238 slope b=-0.304 (b=-0.5 pure delta)
+  log c vs log S: N<1e5 n=229 slope b=-0.308 (b=-0.5 pure delta)
+  W3000 n=50: slope(b vs S)=-0.319  var_explained=0.47  resid_corr: omega=-0.081 logmaxp=+0.024 logN=-0.029
+     2p in window: n=17 mean=1.2407 std=0.1383
+  W6000 n=45: slope(b vs S)=-0.271  var_explained=0.56  resid_corr: omega=-0.047 logmaxp=+0.035 logN=-0.031
+     2p in window: n=17 mean=1.1951 std=0.0910
+  W20000 n=23: slope(b vs S)=-0.392  var_explained=0.58  resid_corr: omega=-0.021 logmaxp=+0.094 logN=-0.416
+global fit b=-0.304; residual std=0.1152
+  resid corr omega    r=-0.000
+  resid corr logmaxp  r=-0.063
+  resid corr sqfree   r=+0.002
+  resid corr log N    r=-0.136
+2p residual (n=126): corr with log ord2=-0.168 log index=+0.054 omega(p-1)=+0.107
+--- variance decomposition (2p only):
+  2p total: n=126 mean=1.2041 std=0.1397
+    [0e+00,1e+04) n=77 mean=1.210 std=0.124
+    [1e+04,3e+04) n=26 mean=1.228 std=0.109
+    [3e+04,1e+05) n=17 mean=1.182 std=0.211
+    [1e+05,1e+06) n= 6 mean=1.093 std=0.134
+--- log nT = 20.493 + -2.469 log trP + -0.096 log S ; R2=0.883
+    2p-only corr(log nT, log trP)=-0.956
