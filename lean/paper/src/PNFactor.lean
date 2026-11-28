@@ -1,4 +1,5 @@
 import PNConv
+import LogBound
 import Dirichlet3
 import Mathlib
 
@@ -179,5 +180,46 @@ theorem norm_inv_PNprod_factor_le {N : ℕ}
   have hpos : (0:ℝ) < ‖1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2)‖ := by linarith
   rw [← one_div, div_le_iff₀ hpos]
   nlinarith
+
+
+/-- **The logarithmic-derivative bound is summable over the primes.** -/
+theorem summable_PNprod_log_deriv_bound {N : ℕ} {s : ℂ} (hs : 1 < s.re) :
+    Summable (fun p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N} =>
+      (3 / 2) * (Real.log (p : ℝ) * (p : ℝ) ^ (-s.re) / ((p : ℝ) - 2))) := by
+  have hd : 0 < (s.re - 1) / 2 := by linarith
+  have hbase : Summable (fun n : ℕ =>
+      Real.log n * (n : ℝ) ^ (-(1 + (s.re - 1) / 2))) :=
+    summable_log_mul_rpow_neg hd
+  refine Summable.of_nonneg_of_le (fun p => ?_) (fun p => ?_)
+    ((hbase.subtype _).mul_left (3 / 2))
+  · have hp2 : (2:ℝ) ≤ (p : ℝ) := by
+      exact_mod_cast p.2.1.two_le
+    have hpos : (0:ℝ) < (p : ℝ) := by linarith
+    have hlog : (0:ℝ) ≤ Real.log (p : ℝ) := Real.log_nonneg (by linarith)
+    have h1 : (0:ℝ) ≤ (p : ℝ) ^ (-s.re) := Real.rpow_nonneg hpos.le _
+    have h2 : (0:ℝ) ≤ (p : ℝ) - 2 := by linarith
+    have h3 : (0:ℝ) ≤ Real.log (p : ℝ) * (p : ℝ) ^ (-s.re) / ((p : ℝ) - 2) := by
+      apply div_nonneg (mul_nonneg hlog h1) h2
+    linarith
+  · have hp3 : (3:ℝ) ≤ (p : ℝ) := by
+      have h2 := p.2.1.two_le
+      have h3 := p.2.2.1
+      exact_mod_cast (by omega : 3 ≤ (p : ℕ))
+    have hpos : (0:ℝ) < (p : ℝ) := by linarith
+    have hlog : (0:ℝ) ≤ Real.log (p : ℝ) := Real.log_nonneg (by linarith)
+    have hden : (1:ℝ) ≤ (p : ℝ) - 2 := by linarith
+    have hdiv : (p : ℝ) ^ (-s.re) / ((p : ℝ) - 2) ≤ (p : ℝ) ^ (-s.re) := by
+      rw [div_le_iff₀ (by linarith : (0:ℝ) < (p : ℝ) - 2)]
+      nlinarith [Real.rpow_pos_of_pos hpos (-s.re), hden]
+    have hexp : (p : ℝ) ^ (-s.re) ≤ (p : ℝ) ^ (-(1 + (s.re - 1) / 2)) := by
+      refine Real.rpow_le_rpow_of_exponent_le (by linarith) ?_
+      linarith
+    have hstep : Real.log (p : ℝ) * (p : ℝ) ^ (-s.re) / ((p : ℝ) - 2)
+        ≤ Real.log (p : ℝ) * (p : ℝ) ^ (-(1 + (s.re - 1) / 2)) := by
+      rw [mul_div_assoc]
+      exact mul_le_mul_of_nonneg_left (le_trans hdiv hexp) hlog
+    have hnonneg : (0:ℝ) ≤ Real.log (p : ℝ) * (p : ℝ) ^ (-s.re) / ((p : ℝ) - 2) := by
+      apply div_nonneg (mul_nonneg hlog (Real.rpow_nonneg hpos.le _)) (by linarith)
+    exact mul_le_mul_of_nonneg_left hstep (by norm_num)
 
 end BandCollapse
