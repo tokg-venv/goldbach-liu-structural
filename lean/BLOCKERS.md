@@ -159,3 +159,25 @@ The route that has not been tried: do the distribution with `conv` and
 un-distributed form and composing with `Finset.mul_sum`-based lemmas directly,
 instead of trying to get the goal into the distributed form, is the other
 option.
+
+## 1e. `P_N` holomorphy from the `g_chi` (Proposition 4.5, `P_N` part)
+
+Withdrawn after one round.  Three independent elaboration points, of which
+two are now understood:
+
+1. `Differentiable.sum` / `DifferentiableAt.sum` apply to a sum of
+   *functions* `∑ i, A i`, not to a function of the form `fun w => ∑ i, f w i`.
+   The statement must be rewritten into the former shape (with `Pi.sum`
+   providing the pointwise meaning) before the lemma applies.
+2. The constant differentiability steps need their constants supplied
+   explicitly: `differentiable_const (c := ...)`, and it does not chain as
+   `differentiable_const.mul` without the argument.
+
+The third point was the `funext`/`rw [PN_def', Finset.mul_sum]` step not
+closing, which is the same distribution problem as the Gram identity but in
+the other direction (pulling the constant out of the sum rather than pushing
+it in).
+
+The remedy that has worked repeatedly: prove the smallest composable
+intermediate lemma, in the form that composes, before attempting the whole
+statement.
