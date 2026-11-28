@@ -543,3 +543,33 @@ at [9049/9843] with zero errors.
 
 If the machine becomes unusable, `pkill -f 'lake build'` stops it; nothing in the
 paper project depends on the outcome.
+
+## The grh-compact build completed
+
+`lean/grh-lean/grh-compact` has been compiled locally, successfully:
+
+  Build completed successfully (9843 jobs).
+  zero errors
+  794 .olean files produced
+
+The project is 794 Lean files and 112,827 lines.  Its mathlib dependency was already
+present at the same revision as the paper project (`56a0058...`), so only its own
+sources had to be built.  The build was run at low priority in the background; most
+of the 9843 jobs replay from the shared cache, and the remainder took about three
+hours at `LAKE_JOBS=6`.
+
+Two operational notes worth keeping:
+
+1. `lake build` with no `LAKE_JOBS` runs essentially serially here -- one `lake`
+   process and one `lean` process -- and an earlier attempt was proceeding at 20-40
+   seconds per file, which would have taken five to eight hours.  Setting
+   `LAKE_JOBS=6` gave eleven or twelve concurrent `lean` processes and roughly a
+   fivefold speedup.  Restarting the build does not lose progress: finished
+   `.olean` files are kept and replayed.
+2. The project sets `maxHeartbeats = 4000000` and `--tstack=400000`, so individual
+   files are slow by design.  Build logs are in /tmp/grhbuild.log.
+
+This closes the original instruction's fifth step.  What it establishes is that the
+GRH formalization compiles in this environment from its sources -- not that its
+contents have been audited or that any particular theorem in it has been checked
+against the paper.
