@@ -222,4 +222,59 @@ theorem tMax_eq_half_of_le_one {c : ℝ} (hc : 0 < c) (hc1 : c ≤ 1) :
     tMax c = 1 / 2 :=
   tMax_eq_half hc (le_trans hc1 one_le_two_div_sqrt_three)
 
+/-! ## Completing the equivalence for `c > 1`
+
+For `c > 1` the cap in `t_max` is inactive on `t <= 1/2`, so the equivalence
+reduces to `t <= tUncapped c`, which in turn is the quadratic condition
+`4 t^2 (1 - t^2) <= c^-2` of `le_Theta_iff`. -/
+
+/-- **Algebraic bridge.**  `4 t^2 (1 - t^2) c^2 <= 1` if and only if
+`4 t^2 (1 - t^2) <= c^-2`. -/
+theorem quadratic_equiv {c t : ℝ} (hc : 0 < c) :
+    4 * t ^ 2 * (1 - t ^ 2) * c ^ 2 ≤ 1 ↔ 4 * t ^ 2 * (1 - t ^ 2) ≤ (c⁻¹) ^ 2 := by
+  have hc2 : 0 < c ^ 2 := by positivity
+  have hinv : (c⁻¹) ^ 2 = 1 / c ^ 2 := by rw [inv_pow, one_div]
+  rw [hinv, le_div_iff₀ hc2]
+
+/-- **The square-root reduction.**  For `c > 1` and `0 < t <= 1/2`,
+`t <= tUncapped c` is equivalent to the quadratic condition. -/
+theorem tUncapped_ge_iff {c t : ℝ} (hc : 1 < c) (ht0 : 0 < t) (ht : t ≤ 1 / 2) :
+    t ≤ tUncapped c ↔ 4 * t ^ 2 * (1 - t ^ 2) ≤ (c⁻¹) ^ 2 := by
+  have hcpos : 0 < c := by linarith
+  have hvpos : 0 < (c⁻¹) ^ 2 := by positivity
+  have hvlt : (c⁻¹) ^ 2 < 1 := by
+    have h1 : c⁻¹ < 1 := inv_lt_one_iff₀.mpr (Or.inr hc)
+    have h2 : 0 < c⁻¹ := by positivity
+    nlinarith [h1, h2]
+  have h1v : 0 < 1 - (c⁻¹) ^ 2 := by linarith
+  set s := Real.sqrt (1 - (c⁻¹) ^ 2) with hsdef
+  have hs0 : 0 ≤ s := Real.sqrt_nonneg _
+  have hs2 : s ^ 2 = 1 - (c⁻¹) ^ 2 := Real.sq_sqrt (le_of_lt h1v)
+  have hs1 : s < 1 := by nlinarith [hs2, hs0]
+  have hw0 : 0 ≤ (1 - s) / 2 := by linarith
+  have ht2 : 0 < t ^ 2 := by positivity
+  have ht2le : t ^ 2 ≤ 1 / 4 := by nlinarith
+  have h1mt2 : 0 ≤ 1 - 2 * t ^ 2 := by nlinarith
+  have hsqw : (Real.sqrt ((1 - s) / 2)) ^ 2 = (1 - s) / 2 := Real.sq_sqrt hw0
+  unfold tUncapped
+  constructor
+  · intro h
+    have ht2w : t ^ 2 ≤ (1 - s) / 2 := by nlinarith [hsqw, Real.sqrt_nonneg ((1 - s) / 2), h, ht0]
+    have hsle : s ≤ 1 - 2 * t ^ 2 := by linarith
+    have hsq : s ^ 2 ≤ (1 - 2 * t ^ 2) ^ 2 := by nlinarith [hsle, hs0, h1mt2]
+    nlinarith [hsq, hs2]
+  · intro h
+    have hquad : 1 - (c⁻¹) ^ 2 ≤ (1 - 2 * t ^ 2) ^ 2 := by nlinarith [h]
+    have hsle : s ≤ 1 - 2 * t ^ 2 := by nlinarith [hquad, hs2, hs0, h1mt2]
+    have ht2w : t ^ 2 ≤ (1 - s) / 2 := by linarith
+    nlinarith [hsqw, Real.sqrt_nonneg ((1 - s) / 2), ht2w, ht0]
+
+/-- **The equivalence of section 9.7, `c > 1` case.** -/
+theorem le_Theta_iff_le_tUncapped {c t : ℝ} (hc : 1 < c) (ht0 : 0 < t)
+    (ht : t ≤ 1 / 2) : c ≤ Theta (t ^ 2) ↔ t ≤ tUncapped c := by
+  have hcpos : 0 < c := by linarith
+  rw [le_Theta_iff hcpos ht0 (by linarith)]
+  rw [quadratic_equiv hcpos]
+  exact (tUncapped_ge_iff hc ht0 ht).symm
+
 end BandCollapse
