@@ -54,7 +54,17 @@ out = res.stdout + res.stderr
 (PAPER / 'audit_all.log').write_text(out, encoding='utf-8')
 
 print('--- axiom dependencies ---')
-reported = [l for l in out.splitlines() if 'depends on axioms' in l]
+_lines = out.splitlines()
+reported = []
+_i = 0
+while _i < len(_lines):
+    if 'depends on axioms' in _lines[_i]:
+        _buf = _lines[_i]
+        while ']' not in _buf and _i + 1 < len(_lines):
+            _i += 1
+            _buf += ' ' + _lines[_i]
+        reported.append(_buf)
+    _i += 1
 ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
 def _bad(line):
     if '[' not in line or ']' not in line:
