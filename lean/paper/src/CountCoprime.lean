@@ -66,4 +66,5 @@ theorem card_linear_regime_coprime {N X : ℕ} (hN : 0 < N) (hX : X < N) :
     · omega
     · omega
     · rw [Nat.add_sub_of_le (by omega)]
+
 end BandCollapse

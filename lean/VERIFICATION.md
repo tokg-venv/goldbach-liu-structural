@@ -573,3 +573,37 @@ This closes the original instruction's fifth step.  What it establishes is that 
 GRH formalization compiles in this environment from its sources -- not that its
 contents have been audited or that any particular theorem in it has been checked
 against the paper.
+
+## Inventory at round 117, and a size correction
+
+Measured on the paper project:
+
+  Lean modules            88 (lakefile roots)
+  source files            83
+  lines of Lean        5,589
+  theorems/lemmas         229
+  definitions             53
+  build                   green (9130 jobs)
+  audit                   PASSED, 0 unexpected axioms
+  VERIFICATION.md         575 lines
+  BLOCKERS.md             262 lines
+
+### Correction
+
+Several earlier entries in this file said the formalization was `about fifteen
+thousand lines`.  That was wrong.  The measured total is 5,589 lines of Lean.  The
+fifteen-thousand figure probably came from conflating the Lean sources with the paper
+(main.tex) and the reference PDFs, which are separate.
+
+The declaration count (229 theorems and lemmas) is accurate and has been tracked by
+the audit throughout; it is the line count that was overstated, by roughly a factor of
+two and a half.  Since this file is the honesty record for the project, the error and
+its correction belong here.
+
+### What that means
+
+229 audited theorems is a real body of work -- the operator, the Gram identity, the
+positivity, the interval arithmetic, the Dirichlet-series infrastructure, the
+holomorphy chain for the right-hand side of (2.12), and the counts.  It is also about
+5,600 lines, against a paper of 24 pages that itself rests on two external papers, one
+of which is a conditional proof that the main theorem here is not formalized.
