@@ -3,6 +3,7 @@ import Orthogonality
 import LiLiu
 import Collapse
 import Identity
+import Poisson
 
 /-! Kernel audit: print the axioms on which each headline theorem depends.
 Run with: lake env lean audit.lean -/
@@ -26,3 +27,6 @@ open BandCollapse
 #print axioms even_or_odd_apply
 #print axioms collapse_of_band_limit
 #print axioms not_admissible_of_ne
+#print axioms integral_poisson_zero
+#print axioms integral_poisson_zero'
+#print axioms one_div_two_mul_eq_poisson
