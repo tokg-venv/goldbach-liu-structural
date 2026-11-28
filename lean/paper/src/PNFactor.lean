@@ -97,4 +97,38 @@ theorem differentiableAt_log_PNprod_factor {N : ℕ}
   · exact h1.clog (Or.inl h)
   · exact h1.clog (Or.inr h)
 
+
+/-- **The logarithmic derivative of a factor of `P_N`.** -/
+theorem hasDerivAt_log_PNprod_factor {N : ℕ}
+    (p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}) {s : ℂ} (hs : 1 < s.re) :
+    HasDerivAt
+      (fun w : ℂ => Complex.log (1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2)))
+      (-((p : ℂ) ^ (-s) * Complex.log ((p : ℝ) : ℂ) / ((p : ℂ) - 2)) /
+        (1 + (p : ℂ) ^ (-s) / ((p : ℂ) - 2))) s := by
+  have hp : (p : ℂ) ≠ 0 := by
+    have : (p : ℕ) ≠ 0 := (p.2.1.pos).ne'
+    exact_mod_cast this
+  have hcast : ((p : ℝ) : ℂ) = (p : ℂ) := by simp
+  have hderiv : HasDerivAt (fun w : ℂ => (p : ℂ) ^ (-w))
+      (-((p : ℂ) ^ (-s) * Complex.log ((p : ℝ) : ℂ))) s := by
+    have h1 : HasDerivAt (fun w : ℂ => (p : ℂ) ^ ((-1 : ℂ) * w))
+        (-((p : ℂ) ^ ((-1 : ℂ) * s) * Complex.log ((p : ℝ) : ℂ))) s := by
+      rw [← hcast]
+      simpa [mul_neg] using hasDerivAt_cpow_neg hp s
+    have h2 : (fun w : ℂ => (p : ℂ) ^ (-w)) =ᶠ[nhds s] (fun w : ℂ => (p : ℂ) ^ ((-1 : ℂ) * w)) := by
+      filter_upwards with w
+      rw [show (-1 : ℂ) * w = -w by ring]
+    have h3 : (p : ℂ) ^ ((-1 : ℂ) * s) = (p : ℂ) ^ (-s) := by
+      rw [show (-1 : ℂ) * s = -s by ring]
+    rw [h3] at h1
+    exact h1.congr_of_eventuallyEq h2
+  have hf : HasDerivAt (fun w : ℂ => 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2))
+      (-((p : ℂ) ^ (-s) * Complex.log ((p : ℝ) : ℂ)) / ((p : ℂ) - 2)) s := by
+    simpa using (hderiv.div_const ((p : ℂ) - 2)).const_add 1
+  have hmem : (1 + (p : ℂ) ^ (-s) / ((p : ℂ) - 2)) ∈ Complex.slitPlane :=
+    PNprod_factor_mem_slitPlane p hs
+  have := hf.clog hmem
+  convert this using 2
+  field_simp
+
 end BandCollapse
