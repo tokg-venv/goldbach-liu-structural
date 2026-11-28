@@ -47,9 +47,19 @@ noncomputable def DN (N : ℕ) (w : ℂ) : ℂ :=
   ∑' n : {n : ℕ // Nat.Coprime n N},
     (vonMangoldt (n : ℕ) : ℂ) ^ 2 * (n : ℂ) ^ (-(1 + w))
 
-/-- The kernel of `T_N`, the object the operator integrates against. -/
+/-- The kernel of `T_N`, the object the operator integrates against.
+
+Convention: the second argument `z` here is the paper's `conj z`, i.e. the
+second slot of `E_N`.  Then `PN N s z` is `P_N (s, conj z)`, `DN N (s + z)` is
+`D_N (s + conj z)`, and the Hardy weight `(1 + s)(1 + conj z)` of the paper is
+`(1 + s)(1 + z)` here.  Getting this convention wrong is exactly the kind of
+slip the paper warns about in its conventions section, so it is recorded
+explicitly.
+
+An earlier version of this definition conjugated `z` a second time in the
+weight, which was inconsistent with the other two slots. -/
 noncomputable def kernel (N : ℕ) [NeZero N] (K : ℂ → ℂ → ℂ) (s z : ℂ) : ℂ :=
-  (PN N s z - DN N (s + z) - K s z) / ((1 + s) * (1 + (starRingEnd ℂ) z))
+  (PN N s z - DN N (s + z) - K s z) / ((1 + s) * (1 + z))
 
 /-! ## The operator itself
 
