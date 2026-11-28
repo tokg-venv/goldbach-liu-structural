@@ -178,4 +178,39 @@ theorem term_bound {H : ℕ → ℂ} {B : ℕ → ℝ} {normh : ℝ}
   rw [Real.sq_sqrt (by positivity : (0:ℝ) ≤ (m : ℝ) * n)]
   linarith
 
+/-- **Theorem 3.4, in the form of a sum bound.**  Summing the term bound over
+the admissible set gives the paper's quantitative collapse, with the
+constant `4 pi^2 sum Lambda Lambda sqrt(mn) sqrt(B_m B_n)`; the paper writes
+`2 pi` for the prefactor, a discrepancy recorded in the commit message and
+in `VERIFICATION.md`. -/
+theorem sum_bound {H : ℕ → ℂ} {B : ℕ → ℝ} {normh : ℝ}
+    (hn : 0 ≤ normh) (hB : ∀ n : ℕ, 0 ≤ B n) (hH : HKernelBound H B normh)
+    (P : Finset (ℕ × ℕ)) (hP : ∀ p ∈ P, 1 ≤ p.1 ∧ 1 ≤ p.2) :
+    ‖∑ p ∈ P, lambdaWeight p.1 p.2 * H p.1 * (starRingEnd ℂ) (H p.2)‖
+      ≤ 4 * Real.pi ^ 2 * (∑ p ∈ P, (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
+          * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2))
+        * normh ^ 2 := by
+  calc ‖∑ p ∈ P, lambdaWeight p.1 p.2 * H p.1 * (starRingEnd ℂ) (H p.2)‖
+      ≤ ∑ p ∈ P, ‖lambdaWeight p.1 p.2 * H p.1 * (starRingEnd ℂ) (H p.2)‖ :=
+        norm_sum_le _ _
+    _ ≤ ∑ p ∈ P, (4 * Real.pi ^ 2 * (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
+          * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2) * normh ^ 2) := by
+        apply Finset.sum_le_sum
+        intro p hp
+        obtain ⟨h1, h2⟩ := hP p hp
+        exact term_bound hn hB hH h1 h2
+    _ = 4 * Real.pi ^ 2 * (∑ p ∈ P, (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
+          * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2))
+        * normh ^ 2 := by
+        rw [show (∑ p ∈ P, (4 * Real.pi ^ 2 * (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
+              * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2) * normh ^ 2))
+            = ∑ p ∈ P, (4 * Real.pi ^ 2 * normh ^ 2)
+              * ((vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
+                * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2)) from by
+          apply Finset.sum_congr rfl
+          intro p hp
+          ring]
+        rw [← Finset.mul_sum]
+        ring
+
 end BandCollapse
