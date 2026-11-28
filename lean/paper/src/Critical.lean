@@ -277,4 +277,78 @@ theorem le_Theta_iff_le_tUncapped {c t : ℝ} (hc : 1 < c) (ht0 : 0 < t)
   rw [quadratic_equiv hcpos]
   exact (tUncapped_ge_iff hc ht0 ht).symm
 
+/-- **The mirror bound.**  For `c >= 2/sqrt 3` the uncapped expression is at
+most `1/2`, so the cap is inactive there and `t_max c = tUncapped c`. -/
+theorem tUncapped_le_half_of_ge {c : ℝ} (h0 : 0 < c) (h2 : 2 / Real.sqrt 3 ≤ c) :
+    tUncapped c ≤ 1 / 2 := by
+  have hsqrt3 : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have hsq3 : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hBpos : 0 < 2 / Real.sqrt 3 := by positivity
+  have hB2 : (2 / Real.sqrt 3) * (2 / Real.sqrt 3) = 4 / 3 := by
+    have h3 : Real.sqrt 3 * Real.sqrt 3 = 3 := by
+      rw [← sq]
+      exact hsq3
+    rw [div_mul_div_comm, h3]
+    norm_num
+  have hc2ge : 4 / 3 ≤ c * c := by
+    have hlt1 : (2 / Real.sqrt 3) * (2 / Real.sqrt 3) ≤ (2 / Real.sqrt 3) * c :=
+      mul_le_mul_of_nonneg_left h2 (le_of_lt hBpos)
+    have hlt2 : (2 / Real.sqrt 3) * c ≤ c * c := by
+      have h := mul_le_mul_of_nonneg_right h2 (le_of_lt h0)
+      linarith
+    linarith
+  have hcpos : 0 < c * c := mul_pos h0 h0
+  have hinv_le : 1 / (c * c) ≤ 3 / 4 := by
+    have h := one_div_le_one_div_of_le (by norm_num : (0:ℝ) < 4 / 3) hc2ge
+    calc 1 / (c * c) ≤ 1 / (4 / 3) := h
+      _ = 3 / 4 := by norm_num
+  have hcinv : (c⁻¹) ^ 2 = 1 / (c * c) := by
+    rw [inv_pow]
+    rw [show c ^ 2 = c * c by ring]
+    rw [one_div]
+  have hkey : 1 / 4 ≤ 1 - (c⁻¹) ^ 2 := by
+    rw [hcinv]
+    linarith
+  have h1m : 0 ≤ 1 - (c⁻¹) ^ 2 := by linarith
+  have hs : 1 / 2 ≤ Real.sqrt (1 - (c⁻¹) ^ 2) := by
+    have hsq : (Real.sqrt (1 - (c⁻¹) ^ 2)) ^ 2 = 1 - (c⁻¹) ^ 2 :=
+      Real.sq_sqrt h1m
+    nlinarith [hsq, hkey, Real.sqrt_nonneg (1 - (c⁻¹) ^ 2)]
+  have hvpos2 : 0 < (c⁻¹) ^ 2 := by positivity
+  have hs1 : Real.sqrt (1 - (c⁻¹) ^ 2) < 1 := by
+    have hlt : 1 - (c⁻¹) ^ 2 < 1 := by linarith
+    have hsq := Real.sq_sqrt h1m
+    nlinarith [hsq, hlt, Real.sqrt_nonneg (1 - (c⁻¹) ^ 2)]
+  unfold tUncapped
+  have hinner : (1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2 ≤ 1 / 4 := by linarith
+  have hnn : 0 ≤ (1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2 := by linarith
+  have hsq2 : (Real.sqrt ((1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2)) ^ 2
+      = (1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2 := Real.sq_sqrt hnn
+  nlinarith [hsq2, hinner,
+    Real.sqrt_nonneg ((1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2)]
+
+/-- **The equivalence of section 9.7, in full.**  For every `c > 0` and every
+admissible `0 < t <= 1/2`, the hypothesis `(S)` at `eta = t^2` holds exactly
+when `t <= t_max c`.  This is the statement that makes `h_crit = G t_max(cbar)`
+the right constant. -/
+theorem le_Theta_iff_le_tMax {c t : ℝ} (hc : 0 < c) (ht0 : 0 < t)
+    (ht : t ≤ 1 / 2) : c ≤ Theta (t ^ 2) ↔ t ≤ tMax c := by
+  have ht2pos : 0 < t ^ 2 := by positivity
+  have ht2le : t ^ 2 ≤ 1 / 4 := by nlinarith
+  by_cases hcB : c ≤ 2 / Real.sqrt 3
+  · have hL : c ≤ Theta (t ^ 2) :=
+      le_trans hcB (two_div_sqrt_three_le_Theta ht2pos ht2le)
+    have hR : t ≤ tMax c := by
+      rw [tMax_eq_half hc hcB]
+      exact ht
+    exact iff_of_true hL hR
+  · push_neg at hcB
+    have hc1 : 1 < c := lt_of_le_of_lt one_le_two_div_sqrt_three hcB
+    have hle : tUncapped c ≤ 1 / 2 := tUncapped_le_half_of_ge hc hcB.le
+    have htm : tMax c = tUncapped c := by
+      unfold tMax
+      exact min_eq_right hle
+    rw [htm]
+    exact le_Theta_iff_le_tUncapped hc1 ht0 ht
+
 end BandCollapse
