@@ -219,5 +219,74 @@ theorem no_admissible_pair_of_two_mul_le {N X m n : ℕ} (hN : 0 < N)
   · have hX : X < N := by omega
     have hmnN : m + n = N := minus_class_eq hN hX hm hmX hn hnX hsum
     omega
+/-! ## Exact count in the linear regime (Proposition 3.5)
+
+In the linear regime `X < N` the admissible set has a completely explicit
+description: it is the graph of `m |-> N - m` over the window
+`N - X <= m <= X`.  This turns the count into a one-dimensional count over
+the window, which is what the paper's `C = phi(N)(e^s - 1) + O(1)`
+measures. -/
+
+/-- **Classification of admissible pairs in the linear regime.**  For
+`1 <= m, n <= X < N` and `m != n`, the pair is admissible (`n = +- m`
+modulo `N`) exactly when `m + n = N`. -/
+theorem admissible_pair_iff {N X m n : ℕ} (hN : 0 < N) (hX : X < N)
+    (hm : 1 ≤ m) (hmX : m ≤ X) (hn : 1 ≤ n) (hnX : n ≤ X) (hmn : m ≠ n) :
+    (n ≡ m [MOD N] ∨ (m + n) % N = 0) ↔ m + n = N := by
+  constructor
+  · rintro (h | h)
+    · exact absurd h (plus_class_empty_of_lt hX hmX hnX hmn)
+    · exact minus_class_eq hN hX hm hmX hn hnX h
+  · intro h
+    exact Or.inr (by rw [h]; exact Nat.mod_self N)
+
+/-- **The admissible pairs are the graph of `m |-> N - m`.** -/
+theorem admissible_pairs_eq_graph {N X : ℕ} (hN : 0 < N) (hX : X < N) :
+    (Finset.Icc 1 X ×ˢ Finset.Icc 1 X).filter
+        (fun p : ℕ × ℕ => (p.2 ≡ p.1 [MOD N] ∨ (p.1 + p.2) % N = 0) ∧ p.1 ≠ p.2)
+      = (Finset.Icc 1 X ×ˢ Finset.Icc 1 X).filter
+        (fun p : ℕ × ℕ => p.1 + p.2 = N ∧ p.1 ≠ p.2) := by
+  ext p
+  simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+  constructor
+  · rintro ⟨⟨⟨hm1, hm2⟩, ⟨hn1, hn2⟩⟩, (h | h), hne⟩
+    · exact absurd h (plus_class_empty_of_lt hX hm2 hn2 hne)
+    · exact ⟨⟨⟨hm1, hm2⟩, ⟨hn1, hn2⟩⟩,
+        (minus_class_eq hN hX hm1 hm2 hn1 hn2 h), hne⟩
+  · rintro ⟨⟨⟨hm1, hm2⟩, ⟨hn1, hn2⟩⟩, hsum, hne⟩
+    exact ⟨⟨⟨hm1, hm2⟩, ⟨hn1, hn2⟩⟩,
+      Or.inr (by rw [hsum]; exact Nat.mod_self N), hne⟩
+
+/-- **Exact count in the linear regime.**  The number of admissible pairs
+equals the number of `m` in the window `[N - X, X]` with `m != N - m`. -/
+theorem card_linear_regime {N X : ℕ} (hN : 0 < N) (hX : X < N) :
+    ((Finset.Icc 1 X ×ˢ Finset.Icc 1 X).filter
+        (fun p : ℕ × ℕ => (p.2 ≡ p.1 [MOD N] ∨ (p.1 + p.2) % N = 0) ∧ p.1 ≠ p.2)).card
+      = ((Finset.Icc (N - X) X).filter (fun m => m ≠ N - m)).card := by
+  rw [admissible_pairs_eq_graph hN hX]
+  refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
+  · rintro ⟨m, n⟩ hp
+    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp ⊢
+    obtain ⟨⟨⟨hm1, hm2⟩, ⟨hn1, hn2⟩⟩, hsum, hne⟩ := hp
+    refine ⟨⟨by omega, hm2⟩, ?_⟩
+    intro hcon
+    exact hne (by omega)
+  · rintro ⟨m₁, n₁⟩ hp₁ ⟨m₂, n₂⟩ hp₂ heq
+    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc] at hp₁ hp₂
+    have h1 : m₁ = m₂ := heq
+    have hn1 : n₁ = N - m₁ := by omega
+    have hn2 : n₂ = N - m₂ := by omega
+    simp [h1, hn1, hn2]
+  · rintro m hm
+    simp only [Finset.mem_filter, Finset.mem_Icc] at hm
+    obtain ⟨⟨hlo, hhi⟩, hne⟩ := hm
+    have hmN : m ≤ N := by omega
+    refine ⟨(m, N - m), ?_, rfl⟩
+    simp only [Finset.mem_filter, Finset.mem_product, Finset.mem_Icc]
+    refine ⟨⟨⟨?_, hhi⟩, ⟨?_, ?_⟩⟩, ⟨?_, hne⟩⟩
+    · omega
+    · omega
+    · omega
+    · rw [Nat.add_sub_of_le hmN]
 
 end BandCollapse
