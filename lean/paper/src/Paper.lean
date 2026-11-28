@@ -168,4 +168,56 @@ lemma norm_ge_bilinear {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ
         exact mul_le_mul_of_nonneg_right (T.le_opNorm v) (norm_nonneg v)
     _ = ‖T‖ * ‖v‖ ^ 2 := by ring
 
+/-! ## The counting in the linear regime (paper section 3.1, Proposition 3.5)
+
+Proposition 3.5 counts the pairs
+
+    P = { (m,n) : 1 <= m,n <= X, n = +- m (mod N), m != n, gcd(mn,N) = 1 },
+
+where X = exp(Xi).  Two elementary facts organise the count: when X < N the
+plus-class is empty, and the minus-class forces n = N - m.  In particular no
+admissible pair exists at the critical value 2X = N, which is the paper's
+remark that the count is 0 at s = 0. -/
+
+/-- **Plus-class is empty in the linear regime.**  If `X < N`, two distinct
+integers `m, n <= X` cannot be congruent modulo `N`. -/
+lemma plus_class_empty_of_lt {N X m n : ℕ} (hX : X < N)
+    (hmX : m ≤ X) (hnX : n ≤ X) (hmn : m ≠ n) : ¬ n ≡ m [MOD N] := by
+  intro h
+  have hm : m < N := lt_of_le_of_lt hmX hX
+  have hn : n < N := lt_of_le_of_lt hnX hX
+  exact hmn (Nat.ModEq.eq_of_lt_of_lt h hn hm).symm
+
+/-- **Minus-class in the linear regime.**  If `X < N` and `m + n` is a
+multiple of `N`, then `m + n = N`. -/
+lemma minus_class_eq {N X m n : ℕ} (hN : 0 < N) (hX : X < N)
+    (hm : 1 ≤ m) (hmX : m ≤ X) (hn : 1 ≤ n) (hnX : n ≤ X)
+    (h : (m + n) % N = 0) : m + n = N := by
+  have hpos : 0 < m + n := by omega
+  have hlt : m + n < 2 * N := by omega
+  have hdvd : N ∣ m + n := Nat.dvd_of_mod_eq_zero h
+  obtain ⟨k, hk⟩ := hdvd
+  have hkpos : 0 < k := by
+    rcases Nat.eq_zero_or_pos k with h0 | h0
+    · subst h0; simp at hk; omega
+    · exact h0
+  have hklt : k < 2 := by
+    have h2 : N * k < N * 2 := by nlinarith
+    exact Nat.lt_of_mul_lt_mul_left h2
+  have hk1 : k = 1 := by omega
+  subst hk1
+  simpa using hk
+
+/-- **The count vanishes at the critical value `2X = N`.**  This is the
+paper's statement that the number of admissible pairs is `0` at `s = 0`. -/
+theorem no_admissible_pair_of_two_mul_le {N X m n : ℕ} (hN : 0 < N)
+    (h2X : 2 * X ≤ N) (hm : 1 ≤ m) (hmX : m ≤ X) (hn : 1 ≤ n) (hnX : n ≤ X)
+    (hmn : m ≠ n) : ¬ (n ≡ m [MOD N] ∨ (m + n) % N = 0) := by
+  rintro (hmod | hsum)
+  · have hX : X < N := by omega
+    exact plus_class_empty_of_lt hX hmX hnX hmn hmod
+  · have hX : X < N := by omega
+    have hmnN : m + n = N := minus_class_eq hN hX hm hmX hn hnX hsum
+    omega
+
 end BandCollapse
