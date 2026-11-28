@@ -19,6 +19,7 @@ The factor `1/(2(1+sigma))` in `B_m` is exactly the Poisson integral
 `Poisson.lean`. -/
 
 open scoped BigOperators
+open ArithmeticFunction
 
 namespace BandCollapse
 
@@ -77,5 +78,38 @@ theorem pairCount_eq_zero {N X : ℕ} (hN : 0 < N) (h2X : 2 * X ≤ N) :
   obtain ⟨hm, hn⟩ := Finset.mem_product.mp hprod
   rw [Finset.mem_Icc] at hm hn
   exact no_admissible_pair_of_two_mul_le hN h2X hm.1 hm.2 hn.1 hn.2 hmn hmod
+
+/-! ## The weighted count `W_1` (Remark 3.5)
+
+The paper bounds the collapse constant by `2 pi kappa^2 W_1` where `W_1` is
+the `Lambda`-weighted count over the same admissible pairs.  Unlike the
+ordinary count, which grows like `e^(2s)`, `W_1` grows only like `e^s`; the
+crude bound `Lambda(n) <= log n` is what makes the weighted version
+survivable and the unweighted one useless.  Both facts are recorded here:
+the definition, and the vanishing at the critical value. -/
+
+/-- The `Lambda`-weighted count of Remark 3.5. -/
+noncomputable def weightedCount (N X : ℕ) : ℝ :=
+  ∑ p ∈ ((Finset.Icc 1 X).product (Finset.Icc 1 X)).filter
+      (fun q : ℕ × ℕ => q.1 ≠ q.2 ∧ Nat.Coprime (q.1 * q.2) N ∧
+        (q.2 ≡ q.1 [MOD N] ∨ (q.1 + q.2) % N = 0)),
+    (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ) / Real.sqrt ((p.1 : ℝ) * p.2)
+
+/-- **The weighted count vanishes at the critical value**, as the unweighted
+one does. -/
+theorem weightedCount_eq_zero {N X : ℕ} (hN : 0 < N) (h2X : 2 * X ≤ N) :
+    weightedCount N X = 0 := by
+  unfold weightedCount
+  apply Finset.sum_eq_zero
+  intro p hp
+  rw [Finset.mem_filter] at hp
+  obtain ⟨hprod, hmn, hcop, hmod⟩ := hp
+  obtain ⟨hm, hn⟩ := Finset.mem_product.mp hprod
+  rw [Finset.mem_Icc] at hm hn
+  exact absurd hmod (no_admissible_pair_of_two_mul_le hN h2X hm.1 hm.2 hn.1 hn.2 hmn)
+
+/-- The crude bound `Lambda(n) <= log n` on which Remark 3.5 comments. -/
+theorem vonMangoldt_le_log' {n : ℕ} : (vonMangoldt n : ℝ) ≤ Real.log (n : ℝ) :=
+  vonMangoldt_le_log
 
 end BandCollapse
