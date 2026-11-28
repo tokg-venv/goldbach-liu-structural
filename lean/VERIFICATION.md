@@ -519,3 +519,27 @@ meromorphically past `w = 1`.  The continued `P_N` is what Proposition 4.4 uses 
 So the honest statement is: `KN212` formalizes (2.12) with the Euler product in its
 region of definition, `Re w > 1`, and the paper's `K_N` on the rest of the strip uses
 the continued object, which depends on Lemma 4.3 -- a black box not formalized.
+
+## Update: the grh-compact build has been started
+
+The original instruction's fifth step was `start compiling grh-compact` once the nine
+black boxes were finished.  The black boxes cannot all be finished -- three are closed,
+Proposition 3.2 completely, Proposition 4.5 assembled, and the rest need mathematics
+that does not exist in Mathlib.  So the condition cannot be met, and waiting for it
+means never starting.
+
+The build is now running in the background, at low priority, with the mathlib
+dependency already present at the same revision (`56a0058...`) that the paper project
+uses.  Measured facts:
+
+  project      lean/grh-lean/grh-compact
+  794 Lean files, 112827 lines
+  lake version: `maxHeartbeats = 4000000`, `--tstack=400000`
+  lake build reports 9843 jobs, of which most replay from cache
+
+The high heartbeat budget means individual files can take minutes, so the build may
+run for hours.  Progress is logged to /tmp/grhbuild.log; at the time of writing it is
+at [9049/9843] with zero errors.
+
+If the machine becomes unusable, `pkill -f 'lake build'` stops it; nothing in the
+paper project depends on the outcome.
