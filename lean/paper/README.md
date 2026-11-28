@@ -6,7 +6,7 @@ in a conditional proof of Goldbach* that need no analytic or
 number-theoretic input.  Nothing here uses GRH, L-functions, Hardy spaces
 or contour integration.
 
-15 declarations, 223 lines, `lake build` passes with no `sorry` and no
+22 declarations, 342 lines, `lake build` passes with no `sorry` and no
 axioms beyond Lean's own kernel.
 
 ## Support ranges and the finiteness of the shift range (section 6, Remark 6.2)

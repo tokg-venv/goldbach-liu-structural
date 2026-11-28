@@ -16,7 +16,7 @@ an adversarial review pass before delivery.
 
 | Target | Component | Status |
 |---|---|---|
-| **our note** | A-tier: support ranges, finiteness of the shift range, threshold Theta, variational bound, linear-regime counting | **done** (18 declarations, 292 lines) |
+| **our note** | A-tier: support ranges, finiteness of the shift range, threshold Theta, variational bound, linear-regime counting | **done** (22 declarations, 342 lines) |
 | our note | A-tier: asymptotic form of Proposition 3.5 | todo |
 | our note | A-tier: Theorem 5.1 (compact self-adjoint spectral theorem, Sturm--Liouville Green kernel) | todo |
 | our note | B-tier: Theorems 3.1, 3.2, 6.1, 7.1 | todo --- needs Hardy spaces, contour integration, Mellin inversion |

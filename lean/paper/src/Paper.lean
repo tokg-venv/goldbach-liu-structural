@@ -288,5 +288,55 @@ theorem card_linear_regime {N X : ℕ} (hN : 0 < N) (hX : X < N) :
     · omega
     · omega
     · rw [Nat.add_sub_of_le hmN]
+/-! ## The two spectral hypotheses and their relation (paper sections 1 and 9.7)
+
+Writing `c = ||T_N|| / delta_N` and `eta = eta_N`, the hypotheses of Li--Liu
+become statements about the single number `c`:
+
+    (R):  c <= 1                       (i.e. ||T_N|| <= delta_N)
+    (S):  c <= Theta eta               (Theta as in section 9.7)
+
+The paper notes that `(R) => (S)`.  That implication is exactly the
+elementary fact that `Theta` is at least 1, proved below.  The paper also
+uses that on the admissible range `eta <= 1/4` the bound is at least
+`2 / sqrt 3`; that is the second theorem here. -/
+
+/-- The hypothesis (R): `||T_N|| <= delta_N`, i.e. `c <= 1`. -/
+def IsR (c : ℝ) : Prop := c ≤ 1
+
+/-- The hypothesis (S): `||T_N|| <= Sfrak / (2 h sqrt(1 - eta))`, which is
+equivalent to `c <= Theta eta`. -/
+def IsS (c eta : ℝ) : Prop := c ≤ Theta eta
+
+/-- **(R) implies (S).**  Since `Theta >= 1`, the stronger hypothesis
+implies the weaker one. -/
+theorem IsR.toIsS {c eta : ℝ} (h0 : 0 < eta) (h1 : eta < 1) (hR : IsR c) :
+    IsS c eta := by
+  unfold IsR IsS at *
+  exact le_trans hR (Theta_ge_one h0 h1)
+
+/-- **The bound on the admissible range.**  For `0 < eta <= 1/4` one has
+`Theta eta >= 2 / sqrt 3 = 1.1547...`, the paper's universal lower bound
+for the threshold. -/
+theorem two_div_sqrt_three_le_Theta {eta : ℝ} (h0 : 0 < eta) (h1 : eta ≤ 1 / 4) :
+    2 / Real.sqrt 3 ≤ Theta eta := by
+  unfold Theta
+  have hle : eta * (1 - eta) ≤ 3 / 16 := by nlinarith
+  have hpos : 0 < eta * (1 - eta) := by nlinarith
+  have h316 : Real.sqrt (3 / 16 : ℝ) = Real.sqrt 3 / 4 := by
+    have h1 : (0:ℝ) ≤ Real.sqrt 3 / 4 := by positivity
+    have h2 : (Real.sqrt 3 / 4) ^ 2 = 3 / 16 := by
+      rw [div_pow, Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)]
+      norm_num
+    rw [← h2]
+    exact Real.sqrt_sq h1
+  have hs : Real.sqrt (eta * (1 - eta)) ≤ Real.sqrt 3 / 4 := by
+    calc Real.sqrt (eta * (1 - eta)) ≤ Real.sqrt (3 / 16) := Real.sqrt_le_sqrt hle
+      _ = Real.sqrt 3 / 4 := h316
+  have hsqrt3 : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have hden : 0 < 2 * Real.sqrt (eta * (1 - eta)) :=
+    mul_pos (by norm_num) (Real.sqrt_pos.mpr hpos)
+  rw [le_div_iff₀ hden, div_mul_eq_mul_div, div_le_one hsqrt3]
+  nlinarith [hs]
 
 end BandCollapse
