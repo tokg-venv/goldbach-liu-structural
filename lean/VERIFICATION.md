@@ -188,3 +188,46 @@ Having the text removes the *availability* obstruction, not the
 - Proposition 3.2, Propositions 4.4-4.5, Lemma 3.4, Lemma 4.3, Lemma 7.1,
   Lemma 7.2, Proposition 7.4 and Theorem 7.1 of Li-Liu: none is formalized,
   though all can now be read.
+
+## Update: Proposition 3.5, the K-block, and the Moebius substitution
+
+Seven rounds (23--29) produced eleven declarations across five modules.
+
+### Proposition 3.5: the exact counting
+
+The asymptotic `C = (3/8) phi(N) e^(2s) (1 + O(e^-s))` is still not
+attempted.  What is now complete is the counting input it rests on:
+
+- `Counting2.card_minusFamily`: the minus family `m + n = kN` is in bijection
+  with the first coordinates whose partner also lies in `[1, X]`.
+- `Counting3.card_plusFamily`: the plus family `n = m + kN` has exactly
+  `X - kN` members.
+- `Counting4.admissible_decomposition`: every admissible pair with `m != n`
+  falls into exactly one of the three families, with `k > 0`.
+
+### The K-block: the model kernel
+
+- `Kminus` is the signed sum, with signs `+, +, -`, of the three Beta
+  functions in Li--Liu (4.2), exactly as the source pins it.
+- `Kminus_comm`: it is symmetric in its arguments.
+
+### The Moebius substitution
+
+Li--Liu prove the first two Beta identities of (4.2) by `x = ht/(1-t)`.  The
+machinery is now in place:
+
+- `Mobius.mobius_injOn`: the map is injective on `(0,1)`.
+- `Mobius.mobius_image_Ioo`: its image is `(0, inf)`.
+- `Mobius2.hasDerivAt_mobius`: its derivative is `h/(1-t)^2`.
+- `Mobius2.integral_Ioi_eq_mobius`: consequently
+  `int_{x>0} g = int_{0<t<1} (h/(1-t)^2) g(ht/(1-t))` for any `g`.
+
+The right change-of-variables lemma had to be found first: the `Ioi` version
+requires `Tendsto f atTop atTop`, which a map out of `(0,1)` cannot satisfy;
+the JacobianOneDim version applies to any measurable set.  Four earlier rounds
+were lost to that, and the fifth compiled on the first attempt once the lemma
+was known.
+
+What remains for (4.2) identity 1 is the pointwise algebraic reduction of the
+transformed integrand to the Beta integrand -- complex-power bookkeeping,
+elementary but not yet done.
