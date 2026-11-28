@@ -68,6 +68,10 @@ print(f'  with unexpected axioms:  {len(bad)}')
 for b in bad:
     print('   ' + b)
 missing = len(DECLS) - len(reported)
+if missing > 0:
+    print('  FAILED: ' + str(missing) + ' declarations produced no axiom report;')
+    print('  the generated audit file did not elaborate.  See audit_all.log.')
+    raise SystemExit(1)
 if missing:
     print(f'  NOTE: {missing} declaration(s) did not report; see audit_all.log')
 

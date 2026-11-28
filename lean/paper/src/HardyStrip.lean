@@ -1,4 +1,5 @@
 import Mathlib
+import UH
 
 /-!
 # The Hardy space of a strip, after Li--Liu
@@ -51,10 +52,6 @@ noncomputable def hardyNormSq (α β : ℝ) (h : ℂ → ℂ) : ℝ :=
 norm. -/
 def HardyStrip (α β : ℝ) (h : ℂ → ℂ) : Prop :=
   DifferentiableOn ℂ h (strip α β) ∧ ∃ C : ℝ, hardyNormSq α β h ≤ C
-
-/-- **The Fourier--Laplace transform `U_H`** of Li--Liu (5.2). -/
-noncomputable def UH (ψ : ℝ → ℂ) (s : ℂ) : ℂ :=
-  (1 / (Real.sqrt (2 * Real.pi) : ℂ)) * ∫ τ : ℝ, ψ τ * Complex.exp (s * τ)
 
 /-- The weight `w_{H,alpha,beta}(tau) = e^(2 alpha tau) + e^(2 beta tau)` of
 (5.3). -/
