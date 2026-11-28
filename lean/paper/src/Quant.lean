@@ -112,4 +112,70 @@ theorem weightedCount_eq_zero {N X : ℕ} (hN : 0 < N) (h2X : 2 * X ≤ N) :
 theorem vonMangoldt_le_log' {n : ℕ} : (vonMangoldt n : ℝ) ≤ Real.log (n : ℝ) :=
   vonMangoldt_le_log
 
+/-! ## The quantitative collapse, term by term
+
+Theorem 3.4 bounds the off-diagonal part of the quadratic form by
+`C(N,Xi) ||h||^2`.  Its only analytic input is the exponential-kernel bound
+
+    |H(n)| <= 2 pi n sqrt (B_n) ||h||,
+
+which comes from the explicit kernel (eq. Hkernel).  Taking that bound as a
+hypothesis, the estimate on each term of the double sum is elementary. -/
+
+/-- **The exponential-kernel bound** of the paper, as a hypothesis. -/
+def HKernelBound (H : ℕ → ℂ) (B : ℕ → ℝ) (normh : ℝ) : Prop :=
+  ∀ n : ℕ, ‖H n‖ ≤ 2 * Real.pi * (n : ℝ) * Real.sqrt (B n) * normh
+
+/-- **The bound on a single term** of the off-diagonal double sum.  This is
+the substitution step of the paper's proof of Theorem 3.4. -/
+theorem term_bound {H : ℕ → ℂ} {B : ℕ → ℝ} {normh : ℝ}
+    (hn : 0 ≤ normh) (hB : ∀ n : ℕ, 0 ≤ B n) (hH : HKernelBound H B normh)
+    {m n : ℕ} (hm : 1 ≤ m) (hn1 : 1 ≤ n) :
+    ‖lambdaWeight m n * H m * (starRingEnd ℂ) (H n)‖
+      ≤ 4 * Real.pi ^ 2 * (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ)
+          * Real.sqrt ((m : ℝ) * n) * Real.sqrt (B m * B n) * normh ^ 2 := by
+  have hΛm : (0 : ℝ) ≤ (vonMangoldt m : ℝ) := vonMangoldt_nonneg
+  have hΛn : (0 : ℝ) ≤ (vonMangoldt n : ℝ) := vonMangoldt_nonneg
+  have hmp : (0 : ℝ) < m := by exact_mod_cast hm
+  have hnp : (0 : ℝ) < n := by exact_mod_cast hn1
+  have hsqrt : (0 : ℝ) < Real.sqrt ((m : ℝ) * n) := Real.sqrt_pos.mpr (by positivity)
+  have hw : ‖lambdaWeight m n‖
+      = (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ) / Real.sqrt ((m : ℝ) * n) := by
+    unfold lambdaWeight
+    have e1 : ‖((vonMangoldt m : ℂ))‖ = (vonMangoldt m : ℝ) := by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hΛm]
+    have e2 : ‖((vonMangoldt n : ℂ))‖ = (vonMangoldt n : ℝ) := by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hΛn]
+    have e3 : ‖((Real.sqrt ((m : ℝ) * n) : ℝ) : ℂ)‖ = Real.sqrt ((m : ℝ) * n) := by
+      rw [Complex.norm_real, Real.norm_eq_abs, abs_of_pos hsqrt]
+    rw [norm_div, norm_mul, e1, e2, e3]
+  have h1 := hH m
+  have h2 := hH n
+  have hBm : (0 : ℝ) ≤ Real.sqrt (B m) := Real.sqrt_nonneg _
+  have hBn : (0 : ℝ) ≤ Real.sqrt (B n) := Real.sqrt_nonneg _
+  rw [norm_mul, norm_mul, Complex.norm_conj, hw]
+  have hcoef : (0 : ℝ) ≤ (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ)
+      / Real.sqrt ((m : ℝ) * n) := by positivity
+  have hprod : ‖H m‖ * ‖H n‖
+      ≤ (2 * Real.pi * (m : ℝ) * Real.sqrt (B m) * normh)
+        * (2 * Real.pi * (n : ℝ) * Real.sqrt (B n) * normh) :=
+    mul_le_mul h1 h2 (norm_nonneg _) (by positivity)
+  have hmain : (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ) / Real.sqrt ((m : ℝ) * n)
+      * ‖H m‖ * ‖H n‖
+      ≤ (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ) / Real.sqrt ((m : ℝ) * n)
+        * ((2 * Real.pi * (m : ℝ) * Real.sqrt (B m) * normh)
+          * (2 * Real.pi * (n : ℝ) * Real.sqrt (B n) * normh)) := by
+    have h2' := mul_le_mul_of_nonneg_left hprod hcoef
+    linarith [h2']
+  refine le_trans hmain ?_
+  have hsq3 : Real.sqrt ((m : ℝ) * n) * Real.sqrt ((m : ℝ) * n) = (m : ℝ) * n :=
+    Real.mul_self_sqrt (by positivity)
+  have hsq2 : Real.sqrt (B m) * Real.sqrt (B n) = Real.sqrt (B m * B n) :=
+    (Real.sqrt_mul (hB m) (B n)).symm
+  rw [← hsq2]
+  rw [div_mul_eq_mul_div, div_le_iff₀ hsqrt]
+  ring_nf
+  rw [Real.sq_sqrt (by positivity : (0:ℝ) ≤ (m : ℝ) * n)]
+  linarith
+
 end BandCollapse
