@@ -50,4 +50,46 @@ noncomputable def DN (N : ℕ) (w : ℂ) : ℂ :=
 noncomputable def kernel (N : ℕ) [NeZero N] (K : ℂ → ℂ → ℂ) (s z : ℂ) : ℂ :=
   (PN N s z - DN N (s + z) - K s z) / ((1 + s) * (1 + (starRingEnd ℂ) z))
 
+/-! ## The operator itself
+
+The contour `Gamma_N` is two vertical lines, `alpha + i t` and `beta + i t`.
+An element of the contour space is therefore a pair of functions of `t`, one
+per line, and the operator is the sum of two one-dimensional integrals:
+
+    (T_N h)(s) = sum over the two lines of
+                   int_t E_N(s, conj (line + i t)) / ((1+s)(1+conj (line+it)))
+                         * h_line(t) dt.
+
+Defining it needs no analysis -- only the kernel and the one-dimensional
+Lebesgue integral -- which is why the operator can exist as a Lean object
+even though its boundedness (Li--Liu Proposition 5.3) is a black box. -/
+
+/-- A contour element: one function of `t` per vertical line. -/
+abbrev ContourFun :=
+  (ℝ → ℂ) × (ℝ → ℂ)
+
+/-- The point `sigma + i t` of the contour. -/
+def onLine (sigma t : ℝ) : ℂ :=
+  (sigma : ℂ) + t * Complex.I
+
+/-- **The action of the residual operator** `T_N` at the point `s` of the
+contour, against the contour element `h`.  The model term `K` is a parameter,
+since Li--Liu only give it as a sum of three Beta integrals. -/
+noncomputable def Tapply (N : ℕ) [NeZero N] (K : ℂ → ℂ → ℂ) (alpha beta : ℝ)
+    (s : ℂ) (h : ContourFun) : ℂ :=
+  ∫ t : ℝ, kernel N K s (onLine alpha t) * h.1 t
+    + ∫ t : ℝ, kernel N K s (onLine beta t) * h.2 t
+
+/-- **The quadratic form of `T_N`** on the contour: the pairing of the
+operator's action with the element itself, summed over the two lines. -/
+noncomputable def TquadForm (N : ℕ) [NeZero N] (K : ℂ → ℂ → ℂ)
+    (alpha beta : ℝ) (h : ContourFun) : ℂ :=
+  ∫ t : ℝ, (starRingEnd ℂ) (Tapply N K alpha beta (onLine alpha t) h) * h.1 t
+    + ∫ t : ℝ, (starRingEnd ℂ) (Tapply N K alpha beta (onLine beta t) h) * h.2 t
+
+/-- The `P_N` part of the same action, which is what Theorem 3.1 is about. -/
+noncomputable def Papply (N : ℕ) [NeZero N] (alpha beta : ℝ)
+    (s : ℂ) (h : ContourFun) : ℂ :=
+  Tapply N (fun _ _ => 0) alpha beta s h
+
 end BandCollapse
