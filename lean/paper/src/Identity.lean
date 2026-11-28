@@ -22,9 +22,9 @@ open ArithmeticFunction
 /-- The arithmetic side of the general matrix-element identity: the `+`-class
 and `-`-class sums over the primes, truncated at the ranges `Lp` and `Lm`
 that Theorem 6.1 gives. -/
-noncomputable def lambdaSum (N Lp Lm : ℕ) (f g : ℝ → ℝ) : ℝ :=
+noncomputable def lambdaSum (N M Lp Lm : ℕ) (f g : ℝ → ℝ) : ℝ :=
   (1 / (N : ℝ)) *
-    ∑ m ∈ Finset.Icc 1 (N - 1),
+    ∑ m ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
       (vonMangoldt m : ℝ) * f ((m : ℝ) / N) *
         ((∑ j ∈ Finset.Icc 1 Lp,
             (vonMangoldt (m + j * N) : ℝ) * g (((m + j * N : ℕ) : ℝ) / N))
@@ -38,9 +38,9 @@ noncomputable def diagonalSum (N : ℕ) (h : ℕ → ℝ) : ℝ :=
     (vonMangoldt n : ℝ) ^ 2 / (n : ℝ) * h n
 
 /-- The plus-class sum is empty when the truncation is `0`. -/
-lemma lambdaSum_zero_plus (N Lm : ℕ) (f g : ℝ → ℝ) :
-    lambdaSum N 0 Lm f g
-      = (1 / (N : ℝ)) * ∑ m ∈ Finset.Icc 1 (N - 1),
+lemma lambdaSum_zero_plus (N M Lm : ℕ) (f g : ℝ → ℝ) :
+    lambdaSum N M 0 Lm f g
+      = (1 / (N : ℝ)) * ∑ m ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
           (vonMangoldt m : ℝ) * f ((m : ℝ) / N) *
             (-(∑ j ∈ Finset.Icc 1 Lm,
               (vonMangoldt (j * N - m) : ℝ) * g (((j * N - m : ℕ) : ℝ) / N))) := by

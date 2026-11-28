@@ -71,7 +71,9 @@ vanishes (`not_admissible_of_ne`), so the quadratic form is a diagonal sum. -/
 /-- The character average, in the form it takes after orthogonality: the
 difference of the two congruence-class indicators. -/
 noncomputable def charFactorNat (N : ℕ) (m n : ℕ) : ℂ :=
-  (if n ≡ m [MOD N] then 1 else 0) - (if (m + n) % N = 0 then 1 else 0)
+  if Nat.Coprime (m * n) N then
+    (if n ≡ m [MOD N] then 1 else 0) - (if (m + n) % N = 0 then 1 else 0)
+  else 0
 
 /-- **The off-diagonal character factor vanishes below `N/2`.** -/
 theorem charFactorNat_eq_zero {N m n : ℕ} (hN : 0 < N)
@@ -79,8 +81,11 @@ theorem charFactorNat_eq_zero {N m n : ℕ} (hN : 0 < N)
     charFactorNat N m n = 0 := by
   unfold charFactorNat
   have hnot := not_admissible_of_ne hN hm hn hne
-  rw [if_neg (fun h => hnot (Or.inl h)), if_neg (fun h => hnot (Or.inr h))]
-  ring
+  by_cases hcop : Nat.Coprime (m * n) N
+  · rw [if_pos hcop, if_neg (fun h => hnot (Or.inl h)),
+      if_neg (fun h => hnot (Or.inr h))]
+    ring
+  · rw [if_neg hcop]
 
 /-- **The band-limited collapse of the quadratic form.**  If every index is
 below `N/2`, only the diagonal survives. -/
@@ -101,10 +106,14 @@ Below `N/2` the character factor is `1` on the diagonal, and the weight
 exactly the paper's `sum_m Lambda(m)^2 / m * |H(m)|^2`. -/
 
 /-- **The character factor is `1` on the diagonal** below `N/2`. -/
-theorem charFactorNat_self {N m : ℕ} (hN : 0 < N) (hm : 1 ≤ m) (h2m : 2 * m < N) :
+theorem charFactorNat_self {N m : ℕ} (hN : 0 < N) (hm : 1 ≤ m) (h2m : 2 * m < N)
+    (hcop : Nat.Coprime m N) :
     charFactorNat N m m = 1 := by
   unfold charFactorNat
-  rw [if_pos (Nat.ModEq.refl m)]
+  have hcop' : Nat.Coprime (m * m) N := by
+    have hh := hcop.pow_left 2
+    rwa [pow_two] at hh
+  rw [if_pos hcop', if_pos (Nat.ModEq.refl m)]
   have hne : (m + m) % N ≠ 0 := by
     intro h
     have hdvd : N ∣ m + m := Nat.dvd_of_mod_eq_zero h
@@ -129,12 +138,21 @@ theorem lambdaWeight_self {m : ℕ} (hm : 1 ≤ m) :
 `N/2`, `quadForm` equals `sum_m Lambda(m)^2 / m * H(m) * conj (H(m))`. -/
 theorem quadForm_diagonal {N M : ℕ} (hN : 0 < N) (hM : 2 * M < N) (H : ℕ → ℂ) :
     quadForm M H (charFactorNat N)
-      = ∑ m ∈ Finset.Icc 1 M,
+      = ∑ m ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
           (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) * H m * (starRingEnd ℂ) (H m) := by
-  rw [quadForm_collapse_bandlimit hN hM]
+  rw [quadForm_collapse_bandlimit hN hM, Finset.sum_filter]
   refine Finset.sum_congr rfl ?_
   intro m hm
   simp only [Finset.mem_Icc] at hm
-  rw [charFactorNat_self hN hm.1 (by omega), lambdaWeight_self hm.1, mul_one]
+  by_cases hcop : Nat.Coprime m N
+  · rw [if_pos hcop, charFactorNat_self hN hm.1 (by omega) hcop,
+      lambdaWeight_self hm.1, mul_one]
+  · rw [if_neg hcop]
+    unfold charFactorNat
+    have hcop' : ¬ Nat.Coprime (m * m) N := by
+      intro hc
+      exact hcop (hc.coprime_dvd_left (dvd_mul_right m m))
+    rw [if_neg hcop']
+    ring
 
 end BandCollapse

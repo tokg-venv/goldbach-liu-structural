@@ -94,7 +94,7 @@ operator itself, is not: it lives in the Hardy space of the strip, which
 Mathlib does not have.  This is the target that the analytic layer has to
 prove. -/
 def MatrixElementIdentity
-    (pairing : (ℝ → ℝ) → (ℝ → ℝ) → ℝ) (J : ℕ → ℝ) (N Lp Lm K : ℕ) : Prop :=
-  ∀ f g : ℝ → ℝ, pairing g f = lambdaSum N Lp Lm f g - modelSum N K J
+    (pairing : (ℝ → ℝ) → (ℝ → ℝ) → ℝ) (J : ℕ → ℝ) (N M Lp Lm K : ℕ) : Prop :=
+  ∀ f g : ℝ → ℝ, pairing g f = lambdaSum N M Lp Lm f g - modelSum N K J
 
 end BandCollapse
