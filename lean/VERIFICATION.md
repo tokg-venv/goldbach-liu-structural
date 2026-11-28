@@ -144,3 +144,47 @@ and `HKernelBound` now uses the sharp constant, so `term_bound` and
 only by the `forall N` binder.  It is kept outside the project until
 `grh-lean/grh-compact` has finished building (796 files, about 76,000 lines of
 code, one to two hours per its README).
+
+## Update: the primary source, and what it changed
+
+The note cites [LiLiu] as an unpublished Shandong University preprint.  Its
+text was missing from this repository, which blocked several items.  It has
+now been found and stored in `docs/refs/`:
+
+> Jiamin Li and Jianya Liu, *A Conditional Proof of the Goldbach Conjecture*,
+> announced 2026-11-12, https://mrc.sdu.edu.cn/english/info/1018/1514.htm .
+> Not on arXiv.
+
+A second paper was offered as the reference during the work,
+arXiv:2606.05224.  It is a different paper -- *Theorem (1+1.9) on the Goldbach
+Conjecture*, June 2026, an unconditional sieve-theory result -- and contains no
+spectral hypothesis, no residual operator, no Hardy space and no Beta
+integrals.  Both are stored, with a README that keeps them apart.
+
+### What the source settled
+
+- **Lemma 4.1, (4.2)** (line 1027 of the text): the three Beta identities are
+  now transcribed rather than guessed.  The third,
+  `int_0^h x^(-1/2-s) (h-x)^(-1/2-z) dx = h^(-(s+z)) B(1/2-s, 1/2-z)`, is
+  proved in `BetaIdentity.lean`.
+- **The Hardy space** is not the Paley-Wiener model.  Li-Liu (5.1) define
+  `H^2(S)` as the holomorphic functions on the strip with a supremum of the
+  two boundary L^2 norms finite, and (5.2)-(5.3) give the unitary `U_H` from
+  `L^2(R, w dtau)`.  `HardyStrip.lean` records this definition and
+  `Hardy.lean`, which used the wrong model, has been deleted.
+
+### What the source did not settle
+
+Having the text removes the *availability* obstruction, not the
+*formalization* obstruction.  Still open:
+
+- Lemma 5.2: that `U_H psi` is holomorphic.  Four attempts failed, three by
+  differentiation under the integral sign and one planned via Morera's
+  theorem.  Mathlib does have Morera
+  (`Complex.isConservativeOn_and_continuousOn_iff_isDifferentiableOn`), and
+  that is the route to take next.
+- The first two identities of (4.2), which are integrals over `(0, inf)` and
+  need the Moebius substitution `x = ht/(1-t)` on an improper integral.
+- Proposition 3.2, Propositions 4.4-4.5, Lemma 3.4, Lemma 4.3, Lemma 7.1,
+  Lemma 7.2, Proposition 7.4 and Theorem 7.1 of Li-Liu: none is formalized,
+  though all can now be read.
