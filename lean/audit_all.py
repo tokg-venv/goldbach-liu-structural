@@ -55,8 +55,14 @@ out = res.stdout + res.stderr
 
 print('--- axiom dependencies ---')
 reported = [l for l in out.splitlines() if 'depends on axioms' in l]
-bad = [l for l in reported
-       if not re.search(r'\[propext, Classical.choice, Quot.sound\]', l)]
+ALLOWED = {'propext', 'Classical.choice', 'Quot.sound'}
+def _bad(line):
+    if '[' not in line or ']' not in line:
+        return ['no-axiom-list']
+    inner = line[line.index('[') + 1:line.index(']')]
+    names = {x.strip() for x in inner.split(',') if x.strip()}
+    return sorted(names - ALLOWED)
+bad = [l for l in reported if _bad(l)]
 print(f'  theorems/lemmas audited: {len(reported)} (of {len(DECLS)} in source)')
 print(f'  with unexpected axioms:  {len(bad)}')
 for b in bad:
