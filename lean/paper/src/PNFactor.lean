@@ -131,4 +131,53 @@ theorem hasDerivAt_log_PNprod_factor {N : ℕ}
   convert this using 2
   field_simp
 
+
+/-- **The modulus of the term of `P_N`'s Euler product, sharply.** -/
+theorem norm_PNprod_term_le_third {N : ℕ}
+    (p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}) {w : ℂ} (hw : 1 < w.re) :
+    ‖(p : ℂ) ^ (-w) / ((p : ℂ) - 2)‖ ≤ 1 / 3 := by
+  have hp3 : (3 : ℝ) ≤ (p : ℝ) := by
+    have h2 := p.2.1.two_le
+    have h3 := p.2.2.1
+    exact_mod_cast (by omega : 3 ≤ (p : ℕ))
+  have hpos : (0:ℝ) < (p : ℝ) := by linarith
+  have hcast : (p : ℂ) = ((p : ℝ) : ℂ) := by simp
+  have hnum : ‖(p : ℂ) ^ (-w)‖ = (p : ℝ) ^ (-w.re) := by
+    rw [hcast, Complex.norm_cpow_eq_rpow_re_of_pos hpos]
+    simp
+  have hden : ‖(p : ℂ) - 2‖ = (p : ℝ) - 2 := by
+    rw [hcast]
+    have : ((p : ℝ) : ℂ) - 2 = (((p : ℝ) - 2 : ℝ) : ℂ) := by push_cast; ring
+    rw [this, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (by linarith : (0:ℝ) < (p : ℝ) - 2)]
+  rw [norm_div, hnum, hden, Real.rpow_neg hpos.le]
+  have hden3 : (1:ℝ) ≤ (p : ℝ) - 2 := by linarith
+  have hnum3 : ((p : ℝ) ^ w.re)⁻¹ ≤ 1 / 3 := by
+    have h1 : (3:ℝ) ≤ (p : ℝ) ^ w.re := by
+      have hp1 : (1:ℝ) ≤ (p : ℝ) := by linarith
+      calc (3:ℝ) ≤ (p : ℝ) := by linarith
+        _ = (p : ℝ) ^ (1:ℝ) := (Real.rpow_one _).symm
+        _ ≤ (p : ℝ) ^ w.re := Real.rpow_le_rpow_of_exponent_le hp1 hw.le
+    have hX : (0:ℝ) < (p : ℝ) ^ w.re := Real.rpow_pos_of_pos hpos _
+    rw [show (1:ℝ) / 3 = (3:ℝ)⁻¹ by norm_num]
+    exact (inv_le_inv₀ hX (by norm_num : (0:ℝ) < 3)).mpr h1
+  calc ((p : ℝ) ^ w.re)⁻¹ / ((p : ℝ) - 2) ≤ ((p : ℝ) ^ w.re)⁻¹ / 1 := by
+        gcongr
+    _ ≤ 1 / 3 := by rw [div_one]; exact hnum3
+
+/-- **Each factor is bounded away from zero, so its reciprocal is bounded.** -/
+theorem norm_inv_PNprod_factor_le {N : ℕ}
+    (p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}) {w : ℂ} (hw : 1 < w.re) :
+    ‖(1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2))⁻¹‖ ≤ 2 := by
+  have hz : ‖(p : ℂ) ^ (-w) / ((p : ℂ) - 2)‖ ≤ 1 / 3 := norm_PNprod_term_le_third p hw
+  have hlow : (2:ℝ) / 3 ≤ ‖1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2)‖ := by
+    have h := norm_sub_norm_le (1 : ℂ)
+      (-((p : ℂ) ^ (-w) / ((p : ℂ) - 2)))
+    simp only [norm_neg, norm_one, sub_neg_eq_add] at h
+    linarith
+  rw [norm_inv]
+  have hpos : (0:ℝ) < ‖1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2)‖ := by linarith
+  rw [← one_div, div_le_iff₀ hpos]
+  nlinarith
+
 end BandCollapse
