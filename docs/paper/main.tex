@@ -783,9 +783,10 @@ $(S)$ requires $\norm{\TT}\le\Sfrak/(2h\sqrt{1-\eta_N})$, i.e.\
 $\bar c\le\Theta(\eta_N)$ with $\Theta(\eta)=1/(2\sqrt{\eta(1-\eta)})$; the
 exact bookkeeping, including the quantifier structure in $h$ and the
 dependence on $N$, is given in \S\ref{subsec:smeaning}. In brief: for
-$h=\log\log N$ all $34$ sampled values of $N>e^{10}$ satisfy the hypothesis,
-the worst margin being $3.6\%$ at $N=90014$; the failures occur at small $N$,
-outside the range of validity of \cite{LiLiu}; and since $\Theta(\eta_N)$ grows
+$h=\log\log N$ twenty-four of the $252$ scanned values fail, all at the low end
+$N\approx2.2$--$3.0\cdot10^{4}$ and worst at $N=26218$, where $\bar c$ exceeds
+$\Theta(\eta_N)$ by $50\%$ (\S\ref{subsec:smeaning}); at $N=90014$, inside the
+certified range, the margin is $31\%$.  Since $\Theta(\eta_N)$ grows
 like $N^{0.38}$ while the extremal $\bar c$ grows like $N^{0.02}$, the
 hypothesis becomes monotonically easier as $N$ increases.
 
