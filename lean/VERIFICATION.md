@@ -231,3 +231,50 @@ was known.
 What remains for (4.2) identity 1 is the pointwise algebraic reduction of the
 transformed integrand to the Beta integrand -- complex-power bookkeeping,
 elementary but not yet done.
+
+## Update: Li--Liu (4.2) and the K-block, complete
+
+Rounds 30--34 closed the Beta identities and the K-block.  Five rounds, nine
+declarations, four new modules.
+
+### (4.2), all three lines
+
+- `Beta5.beta_identity_first`:
+  `int_{x>0} x^(-1/2-s) (x+h)^(-1/2-z) dx = h^(-(s+z)) B(1/2-s, s+z)`
+- `Beta5.beta_identity_second`: the mirror.
+- `BetaIdentity.beta_identity_third` (earlier): the integral over `(0,h)`.
+
+The route is the one the paper uses: the Moebius substitution
+`x = ht/(1-t)` (`Mobius2.integral_Ioi_eq_mobius`), the pointwise algebra
+(`Mobius3.mobius_integrand_eq`), and the identification of the residual
+integral with `Complex.betaIntegral` (`Beta5.beta_residual_first`).
+
+### The K-block identity
+
+- `KBlock.signed_sum_eq_Kminus`: the three integrals signed `+, +, -` sum to
+  `h^(-(s+z)) K_-(s,z)`.
+
+This is Li--Liu Lemma 4.1's conclusion and what Hexagon's K-block integrates
+against.  It is a three-line composition of the identities above.
+
+### A faithfulness point, recorded
+
+The paper states (4.2) on `Re s, Re z < 1/2`, `Re (s+z) > 0`, where the
+integrals converge.  The Lean statements carry only `0 < h`.  This is
+consistent: Mathlib's Bochner integral of a non-integrable function is zero,
+both sides vanish together off the convergence domain, and Mathlib's own Beta
+identities and `betaIntegral_scaled` are stated the same way.  On the paper's
+domain the statements are exactly the paper's.
+
+### Still open
+
+The isometry (5.3) of Lemma 5.2.  Three attempts to identify `U_H psi` on a
+vertical line with a Fourier transform failed on the same elaboration
+obstruction: rewriting with `Real.fourier_eq` or `Real.fourier_eq'` leaves a
+stuck `NormedSpace Real ?m` instance, from the scalar multiplication in those
+statements whose codomain the goal does not determine.  Passing the space
+variables explicitly did not help.  The mathematical content -- that the
+`2 pi` from the frequency rescaling cancels the square of the normalisation,
+so (5.3) is exactly Plancherel with no residual constant -- is settled by hand
+and recorded in the module docstring of `UH`.  What is missing is the
+`L^2` identification, not the constant.
