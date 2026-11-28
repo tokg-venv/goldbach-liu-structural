@@ -137,3 +137,25 @@ obstruction is the `•` rather than the space variables.
 Next attempt should either write the unfolding by hand from
 `Real.fourierChar_apply` (as `fourier_eq'` itself does), or state the
 identification for a general `E` with the `•` made explicit.
+
+## 1d. The Gram representation of `P_N` (Proposition 3.2 positivity)
+
+Two halves are proved: `PNGram3.PN_entry_expand` (one entry, with the
+coefficient kept outside the character sum) and `PNGram2.sum_mul_sum_conj`
+(the product of the two partial sums as a double sum).  What is missing is
+the step that composes them, and it is entirely the *distribution*:
+
+    sum_i sum_j c_i conj c_j ((2/phi) sum_chi F_ij)
+      = (2/phi) sum_chi sum_i sum_j c_i conj c_j F_ij.
+
+The distribution has now failed in four rounds.  The concrete symptom is an
+`AddCommMonoid ?m` instance that cannot be resolved at the `Finset.sum_congr`
+step, even with the character type annotated explicitly; `open Classical` (the
+fix for the `Decidable` obstruction of an earlier round) does not help here.
+
+The route that has not been tried: do the distribution with `conv` and
+`Finset.mul_sum` one `∑` at a time, from the inside out, rather than asking
+`rw` to find the right occurrence.  Stating the intermediate lemma in the
+un-distributed form and composing with `Finset.mul_sum`-based lemmas directly,
+instead of trying to get the goal into the distributed form, is the other
+option.
