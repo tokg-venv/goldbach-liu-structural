@@ -331,10 +331,13 @@ The starting point is an explicit form of the functional \eqref{eq:H}: with
 $\hat h$ the $t$-Fourier transform,
 \begin{equation}\label{eq:Hkernel}
   H(n)=2\pi n\sum_{\sigma}\int_{-\Xi}^{-\log n}\overline{\hat h(\xi)}\,
-  e^{(1+2\sigma)\xi}\dd\xi ,
+  e^{(1+\sigma)\xi}\dd\xi ,
 \end{equation}
 a one-sided exponential kernel. It gives $\abs{H(n)}\le2\pi n
-\sqrt{B_n\norm{h}^2}$ with $B_n$ as in \eqref{eq:Cdef}. Substituting into the
+\sqrt{B_n\norm{\hat h}^2}$ with $B_n$ as in \eqref{eq:Cdef},
+that is $\abs{H(n)}\le\sqrt{2\pi}\,n\sqrt{B_n\norm{h}^2}$ since
+$\norm{\hat h}^2=\norm{h}^2/(2\pi)$ in this normalisation.  It is the second form
+that is used below: its square carries the factor $2\pi$ of $C(N,\Xi)$. Substituting into the
 off-diagonal part of the quadratic form and applying Cauchy--Schwarz yields
 \eqref{eq:quant}. Note that the crude bound $\Lambda(n)\le\log n$ would give
 $C\asymp e^{2s}N^2$ and is useless; \eqref{eq:Hkernel} is what replaces it.

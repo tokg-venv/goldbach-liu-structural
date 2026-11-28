@@ -124,7 +124,7 @@ hypothesis, the estimate on each term of the double sum is elementary. -/
 
 /-- **The exponential-kernel bound** of the paper, as a hypothesis. -/
 def HKernelBound (H : ℕ → ℂ) (B : ℕ → ℝ) (normh : ℝ) : Prop :=
-  ∀ n : ℕ, ‖H n‖ ≤ 2 * Real.pi * (n : ℝ) * Real.sqrt (B n) * normh
+  ∀ n : ℕ, ‖H n‖ ≤ Real.sqrt (2 * Real.pi) * (n : ℝ) * Real.sqrt (B n) * normh
 
 /-- **The bound on a single term** of the off-diagonal double sum.  This is
 the substitution step of the paper's proof of Theorem 3.4. -/
@@ -132,7 +132,7 @@ theorem term_bound {H : ℕ → ℂ} {B : ℕ → ℝ} {normh : ℝ}
     (hn : 0 ≤ normh) (hB : ∀ n : ℕ, 0 ≤ B n) (hH : HKernelBound H B normh)
     {m n : ℕ} (hm : 1 ≤ m) (hn1 : 1 ≤ n) :
     ‖lambdaWeight m n * H m * (starRingEnd ℂ) (H n)‖
-      ≤ 4 * Real.pi ^ 2 * (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ)
+      ≤ 2 * Real.pi * (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ)
           * Real.sqrt ((m : ℝ) * n) * Real.sqrt (B m * B n) * normh ^ 2 := by
   have hΛm : (0 : ℝ) ≤ (vonMangoldt m : ℝ) := vonMangoldt_nonneg
   have hΛn : (0 : ℝ) ≤ (vonMangoldt n : ℝ) := vonMangoldt_nonneg
@@ -157,14 +157,14 @@ theorem term_bound {H : ℕ → ℂ} {B : ℕ → ℝ} {normh : ℝ}
   have hcoef : (0 : ℝ) ≤ (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ)
       / Real.sqrt ((m : ℝ) * n) := by positivity
   have hprod : ‖H m‖ * ‖H n‖
-      ≤ (2 * Real.pi * (m : ℝ) * Real.sqrt (B m) * normh)
-        * (2 * Real.pi * (n : ℝ) * Real.sqrt (B n) * normh) :=
+      ≤ (Real.sqrt (2 * Real.pi) * (m : ℝ) * Real.sqrt (B m) * normh)
+        * (Real.sqrt (2 * Real.pi) * (n : ℝ) * Real.sqrt (B n) * normh) :=
     mul_le_mul h1 h2 (norm_nonneg _) (by positivity)
   have hmain : (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ) / Real.sqrt ((m : ℝ) * n)
       * ‖H m‖ * ‖H n‖
       ≤ (vonMangoldt m : ℝ) * (vonMangoldt n : ℝ) / Real.sqrt ((m : ℝ) * n)
-        * ((2 * Real.pi * (m : ℝ) * Real.sqrt (B m) * normh)
-          * (2 * Real.pi * (n : ℝ) * Real.sqrt (B n) * normh)) := by
+        * ((Real.sqrt (2 * Real.pi) * (m : ℝ) * Real.sqrt (B m) * normh)
+          * (Real.sqrt (2 * Real.pi) * (n : ℝ) * Real.sqrt (B n) * normh)) := by
     have h2' := mul_le_mul_of_nonneg_left hprod hcoef
     linarith [h2']
   refine le_trans hmain ?_
@@ -176,7 +176,10 @@ theorem term_bound {H : ℕ → ℂ} {B : ℕ → ℝ} {normh : ℝ}
   rw [div_mul_eq_mul_div, div_le_iff₀ hsqrt]
   ring_nf
   rw [Real.sq_sqrt (by positivity : (0:ℝ) ≤ (m : ℝ) * n)]
-  linarith
+  have hpi : (Real.sqrt (Real.pi * 2)) ^ 2 = Real.pi * 2 :=
+    Real.sq_sqrt (by positivity)
+  rw [hpi]
+  nlinarith [hΛm, hΛn, hmp, hnp, hn, Real.sqrt_nonneg (B m), Real.sqrt_nonneg (B n)]
 
 /-- **Theorem 3.4, in the form of a sum bound.**  Summing the term bound over
 the admissible set gives the paper's quantitative collapse, with the
@@ -187,24 +190,24 @@ theorem sum_bound {H : ℕ → ℂ} {B : ℕ → ℝ} {normh : ℝ}
     (hn : 0 ≤ normh) (hB : ∀ n : ℕ, 0 ≤ B n) (hH : HKernelBound H B normh)
     (P : Finset (ℕ × ℕ)) (hP : ∀ p ∈ P, 1 ≤ p.1 ∧ 1 ≤ p.2) :
     ‖∑ p ∈ P, lambdaWeight p.1 p.2 * H p.1 * (starRingEnd ℂ) (H p.2)‖
-      ≤ 4 * Real.pi ^ 2 * (∑ p ∈ P, (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
+      ≤ 2 * Real.pi * (∑ p ∈ P, (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
           * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2))
         * normh ^ 2 := by
   calc ‖∑ p ∈ P, lambdaWeight p.1 p.2 * H p.1 * (starRingEnd ℂ) (H p.2)‖
       ≤ ∑ p ∈ P, ‖lambdaWeight p.1 p.2 * H p.1 * (starRingEnd ℂ) (H p.2)‖ :=
         norm_sum_le _ _
-    _ ≤ ∑ p ∈ P, (4 * Real.pi ^ 2 * (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
+    _ ≤ ∑ p ∈ P, (2 * Real.pi * (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
           * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2) * normh ^ 2) := by
         apply Finset.sum_le_sum
         intro p hp
         obtain ⟨h1, h2⟩ := hP p hp
         exact term_bound hn hB hH h1 h2
-    _ = 4 * Real.pi ^ 2 * (∑ p ∈ P, (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
+    _ = 2 * Real.pi * (∑ p ∈ P, (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
           * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2))
         * normh ^ 2 := by
-        rw [show (∑ p ∈ P, (4 * Real.pi ^ 2 * (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
+        rw [show (∑ p ∈ P, (2 * Real.pi * (vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
               * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2) * normh ^ 2))
-            = ∑ p ∈ P, (4 * Real.pi ^ 2 * normh ^ 2)
+            = ∑ p ∈ P, (2 * Real.pi * normh ^ 2)
               * ((vonMangoldt p.1 : ℝ) * (vonMangoldt p.2 : ℝ)
                 * Real.sqrt ((p.1 : ℝ) * p.2) * Real.sqrt (B p.1 * B p.2)) from by
           apply Finset.sum_congr rfl
