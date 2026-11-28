@@ -216,4 +216,33 @@ theorem sum_bound {H : ℕ → ℂ} {B : ℕ → ℝ} {normh : ℝ}
         rw [← Finset.mul_sum]
         ring
 
+/-! ## Theorem 7.1: how a certificate refutes (R)
+
+Theorem 7.1 of the paper refutes (R) at three values of `N` by exhibiting a
+rigorous lower bound for `||T_N||` that exceeds a rigorous upper bound for
+`delta_N`.  The logical step from such a pair of bounds to the failure of
+(R) is arithmetic, and is recorded here separately from the interval
+arithmetic that produces the bounds. -/
+
+/-- **A certificate refutes (R).**  If `Q` is a lower bound for the operator
+norm, `d` an upper bound for `delta_N`, and `d < Q`, then (R), which asks
+for `||T_N|| <= delta_N`, fails. -/
+theorem not_IsR_of_certificate {Q d normT delta : ℝ}
+    (hQ : Q ≤ normT) (hd : delta ≤ d) (hgt : d < Q) (hδ : 0 < delta) :
+    ¬ IsR (normT / delta) := by
+  unfold IsR
+  intro h
+  have hmul : normT / delta * delta ≤ 1 * delta := by
+    exact mul_le_mul_of_nonneg_right h (le_of_lt hδ)
+  rw [div_mul_cancel₀ _ hδ.ne'] at hmul
+  linarith
+
+/-- The same statement in the form used for the three certified values: the
+relative margin `(Q - d)/d` is positive. -/
+theorem certified_margin_pos {Q d : ℝ} (hd : 0 < d) (hgt : d < Q) :
+    0 < (Q - d) / d := by
+  apply div_pos
+  · linarith
+  · exact hd
+
 end BandCollapse
