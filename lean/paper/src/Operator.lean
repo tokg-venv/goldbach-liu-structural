@@ -92,4 +92,34 @@ noncomputable def Papply (N : ℕ) [NeZero N] (alpha beta : ℝ)
     (s : ℂ) (h : ContourFun) : ℂ :=
   Tapply N (fun _ _ => 0) alpha beta s h
 
+/-! ## The Euler-product side of `g_chi`
+
+Theorem 3.1 passes from the Euler product to the arithmetic double sum by
+expanding `L'/L` as a Dirichlet series and then shifting contours.  The
+first ingredient is that `L(s, chi)` really is the naive Dirichlet series in
+the half-plane `Re s > 1`; Mathlib has exactly that bridge
+(`ZMod.LFunction_eq_LSeries`), and it is recorded here in the notation of
+the paper. -/
+
+/-- The same statement for the logarithmic derivative, which is the actual
+object `g_chi`.  In the half-plane of absolute convergence
+`-L'/L (s, chi) = sum_n Lambda(n) chi(n) n^(-s)`; this is the identity that
+the paper's expansion starts from, and it is the point at which GRH becomes
+relevant (the contour has to be shifted into the region where the series
+converges and back, and only GRH guarantees no zero blocks the way).
+Only the *statement* is recorded; the proof would need the Euler product in
+Mathlib's `LSeries` framework, which Mathlib has for zeta but not yet for
+general Dirichlet characters. -/
+def LogDerivEulerExpansion (N : ℕ) [NeZero N] (χ : DirichletCharacter ℂ N) : Prop :=
+  ∀ s : ℂ, 1 < s.re →
+    logDeriv (fun u : ℂ => DirichletCharacter.LFunction χ u) s
+      = -∑' n : ℕ, (vonMangoldt n : ℂ) * (χ (n : ZMod N)) / (n : ℂ) ^ s
+
+/-- **`g_chi` is the logarithmic derivative at `1/2 + s`**, restated so that
+the Euler expansion can be applied to it directly. -/
+theorem gchi_eq_logDeriv {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (s : ℂ) :
+    gchi N χ s
+      = logDeriv (fun u : ℂ => DirichletCharacter.LFunction χ u) (1 / 2 + s) :=
+  rfl
+
 end BandCollapse
