@@ -287,4 +287,31 @@ theorem sum_moebius_mul_div (N : ℕ) (hN : 0 < N) :
       (f := fun a b => (ArithmeticFunction.moebius a : ℤ) * (b : ℤ))]
   rw [← h2]
   exact h N hN
+
+/-- **The totient identity over the reals.** -/
+theorem sum_moebius_mul_div_real (N : ℕ) (hN : 0 < N) :
+    (∑ d ∈ N.divisors, (ArithmeticFunction.moebius d : ℝ) * ((N / d : ℕ) : ℝ))
+      = (Nat.totient N : ℝ) := by
+  have h := sum_moebius_mul_div N hN
+  have h2 : ((∑ d ∈ N.divisors,
+      ArithmeticFunction.moebius d * ((N / d : ℕ) : ℤ) : ℤ) : ℝ)
+      = ((Nat.totient N : ℤ) : ℝ) := by rw [h]
+  push_cast at h2
+  exact h2
+
+/-- **The divided totient identity.** -/
+theorem sum_moebius_div_eq (N : ℕ) (hN : 0 < N) :
+    (∑ d ∈ N.divisors, (ArithmeticFunction.moebius d : ℝ) / d)
+      = (Nat.totient N : ℝ) / N := by
+  have h := sum_moebius_mul_div_real N hN
+  have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast hN.ne'
+  rw [← h, Finset.sum_div]
+  refine Finset.sum_congr rfl (fun d hd => ?_)
+  have hdpos : 0 < d := Nat.pos_of_mem_divisors hd
+  have hdvd : d ∣ N := (Nat.mem_divisors.mp hd).1
+  have hcast : ((N / d : ℕ) : ℝ) = (N : ℝ) / d :=
+    Nat.cast_div hdvd (by exact_mod_cast hdpos.ne')
+  rw [hcast]
+  field_simp
+
 end BandCollapse
