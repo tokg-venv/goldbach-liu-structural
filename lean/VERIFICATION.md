@@ -496,3 +496,26 @@ permitted ones, build green.  About fifteen thousand lines of paper formalized a
 statement level and the doable parts of the proof level.  But the paper's main
 theorem is not formalized, three of the nine black boxes are not closed, Proposition
 4.4 is a third done, and the instruction's final step is impossible.
+
+## Correction to the round-101 entry: P_N diverges for Re w < 1
+
+The round-101 entry says 'the product itself does converge on Re w > 0 -- but only
+conditionally'.  That is wrong, and the correction matters.
+
+For real w > 1 the terms a_p = p^(-w)/(p-2) are positive, so prod_p (1 + a_p)
+diverges as soon as sum_p a_p does; sum_p p^(-sigma) diverges for sigma <= 1, so the
+product diverges for real w <= 1.  A product that diverges on a real interval cannot
+converge on any region meeting that interval, so `P_N(w)` as an Euler product is
+*only defined* for Re w > 1.
+
+So the extra hypothesis `Re(s+z) > 1` in `KN212_differentiableAt` is not removable
+by better bounds: it is exactly where the Euler product lives.
+
+What the paper does is different, and this is the point: `S_N(w) = S(N) zeta(w) P_N(w)`
+defines `P_N` as the *quotient* `S_N / (S(N) zeta)`, and Lemma 4.3 continues `S_N`
+meromorphically past `w = 1`.  The continued `P_N` is what Proposition 4.4 uses on
+`0 < Re(s+z) < 1`, and it is not the Euler product at all.
+
+So the honest statement is: `KN212` formalizes (2.12) with the Euler product in its
+region of definition, `Re w > 1`, and the paper's `K_N` on the rest of the strip uses
+the continued object, which depends on Lemma 4.3 -- a black box not formalized.
