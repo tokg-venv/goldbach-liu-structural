@@ -67,4 +67,27 @@ theorem card_linear_regime_coprime {N X : ℕ} (hN : 0 < N) (hX : X < N) :
     · omega
     · rw [Nat.add_sub_of_le (by omega)]
 
+
+/-- **The Mobius divisor sum.**  `sum_{d | N} mu(d)` is `1` at `N = 1` and `0` otherwise. -/
+theorem sum_moebius_dvd {N : ℕ} (hN : 0 < N) :
+    (∑ d ∈ N.divisors, ArithmeticFunction.moebius d) = if N = 1 then 1 else 0 := by
+  have h1 : ((ArithmeticFunction.moebius * ArithmeticFunction.zeta :
+      ArithmeticFunction ℤ)) N = (1 : ArithmeticFunction ℤ) N := by
+    rw [ArithmeticFunction.moebius_mul_coe_zeta]
+  rw [ArithmeticFunction.mul_apply] at h1
+  rw [Nat.sum_divisorsAntidiagonal
+    (f := fun a b => (ArithmeticFunction.moebius : ArithmeticFunction ℤ) a *
+      (ArithmeticFunction.zeta : ArithmeticFunction ℤ) b)] at h1
+  simp only [ArithmeticFunction.one_apply] at h1
+  have hz : ∀ n : ℕ, n ≠ 0 → (ArithmeticFunction.zeta : ArithmeticFunction ℤ) n = 1 := by
+    intro n hn
+    simp [ArithmeticFunction.zeta_apply, hn]
+  rw [← h1]
+  refine Finset.sum_congr rfl (fun i hi => ?_)
+  have hi' := Nat.mem_divisors.mp hi
+  have hle : i ≤ N := Nat.le_of_dvd hN hi'.1
+  have hpos : N / i ≠ 0 := by
+    have h1' : 0 < N / i := Nat.div_pos hle (Nat.pos_of_dvd_of_pos hi'.1 hN)
+    omega
+  rw [hz (N / i) hpos, mul_one]
 end BandCollapse
