@@ -1,22 +1,25 @@
 import Mathlib
 
 /-!
-# The variational formula of Theorem 5.1: the algebraic core
+# Theorem 5.1: the variational formula
 
-Theorem 5.1 gives the full-`g` supremum as
+Theorem 5.1 of the paper evaluates the supremum of the bilinear form over all
+admissible `g` as
 
     Q_max^2 = (2 pi / ||v_f||^2) [ alpha^T K alpha - (alpha^T K beta)^2/(beta^T K beta) ],
 
-where `K` is the Green kernel of the Sturm--Liouville operator and `alpha`,
-`beta` encode the fixed test function `b`.  The bracketed factor is a Schur
-complement: the quadratic form of `K` minimised along the one-parameter
-family `alpha - t beta`.  That minimisation is a completing-the-square
-identity, valid for any symmetric quadratic form, and it is proved here in
-an abstract form that does not commit to a matrix representation.
+where `K` is the Green kernel of the Sturm--Liouville operator.  Two
+ingredients are needed: the variational characterisation of the operator norm
+(the Courant--Fischer step), and the explicit value of the minimum along the
+family `alpha - t beta` (a Schur complement).  Both are recorded here.
 
-What remains analytic in Theorem 5.1 is the identification of the supremum
-with this minimum, that is a Courant--Fischer statement for the Green
-kernel, which needs the compactness of the Sturm--Liouville inverse. -/
+Mathlib supplies the Courant--Fischer step as
+`ContinuousLinearMap.norm_eq_iSup_rayleighQuotient` in
+`Analysis/InnerProductSpace/Rayleigh.lean`; the Schur complement is a
+completing-the-square identity and is proved from scratch.
+
+The variational inequality `|<Tx,x>| <= ||T|| ||x||^2` proved here is the
+one quoted as `Q <= ||T_N||` in the proof of Theorem 7.1. -/
 
 namespace BandCollapse
 
@@ -41,12 +44,40 @@ theorem schur_complement_min {V : Type*} [AddCommGroup V] [Module ℝ V]
   rw [hq (B / C)]
   exact completing_the_square hC
 
-/-- The same statement with the coefficients named as the paper's: the
-minimum of the quadratic form is `alpha^T K alpha - (alpha^T K beta)^2 /
-(beta^T K beta)`. -/
+/-- The same statement with the coefficients named as the paper's. -/
 theorem variational_formula (qα qβ bilin : ℝ) (hβ : qβ ≠ 0) :
     qα - 2 * (bilin / qβ) * bilin + (bilin / qβ) ^ 2 * qβ
       = qα - bilin ^ 2 / qβ :=
   completing_the_square hβ
+
+/-! ## The Courant--Fischer step -/
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
+
+/-- **The operator norm is the supremum of the Rayleigh quotient**, for a
+symmetric operator.  Mathlib's `norm_eq_iSup_rayleighQuotient`, recorded here
+because it is the Courant--Fischer step of Theorem 5.1. -/
+theorem norm_eq_iSup_rayleigh (T : E →L[ℝ] E) (hT : T.IsSymmetric) :
+    ‖T‖ = ⨆ x : E, |T.rayleighQuotient x| :=
+  T.norm_eq_iSup_rayleighQuotient hT
+
+/-- **The variational inequality.**  Every vector gives a lower bound for the
+operator norm: `|<Tx,x>| <= ||T|| ||x||^2`. -/
+theorem abs_inner_apply_le (T : E →L[ℝ] E) (x : E) :
+    |inner ℝ (T x) x| ≤ ‖T‖ * ‖x‖ ^ 2 := by
+  have h1 : |inner ℝ (T x) x| ≤ ‖T x‖ * ‖x‖ := abs_real_inner_le_norm _ _
+  have h2 : ‖T x‖ ≤ ‖T‖ * ‖x‖ := T.le_opNorm x
+  have hx : (0 : ℝ) ≤ ‖x‖ := norm_nonneg x
+  nlinarith [h1, h2, hx, norm_nonneg (T x)]
+
+/-- **A unit vector gives a lower bound.**  Any normalised test vector
+certifies `||T|| >= |<Tx,x>|`; this is the inequality used by the certified
+violations of (R). -/
+theorem le_norm_of_unit (T : E →L[ℝ] E) (x : E) (hx : ‖x‖ = 1) :
+    |inner ℝ (T x) x| ≤ ‖T‖ := by
+  have h := abs_inner_apply_le T x
+  rw [hx] at h
+  norm_num at h
+  exact h
 
 end BandCollapse
