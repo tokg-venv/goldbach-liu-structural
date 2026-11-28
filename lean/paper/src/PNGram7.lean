@@ -53,18 +53,4 @@ theorem PN_gram_real_nonneg {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
   · exact mul_nonneg (by positivity) (Complex.normSq_nonneg _)
   · simp
 
-/-- **The quadratic form is real and nonnegative.** -/
-theorem PN_gram_re_eq {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
-    (c : ι → ℂ) (s : ι → ℂ) :
-    (∑ i : ι, ∑ j : ι, c i * (starRingEnd ℂ) (c j) * PN N (s i) (s j)).re
-      = ∑ χ : DirichletCharacter ℂ N, (2 / (Nat.totient N : ℝ)) *
-          (if χ.Odd then Complex.normSq (∑ i : ι, c i * gchi N χ (s i)) else 0) := by
-  rw [PN_gram_normSq]
-  rw [map_sum]
-  refine Finset.sum_congr rfl (fun (χ : DirichletCharacter ℂ N) _ => ?_)
-  rw [Complex.mul_re]
-  split_ifs with h
-  · simp [Complex.ofReal_re, Complex.ofReal_im]
-  · simp
-
 end BandCollapse
