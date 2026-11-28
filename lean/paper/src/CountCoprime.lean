@@ -260,4 +260,15 @@ theorem floor_div_bounds {k X : ℕ} (hk : 0 < k) :
         nlinarith
       nlinarith
     linarith
+
+/-- **A pair of floors differs from the real pair by less than one.**  Replacing
+`floor(X/k)` and `floor((N-X-1)/k)` by the real quotients costs less than one in
+total, because each fractional part lies in `[0,1)`. -/
+theorem floor_pair_error {k N X : ℕ} (hk : 0 < k) :
+    |(((X / k : ℕ) : ℝ) - (((N - X - 1) / k : ℕ) : ℝ))
+      - ((X : ℝ) / k - (((N - X - 1 : ℕ) : ℝ)) / k)| < 1 := by
+  obtain ⟨h1a, h1b⟩ := floor_div_bounds (k := k) (X := X) hk
+  obtain ⟨h2a, h2b⟩ := floor_div_bounds (k := k) (X := N - X - 1) hk
+  rw [abs_sub_lt_iff]
+  constructor <;> linarith
 end BandCollapse
