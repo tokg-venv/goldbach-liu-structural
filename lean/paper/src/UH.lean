@@ -16,6 +16,7 @@ What is kept is the estimate that every such attempt needs: the exponential
 factor is bounded by the exponential of `||z|| |tau|`. -/
 
 open MeasureTheory
+open scoped FourierTransform
 
 namespace BandCollapse
 
@@ -178,5 +179,26 @@ theorem UH_smul_of_integrable (c : ℂ) {ψ : ℝ → ℂ} {s : ℂ}
     ring
   rw [h1, MeasureTheory.integral_const_mul]
   ring
+
+/-! ## The isometry (5.3) reduces to Plancherel
+
+For fixed `x`, `(U_H psi)(x + it) = (2 pi)^(-1/2) int_tau f_x(tau)
+exp (2 pi i t tau) dtau` with `f_x tau = psi tau * exp (x tau)`, i.e. the
+inverse Fourier transform of `f_x` at frequency `t/(2 pi)`.  With Mathlib's
+convention `f_hat xi = int f tau exp (-2 pi i xi tau) dtau` and the
+substitution `xi = -t/(2 pi)`,
+
+    int_t |(U_H psi)(x + it)|^2 dt
+      = (1/(2 pi)) * int_xi |f_hat xi|^2 * (2 pi) dxi
+      = int_xi |f_hat xi|^2 dxi = int_tau |f_x tau|^2 dtau,
+
+so the `2 pi` from `dt` cancels the square of the normalisation and (5.3)
+carries no residual constant.  Plancherel itself is Mathlib's
+`MeasureTheory.Lp.norm_fourier_eq`. -/
+
+/-- **Plancherel.**  Mathlib's `L^2` Fourier transform is an isometry. -/
+theorem plancherel (f : MeasureTheory.Lp ℂ 2 (volume : Measure ℝ)) :
+    ‖(𝓕 f : MeasureTheory.Lp ℂ 2 (volume : Measure ℝ))‖ = ‖f‖ :=
+  MeasureTheory.Lp.norm_fourier_eq f
 
 end BandCollapse
