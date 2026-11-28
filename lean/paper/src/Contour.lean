@@ -81,4 +81,27 @@ theorem integral_norm_sq_lineKernel {sigma : ℝ} (h : 0 < 1 + sigma) (n : ℕ) 
   simp only [hfun]
   exact integral_norm_sq_line h
 
+/-- **Square-integrability of the bare kernel's modulus.**  The function
+`t |-> ((1+sigma)^2 + t^2)^-1` is integrable; this is the hypothesis behind
+the `L^2` membership of the contour kernel. -/
+theorem integrable_inv_sq_add {sigma : ℝ} (h : 0 < 1 + sigma) :
+    Integrable (fun t : ℝ => ((1 + sigma) ^ 2 + t ^ 2)⁻¹) := by
+  have hne : (1 + sigma) ≠ 0 := ne_of_gt h
+  have hkey : (fun t : ℝ => ((1 + sigma) ^ 2 + t ^ 2)⁻¹)
+      = fun t : ℝ => (1 + sigma)⁻¹ ^ 2 * (1 + ((1 + sigma)⁻¹ * t) ^ 2)⁻¹ := by
+    funext t
+    field_simp
+  rw [hkey]
+  exact (integrable_inv_one_add_sq.comp_mul_left' (inv_ne_zero hne)).const_mul _
+
+/-- **The contour kernel is square-integrable.**  This is what makes the
+functional `H(n)` a bounded linear functional on the contour's `L^2`. -/
+theorem integrable_norm_sq_lineKernel {sigma : ℝ} (h : 0 < 1 + sigma) (n : ℕ) :
+    Integrable (fun t : ℝ => ‖lineKernel sigma n t‖ ^ 2) := by
+  have hfun : ∀ t : ℝ, ‖lineKernel sigma n t‖ ^ 2 = ((1 + sigma) ^ 2 + t ^ 2)⁻¹ := by
+    intro t
+    rw [norm_lineKernel, norm_sq_inv_line]
+  simp only [hfun]
+  exact integrable_inv_sq_add h
+
 end BandCollapse
