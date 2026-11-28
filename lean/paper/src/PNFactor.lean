@@ -244,4 +244,5 @@ theorem PNprod_eq_exp_log {N : ℕ} {w : ℂ} (hw : 1 < w.re) :
     exact PNprod_factor_ne_zero p (by linarith : (0:ℝ) < w.re)
   · exact summable_log_PNprod hw
 
+
 end BandCollapse
