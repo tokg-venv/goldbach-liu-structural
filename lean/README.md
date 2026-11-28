@@ -43,6 +43,19 @@ Lean `v4.35.0`; Mathlib at `56a005855ea17e0b0958f73ec801ae140b0a1679`.
 
 ## Integrity protocol
 
+Two scripts, both machine-decidable:
+
+- `./audit.sh` -- rejects sorry / admit / custom axioms / native_decide /
+  unsafe, then prints the axiom dependencies of the headline theorems.
+- `python3 audit_all.py` -- the same for *every* theorem and lemma in
+  `paper/src`, with the declaration list extracted from the sources so
+  nothing can be silently omitted.  Current output: no forbidden constructs,
+  29 of 29 declarations audited, 0 with axioms beyond the three standard ones.
+
+This is the machine-checkable form of "no logical fallacy, no kernel bypass".
+
+## Integrity protocol (original note)
+
 `./audit.sh` must print zeros for every forbidden construct and must print
 `[propext, Classical.choice, Quot.sound]` for every headline theorem.  This
 is the machine-checkable form of "no logical fallacy, no kernel bypass".

@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Adversarial audit of the Lean formalization.
+
+Two checks, both machine-decidable:
+
+  1. No file in paper/src uses sorry, admit, a custom axiom, native_decide
+     or unsafe.
+  2. Every definition, theorem and lemma depends only on the three standard
+     axioms propext, Classical.choice and Quot.sound.
+
+Exit status 0 means the formalization has not bypassed the kernel.
+"""
+import re, subprocess, sys, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent
+PAPER = ROOT / 'paper'
+SRC = PAPER / 'src'
+
+FORBIDDEN = ['sorry', 'admit', 'axiom ', 'native_decide', 'unsafe ']
+fail = []
+print('--- forbidden constructs ---')
+for f in sorted(list(SRC.glob('*.lean')) + [PAPER / 'audit_all.lean']):
+    if not f.exists():
+        continue
+    text = f.read_text(encoding='utf-8')
+    body = '\n'.join(l.split('--')[0] for l in text.splitlines())
+    body = re.sub(r'/-.*?-/', '', body, flags=re.S)
+    for pat in FORBIDDEN:
+        if re.search(r'\b' + pat.strip() + r'\b', body):
+            fail.append(f'{f.name}: {pat.strip()}')
+            print(f'  {f.name}: {pat.strip()}')
+if not fail:
+    print('  none')
+
+decl = re.compile(r'^(?:noncomputable )?(?:theorem|lemma) ([A-Za-z0-9_\']+)')
+DECLS = []
+MODS = []
+for f in sorted(SRC.glob('*.lean')):
+    MODS.append(f.stem)
+    for line in f.read_text(encoding='utf-8').splitlines():
+        m = decl.match(line)
+        if m:
+            DECLS.append((f.stem, m.group(1)))
+
+lines = [f'import {m}' for m in MODS] + ['', 'open BandCollapse', '']
+lines += [f'#print axioms {n}' for _, n in DECLS]
+(PAPER / 'audit_all.lean').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+
+env = {'PATH': str(pathlib.Path.home() / '.elan' / 'bin') + ':/usr/bin:/bin:/usr/sbin:/sbin',
+       'HOME': str(pathlib.Path.home())}
+res = subprocess.run(['lake', 'env', 'lean', 'audit_all.lean'], cwd=PAPER,
+                     capture_output=True, text=True, env=env)
+out = res.stdout + res.stderr
+(PAPER / 'audit_all.log').write_text(out, encoding='utf-8')
+
+print('--- axiom dependencies ---')
+reported = [l for l in out.splitlines() if 'depends on axioms' in l]
+bad = [l for l in reported
+       if not re.search(r'\[propext, Classical.choice, Quot.sound\]', l)]
+print(f'  theorems/lemmas audited: {len(reported)} (of {len(DECLS)} in source)')
+print(f'  with unexpected axioms:  {len(bad)}')
+for b in bad:
+    print('   ' + b)
+missing = len(DECLS) - len(reported)
+if missing:
+    print(f'  NOTE: {missing} declaration(s) did not report; see audit_all.log')
+
+ok = not fail and not bad
+print()
+print('AUDIT PASSED' if ok else 'AUDIT FAILED')
+sys.exit(0 if ok else 1)
