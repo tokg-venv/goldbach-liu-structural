@@ -184,4 +184,28 @@ theorem filter_ne_sub_eq {N X : ℕ} (hN : 2 < N) (hX : X ≤ N) :
       simp only [Finset.mem_Icc] at h
       omega
     exact ⟨h, coprime_ne_sub hN hmN hc, hc⟩
+
+/-- **An `Icc` count as a difference of `range` counts.** -/
+theorem card_Icc_coprime_eq_sdiff (N c b : ℕ) (hN : 0 < N) (hc : 1 ≤ c) (hcb : c ≤ b) :
+    (((Finset.Icc c b).filter (fun m => Nat.Coprime m N)).card : ℤ)
+      = (((((Finset.range b).filter (fun e => Nat.Coprime (e + 1) N))
+        \ ((Finset.range (c - 1)).filter (fun e => Nat.Coprime (e + 1) N))).card : ℤ)) := by
+  congr 1
+  refine Finset.card_bij (fun m _ => m - 1) ?_ ?_ ?_
+  · rintro m hm
+    simp only [Finset.mem_filter, Finset.mem_Icc] at hm
+    obtain ⟨⟨h1, h2⟩, hcp⟩ := hm
+    simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_range]
+    refine ⟨⟨by omega, ?_⟩, by omega⟩
+    rw [show m - 1 + 1 = m from Nat.sub_add_cancel (by omega)]
+    exact hcp
+  · rintro m₁ hm₁ m₂ hm₂ heq
+    simp only [Finset.mem_filter, Finset.mem_Icc] at hm₁ hm₂
+    omega
+  · rintro e he
+    simp only [Finset.mem_sdiff, Finset.mem_filter, Finset.mem_range] at he
+    obtain ⟨⟨he1, he2⟩, he3⟩ := he
+    refine ⟨e + 1, ?_, by omega⟩
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    exact ⟨⟨by omega, by omega⟩, he2⟩
 end BandCollapse
