@@ -154,4 +154,37 @@ theorem norm_Hline_le {sigma : ℝ} (h : 0 < 1 + sigma) (n : ℕ)
     _ = Real.rpow (n : ℝ) (-sigma) *
           ‖(memLp_lineKernel h n).toLp (lineKernel sigma n)‖ * ‖u‖ := by ring
 
+/-! ## The contour space and the two-line functional
+
+The contour `Gamma_N` is two vertical lines, so the contour Hilbert space is
+the product of two copies of `L^2(R)`.  The functional `H(n)` sums the two
+line functionals with their `n^{-sigma}` weights. -/
+
+/-- The contour Hilbert space: one `L^2` function per vertical line. -/
+abbrev ContourSpace :=
+  MeasureTheory.Lp ℂ 2 (volume : Measure ℝ) × MeasureTheory.Lp ℂ 2 (volume : Measure ℝ)
+
+/-- **The functional `H(n)` on the full contour.** -/
+noncomputable def Hcontour {alpha beta : ℝ} (ha : 0 < 1 + alpha) (hb : 0 < 1 + beta)
+    (n : ℕ) (u : ContourSpace) : ℂ :=
+  Hline ha n u.1 + Hline hb n u.2
+
+/-- **Boundedness on the contour.**  The bound is the sum of the two line
+bounds. -/
+theorem norm_Hcontour_le {alpha beta : ℝ} (ha : 0 < 1 + alpha) (hb : 0 < 1 + beta)
+    (n : ℕ) (u : ContourSpace) :
+    ‖Hcontour ha hb n u‖
+      ≤ Real.rpow (n : ℝ) (-alpha) *
+            ‖(memLp_lineKernel ha n).toLp (lineKernel alpha n)‖ * ‖u.1‖
+        + Real.rpow (n : ℝ) (-beta) *
+            ‖(memLp_lineKernel hb n).toLp (lineKernel beta n)‖ * ‖u.2‖ := by
+  unfold Hcontour
+  calc ‖Hline ha n u.1 + Hline hb n u.2‖
+      ≤ ‖Hline ha n u.1‖ + ‖Hline hb n u.2‖ := norm_add_le _ _
+    _ ≤ Real.rpow (n : ℝ) (-alpha) *
+            ‖(memLp_lineKernel ha n).toLp (lineKernel alpha n)‖ * ‖u.1‖
+        + Real.rpow (n : ℝ) (-beta) *
+            ‖(memLp_lineKernel hb n).toLp (lineKernel beta n)‖ * ‖u.2‖ :=
+        add_le_add (norm_Hline_le ha n u.1) (norm_Hline_le hb n u.2)
+
 end BandCollapse
