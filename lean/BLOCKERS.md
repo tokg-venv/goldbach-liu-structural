@@ -207,3 +207,28 @@ What is left for `D_N`'s holomorphy:
 So the remaining work is bounded and identified, unlike the two analytic-number-
 theory items (Proposition 4.4's pole cancellation and Proposition 3.5's error
 term), which need substantial new mathematics rather than assembly.
+## 1g. Dirichlet-series differentiability: the assembly
+
+All the ingredients are now in the tree:
+
+- convergence, bounded and polynomial growth (`Dirichlet`, `Dirichlet2`)
+- the termwise derivative (`Dirichlet3.hasDerivAt_cpow_neg`)
+- the summable derivative bound (`LogBound.summable_log_mul_rpow_neg`)
+- the half-plane as open / convex / preconnected (`HalfPlane`)
+
+The assembly itself was attempted this round and withdrawn: it was written with
+`sorry` in two places (the `n = 0` term of the termwise derivative, and the
+`hasDerivAt_tsum_of_isPreconnected` call with its `hg'` bound) and `sorry` is not
+allowed in the tree, so the file was removed rather than committed.  The audit
+and the commit gate both reject `sorry`, which is the guard working.
+
+What the assembly still needs, concretely:
+
+1. the `n = 0` case of the termwise derivative, where `a 0 = 0` collapses both
+   sides to the constant function 0;
+2. the norm bound `|a n| log n n^(-Re y) <= C log n n^(-(1+eps))` on the
+   half-plane, using `|a n| <= C n^eps` and `Re y > 1 + eps`;
+3. the call itself, with `u n = C (log n) n^(-(1+eps))` summable by `LogBound`
+   and `g n s` summable by `Dirichlet2`.
+
+So this is bookkeeping that has been located, not mathematics that is missing.
