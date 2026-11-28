@@ -232,3 +232,31 @@ What the assembly still needs, concretely:
    and `g n s` summable by `Dirichlet2`.
 
 So this is bookkeeping that has been located, not mathematics that is missing.
+
+## 1h. Why P_N's holomorphy cannot be pushed to Re w > 0 this way
+
+`PNprod_differentiableAt` holds on `Re w > 1`, and Proposition 4.4's strip only
+gives `Re(s+z) > 0`, so the theorem `KN212_differentiableAt` carries an extra
+hypothesis.  Removing it was attempted and the obstruction is now understood; it is
+not a missing lemma.
+
+The tree's route to `P_N`'s holomorphy is
+
+  P_N = exp(sum_p log f_p),   f_p = 1 + p^(-w)/(p-2),
+
+via `Complex.cexp_tsum_eq_tprod`, which needs `Summable (log ∘ f)`.  That
+summability uses `|log(1+z)| <= (3/2)|z|`, and `sum_n |z_n|` converges only for
+`Re w > 1`.  So for `Re w < 1` the log series is *not* absolutely summable, and the
+identity `cexp_tsum_eq_tprod` does not apply.
+
+The product itself does converge on `Re w > 0` -- that is the content of the Euler
+product theorem -- but the convergence is *conditional*: it comes from
+`sum_p z_p^2` converging, not from absolute convergence.  Formalizing that needs an
+Euler-product convergence theory of its own: the branching of `Multipliable` over
+finite exceptional factors (`Multipliable.congr_cofinite`, which exists), plus the
+second-order comparison.  That is a multi-round project, and it refines the
+right-hand side of (2.12) -- which, as the round-100 entry records, is not the paper's
+`K_N` to begin with.
+
+So the extra hypothesis in `KN212_differentiableAt` stays, visibly.  Leaving it in
+the signature is better than weakening the statement where nobody would see it.
