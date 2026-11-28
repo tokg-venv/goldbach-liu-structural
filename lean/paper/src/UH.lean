@@ -44,4 +44,104 @@ theorem norm_integrand_le {ψ : ℝ → ℂ} {R : ℝ} (z : ℂ) (τ : ℝ) :
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_left (norm_exp_mul_le z τ) (norm_nonneg _)
 
+/-- **`U_H psi` is entire**, for `psi` continuous, integrable, and supported
+in `[-R, R]`.  This is the holomorphy half of Li--Liu Lemma 5.2.
+
+The support hypothesis makes the dominated-convergence proof work: on
+`[-R, R]` the exponential factor is bounded by `exp (||s|| R)`, so the
+dominating function is a constant multiple of `||psi||`, integrable by
+hypothesis. -/
+theorem UH_differentiable {ψ : ℝ → ℂ} {R : ℝ} (hR : 0 ≤ R)
+    (hψ : Continuous ψ) (hint : Integrable ψ)
+    (hsupp : ∀ τ : ℝ, R < |τ| → ψ τ = 0) :
+    Differentiable ℂ (UH ψ) := by
+  have hderiv : ∀ (s₀ : ℂ), HasDerivAt (fun z : ℂ => ∫ τ : ℝ, ψ τ * Complex.exp (z * τ))
+      (∫ τ : ℝ, ψ τ * (τ : ℂ) * Complex.exp (s₀ * τ)) s₀ := by
+    intro s₀
+    have hc : (0:ℝ) ≤ Real.exp (‖s₀‖ * R) := (Real.exp_pos _).le
+    have hF_int : Integrable (fun τ : ℝ => ψ τ * Complex.exp (s₀ * τ)) := by
+      refine Integrable.mono (g := fun τ : ℝ => Real.exp (‖s₀‖ * R) * ‖ψ τ‖)
+        (hint.norm.const_mul _) ?_ ?_
+      · fun_prop
+      · filter_upwards with τ
+        by_cases hτ : R < |τ|
+        · have h0 : ψ τ = 0 := hsupp τ hτ
+          simp [h0]
+        · push_neg at hτ
+          rw [norm_mul]
+          have hexp : ‖Complex.exp (s₀ * τ)‖ ≤ Real.exp (‖s₀‖ * |τ|) := norm_exp_mul_le s₀ τ
+          have hexp2 : Real.exp (‖s₀‖ * |τ|) ≤ Real.exp (‖s₀‖ * R) := by
+            apply Real.exp_le_exp.mpr
+            have h1 : (0:ℝ) ≤ ‖s₀‖ := norm_nonneg s₀
+            nlinarith [abs_nonneg τ]
+          calc ‖ψ τ‖ * ‖Complex.exp (s₀ * τ)‖
+              ≤ ‖ψ τ‖ * Real.exp (‖s₀‖ * |τ|) :=
+                mul_le_mul_of_nonneg_left hexp (norm_nonneg (ψ τ))
+            _ ≤ ‖ψ τ‖ * Real.exp (‖s₀‖ * R) :=
+                mul_le_mul_of_nonneg_left hexp2 (norm_nonneg (ψ τ))
+            _ = Real.exp (‖s₀‖ * R) * ‖ψ τ‖ := by ring
+            _ ≤ ‖Real.exp (‖s₀‖ * R) * ‖ψ τ‖‖ := le_abs_self _
+    have hbound_int : Integrable (fun τ : ℝ =>
+        (R + 1) * Real.exp ((‖s₀‖ + 1) * (R + 1)) * ‖ψ τ‖) :=
+      hint.norm.const_mul _
+    refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le
+      (μ := (volume : Measure ℝ))
+      (F := fun z τ => ψ τ * Complex.exp (z * τ))
+      (F' := fun z τ => ψ τ * (τ : ℂ) * Complex.exp (z * τ))
+      (s := Metric.ball s₀ 1) (x₀ := s₀) (bound := fun τ =>
+        (R + 1) * Real.exp ((‖s₀‖ + 1) * (R + 1)) * ‖ψ τ‖)
+      (Metric.ball_mem_nhds s₀ zero_lt_one)
+      (Filter.Eventually.of_forall fun z =>
+        (by fun_prop : Continuous fun τ : ℝ => ψ τ * Complex.exp (z * τ)).aestronglyMeasurable)
+      hF_int
+      (by fun_prop : Continuous fun τ : ℝ =>
+        ψ τ * (τ : ℂ) * Complex.exp (s₀ * τ)).aestronglyMeasurable
+      ?_ hbound_int ?_).2
+    · filter_upwards with τ z hz
+      have hz' : ‖z‖ ≤ ‖s₀‖ + 1 := by
+        have h1 : ‖z - s₀‖ < 1 := by simpa [Metric.mem_ball, dist_eq_norm] using hz
+        calc ‖z‖ = ‖s₀ + (z - s₀)‖ := by ring_nf
+          _ ≤ ‖s₀‖ + ‖z - s₀‖ := norm_add_le _ _
+          _ ≤ ‖s₀‖ + 1 := by linarith
+      rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs]
+      by_cases hτ : R < |τ|
+      · have h0 : ψ τ = 0 := hsupp τ hτ
+        simp [h0]
+      · push_neg at hτ
+        have habs : |τ| ≤ R + 1 := by linarith [abs_nonneg τ]
+        have hR1 : (0:ℝ) < R + 1 := by linarith
+        have hexp : ‖Complex.exp (z * τ)‖ ≤ Real.exp ((‖s₀‖ + 1) * (R + 1)) := by
+          refine (norm_exp_mul_le z τ).trans ?_
+          apply Real.exp_le_exp.mpr
+          exact mul_le_mul hz' habs (abs_nonneg τ) (by positivity)
+        have h1 : (0:ℝ) ≤ ‖ψ τ‖ := norm_nonneg _
+        have h2 : (0:ℝ) ≤ ‖Complex.exp (z * τ)‖ := norm_nonneg _
+        have hmul : ‖ψ τ‖ * |τ| * ‖Complex.exp (z * τ)‖
+            ≤ ‖ψ τ‖ * (R + 1) * Real.exp ((‖s₀‖ + 1) * (R + 1)) := by
+          have e1 : |τ| * ‖Complex.exp (z * τ)‖
+              ≤ (R + 1) * Real.exp ((‖s₀‖ + 1) * (R + 1)) :=
+            mul_le_mul habs hexp h2 (by linarith)
+          calc ‖ψ τ‖ * |τ| * ‖Complex.exp (z * τ)‖
+              = ‖ψ τ‖ * (|τ| * ‖Complex.exp (z * τ)‖) := by ring
+            _ ≤ ‖ψ τ‖ * ((R + 1) * Real.exp ((‖s₀‖ + 1) * (R + 1))) :=
+                mul_le_mul_of_nonneg_left e1 h1
+            _ = ‖ψ τ‖ * (R + 1) * Real.exp ((‖s₀‖ + 1) * (R + 1)) := by ring
+        calc ‖ψ τ‖ * |τ| * ‖Complex.exp (z * τ)‖
+            ≤ ‖ψ τ‖ * (R + 1) * Real.exp ((‖s₀‖ + 1) * (R + 1)) := hmul
+          _ = (R + 1) * Real.exp ((‖s₀‖ + 1) * (R + 1)) * ‖ψ τ‖ := by ring
+    · filter_upwards with τ z hz
+      have h1 : HasDerivAt (fun w : ℂ => w * (τ : ℂ)) (τ : ℂ) z := by
+        simpa using (hasDerivAt_id z).mul_const (τ : ℂ)
+      have h2 : HasDerivAt (fun w : ℂ => Complex.exp (w * (τ : ℂ)))
+          (Complex.exp (z * (τ : ℂ)) * (τ : ℂ)) z :=
+        (Complex.hasDerivAt_exp (z * (τ : ℂ))).comp z h1
+      have h3 : HasDerivAt (fun w : ℂ => ψ τ * Complex.exp (w * (τ : ℂ)))
+          (ψ τ * (Complex.exp (z * (τ : ℂ)) * (τ : ℂ))) z := h2.const_mul (ψ τ)
+      convert h3 using 1
+      ring
+  intro s₀
+  have h := hderiv s₀
+  have h2 : HasDerivAt (UH ψ) _ s₀ := h.const_mul _
+  exact h2.differentiableAt
+
 end BandCollapse
