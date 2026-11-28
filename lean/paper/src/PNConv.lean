@@ -43,4 +43,11 @@ theorem summable_PNprod_term {N : ℕ} {w : ℂ} (hw : 1 < w.re) :
   nlinarith [hinv, hle, hposw]
 
 
+
+/-- **`P_N`'s Euler product converges for `Re w > 1`.** -/
+theorem multipliable_PNprod {N : ℕ} {w : ℂ} (hw : 1 < w.re) :
+    Multipliable (fun p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N} =>
+      (1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2))) :=
+  Complex.multipliable_one_add_of_summable (summable_PNprod_term hw)
+
 end BandCollapse
