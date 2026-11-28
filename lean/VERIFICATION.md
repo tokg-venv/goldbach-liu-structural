@@ -450,3 +450,49 @@ equation, and (c) the rank bound of Proposition 3.2.
 The instruction's final step -- make the conditional proof unconditional -- is not
 done and cannot be: it would prove Goldbach.  That was stated in the round-66 entry
 and has not changed.
+
+## Update: round 99-100 -- what KN212 actually formalizes
+
+### A faithfulness point that must be stated plainly
+
+`KN212` is *not* the paper's `K_N`.  The paper defines `K_N` by (2.2),
+
+  K_N(s,z) = N^(-s-z) S_N(s+z) K_-(s,z),
+
+and *proves* (2.12) as a theorem, using the zeta functional equation and the
+continuation of the Beta integral.  What `KN212` formalizes is the right-hand side of
+(2.12) -- the product of zeta, Gamma ratios, the exponential and the Euler product.
+
+So `KN212_differentiableAt` is: *if* (2.12) holds, then `K_N` is holomorphic on the
+strip.  The paper's Proposition 4.4 is the conjunction of the identity and the
+holomorphy; only the second half is formalized, and the first half -- where the
+actual analytic content lives -- is not.
+
+This is worth stating because the commit messages for `ZetaHol`, `X1Hol`, `PNProd`
+and `KN212` describe them as `Proposition 4.4's factors`, which is only true on the
+right-hand side of (2.12).  The paper's `K_N` is a different object.
+
+### What that means for the black boxes
+
+  Lemma 4.1 (K_-)                     closed
+  Lemma 5.2 (the isometry (5.3))       closed
+  Proposition 3.2 (positivity)        closed; rank bound not
+  Proposition 4.5                     assembled, with K_N as a hypothesis
+  Proposition 4.4                     RHS of (2.12) only
+  Lemma 3.4, Lemma 7.1, Lemma 7.2,
+  Proposition 7.4, Theorem 7.1        not formalized
+
+### And a restriction inside the RHS
+
+`KN212_differentiableAt` needs `Re(s+z) > 1` because `PNprod_differentiableAt` only
+covers `Re w > 1`.  The paper's strip gives `Re(s+z) > 0`.  The Euler product does
+converge on `Re w > 0`; the `|1+z| >= 2/3` bound used in the tree is what forced the
+stronger hypothesis.  So even the RHS statement is weaker than it should be.
+
+### Honest summary at round 100
+
+Two hundred and sixty-nine declarations, no `sorry`, no axiom outside the three
+permitted ones, build green.  About fifteen thousand lines of paper formalized at the
+statement level and the doable parts of the proof level.  But the paper's main
+theorem is not formalized, three of the nine black boxes are not closed, Proposition
+4.4 is a third done, and the instruction's final step is impossible.
