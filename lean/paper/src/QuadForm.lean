@@ -94,4 +94,47 @@ theorem quadForm_collapse_bandlimit {N M : ℕ} (hN : 0 < N) (hM : 2 * M < N)
   simp only [Finset.mem_Icc] at hm hn
   exact charFactorNat_eq_zero hN (by omega) (by omega) hne
 
+/-! ## The diagonal sum in the paper's form
+
+Below `N/2` the character factor is `1` on the diagonal, and the weight
+`Lambda(m) Lambda(m) / sqrt(m m)` is `Lambda(m)^2 / m`.  What is left is
+exactly the paper's `sum_m Lambda(m)^2 / m * |H(m)|^2`. -/
+
+/-- **The character factor is `1` on the diagonal** below `N/2`. -/
+theorem charFactorNat_self {N m : ℕ} (hN : 0 < N) (hm : 1 ≤ m) (h2m : 2 * m < N) :
+    charFactorNat N m m = 1 := by
+  unfold charFactorNat
+  rw [if_pos (Nat.ModEq.refl m)]
+  have hne : (m + m) % N ≠ 0 := by
+    intro h
+    have hdvd : N ∣ m + m := Nat.dvd_of_mod_eq_zero h
+    have hlt : m + m < N := by omega
+    have hzero : m + m = 0 := Nat.eq_zero_of_dvd_of_lt hdvd hlt
+    omega
+  rw [if_neg hne]
+  ring
+
+/-- **The diagonal weight is `Lambda(m)^2 / m`.** -/
+theorem lambdaWeight_self {m : ℕ} (hm : 1 ≤ m) :
+    lambdaWeight m m = (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) := by
+  unfold lambdaWeight
+  have hsqrt : Real.sqrt ((m : ℝ) * m) = (m : ℝ) := by
+    rw [show (m : ℝ) * m = (m : ℝ) ^ 2 by ring,
+      Real.sqrt_sq (Nat.cast_nonneg m)]
+  rw [hsqrt]
+  push_cast
+  ring
+
+/-- **The band-limited quadratic form is the paper's diagonal sum.**  Below
+`N/2`, `quadForm` equals `sum_m Lambda(m)^2 / m * H(m) * conj (H(m))`. -/
+theorem quadForm_diagonal {N M : ℕ} (hN : 0 < N) (hM : 2 * M < N) (H : ℕ → ℂ) :
+    quadForm M H (charFactorNat N)
+      = ∑ m ∈ Finset.Icc 1 M,
+          (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) * H m * (starRingEnd ℂ) (H m) := by
+  rw [quadForm_collapse_bandlimit hN hM]
+  refine Finset.sum_congr rfl ?_
+  intro m hm
+  simp only [Finset.mem_Icc] at hm
+  rw [charFactorNat_self hN hm.1 (by omega), lambdaWeight_self hm.1, mul_one]
+
 end BandCollapse
