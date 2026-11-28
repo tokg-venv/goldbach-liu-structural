@@ -1,0 +1,65 @@
+# Technical blockers
+
+A running list of places where the formalization is stuck on Mathlib API rather
+than on mathematics, with what has been tried.  Written so that a later round
+does not repeat the same dead ends.
+
+## 1. `U_H psi` is holomorphic (Li-Liu Lemma 5.2)
+
+**Statement.** For `psi` continuous with compact support, `s |-> int_tau psi(tau)
+e^(s tau) dtau` is entire.
+
+**Tried and failed.**
+
+- `hasDerivAt_integral_of_dominated_loc_of_deriv_le` (three times).  The
+  sticking points: (a) the dominating function
+  `tau |-> ||psi tau|| |tau| exp (C |tau|)` needs `HasCompactSupport` to be
+  transported through `norm`, and `hsupp.norm` fails with a stuck `Filter.NeBot`
+  instance; (b) `Continuous.integrable_of_hasCompactSupport` then cannot be
+  applied to that dominating function; (c) the final assembly needed the
+  neighbourhood filter over `ℂ` and did not elaborate.
+
+**Route not yet tried.** Morera's theorem.  Mathlib has
+`Complex.isConservativeOn_and_continuousOn_iff_isDifferentiableOn`
+(`Analysis/Complex/HasPrimitives.lean`, line 285): continuity plus vanishing
+rectangle integrals gives differentiability.  The rectangle integral of
+`U_H psi` is `int psi(tau) * (rectangle integral of e^(s tau)) dtau = 0`, so
+only two things are needed: continuity of `U_H psi`, and Fubini over the
+rectangle.  Continuity is the remaining blocker: no parametric-continuity
+lemma for `intervalIntegral` was found
+(`MeasureTheory/Integral/IntervalIntegral/` has no `ParametricIntervalIntegral.lean`).
+
+## 2. `1 <= prod` over a `Finset` of `Real`
+
+**Statement.** `1 <= prod_{p | N, p > 2} (p-1)/(p-2)`, needed for
+`singularSeries N >= 2 C_2`.
+
+**Tried and failed.** `Finset.one_le_prod` and `Finset.prod_le_prod` both fail
+with a missing `MulLeftMono Real` instance, which is surprising because `Real`
+is an ordered commutative ring.  A hand-written `Finset.induction_on` was
+attempted and did not elaborate either (`unexpected token 'in'` in the product
+notation, plus a stuck `Fintype` instance).
+
+**Suggestion.** Prove it in `Nat`-valued form first (each factor is a rational
+`(p-1)/(p-2) >= 1`), or use `Finset.prod_le_prod'` if that variant exists in
+this Mathlib revision, or state the bound with `prod` replaced by an explicit
+induction over `N.primeFactors.toList`.
+
+## 3. The two improper Beta identities of (4.2)
+
+**Statement.** `int_0^inf x^(-1/2-s) (x+h)^(-1/2-z) dx = h^(-(s+z))
+B(1/2-s, s+z)` and its mirror.
+
+**Requires.** The Moebius substitution `x = ht/(1-t)` carrying `(0, inf)` to
+`(0,1)` inside a Lebesgue integral.  Mathlib has change-of-variables for
+interval integrals, and the third identity of (4.2) (an integral over `(0,h)`)
+is done via `Complex.betaIntegral_scaled`; the improper case has not been
+attempted yet.
+
+## 4. Prop 3.5's asymptotic
+
+**Statement.** `C(Xi,N) = (3/8) phi(N) e^(2s) (1 + O(e^-s))`.
+
+**Requires.** A count of coprime lattice points on the lines `m +- n = kN`
+with an error term.  The family decomposition and the range of `k` are
+formalized in `Counting.lean`; the count itself is not begun.
