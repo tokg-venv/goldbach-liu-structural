@@ -278,3 +278,58 @@ variables explicitly did not help.  The mathematical content -- that the
 so (5.3) is exactly Plancherel with no residual constant -- is settled by hand
 and recorded in the module docstring of `UH`.  What is missing is the
 `L^2` identification, not the constant.
+
+## Update: Lemma 5.2 complete -- the Hardy-space isometry
+
+Rounds 40--50 closed Li--Liu Lemma 5.2, which had been the main structural
+obstacle for the whole formalization.
+
+### What is proved
+
+For `psi` smooth with compact support and any real `x`:
+
+- `UH_differentiable`: `U_H psi` is entire.
+- `UH_add_of_integrable`, `UH_smul_of_integrable`: `U_H` is linear.
+- `UH_apply_eq_fourier`: on the vertical line `Re s = x`, `U_H psi` is
+  `(2 pi)^(-1/2)` times the Fourier transform of `f_x = psi * exp (x .)`.
+- `UH_line_rescale`: the `2 pi` of the frequency rescaling cancels the square
+  of the normalisation exactly.
+- `plancherel_real`, `plancherel_schwartz`: Plancherel, in `L^2` and in the
+  pointwise form needed here.
+- `norm_sq_mul_exp`: the weight `||psi tau||^2 exp (2 x tau)`.
+- `hardy_isometry` (5.3): the composition of the four above.
+
+### Why it was hard
+
+Two independent obstacles, each costing several rounds and each turning out
+to be a naming problem rather than a mathematical one:
+
+1. `Real.fourier_eq` leaves a stuck `NormedSpace Real ?m` instance unless the
+   expected right-hand side is written out explicitly, with `inner Real`
+   spelled out, before the rewrite.
+2. `HasCompactSupport.toSchwartzMap` wants the regularity index written
+   `((top : ENat) : WithTop ENat)`; `ContDiff Real top f` elaborates the top
+   at `WithTop ENat`, and the two do not unify by `exact`.  Mathlib spells the
+   index with `ENat`.
+
+A third, at the very end: the Fourier transform of a `SchwartzMap` lands in
+`SchwartzMap`, so the function-level transform of its coercion and the
+coercion of its `SchwartzMap` transform have to be identified, and the rewrite
+needs the direction from the function-level form to the `SchwartzMap` one.
+
+### Where this leaves the 9 black boxes
+
+| item | state |
+|---|---|
+| Hardy space H^2(S) | defined (`HardyStrip`) |
+| U_H holomorphy | proved |
+| U_H linearity | proved |
+| (5.3) isometry | proved |
+| (4.2) Beta identities | all three proved |
+| Lemma 4.1 / K_- | proved, including the signed-sum identity |
+| Proposition 3.2 | symmetry proved; Gram/PSD not yet |
+| Proposition 4.4, 4.5, Lemma 3.4 | not started |
+| Theorem 7.1 interval certificate | proved |
+
+Two of the nine are now closed outright, and four more have substantial
+formalized content.
