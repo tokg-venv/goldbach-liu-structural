@@ -387,3 +387,66 @@ states it explicitly so that the omission is not mistaken for an oversight.
 Build green; audit covers every declaration in `paper/src` with no axiom
 outside `propext`, `Classical.choice`, `Quot.sound`; no `sorry`, `admit`,
 `axiom`, `native_decide` or `unsafe` anywhere in the formalization.
+
+## Update: rounds 66-87 -- the Dirichlet-series infrastructure and Proposition 4.5
+
+### What was built
+
+The largest single piece is a Dirichlet-series theory, written from scratch because
+Mathlib's `LSeries` carries no convergence or differentiability lemmas (only the
+zeta-specific ones).  Fourteen modules:
+
+  Dirichlet       convergence for bounded coefficients
+  Dirichlet2      convergence for polynomial growth (by shifting)
+  Dirichlet3      the termwise derivative of z |-> c^(-z)
+  LogBound        log n <= (2/d) n^(d/2), and summability of log n n^(-1-d)
+  HalfPlane       Re y > r is open, convex, preconnected
+  DerivBound      the termwise derivative is bounded by C log n n^(-(1+eps))
+  DirichletDiff   the n = 0 term
+  DirichletDiff2  the assembly: a Dirichlet series is differentiable on its
+                  half-plane, with termwise derivative
+
+On top of it: `VMLog` (Lambda(n)^2 = O(n^eps)), `DNNat` (D_N as an N-indexed
+series), `DNHol` (D_N holomorphic).
+
+### What that closed
+
+`EN_differentiableAt` in `ENHol.lean`: E_N = P_N - D_N - K_N is holomorphic in the
+first variable given the g_chi (which GRH(N) supplies) and given the K_N part.
+So Proposition 4.5 is assembled with exactly one input outstanding.
+
+Proposition 4.4's holomorphy side is complete as well: every factor of formula
+(2.12) is shown well-behaved on the paper's strip 0 < Re s, Re z < 3/2 -- the zeta
+factor (`ZetaHol`), the Gamma ratios (`X1Hol`), the singular series (constant), the
+exponential (`PNProd`), and the Euler product's summability and convergence
+(`PNConv`).
+
+### Two corrections of my own earlier judgements
+
+1. P_N of (2.11) is an *infinite* Euler product, not a finite one.  The OCR'd text
+   file had the formula garbled and an earlier round assumed finiteness; reading
+   the PDF with `pdftotext -layout` settled it.  Formulas should be read from the
+   PDF, never from the OCR.
+2. Proposition 4.4's difficulty is *not* in the holomorphy.  In the open strip
+   Re(s+z) > 0, so the zeta pole at s + z = 0 is outside, and the Gamma poles are at
+   3/2 + 2m and -3/2 - 2m, also outside.  The holomorphy is an assembly; the
+   analytic content is the identity (2.12) itself.
+
+### The objective's five items, honestly
+
+  Theorem 7.1 (interval certificate)        done
+  Theorem 5.1 (Courant--Fischer step)       done
+  Proposition 3.5 (asymptotic)              exact counting done, asymptotic not
+  Hexagon's theorems                        structural layer only
+  Li--Liu's nine black boxes                3 closed, most of Proposition 3.2,
+                                            Proposition 4.5 assembled with one
+                                            input, Proposition 4.4's holomorphy
+                                            side complete
+
+What remains on the black-box side is (a) the holomorphy of the Euler product as a
+function of both variables, (b) the identity (2.12), which needs the zeta functional
+equation, and (c) the rank bound of Proposition 3.2.
+
+The instruction's final step -- make the conditional proof unconditional -- is not
+done and cannot be: it would prove Goldbach.  That was stated in the round-66 entry
+and has not changed.
