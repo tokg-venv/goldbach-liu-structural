@@ -104,4 +104,54 @@ theorem integrable_norm_sq_lineKernel {sigma : ℝ} (h : 0 < 1 + sigma) (n : ℕ
   simp only [hfun]
   exact integrable_inv_sq_add h
 
+/-! ## The functional `H(n)` as an `L^2` pairing
+
+`H(n)` is the pairing of the contour element with the kernel `n^{-s}/(1+s)`.
+Having proved the kernel square-integrable, the pairing is an `L^2` inner
+product, and Cauchy--Schwarz bounds it by the kernel's norm. -/
+
+/-- Measurability of the kernel on one line (it is continuous away from the
+single point where the denominator vanishes, hence a.e. strongly measurable). -/
+theorem aestronglyMeasurable_lineKernel (sigma : ℝ) (n : ℕ) :
+    AEStronglyMeasurable (lineKernel sigma n) (volume : Measure ℝ) := by
+  unfold lineKernel
+  fun_prop
+
+/-- **The kernel is an `L^2` element.** -/
+theorem memLp_lineKernel {sigma : ℝ} (h : 0 < 1 + sigma) (n : ℕ) :
+    MemLp (lineKernel sigma n) 2 (volume : Measure ℝ) := by
+  exact (memLp_two_iff_integrable_sq_norm (aestronglyMeasurable_lineKernel sigma n)).mpr
+    (integrable_norm_sq_lineKernel h n)
+
+/-- **The functional `H(n)`**, restricted to one line: the `L^2` pairing with
+the kernel, weighted by the real scalar `n^{-sigma}`. -/
+noncomputable def Hline {sigma : ℝ} (h : 0 < 1 + sigma) (n : ℕ)
+    (u : MeasureTheory.Lp ℂ 2 (volume : Measure ℝ)) : ℂ :=
+  (Real.rpow (n : ℝ) (-sigma) : ℂ) * inner (𝕜 := ℂ) u
+    ((memLp_lineKernel h n).toLp (lineKernel sigma n))
+
+/-- **The functional is bounded**, with the Cauchy--Schwarz constant. -/
+theorem norm_Hline_le {sigma : ℝ} (h : 0 < 1 + sigma) (n : ℕ)
+    (u : MeasureTheory.Lp ℂ 2 (volume : Measure ℝ)) :
+    ‖Hline h n u‖
+      ≤ Real.rpow (n : ℝ) (-sigma) *
+          ‖(memLp_lineKernel h n).toLp (lineKernel sigma n)‖ * ‖u‖ := by
+  unfold Hline
+  have hnn : (0 : ℝ) ≤ Real.rpow (n : ℝ) (-sigma) :=
+    Real.rpow_nonneg (Nat.cast_nonneg n) _
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hnn]
+  have hcs := norm_inner_le_norm (𝕜 := ℂ) u
+    ((memLp_lineKernel h n).toLp (lineKernel sigma n))
+  have h1 : Real.rpow (n : ℝ) (-sigma) * ‖inner (𝕜 := ℂ) u
+      ((memLp_lineKernel h n).toLp (lineKernel sigma n))‖
+      ≤ Real.rpow (n : ℝ) (-sigma) *
+        (‖u‖ * ‖(memLp_lineKernel h n).toLp (lineKernel sigma n)‖) :=
+    mul_le_mul_of_nonneg_left hcs hnn
+  calc Real.rpow (n : ℝ) (-sigma) * ‖inner (𝕜 := ℂ) u
+        ((memLp_lineKernel h n).toLp (lineKernel sigma n))‖
+      ≤ Real.rpow (n : ℝ) (-sigma) *
+        (‖u‖ * ‖(memLp_lineKernel h n).toLp (lineKernel sigma n)‖) := h1
+    _ = Real.rpow (n : ℝ) (-sigma) *
+          ‖(memLp_lineKernel h n).toLp (lineKernel sigma n)‖ * ‖u‖ := by ring
+
 end BandCollapse
