@@ -27,22 +27,19 @@ theorem neg_one_char_eq_one_or {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ
   · left; linear_combination h
   · right; linear_combination h
 
-/-- Multiplication by an odd character swaps odd and even. -/
-theorem odd_mul_iff_not_odd {N : ℕ} [NeZero N]
-    (ψ : DirichletCharacter ℂ N) (hψ : ψ.Odd) (χ : DirichletCharacter ℂ N) :
-    (χ * ψ).Odd ↔ ¬χ.Odd := by
-  have hneg : (χ * ψ) (-1) = χ (-1) * ψ (-1) := rfl
-  have hψ' : ψ (-1) = -1 := hψ
+
+/-- **Even and odd exhaust the characters.**  `chi(-1) = 1` is exactly `not chi.Odd`.
+-/
+theorem even_iff_not_odd {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) :
+    χ (-1) = 1 ↔ ¬χ.Odd := by
   constructor
   · intro h hc
-    rw [DirichletCharacter.Odd] at h
-    rw [hneg, hψ'] at h
-    rw [show χ (-1) = -1 from hc] at h
-    norm_num at h
+    rw [DirichletCharacter.Odd] at hc
+    rw [h] at hc
+    norm_num at hc
   · intro hc
-    rw [DirichletCharacter.Odd, hneg, hψ']
     rcases neg_one_char_eq_one_or χ with h1 | h1
-    · rw [h1]; norm_num
+    · exact h1
     · exact absurd h1 hc
 
 end BandCollapse
