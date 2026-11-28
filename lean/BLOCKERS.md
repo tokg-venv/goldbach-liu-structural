@@ -260,3 +260,32 @@ right-hand side of (2.12) -- which, as the round-100 entry records, is not the p
 
 So the extra hypothesis in `KN212_differentiableAt` stays, visibly.  Leaving it in
 the signature is better than weakening the statement where nobody would see it.
+
+## 1i. The coprimality indicator, and the exact two errors blocking it
+
+The next step of Proposition 3.5's `e^s` term is
+
+  [gcd(m,N) = 1] = sum_{d | N, d | m} mu(d),
+
+obtained from `sum_moebius_dvd` by restricting the divisor sum to the divisors of the
+gcd.  The restriction lemma to prove is
+
+  divisors_filter_dvd_eq: N.divisors.filter (d |-> d | m) = (N.gcd m).divisors
+
+It was attempted twice and withdrawn both times, with these exact errors:
+
+1. `Nat.mem_divisors` on the left gives `d ∣ N ∧ N ≠ 0`, so in the reverse direction
+   `rintro ⟨hdvd, -⟩` leaves `hdvd : d ∣ N` while the goal is the conjunction
+   `d ∣ N ∧ N ≠ 0`; writing `⟨Nat.dvd_trans hdvd (Nat.gcd_dvd_left N m), hN.ne'⟩`
+   reports `d ∣ N` where `d ∣ N ∧ N ≠ 0` is expected.  The shape of the goal after
+   the two `Nat.mem_divisors` rewrites is not what the script assumed.
+
+2. `sum_moebius_dvd` takes `0 < N`, not `N ≠ 0`, so passing `hg : N.gcd m ≠ 0`
+   fails; it needs `Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left N m) hN`.
+
+Both are fixable, and the second is a one-line fix.  They are recorded rather than
+left as a vague 'did not close', because the earlier rounds lost time re-deriving
+exactly this.
+
+Progress in this stretch, for the record: `coprime_sub_of_coprime`,
+`card_linear_regime_coprime`, and `sum_moebius_dvd` all landed.

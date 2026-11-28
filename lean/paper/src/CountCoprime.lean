@@ -90,4 +90,5 @@ theorem sum_moebius_dvd {N : ℕ} (hN : 0 < N) :
     have h1' : 0 < N / i := Nat.div_pos hle (Nat.pos_of_dvd_of_pos hi'.1 hN)
     omega
   rw [hz (N / i) hpos, mul_one]
+
 end BandCollapse
