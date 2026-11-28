@@ -41,4 +41,16 @@ theorem bandLimited_mono {Xi Xi' : ℝ} (hle : Xi ≤ Xi')
   intro hlt
   exact hξ (by linarith)
 
+/-- **Closure under scalar multiplication**, in the form the quadratic form
+needs. -/
+theorem bandLimited_smul (Xi : ℝ) (c : ℂ)
+    {u : MeasureTheory.Lp ℂ 2 (volume : Measure ℝ)} (hu : BandLimited Xi u) :
+    BandLimited Xi (c • u) := by
+  unfold BandLimited at *
+  filter_upwards [hu, MeasureTheory.Lp.coeFn_smul c (𝓕 u)] with ξ hξ hsmul
+  intro hlt
+  rw [show ((𝓕 (c • u)) : MeasureTheory.Lp ℂ 2 (volume : Measure ℝ))
+        = c • (𝓕 u) from FourierSMul.fourier_smul c u]
+  rw [hsmul, Pi.smul_apply, hξ hlt, smul_zero]
+
 end BandCollapse
