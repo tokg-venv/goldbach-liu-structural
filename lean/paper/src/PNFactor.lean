@@ -1,0 +1,52 @@
+import PNConv
+import Dirichlet3
+import Mathlib
+
+/-!
+# Proposition 4.4: the individual factors of the Euler product
+
+For the holomorphy of `P_N` as a function of `w`: each factor
+`1 + p^(-w)/(p-2)` is holomorphic in `w`, and has modulus greater than... more
+precisely, the term `p^(-w)/(p-2)` has modulus less than 1 on `Re w > 0`, so the
+factor is nonzero there. -/
+
+open MeasureTheory
+
+namespace BandCollapse
+
+/-- The modulus of the term of `P_N`'s Euler product, on `Re w > 0`. -/
+theorem norm_PNprod_term {N : ℕ}
+    (p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}) {w : ℂ} (hw : 0 < w.re) :
+    ‖(p : ℂ) ^ (-w) / ((p : ℂ) - 2)‖ < 1 := by
+  have hp3 : (3 : ℝ) ≤ (p : ℝ) := by
+    have h2 := p.2.1.two_le
+    have h3 := p.2.2.1
+    exact_mod_cast (by omega : 3 ≤ (p : ℕ))
+  have hpos : (0:ℝ) < (p : ℝ) := by linarith
+  have hcast : (p : ℂ) = ((p : ℝ) : ℂ) := by simp
+  have hnum : ‖(p : ℂ) ^ (-w)‖ = (p : ℝ) ^ (-w.re) := by
+    rw [hcast, Complex.norm_cpow_eq_rpow_re_of_pos hpos]
+    simp
+  have hden : ‖(p : ℂ) - 2‖ = (p : ℝ) - 2 := by
+    rw [hcast]
+    have : ((p : ℝ) : ℂ) - 2 = (((p : ℝ) - 2 : ℝ) : ℂ) := by push_cast; ring
+    rw [this, Complex.norm_real, Real.norm_eq_abs,
+      abs_of_pos (by linarith : (0:ℝ) < (p : ℝ) - 2)]
+  rw [norm_div, hnum, hden, Real.rpow_neg hpos.le]
+  have h1 : (1:ℝ) ≤ (p : ℝ) - 2 := by linarith
+  have h2 : (1:ℝ) < (p : ℝ) ^ w.re := Real.one_lt_rpow (by linarith) hw
+  rw [div_lt_one (by linarith : (0:ℝ) < (p : ℝ) - 2)]
+  calc ((p : ℝ) ^ w.re)⁻¹ < 1 := inv_lt_one_of_one_lt₀ h2
+    _ ≤ (p : ℝ) - 2 := h1
+
+/-- **Each factor of `P_N` is nonzero on `Re w > 0`.** -/
+theorem PNprod_factor_ne_zero {N : ℕ}
+    (p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}) {w : ℂ} (hw : 0 < w.re) :
+    1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2) ≠ 0 := by
+  intro h
+  have hz : (p : ℂ) ^ (-w) / ((p : ℂ) - 2) = -1 := by linear_combination h
+  have := norm_PNprod_term p hw
+  rw [hz, norm_neg, norm_one] at this
+  exact lt_irrefl _ this
+
+end BandCollapse
