@@ -110,5 +110,62 @@ lemma J_eq_zero {f g : ℝ → ℝ} {k : ℝ}
   rw [hpt]
   simp
 
-end BandCollapse
+/-! ## The threshold Theta and its minimum (paper section 9.7)
 
+The hypothesis (S)(h) is equivalent to `cbar <= Theta (eta_N)`, where
+
+    Theta eta = 1 / (2 * sqrt (eta * (1 - eta))).
+
+Theta has minimum 1, attained at eta = 1/2.  This is what makes (S) a
+statement about a *constant* rather than an asymptotic, and it is the
+reason the admissible window for h is bounded. -/
+
+/-- Elementary bound: `eta * (1 - eta) <= 1/4` for every real `eta`. -/
+lemma eta_mul_one_sub_le (eta : ℝ) : eta * (1 - eta) ≤ 1 / 4 := by
+  nlinarith [sq_nonneg (eta - 1 / 2)]
+
+/-- The threshold appearing in (S): `Theta eta = 1 / (2 sqrt (eta (1 - eta)))`. -/
+noncomputable def Theta (eta : ℝ) : ℝ := 1 / (2 * Real.sqrt (eta * (1 - eta)))
+
+/-- **Theta is at least 1 on (0, 1).**  This is the paper's statement that
+the tightest admissible form of (S) is `cbar <= 1`. -/
+lemma Theta_ge_one {eta : ℝ} (h0 : 0 < eta) (h1 : eta < 1) : 1 ≤ Theta eta := by
+  unfold Theta
+  have hpos : 0 < eta * (1 - eta) := mul_pos h0 (by linarith)
+  have hle : eta * (1 - eta) ≤ 1 / 4 := eta_mul_one_sub_le eta
+  have hsqrt4 : Real.sqrt (1 / 4 : ℝ) = 1 / 2 := by
+    rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  have hs : Real.sqrt (eta * (1 - eta)) ≤ 1 / 2 :=
+    calc Real.sqrt (eta * (1 - eta)) ≤ Real.sqrt (1 / 4) := Real.sqrt_le_sqrt hle
+      _ = 1 / 2 := hsqrt4
+  have hspos : 0 < Real.sqrt (eta * (1 - eta)) := Real.sqrt_pos.mpr hpos
+  have hden : 0 < 2 * Real.sqrt (eta * (1 - eta)) := by linarith
+  rw [le_div_iff₀ hden]
+  linarith
+
+/-- The minimum is attained: `Theta (1/2) = 1`. -/
+lemma Theta_half : Theta (1 / 2) = 1 := by
+  unfold Theta
+  have h : (1 / 2 : ℝ) * (1 - 1 / 2) = 1 / 4 := by norm_num
+  rw [h]
+  have h4 : Real.sqrt (1 / 4 : ℝ) = 1 / 2 := by
+    rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+  rw [h4]
+  norm_num
+
+/-! ## The variational step (paper section 5)
+
+The operator norm dominates every normalised matrix element, which is what
+turns an evaluation of the bilinear form into a lower bound for `||T_N||`. -/
+
+/-- **Variational lower bound.**  `|<T v, v>| <= ||T|| * ||v||^2`. -/
+lemma norm_ge_bilinear {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (T : H →L[ℝ] H) (v : H) :
+    ‖(inner (𝕜 := ℝ) (T v) v : ℝ)‖ ≤ ‖T‖ * ‖v‖ ^ 2 := by
+  calc ‖(inner (𝕜 := ℝ) (T v) v : ℝ)‖
+      ≤ ‖T v‖ * ‖v‖ := norm_inner_le_norm _ _
+    _ ≤ (‖T‖ * ‖v‖) * ‖v‖ := by
+        exact mul_le_mul_of_nonneg_right (T.le_opNorm v) (norm_nonneg v)
+    _ = ‖T‖ * ‖v‖ ^ 2 := by ring
+
+end BandCollapse
