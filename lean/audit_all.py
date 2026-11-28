@@ -67,13 +67,16 @@ print(f'  theorems/lemmas audited: {len(reported)} (of {len(DECLS)} in source)')
 print(f'  with unexpected axioms:  {len(bad)}')
 for b in bad:
     print('   ' + b)
-missing = len(DECLS) - len(reported)
+found = {n for _, n in DECLS if any(n in l for l in reported)}
+missing = len(DECLS) - len(found)
 if missing > 0:
     print('  FAILED: ' + str(missing) + ' declarations produced no axiom report;')
     print('  the generated audit file did not elaborate.  See audit_all.log.')
     raise SystemExit(1)
-if missing:
-    print(f'  NOTE: {missing} declaration(s) did not report; see audit_all.log')
+if len(reported) != len(DECLS):
+    print(f'  NOTE: {len(reported)} reports for {len(DECLS)} declarations')
+    print('  (a name defined in two modules is reported once per definition;')
+    print('   every declaration is still covered, which is what `missing` checks)')
 
 ok = not fail and not bad
 print()
