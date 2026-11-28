@@ -55,4 +55,26 @@ theorem one_div_two_mul_eq_poisson {sigma : ℝ} (h : 0 < 1 + sigma) :
   rw [integral_poisson_zero h]
   field_simp
 
+/-! ## The one-sided exponential, the source of the exponential kernel
+
+The paper's kernel `1/(1 + sigma + it)` is the Laplace transform of a
+one-sided exponential, which is why `H(n)` reduces to an exponential kernel
+on a half-line (eq. Hkernel of the paper).  The real part of that
+representation is elementary: -/
+
+/-- **The Laplace integral.**  `int_0^inf exp (-a u) du = 1/a` for `a > 0`.
+This is the real part of the identity `1/(a + i omega) = int_0^inf
+exp (-(a + i omega) u) du`, which is where the one-sided exponential kernel
+comes from. -/
+theorem integral_exp_neg_Ioi {a : ℝ} (ha : 0 < a) :
+    ∫ u : ℝ in Set.Ioi 0, Real.exp (-a * u) = a⁻¹ := by
+  have h := integral_exp_mul_Ioi (a := -a) (by linarith : -a < 0) 0
+  simpa [mul_neg, Real.exp_zero] using h
+
+/-- The same identity in the form used by the paper: the decay rate of the
+one-sided exponential is the real part of the kernel's pole. -/
+theorem integral_exp_neg_Ioi' {sigma : ℝ} (h : 0 < 1 + sigma) :
+    ∫ u : ℝ in Set.Ioi 0, Real.exp (-(1 + sigma) * u) = (1 + sigma)⁻¹ := by
+  exact integral_exp_neg_Ioi h
+
 end BandCollapse
