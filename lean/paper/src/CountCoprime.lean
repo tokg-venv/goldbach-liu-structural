@@ -158,4 +158,30 @@ theorem card_coprime_window (N a b : ℕ) (hN : 0 < N) (hab : a ≤ b) :
     ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl (fun d _ => ?_)
   ring
+
+/-- **A number coprime to `N > 2` is not its own mirror.**  `m = N - m` forces
+`N = 2m`, hence `gcd(m, N) = m`, hence `m = 1` and `N = 2`. -/
+theorem coprime_ne_sub {N m : ℕ} (hN : 2 < N) (hmN : m ≤ N)
+    (hcop : Nat.Coprime m N) : m ≠ N - m := by
+  intro h
+  have h2 : N = 2 * m := by omega
+  have hdvd : m ∣ N := ⟨2, by omega⟩
+  have hgcd : Nat.gcd m N = m := Nat.gcd_eq_left hdvd
+  rw [Nat.Coprime, hgcd] at hcop
+  omega
+
+/-- **The mirror condition is redundant under coprimality.** -/
+theorem filter_ne_sub_eq {N X : ℕ} (hN : 2 < N) (hX : X ≤ N) :
+    ((Finset.Icc (N - X) X).filter (fun m => m ≠ N - m ∧ Nat.Coprime m N))
+      = ((Finset.Icc (N - X) X).filter (fun m => Nat.Coprime m N)) := by
+  ext m
+  simp only [Finset.mem_filter]
+  constructor
+  · rintro ⟨h, -, hc⟩
+    exact ⟨h, hc⟩
+  · rintro ⟨h, hc⟩
+    have hmN : m ≤ N := by
+      simp only [Finset.mem_Icc] at h
+      omega
+    exact ⟨h, coprime_ne_sub hN hmN hc, hc⟩
 end BandCollapse
