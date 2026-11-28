@@ -58,7 +58,7 @@ that need no contour integration:
 - the statement layers of Li--Liu (GRH(N) in Mathlib terms) and of Hexagon
   (the singular series and Theorem 6.1 as a proposition).
 
-97 declarations, 1608 lines, no sorry, no custom axioms.  Running
+124 declarations, 2024 lines, no sorry, no custom axioms.  Running
 `python3 lean/audit_all.py` extracts every theorem and lemma from the sources,
 checks for forbidden constructs, and prints the axiom dependencies: all of
 them are on the three standard axioms.  `lean/VERIFICATION.md` records the
