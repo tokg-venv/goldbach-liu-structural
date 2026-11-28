@@ -208,4 +208,29 @@ theorem card_Icc_coprime_eq_sdiff (N c b : ℕ) (hN : 0 < N) (hc : 1 ≤ c) (hcb
     refine ⟨e + 1, ?_, by omega⟩
     simp only [Finset.mem_filter, Finset.mem_Icc]
     exact ⟨⟨by omega, by omega⟩, he2⟩
+
+/-- **The window count of the linear regime, in closed form.** -/
+theorem card_window_coprime_closed (N X : ℕ) (hN : 2 < N) (hX : X < N)
+    (hX2 : N < 2 * X) :
+    (((Finset.Icc (N - X) X).filter (fun m => Nat.Coprime m N)).card : ℤ)
+      = ∑ k ∈ N.divisors, ArithmeticFunction.moebius k *
+          (((X / k : ℕ) : ℤ) - (((N - X - 1) / k : ℕ) : ℤ)) := by
+  have hNpos : 0 < N := by omega
+  have hc : 1 ≤ N - X := by omega
+  have hcb : N - X ≤ X := by omega
+  rw [card_Icc_coprime_eq_sdiff N (N - X) X hNpos hc hcb]
+  exact card_coprime_window N (N - X - 1) X hNpos (by omega)
+
+/-- **Proposition 3.5's linear-regime count, end to end.**  Admissible pairs with
+coprimality equal a Mobius divisor sum of floor differences. -/
+theorem admissible_coprime_closed (N X : ℕ) (hN : 2 < N) (hX : X < N)
+    (hX2 : N < 2 * X) :
+    ((((Finset.Icc 1 X ×ˢ Finset.Icc 1 X).filter
+        (fun p : ℕ × ℕ => (p.2 ≡ p.1 [MOD N] ∨ (p.1 + p.2) % N = 0) ∧ p.1 ≠ p.2
+          ∧ Nat.Coprime p.1 N)).card : ℤ))
+      = ∑ k ∈ N.divisors, ArithmeticFunction.moebius k *
+          (((X / k : ℕ) : ℤ) - (((N - X - 1) / k : ℕ) : ℤ)) := by
+  rw [card_linear_regime_coprime (N := N) (X := X) (by omega) hX]
+  rw [filter_ne_sub_eq hN (by omega)]
+  exact card_window_coprime_closed N X hN hX hX2
 end BandCollapse
