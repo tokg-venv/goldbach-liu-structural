@@ -42,4 +42,37 @@ theorem even_iff_not_odd {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) :
     · exact h1
     · exact absurd h1 hc
 
+
+/-- Multiplication by an odd character swaps odd and even. -/
+theorem odd_mul_iff_not_odd {N : ℕ} [NeZero N]
+    (ψ : DirichletCharacter ℂ N) (hψ : ψ.Odd) (χ : DirichletCharacter ℂ N) :
+    (χ * ψ).Odd ↔ ¬χ.Odd := by
+  have hneg : (χ * ψ) (-1) = χ (-1) * ψ (-1) := rfl
+  have hψ' : ψ (-1) = -1 := hψ
+  constructor
+  · intro h hc
+    rw [DirichletCharacter.Odd] at h
+    rw [hneg, hψ'] at h
+    rw [show χ (-1) = -1 from hc] at h
+    norm_num at h
+  · intro hc
+    rw [DirichletCharacter.Odd, hneg, hψ']
+    rcases neg_one_char_eq_one_or χ with h1 | h1
+    · rw [h1]; norm_num
+    · exact absurd h1 hc
+
+/-- **The odd and even characters are equinumerous.** -/
+theorem card_odd_eq_card_even {N : ℕ} [NeZero N]
+    (h : ∃ ψ : DirichletCharacter ℂ N, ψ.Odd) :
+    Fintype.card {χ : DirichletCharacter ℂ N // χ.Odd}
+      = Fintype.card {χ : DirichletCharacter ℂ N // ¬χ.Odd} := by
+  obtain ⟨ψ, hψ⟩ := h
+  refine Fintype.card_congr (Equiv.subtypeEquiv (Equiv.mulRight ψ) ?_)
+  intro χ
+  constructor
+  · intro hc hcon
+    exact ((odd_mul_iff_not_odd ψ hψ χ).mp hcon) hc
+  · intro hc
+    by_contra hnot
+    exact hc ((odd_mul_iff_not_odd ψ hψ χ).mpr hnot)
 end BandCollapse
