@@ -1,5 +1,6 @@
 import Paper
 import Orthogonality
+import LiLiu
 
 /-! Kernel audit: print the axioms on which each headline theorem depends.
 Run with: lake env lean audit.lean -/
@@ -19,3 +20,5 @@ open BandCollapse
 #print axioms one_sub_apply_neg_one
 #print axioms one_sub_apply_neg_one_of_not_odd
 #print axioms odd_orthogonality
+#print axioms apply_neg_one_eq_one_or_neg_one
+#print axioms even_or_odd_apply
