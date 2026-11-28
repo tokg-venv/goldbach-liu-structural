@@ -222,4 +222,16 @@ theorem summable_PNprod_log_deriv_bound {N : ℕ} {s : ℂ} (hs : 1 < s.re) :
       apply div_nonneg (mul_nonneg hlog (Real.rpow_nonneg hpos.le _)) (by linarith)
     exact mul_le_mul_of_nonneg_left hstep (by norm_num)
 
+
+/-- **The logarithm series of `P_N` is summable.** -/
+theorem summable_log_PNprod {N : ℕ} {w : ℂ} (hw : 1 < w.re) :
+    Summable (fun p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N} =>
+      Complex.log (1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2))) := by
+  have hz : Summable (fun p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N} =>
+      (p : ℂ) ^ (-w) / ((p : ℂ) - 2)) := summable_PNprod_term hw
+  refine Summable.of_norm_bounded (g := fun p => (3 / 2) *
+    ‖(p : ℂ) ^ (-w) / ((p : ℂ) - 2)‖) (hz.norm.mul_left (3 / 2)) (fun p => ?_)
+  refine le_trans (Complex.norm_log_one_add_half_le_self ?_) le_rfl
+  exact (norm_PNprod_term_le_third p hw).trans (by norm_num)
+
 end BandCollapse
