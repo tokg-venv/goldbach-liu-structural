@@ -144,4 +144,39 @@ theorem UH_differentiable {ψ : ℝ → ℂ} {R : ℝ} (hR : 0 ≤ R)
   have h2 : HasDerivAt (UH ψ) _ s₀ := h.const_mul _
   exact h2.differentiableAt
 
+/-! ## Linearity of `U_H` -/
+
+/-- **`U_H` of the zero function is zero.** -/
+theorem UH_zero (s : ℂ) : UH (fun _ => (0:ℂ)) s = 0 := by
+  unfold UH
+  simp
+
+/-- **`U_H` is additive**, whenever the two integrands are integrable.  The
+integrability is carried explicitly because it is a property of the pair
+`(psi, s)`; for supported `psi` it is discharged by the estimates in
+`UH_differentiable`. -/
+theorem UH_add_of_integrable {ψ φ : ℝ → ℂ} {s : ℂ}
+    (hψ : Integrable (fun τ : ℝ => ψ τ * Complex.exp (s * τ)))
+    (hφ : Integrable (fun τ : ℝ => φ τ * Complex.exp (s * τ))) :
+    UH (ψ + φ) s = UH ψ s + UH φ s := by
+  unfold UH
+  have h1 : (fun τ : ℝ => (ψ + φ) τ * Complex.exp (s * τ))
+      = (fun τ : ℝ => ψ τ * Complex.exp (s * τ) + φ τ * Complex.exp (s * τ)) := by
+    funext τ
+    simp [Pi.add_apply, add_mul]
+  rw [h1, MeasureTheory.integral_add hψ hφ]
+  ring
+
+/-- **`U_H` is homogeneous.** -/
+theorem UH_smul_of_integrable (c : ℂ) {ψ : ℝ → ℂ} {s : ℂ}
+    (hψ : Integrable (fun τ : ℝ => ψ τ * Complex.exp (s * τ))) :
+    UH (fun τ => c * ψ τ) s = c * UH ψ s := by
+  unfold UH
+  have h1 : (fun τ : ℝ => (fun τ => c * ψ τ) τ * Complex.exp (s * τ))
+      = (fun τ : ℝ => c * (ψ τ * Complex.exp (s * τ))) := by
+    funext τ
+    ring
+  rw [h1, MeasureTheory.integral_const_mul]
+  ring
+
 end BandCollapse
