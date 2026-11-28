@@ -1,0 +1,14 @@
+name = "Paper"
+srcDir = "src"
+defaultTargets = ["PaperLib"]
+
+[leanOptions]
+autoImplicit = false
+
+[[require]]
+name = "mathlib"
+path = "../grh-lean/grh/.lake/packages/mathlib"
+
+[[lean_lib]]
+name = "PaperLib"
+roots = ["Paper"]

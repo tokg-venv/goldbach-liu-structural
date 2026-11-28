@@ -1,0 +1,114 @@
+import Mathlib
+
+/-!
+# Support-range lemmas for the general matrix-element identity
+
+Paper: section 6, Theorem 6.1, and Remark 6.2 (finiteness of the k-range).
+
+The identity
+
+    <T_N v_g, v_f> = (Lambda-sum) - (model sum)
+
+is a *finite* sum.  The two congruence classes contribute only for
+
+    l in (a_g - b_f, b_g - a_f)      (+-class)
+    l in (a_f + a_g, b_f + b_g)      (minus-class)
+
+and the model kernel J(k) = int f(u) (g(u+k) - g(k-u)) du vanishes beyond
+the same threshold.  This is what makes the number of shifts finite and
+independent of N.  Everything here is elementary real analysis: no number
+theory, no GRH.
+-/
+
+open MeasureTheory
+
+namespace BandCollapse
+
+variable {a_f b_f a_g b_g : ℝ}
+
+/-- The two supports are separated: 0 < a_f <= b_f < a_g <= b_g. -/
+structure Separated (a_f b_f a_g b_g : ℝ) : Prop where
+  a_f_pos : 0 < a_f
+  le_bf : a_f ≤ b_f
+  lt_ag : b_f < a_g
+  le_bg : a_g ≤ b_g
+
+/-- Plus-class vanishing.  If l > b_g - a_f, no u in [a_f, b_f] has
+u + l in [a_g, b_g]. -/
+lemma plus_class_vanishes (l : ℝ) (hl : b_g - a_f < l) :
+    ¬ ∃ u : ℝ, a_f ≤ u ∧ u ≤ b_f ∧ a_g ≤ u + l ∧ u + l ≤ b_g := by
+  rintro ⟨u, h1, h2, h3, h4⟩
+  have h5 : b_g < u + l := by linarith
+  linarith
+
+/-- Minus-class vanishing.  If l > b_f + b_g, no u in [a_f, b_f] has
+l - u in [a_g, b_g]. -/
+lemma minus_class_vanishes (l : ℝ) (hl : b_f + b_g < l) :
+    ¬ ∃ u : ℝ, a_f ≤ u ∧ u ≤ b_f ∧ a_g ≤ l - u ∧ l - u ≤ b_g := by
+  rintro ⟨u, h1, h2, h3, h4⟩
+  have h5 : b_g < l - u := by linarith
+  linarith
+
+/-- The plus-class begins at l >= 1, because the supports are separated. -/
+lemma plus_class_pos (h : Separated a_f b_f a_g b_g) : 0 < a_g - b_f := by
+  have := h.lt_ag; linarith
+
+/-- One bound controls both classes: every contributing shift satisfies
+l <= max (b_g - a_f) (b_f + b_g).  Hence the shift set is bounded, and the
+number of shifts is finite and independent of N. -/
+lemma shifts_bdd_above (_h : Separated a_f b_f a_g b_g) :
+    ∀ l : ℝ, (∃ u : ℝ, a_f ≤ u ∧ u ≤ b_f ∧
+        ((a_g ≤ u + l ∧ u + l ≤ b_g) ∨ (a_g ≤ l - u ∧ l - u ≤ b_g))) →
+      l ≤ max (b_g - a_f) (b_f + b_g) := by
+  intro l ⟨u, h1, h2, hcase⟩
+  rcases hcase with ⟨h3, h4⟩ | ⟨h3, h4⟩
+  · have he : l = (u + l) - u := by ring
+    rw [he]
+    have hb : (u + l) - u ≤ b_g - a_f := by linarith
+    exact le_trans hb (le_max_left _ _)
+  · have he : l = (l - u) + u := by ring
+    rw [he]
+    have hb : (l - u) + u ≤ b_g + b_f := by linarith
+    have hmax : b_g + b_f ≤ max (b_g - a_f) (b_f + b_g) := by
+      have hcomm : b_g + b_f = b_f + b_g := by ring
+      rw [hcomm]; exact le_max_right _ _
+    linarith
+
+/-- The integrand of the model kernel vanishes pointwise once the shift
+exceeds both thresholds. -/
+lemma J_integrand_eq_zero {f g : ℝ → ℝ} {k : ℝ}
+    (hf : Function.support f ⊆ Set.Icc a_f b_f)
+    (hg : Function.support g ⊆ Set.Icc a_g b_g)
+    (hk1 : b_g - a_f < k) (hk2 : b_f + b_g < k) (u : ℝ) :
+    f u * (g (u + k) - g (k - u)) = 0 := by
+  by_cases hfu : f u = 0
+  · simp [hfu]
+  · have hu : u ∈ Set.Icc a_f b_f := hf (Function.mem_support.mpr hfu)
+    obtain ⟨hu1, hu2⟩ := hu
+    have h1 : g (u + k) = 0 := by
+      by_contra hne
+      have := hg (Function.mem_support.mpr hne)
+      obtain ⟨h1a, h1b⟩ := this
+      linarith
+    have h2 : g (k - u) = 0 := by
+      by_contra hne
+      have := hg (Function.mem_support.mpr hne)
+      obtain ⟨h2a, h2b⟩ := this
+      linarith
+    simp [h1, h2]
+
+/-- Finiteness of the k-range (Remark 6.2): the model kernel
+J(k) = int f(u)(g(u+k) - g(k-u)) du vanishes identically for
+k > max (b_g - a_f) (b_f + b_g), uniformly in N. -/
+lemma J_eq_zero {f g : ℝ → ℝ} {k : ℝ}
+    (hf : Function.support f ⊆ Set.Icc a_f b_f)
+    (hg : Function.support g ⊆ Set.Icc a_g b_g)
+    (hk1 : b_g - a_f < k) (hk2 : b_f + b_g < k) :
+    ∫ u : ℝ, f u * (g (u + k) - g (k - u)) = 0 := by
+  have hpt : (fun u : ℝ => f u * (g (u + k) - g (k - u))) = fun _ => (0 : ℝ) :=
+    funext (J_integrand_eq_zero hf hg hk1 hk2)
+  rw [hpt]
+  simp
+
+end BandCollapse
+

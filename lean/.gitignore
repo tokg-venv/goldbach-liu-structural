@@ -1,0 +1,5 @@
+# Lean build artifacts and third-party checkouts
+.lake/
+grh-lean/
+*.olean
+*.ilean
