@@ -49,4 +49,20 @@ theorem PNprod_factor_ne_zero {N : ℕ}
   rw [hz, norm_neg, norm_one] at this
   exact lt_irrefl _ this
 
+
+/-- **Each factor of `P_N` is holomorphic.** -/
+theorem differentiableAt_PNprod_factor {N : ℕ}
+    (p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}) (s : ℂ) :
+    DifferentiableAt ℂ (fun w : ℂ => 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2)) s := by
+  have hp : (p : ℂ) ≠ 0 := by
+    have : (p : ℕ) ≠ 0 := (p.2.1.pos).ne'
+    exact_mod_cast this
+  have h1 : DifferentiableAt ℂ (fun w : ℂ => (p : ℂ) ^ ((-1 : ℂ) * w)) s :=
+    (hasDerivAt_cpow_neg hp s).differentiableAt
+  have h2 : DifferentiableAt ℂ (fun w : ℂ => (p : ℂ) ^ (-w)) s := by
+    refine h1.congr_of_eventuallyEq ?_
+    filter_upwards with w
+    rw [show (-1 : ℂ) * w = -w by ring]
+  exact (differentiableAt_const (c := (1:ℂ))).add (h2.div_const _)
+
 end BandCollapse
