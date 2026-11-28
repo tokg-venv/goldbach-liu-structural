@@ -233,4 +233,31 @@ theorem admissible_coprime_closed (N X : ℕ) (hN : 2 < N) (hX : X < N)
   rw [card_linear_regime_coprime (N := N) (X := X) (by omega) hX]
   rw [filter_ne_sub_eq hN (by omega)]
   exact card_window_coprime_closed N X hN hX hX2
+
+/-- **The fractional part of a floor quotient is in `[0, 1)`.**  For `k > 0`,
+`X / k` exceeds its floor by less than one. -/
+theorem floor_div_bounds {k X : ℕ} (hk : 0 < k) :
+    0 ≤ (X : ℝ) / k - ((X / k : ℕ) : ℝ) ∧
+      (X : ℝ) / k - ((X / k : ℕ) : ℝ) < 1 := by
+  have hkR : (0 : ℝ) < k := by exact_mod_cast hk
+  have hdiv : X = k * (X / k) + X % k := (Nat.div_add_mod X k).symm
+  constructor
+  · have hle : ((X / k : ℕ) : ℝ) ≤ (X : ℝ) / k := by
+      rw [le_div_iff₀ hkR]
+      have h1 : ((X / k : ℕ) : ℝ) * k = ((k * (X / k) : ℕ) : ℝ) := by
+        push_cast; ring
+      rw [h1]
+      have h2 : k * (X / k) ≤ X := by omega
+      exact_mod_cast h2
+    linarith
+  · have hlt : (X : ℝ) / k < ((X / k : ℕ) : ℝ) + 1 := by
+      rw [div_lt_iff₀ hkR]
+      have hmod := Nat.mod_lt X hk
+      have h2 : k * (X / k) + k > X := by omega
+      have h3 : (X : ℝ) < ((X / k : ℕ) : ℝ) * k + k := by
+        have : ((k * (X / k) + k : ℕ) : ℝ) > (X : ℝ) := by exact_mod_cast h2
+        push_cast at this
+        nlinarith
+      nlinarith
+    linarith
 end BandCollapse
