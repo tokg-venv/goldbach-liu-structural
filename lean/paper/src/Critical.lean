@@ -90,4 +90,61 @@ theorem tUncapped_gt_half {c : ℝ} (h1 : 1 < c) (h2 : c < 2 / Real.sqrt 3) :
   nlinarith [hsq2, hinner,
     Real.sqrt_nonneg ((1 - Real.sqrt (1 - 1 / (c * c))) / 2)]
 
+/-- **The branch structure.**  For `0 < c <= 2/sqrt 3` the uncapped
+expression is already at least `1/2`, so the cap is inactive and
+`t_max c = 1/2`; for `c > 2/sqrt 3` it is below `1/2` and the cap is
+inactive in the other direction.  Together with `tUncapped_gt_half` this
+identifies `2/sqrt 3` as the branch point. -/
+theorem tUncapped_ge_half {c : ℝ} (h0 : 0 < c) (h2 : c ≤ 2 / Real.sqrt 3) :
+    1 / 2 ≤ tUncapped c := by
+  have hsqrt3 : 0 < Real.sqrt 3 := Real.sqrt_pos.mpr (by norm_num)
+  have hsq3 : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have hBpos : 0 < 2 / Real.sqrt 3 := by positivity
+  have hB2 : (2 / Real.sqrt 3) * (2 / Real.sqrt 3) = 4 / 3 := by
+    have h3 : Real.sqrt 3 * Real.sqrt 3 = 3 := by
+      rw [← sq]
+      exact hsq3
+    rw [div_mul_div_comm, h3]
+    norm_num
+  have hc2le : c * c ≤ 4 / 3 := by
+    have hle : c * c ≤ (2 / Real.sqrt 3) * (2 / Real.sqrt 3) := by
+      have h1' : c * c ≤ (2 / Real.sqrt 3) * c := by
+        exact mul_le_mul_of_nonneg_right h2 (le_of_lt h0)
+      have h2' : (2 / Real.sqrt 3) * c ≤ (2 / Real.sqrt 3) * (2 / Real.sqrt 3) :=
+        mul_le_mul_of_nonneg_left h2 (le_of_lt hBpos)
+      linarith
+    linarith
+  have hcpos : 0 < c * c := mul_pos h0 h0
+  have hcinv : (c⁻¹) ^ 2 = 1 / (c * c) := by
+    rw [inv_pow]
+    rw [show c ^ 2 = c * c by ring]
+    rw [one_div]
+  have hinv_ge : 3 / 4 ≤ 1 / (c * c) := by
+    rw [le_div_iff₀ hcpos]
+    nlinarith [hc2le]
+  have hkey : 1 - (c⁻¹) ^ 2 ≤ 1 / 4 := by
+    rw [hcinv]
+    linarith
+  have hs : Real.sqrt (1 - (c⁻¹) ^ 2) ≤ 1 / 2 := by
+    by_cases hneg : 1 - (c⁻¹) ^ 2 ≤ 0
+    · rw [Real.sqrt_eq_zero'.mpr hneg]
+      norm_num
+    · push_neg at hneg
+      have hsq : (Real.sqrt (1 - (c⁻¹) ^ 2)) ^ 2 = 1 - (c⁻¹) ^ 2 :=
+        Real.sq_sqrt (le_of_lt hneg)
+      nlinarith [hsq, hkey, Real.sqrt_nonneg (1 - (c⁻¹) ^ 2)]
+  unfold tUncapped
+  have hinner : 1 / 4 ≤ (1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2 := by linarith
+  have hnn : 0 ≤ (1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2 := by linarith
+  have hsq2 : (Real.sqrt ((1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2)) ^ 2
+      = (1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2 := Real.sq_sqrt hnn
+  nlinarith [hsq2, hinner,
+    Real.sqrt_nonneg ((1 - Real.sqrt (1 - (c⁻¹) ^ 2)) / 2)]
+
+/-- Consequently the cap is inactive on `c <= 2/sqrt 3`: `t_max c = 1/2`. -/
+theorem tMax_eq_half {c : ℝ} (h0 : 0 < c) (h2 : c ≤ 2 / Real.sqrt 3) :
+    tMax c = 1 / 2 := by
+  unfold tMax
+  exact min_eq_left (tUncapped_ge_half h0 h2)
+
 end BandCollapse
