@@ -11,4 +11,4 @@ path = "../grh-lean/grh/.lake/packages/mathlib"
 
 [[lean_lib]]
 name = "PaperLib"
-roots = ["Paper", "Orthogonality", "LiLiu", "Collapse", "Identity", "Poisson", "Critical", "Hexagon", "Contour", "QuadForm", "Quant", "Spectral", "Operator", "Variational", "Hardy", "Certified", "Counting", "DBlock", "IntJ", "Beta", "EulerProduct", "BetaIdentity", "HardyStrip", "UH"]
+roots = ["Paper", "Orthogonality", "LiLiu", "Collapse", "Identity", "Poisson", "Critical", "Hexagon", "Contour", "QuadForm", "Quant", "Spectral", "Operator", "Variational", "Certified", "Counting", "DBlock", "IntJ", "Beta", "EulerProduct", "BetaIdentity", "HardyStrip", "UH"]
