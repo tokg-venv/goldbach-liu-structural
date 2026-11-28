@@ -97,4 +97,28 @@ def MatrixElementIdentity
     (pairing : (ℝ → ℝ) → (ℝ → ℝ) → ℝ) (J : ℕ → ℝ) (N M Lp Lm K : ℕ) : Prop :=
   ∀ f g : ℝ → ℝ, pairing g f = lambdaSum N M Lp Lm f g - modelSum N K J
 
+/-! ## Finiteness of the model term
+
+Theorem 6.1 writes the model contribution as `sum_{k=1}^{K_max} S(kN) J(k)`.
+The reason the sum is finite is that `J(k)` vanishes beyond the threshold of
+Remark 6.2 (`J_eq_zero` in `Paper.lean`): once `K` passes that threshold,
+enlarging it changes nothing. -/
+
+/-- **Truncation of the model sum.**  If `J` vanishes past `K₀`, then the
+model sum truncated at any `K >= K₀` equals the one truncated at `K₀`. -/
+theorem modelSum_eq_of_vanishes {N K₀ K : ℕ} (hK : K₀ ≤ K) {J : ℕ → ℝ}
+    (hJ : ∀ k : ℕ, K₀ < k → J k = 0) :
+    modelSum N K J = modelSum N K₀ J := by
+  unfold modelSum
+  symm
+  refine Finset.sum_subset (Finset.Icc_subset_Icc_right hK) ?_
+  intro k hk hknot
+  simp only [Finset.mem_Icc] at hk hknot
+  have hkgt : K₀ < k := by
+    by_contra hle
+    push_neg at hle
+    exact hknot ⟨hk.1, hle⟩
+  rw [hJ k hkgt]
+  ring
+
 end BandCollapse

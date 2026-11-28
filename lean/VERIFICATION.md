@@ -83,3 +83,64 @@ Specifically: `MatrixElementIdentity` in `Hexagon.lean` is a *definition of
 the target*, not a proved theorem.  `quadForm_diagonal` is a theorem about
 the arithmetic side only; identifying that side with the operator quadratic
 form is the unformalized part.
+## Update: the operator layer and the constant of Theorem 3.4
+
+Two modules were added after the audit record above was written.
+
+### `src/Operator.lean` (16 declarations)
+
+The residual operator of Li--Liu, transcribed from section 1 of the paper:
+
+- `gchi`: the Dirichlet series `g_chi`, as the logarithmic derivative of
+  Mathlib `DirichletCharacter.LFunction` -- a real definition, not a placeholder;
+- `PN`, `DN`: the two kernel blocks `P_N` and `D_N`;
+- `kernel`, `ContourFun`, `onLine`, `Tapply`, `TquadForm`, `Papply`: the
+  operator itself.  The contour integral over the two vertical lines becomes a
+  sum of two one-dimensional Lebesgue integrals, which Mathlib has.
+- `PNQuadFormIdentity`, `KNVanishes`: the Li--Liu inputs, as named hypotheses;
+- `PN_collapse`, `T_quadForm_vanishes`: Theorem 3.1 and Corollary 3.3 with those
+  hypotheses explicit.  Everything except the contour shift is machine-checked.
+
+### `src/Variational.lean` (3 declarations)
+
+The algebraic core of Theorem 5.1: `completing_the_square` and
+`schur_complement_min`, which identify the bracketed factor
+`alpha^T K alpha - (alpha^T K beta)^2/(beta^T K beta)` of the paper as the
+minimum of the quadratic form along `alpha - t beta`.  The Courant--Fischer
+step that identifies this minimum with the supremum is not formalized.
+
+### The constant of Theorem 3.4: a correction, then a retraction
+
+The Lean proof of `sum_bound` first produced `4 pi^2` where the paper has
+`2 pi`.  Investigating rather than recording the discrepancy showed that the
+paper is right and two of its displays are inconsistent with its own
+constant:
+
+1. The bound on `|H(n)|`.  The paper writes `2 pi n sqrt(B_n) ||h||`; the
+   sharp bound computed directly from the definition of `H(n)` is
+   `sqrt(2 pi) n sqrt(B_n) ||h||`, a factor `sqrt(2 pi)` smaller.  The ratio
+   was checked numerically (n = 10, sigma = 1/8): 3.1411495187 /
+   1.2531373521 = 2.5066282746 = sqrt(2 pi) to ten digits.
+2. Squaring: the displayed bound gives `C = 4 pi^2 sum ...`, the sharp one
+   gives `C = 2 pi sum ...`, which is the paper.  So the paper constant is
+   correct and the displayed bound is too loose.
+3. The root cause is a norm: `||h_hat||^2 = ||h||^2/(2 pi)`, so the bound
+   `2 pi n sqrt(B_n ||h_hat||^2)` is right as written and equals
+   `sqrt(2 pi) n sqrt(B_n ||h||^2)`.  Writing `h` for `h_hat` is what broke
+   the chain.
+4. Separately, the exponent of the exponential kernel in eq. Hkernel was
+   `(1 + 2 sigma)`; solving the Cauchy--Schwarz integral with that exponent
+   gives `n^(-2-4 sigma)/(2(1+2 sigma))`, which is not `B_n`.  With
+   `(1 + sigma)` it is exactly `n^(-2-2 sigma)/(2(1+sigma)) = B_n`.
+
+Both displays were corrected in `docs/paper/main.tex` and `docs/arxiv/main.tex`,
+and `HKernelBound` now uses the sharp constant, so `term_bound` and
+`sum_bound` produce exactly the paper constant `2 pi`.
+
+### Discharging GRH
+
+`../bridge/GRHDischarge.lean` contains the two-line bridge from `grh-lean`
+`LFunction_eq_zero_re : DirichletLZerosOnLine` to `GRHMod N`; the two differ
+only by the `forall N` binder.  It is kept outside the project until
+`grh-lean/grh-compact` has finished building (796 files, about 76,000 lines of
+code, one to two hours per its README).
