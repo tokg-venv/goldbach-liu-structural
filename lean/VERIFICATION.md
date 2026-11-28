@@ -333,3 +333,57 @@ needs the direction from the function-level form to the `SchwartzMap` one.
 
 Two of the nine are now closed outright, and four more have substantial
 formalized content.
+
+## Update: rounds 50-66, and what remains is of two different kinds
+
+### What closed
+
+- **Lemma 5.2 complete** (rounds 40-50): holomorphy, linearity, and the
+  isometry (5.3), with the `L^2` Fourier transform bridged to the pointwise one
+  through `SchwartzMap.toLp_fourier_eq`.
+- **Proposition 3.2 positive semidefiniteness** (rounds 52-60): the Gram
+  identity, its squared-norm form, and the nonnegativity of the quadratic form.
+- **Proposition 4.5's `P_N` part** (rounds 62-65): holomorphic in the first
+  variable, antiholomorphic in the second, hence holomorphic on the Hermitian
+  form `P_N(s, conj z)` that the paper uses.  Plus the `E_N` skeleton.
+- **The K-block** (rounds 23-34) and **Theorem 7.1** and **Theorem 5.1**.
+
+The `first` variable statement being holomorphic and the `second`
+antiholomorphic is not a technicality: the earlier round recorded the
+conjugation sitting in the second variable, and with the statement corrected
+the proof is two lines from the Hermitian symmetry.
+
+### Two kinds of remaining obstruction
+
+These should not be confused, because they will not be resolved the same way.
+
+**Kind 1 -- Mathlib has the mathematics, but not the infrastructure.**
+
+- `D_N`'s holomorphy: `D_N` is a Dirichlet series, and Mathlib's `LSeries`
+  has no differentiability lemmas at all (only the zeta-specific ones).  The
+  mathematics -- absolute convergence for `Re s > 1`, hence holomorphy there --
+  is standard; building the Dirichlet-series differentiability here would be a
+  self-contained project of its own.
+- Proposition 4.4 (`K_N` holomorphic): Mathlib has `completedRiemannZeta`
+  (entire) and `differentiableAt_riemannZeta` (away from 1), so the pieces at
+  the bottom are there; what is missing is the Gamma-factor cancellation of the
+  pole.
+- Proposition 3.5's asymptotic: needs a count of coprime lattice points with
+  an error term.  The exact counting is done (rounds 23-24, 36, 38); the
+  asymptotic is a separate analytic-number-theory estimate.
+
+**Kind 2 -- the mathematics is open.**
+
+The final step of the original instruction was 'then turn the conditional proof
+into an unconditional one'.  That step cannot be taken, by anyone, because it
+would prove the Goldbach conjecture: the conditional proof rests on `GRH(N)`
+together with a hypothesis `(S)` on the level density of the operator, and
+neither is known.  Generating proof obligations for them is possible;
+discharging them is not.  No amount of formality changes that, and this record
+states it explicitly so that the omission is not mistaken for an oversight.
+
+### State
+
+Build green; audit covers every declaration in `paper/src` with no axiom
+outside `propext`, `Classical.choice`, `Quot.sound`; no `sorry`, `admit`,
+`axiom`, `native_decide` or `unsafe` anywhere in the formalization.
