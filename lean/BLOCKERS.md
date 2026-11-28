@@ -93,3 +93,25 @@ attempt starts where this one stopped:
 None of these is conceptual.  The next round should rebuild the proof with
 `Integrable.mono` and the derivative written as an explicit lambda, and expect
 to close it.
+
+## 1b. Follow-up: identifying `U_H` on a line with a Fourier transform
+
+Goal: `(U_H psi)(x+it) = (2 pi)^(-1/2) * hat f_x (-t/(2 pi))` where
+`f_x tau = psi tau * exp (x tau)`, which is the step that turns (5.3) into
+Plancherel.
+
+Attempted and withdrawn in one round.  Two findings:
+
+- `Real.fourierIntegral` does not exist as a name in this Mathlib revision.
+  The Fourier transform of a function is reached through the *typeclass*
+  `FourierTransform E F` (`Analysis/Fourier/Notation.lean:34`), whose field
+  `fourier` is what the `𝓕` notation denotes (`Notation.lean:55`).  To unfold
+  `𝓕 f` for `f : Real -> Complex` one therefore has to go through the instance
+  for `Real -> Complex` rather than through a definitional unfolding; the
+  instance lemma was not located.
+- The exponent identity `(x + it) tau = x tau + 2 pi i tau (-t/(2 pi))` is
+  what makes the two sides agree, and it should be a one-line `ring_nf`
+  after `push_cast`; the obstruction was purely the first point.
+
+Next attempt should start by finding the `FourierTransform` instance for
+`Real -> Complex` and the lemma that computes it, then unfold.
