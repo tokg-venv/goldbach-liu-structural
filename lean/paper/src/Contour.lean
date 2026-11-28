@@ -1,0 +1,84 @@
+import Poisson
+
+/-!
+# The contour kernel (the analytic layer, first object)
+
+The functional `H(n)` of the paper is the `L^2` pairing of the test function
+with the kernel `n^{-s}/(1+s)` taken on the two vertical lines of the
+contour.  The analytic content of that definition is that the kernel is
+square-integrable, with an explicit norm.  This file proves exactly that:
+
+    int_R || 1 / (1 + sigma + i t) ||^2 dt = pi / (1 + sigma),
+
+which is the Poisson integral of `Poisson.lean` read as an `L^2` norm.  With
+this the functional is bounded, and the bound is the constant `B` that
+appears in the paper's estimates.
+-/
+
+open MeasureTheory
+
+namespace BandCollapse
+
+/-- The kernel of the functional on the line `Re s = sigma`, without the
+`n^{-sigma}` normalisation (which is a real scalar). -/
+noncomputable def lineKernel (sigma : ℝ) (n : ℕ) (t : ℝ) : ℂ :=
+  (((1 + sigma : ℂ) + t * Complex.I))⁻¹ * Complex.exp ((-(t * Real.log n) : ℝ) * Complex.I)
+
+/-- The squared modulus of the bare kernel `1/(1 + sigma + i t)`. -/
+theorem norm_sq_inv_line {sigma t : ℝ} :
+    ‖(((1 + sigma : ℂ) + t * Complex.I))⁻¹‖ ^ 2
+      = ((1 + sigma) ^ 2 + t ^ 2)⁻¹ := by
+  by_cases hnz : ((1 + sigma : ℂ) + t * Complex.I) = 0
+  · have hre : 1 + sigma = 0 := by
+      have h := congrArg Complex.re hnz
+      simpa using h
+    have him : t = 0 := by
+      have h := congrArg Complex.im hnz
+      simpa using h
+    rw [hnz]
+    have hz : (1 + sigma) ^ 2 + t ^ 2 = 0 := by
+      rw [hre, him]
+      ring
+    simp [hz]
+  · have hsq : ‖((1 + sigma : ℂ) + t * Complex.I)‖ ^ 2
+        = (1 + sigma) ^ 2 + t ^ 2 := by
+      rw [← Complex.normSq_eq_norm_sq]
+      simp [Complex.normSq_apply, Complex.add_re, Complex.add_im,
+        Complex.mul_re, Complex.mul_im]
+      ring
+    rw [norm_inv, inv_pow, hsq]
+
+/-- The modulus of the exponential factor is `1`, so the whole kernel has the
+same modulus as the bare one. -/
+theorem norm_lineKernel {sigma : ℝ} (n : ℕ) (t : ℝ) :
+    ‖lineKernel sigma n t‖
+      = ‖(((1 + sigma : ℂ) + t * Complex.I))⁻¹‖ := by
+  unfold lineKernel
+  rw [norm_mul, Complex.norm_exp]
+  have hre : (((-(t * Real.log n) : ℝ) : ℂ) * Complex.I).re = 0 := by
+    simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
+      Complex.I_re, Complex.I_im]
+    ring
+  rw [hre, Real.exp_zero, mul_one]
+
+/-- **The `L^2` norm of the kernel.**  `int || 1/(1+sigma+it) ||^2 dt =
+pi/(1+sigma)`, which is the Poisson integral of `Poisson.lean`. -/
+theorem integral_norm_sq_line {sigma : ℝ} (h : 0 < 1 + sigma) :
+    ∫ t : ℝ, ‖(((1 + sigma : ℂ) + t * Complex.I))⁻¹‖ ^ 2
+      = Real.pi / (1 + sigma) := by
+  have hfun : ∀ t : ℝ, ‖(((1 + sigma : ℂ) + t * Complex.I))⁻¹‖ ^ 2
+      = ((1 + sigma) ^ 2 + t ^ 2)⁻¹ :=
+    fun t => norm_sq_inv_line
+  simp only [hfun]
+  exact integral_poisson_zero h
+
+/-- The same for the full kernel with its oscillating factor. -/
+theorem integral_norm_sq_lineKernel {sigma : ℝ} (h : 0 < 1 + sigma) (n : ℕ) :
+    ∫ t : ℝ, ‖lineKernel sigma n t‖ ^ 2 = Real.pi / (1 + sigma) := by
+  have hfun : ∀ t : ℝ, ‖lineKernel sigma n t‖ ^ 2
+      = ‖(((1 + sigma : ℂ) + t * Complex.I))⁻¹‖ ^ 2 :=
+    fun t => by rw [norm_lineKernel]
+  simp only [hfun]
+  exact integral_norm_sq_line h
+
+end BandCollapse
