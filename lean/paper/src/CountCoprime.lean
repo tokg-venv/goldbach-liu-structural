@@ -271,4 +271,20 @@ theorem floor_pair_error {k N X : ℕ} (hk : 0 < k) :
   obtain ⟨h2a, h2b⟩ := floor_div_bounds (k := k) (X := N - X - 1) hk
   rw [abs_sub_lt_iff]
   constructor <;> linarith
+
+/-- **The Euler totient as a Mobius divisor sum.**  `sum_{d | N} mu(d) * (N / d) = phi(N)`,
+obtained by Mobius inversion of `Nat.sum_totient` (`sum_{d | N} phi(d) = N`). -/
+theorem sum_moebius_mul_div (N : ℕ) (hN : 0 < N) :
+    (∑ d ∈ N.divisors, ArithmeticFunction.moebius d * ((N / d : ℕ) : ℤ))
+      = (Nat.totient N : ℤ) := by
+  have h := (ArithmeticFunction.sum_eq_iff_sum_mul_moebius_eq
+    (f := fun n => (Nat.totient n : ℤ)) (g := fun n => (n : ℤ))).mp
+    (fun n _ => by exact_mod_cast Nat.sum_totient n)
+  have h2 : (∑ x ∈ N.divisorsAntidiagonal,
+      (ArithmeticFunction.moebius x.1 : ℤ) * (x.2 : ℤ))
+      = ∑ d ∈ N.divisors, ArithmeticFunction.moebius d * ((N / d : ℕ) : ℤ) := by
+    rw [Nat.sum_divisorsAntidiagonal
+      (f := fun a b => (ArithmeticFunction.moebius a : ℤ) * (b : ℤ))]
+  rw [← h2]
+  exact h N hN
 end BandCollapse
