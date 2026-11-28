@@ -22,3 +22,9 @@ logs/
 .workbuddy/
 .vscode/
 .idea/
+docs/paper/*.aux
+docs/paper/*.toc
+docs/paper/*.out
+docs/arxiv/*.aux
+docs/arxiv/*.toc
+docs/arxiv/*.out
