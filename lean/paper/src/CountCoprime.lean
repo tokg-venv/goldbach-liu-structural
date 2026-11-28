@@ -112,4 +112,30 @@ theorem sum_moebius_ite_dvd {N m : ℕ} (hN : 0 < N) :
   rw [← Finset.sum_filter]
   rw [divisors_filter_dvd_eq (m := m) hN]
   rw [sum_moebius_dvd (Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left N m) hN), Nat.gcd_comm]
+
+/-- **The number of integers up to `b` coprime to `N`.**  Mobius inversion of the
+coprimality indicator turns the count into a divisor sum of quotients. -/
+theorem card_coprime_range (N b : ℕ) (hN : 0 < N) :
+    (((Finset.range b).filter (fun e => Nat.Coprime (e + 1) N)).card : ℤ)
+      = ∑ d ∈ N.divisors, ArithmeticFunction.moebius d * ((b / d : ℕ) : ℤ) := by
+  have hexp : ∀ e : ℕ,
+      (if Nat.Coprime (e + 1) N then (1 : ℤ) else 0)
+        = ∑ d ∈ N.divisors,
+            if d ∣ (e + 1) then ArithmeticFunction.moebius d else 0 := by
+    intro e
+    rw [sum_moebius_ite_dvd hN]
+  rw [← Finset.sum_boole]
+  simp only [hexp]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun d _ => ?_)
+  have hfac : (∑ e ∈ Finset.range b,
+      if d ∣ (e + 1) then ArithmeticFunction.moebius d else 0)
+      = ArithmeticFunction.moebius d *
+        (∑ e ∈ Finset.range b, if d ∣ (e + 1) then (1 : ℤ) else 0) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl (fun e _ => ?_)
+    split_ifs with hh
+    · rw [mul_one]
+    · rw [mul_zero]
+  rw [hfac, Finset.sum_boole, Nat.card_multiples]
 end BandCollapse
