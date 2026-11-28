@@ -23,10 +23,14 @@ open scoped BigOperators
 
 namespace BandCollapse
 
-/-- The twin prime constant `C_2 = prod_p (1 - 1/(p-1)^2)`, as an infinite
-product over the primes. -/
+/-- The twin prime constant `C_2 = prod_{p > 2} (1 - 1/(p-1)^2)`.
+
+The exclusion of `p = 2` is essential: the factor at `p = 2` is `1 - 1 = 0`, so
+a product over all primes would be identically zero.  An earlier version of this
+definition omitted the restriction, which made the constant vanish and the
+hypothesis of `singularSeries_pos` unsatisfiable. -/
 noncomputable def twinPrimeConstant : ℝ :=
-  ∏' p : Nat.Primes, (1 - (((p : ℕ) : ℝ) - 1)⁻¹ ^ 2)
+  ∏' (p : {q : Nat.Primes // (q : ℕ) ≠ 2}), (1 - ((((p : Nat.Primes) : ℕ) : ℝ) - 1)⁻¹ ^ 2)
 
 /-- The Goldbach singular series `S(N) = 2 C_2 prod_{p | N, p > 2} (p-1)/(p-2)`. -/
 noncomputable def singularSeries (N : ℕ) : ℝ :=
