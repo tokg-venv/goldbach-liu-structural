@@ -1,4 +1,5 @@
 import LiLiu
+import QuadForm
 import Mathlib
 
 /-!
@@ -121,5 +122,64 @@ theorem gchi_eq_logDeriv {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) (s
     gchi N χ s
       = logDeriv (fun u : ℂ => DirichletCharacter.LFunction χ u) (1 / 2 + s) :=
   rfl
+
+/-! ## Theorem 3.1, conditionally
+
+The one step of Theorem 3.1 that is not formalized is the contour shift:
+the passage from the Euler product to the arithmetic double sum, which
+moves each contour to `Re s > 1/2` and back and uses `GRH(N)` to keep the
+shifted contour clear of zeros.  Stated as a hypothesis, the rest of the
+theorem is machine-checked. -/
+
+/-- **The contour-shift identity.**  The quadratic form of the `P_N` block
+equals the arithmetic double sum over the two congruence classes.  This is
+the conclusion of the Euler-product computation of Theorem 3.1; it is stated
+as a hypothesis because the contour shift needs `GRH(N)`. -/
+def PNQuadFormIdentity (N M : ℕ) [NeZero N]
+    (quad : ContourFun → ℂ) (H : ℕ → ℂ) : Prop :=
+  ∀ h : ContourFun, quad h = quadForm M H (charFactorNat N)
+
+/-- **Theorem 3.1, conditionally.**  Assume the contour-shift identity and
+the band limit `2M < N`.  Then the quadratic form of `P_N` is the diagonal
+sum over the integers coprime to `N`, which is the paper's
+`sum_n Lambda(n)^2/n |H(n)|^2`.
+The remaining ingredient of the paper's proof -- that `H(n)` vanishes for
+`n > e^Xi` -- is what makes the sum finite; here it is built into the
+statement by summing over `[1, M]`. -/
+theorem PN_collapse {N M : ℕ} [NeZero N] (hN : 0 < N) (hM : 2 * M < N)
+    (quad : ContourFun → ℂ) (H : ℕ → ℂ) (hshift : PNQuadFormIdentity N M quad H)
+    (h : ContourFun) :
+    quad h
+      = ∑ m ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
+          (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) * H m * (starRingEnd ℂ) (H m) := by
+  rw [hshift h]
+  exact quadForm_diagonal hN hM H
+
+/-- **The vanishing of the `K_N` block** (Theorem 3.2), as a hypothesis:
+below `e^Xi < N^2/2` the model term contributes nothing to the quadratic
+form.  The paper proves it from the three Beta identities of Hexagon, which
+are not formalized. -/
+def KNVanishes (quadK : ContourFun → ℂ) : Prop :=
+  ∀ h : ContourFun, quadK h = 0
+
+/-- **Corollary 3.3, conditionally.**  If the `P_N` shift identity holds,
+`K_N` vanishes, and the `D_N` block agrees with `P_N` on the band-limited
+class, then the quadratic form of `T_N = P_N - D_N - K_N` is zero there.
+The agreement of `D_N` with `P_N` is the paper's observation that both equal
+the same diagonal sum; the additivity of the quadratic form in the kernel is
+taken as a hypothesis because it needs the integrability that Li--Liu
+Proposition 5.3 supplies. -/
+theorem T_quadForm_vanishes {N M : ℕ} [NeZero N] (hN : 0 < N) (hM : 2 * M < N)
+    (quadP quadD quadK quadT : ContourFun → ℂ) (H : ℕ → ℂ)
+    (hshift : PNQuadFormIdentity N M quadP H)
+    (hD : ∀ h : ContourFun, quadD h
+      = ∑ m ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
+          (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) * H m * (starRingEnd ℂ) (H m))
+    (hK : KNVanishes quadK)
+    (hadd : ∀ h : ContourFun, quadT h = quadP h - quadD h - quadK h)
+    (h : ContourFun) :
+    quadT h = 0 := by
+  rw [hadd h, PN_collapse hN hM quadP H hshift h, hD h, hK h]
+  ring
 
 end BandCollapse
