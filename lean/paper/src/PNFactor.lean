@@ -65,4 +65,36 @@ theorem differentiableAt_PNprod_factor {N : ℕ}
     rw [show (-1 : ℂ) * w = -w by ring]
   exact (differentiableAt_const (c := (1:ℂ))).add (h2.div_const _)
 
+
+/-- **The term of `P_N`'s Euler product at `Re w > 1`.** -/
+theorem PNprod_factor_re_pos {N : ℕ}
+    (p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}) {w : ℂ} (hw : 1 < w.re) :
+    0 < (1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2)).re := by
+  have hz := norm_PNprod_term p (by linarith : (0:ℝ) < w.re)
+  have h1 : |((p : ℂ) ^ (-w) / ((p : ℂ) - 2)).re| ≤ ‖(p : ℂ) ^ (-w) / ((p : ℂ) - 2)‖ :=
+    Complex.abs_re_le_norm _
+  have h3 : |((p : ℂ) ^ (-w) / ((p : ℂ) - 2)).re| < 1 := lt_of_le_of_lt h1 hz
+  have h2 : -1 < ((p : ℂ) ^ (-w) / ((p : ℂ) - 2)).re := (abs_lt.mp h3).1
+  simp only [Complex.add_re, Complex.one_re]
+  linarith
+
+/-- **Each factor of `P_N` lies in the slit plane on `Re w > 1`.** -/
+theorem PNprod_factor_mem_slitPlane {N : ℕ}
+    (p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}) {w : ℂ} (hw : 1 < w.re) :
+    1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2) ∈ Complex.slitPlane :=
+  Or.inl (PNprod_factor_re_pos p hw)
+
+/-- **The logarithm of each factor of `P_N` is holomorphic.** -/
+theorem differentiableAt_log_PNprod_factor {N : ℕ}
+    (p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}) {s : ℂ} (hs : 1 < s.re) :
+    DifferentiableAt ℂ
+      (fun w : ℂ => Complex.log (1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2))) s := by
+  have h1 : DifferentiableAt ℂ (fun w : ℂ => 1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2)) s :=
+    differentiableAt_PNprod_factor p s
+  have hmem : (1 + (p : ℂ) ^ (-s) / ((p : ℂ) - 2)) ∈ Complex.slitPlane :=
+    PNprod_factor_mem_slitPlane p hs
+  rcases hmem with h | h
+  · exact h1.clog (Or.inl h)
+  · exact h1.clog (Or.inr h)
+
 end BandCollapse
