@@ -11,4 +11,4 @@ path = "../grh-lean/grh/.lake/packages/mathlib"
 
 [[lean_lib]]
 name = "PaperLib"
-roots = ["Paper"]
+roots = ["Paper", "Orthogonality"]
