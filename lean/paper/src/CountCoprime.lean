@@ -91,4 +91,25 @@ theorem sum_moebius_dvd {N : ℕ} (hN : 0 < N) :
     omega
   rw [hz (N / i) hpos, mul_one]
 
+
+/-- **Divisors of `N` that divide `m` are the divisors of the gcd.** -/
+theorem divisors_filter_dvd_eq {N m : ℕ} (hN : 0 < N) :
+    N.divisors.filter (fun d => d ∣ m) = (N.gcd m).divisors := by
+  have hg : 0 < N.gcd m := Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left N m) hN
+  ext d
+  simp only [Finset.mem_filter, Nat.mem_divisors]
+  constructor
+  · rintro ⟨⟨hdN, -⟩, hdm⟩
+    exact ⟨Nat.dvd_gcd hdN hdm, hg.ne'⟩
+  · rintro ⟨hdg, -⟩
+    exact ⟨⟨Nat.dvd_trans hdg (Nat.gcd_dvd_left N m), hN.ne'⟩,
+      Nat.dvd_trans hdg (Nat.gcd_dvd_right N m)⟩
+
+/-- **The coprimality indicator as a Mobius divisor sum.** -/
+theorem sum_moebius_ite_dvd {N m : ℕ} (hN : 0 < N) :
+    (∑ d ∈ N.divisors, if d ∣ m then ArithmeticFunction.moebius d else 0)
+      = if Nat.gcd m N = 1 then 1 else 0 := by
+  rw [← Finset.sum_filter]
+  rw [divisors_filter_dvd_eq (m := m) hN]
+  rw [sum_moebius_dvd (Nat.pos_of_dvd_of_pos (Nat.gcd_dvd_left N m) hN), Nat.gcd_comm]
 end BandCollapse
