@@ -138,4 +138,24 @@ theorem card_coprime_range (N b : ℕ) (hN : 0 < N) :
     · rw [mul_one]
     · rw [mul_zero]
   rw [hfac, Finset.sum_boole, Nat.card_multiples]
+
+/-- **The coprime count in a window `(a, b]`.** -/
+theorem card_coprime_window (N a b : ℕ) (hN : 0 < N) (hab : a ≤ b) :
+    (((((Finset.range b).filter (fun e => Nat.Coprime (e + 1) N))
+      \ ((Finset.range a).filter (fun e => Nat.Coprime (e + 1) N))).card : ℤ))
+      = ∑ d ∈ N.divisors, ArithmeticFunction.moebius d *
+          (((b / d : ℕ) : ℤ) - ((a / d : ℕ) : ℤ)) := by
+  have hsub : (Finset.range a).filter (fun e => Nat.Coprime (e + 1) N)
+      ⊆ (Finset.range b).filter (fun e => Nat.Coprime (e + 1) N) := by
+    intro e he
+    simp only [Finset.mem_filter, Finset.mem_range] at he ⊢
+    exact ⟨by omega, he.2⟩
+  have hle : ((Finset.range a).filter (fun e => Nat.Coprime (e + 1) N)).card
+      ≤ ((Finset.range b).filter (fun e => Nat.Coprime (e + 1) N)).card :=
+    Finset.card_le_card hsub
+  rw [Finset.card_sdiff, Finset.inter_eq_left.mpr hsub, Nat.cast_sub hle,
+    card_coprime_range N b hN, card_coprime_range N a hN,
+    ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl (fun d _ => ?_)
+  ring
 end BandCollapse
