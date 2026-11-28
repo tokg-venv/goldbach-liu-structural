@@ -4,8 +4,10 @@ import numpy as np
 ROOT = "/Users/vincentcai/ai编程项目/AI编程项目/证明哥德巴赫猜想"
 
 def tmax(c):
-    if c <= 1.0: return 0.5
-    return math.sqrt(0.5*(1.0 - math.sqrt(1.0 - 1.0/(c*c))))
+    # Largest admissible t: Theta(t^2) >= c AND eta = t^2 <= 1/4.
+    # The cap at 1/2 is the admissibility constraint; without it the uncapped
+    # expression exceeds 1/2 on 1 < c < 2/sqrt(3).  Branch point 2/sqrt(3), not 1.
+    return min(0.5, math.sqrt(0.5*(1.0 - math.sqrt(max(0.0, 1.0 - 1.0/(c*c))))))
 
 def Theta_of_eta(eta):
     return 1.0/(2.0*math.sqrt(eta*(1.0-eta)))

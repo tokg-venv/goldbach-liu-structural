@@ -985,14 +985,16 @@ other way, so the truncation makes the count conservative.
 
 The correct reading of these numbers is a bound on $h$, not a failure of
 $(S)$. The critical value is $h_{\mathrm{crit}}(N)=G\,t_{\max}(\bar c)$ with
-$t_{\max}(c)=\tfrac12$ for $c\le1$ and
-$\big((1-\sqrt{1-c^{-2}})/2\big)^{1/2}$ otherwise, so that $(S)(h)$ holds
+$t_{\max}(c)=\min\big\{\tfrac12,\big((1-\sqrt{1-c^{-2}})/2\big)^{1/2}\big\}$,
+that is $\tfrac12$ for $c\le2/\sqrt3$ and the second entry for $c>2/\sqrt3$;
+the cap at $\tfrac12$ is the admissibility constraint $\eta_N\le\tfrac14$, which
+the uncapped expression violates on $1<c<2/\sqrt3$.  Thus $(S)(h)$ holds
 exactly when $h(N)\le h_{\mathrm{crit}}(N)$. Over the scanned range
 \begin{equation}\label{eq:minhcrit}
   \min_{N}h_{\mathrm{crit}}(N)=1.4604,
 \end{equation}
 attained at the extremal point $N=26218$; the median of
-$h_{\log\log}/h_{\mathrm{crit}}$ is $0.828$. Thus no admissible choice of the
+$h_{\log\log}/h_{\mathrm{crit}}$ is $0.842$. Thus no admissible choice of the
 parameter can exceed $h=1.4604$ anywhere in this range, and the largest
 admissible growth rate is therefore $O(1)$, not merely $o(\log\log N)$. With $h(N)=\log\log\log N$ there
 are no failures at all ($\Theta\in[3.27,3.58]$ against $\bar c_{\max}=2.03$),

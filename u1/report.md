@@ -4,6 +4,16 @@
 **口径纪律**（全部遵守）：论文口径 $g_\chi$（含 $\varepsilon_\chi$，模 $N$ 直算 Hurwitz 表示）；$D_N$ 用 \texttt{LC.D\_N\_grid} 等价实现（\texttt{scan2p.pieces\_fast}，$p=2$ 只扣一次，无 \texttt{w,None} 手减）；$\delta_N$ 用 h7/rig2 的修正实现（\texttt{LC.S\_ser}，$\delta_N(30030)=0.4323102395875476$ **逐位复现**）；离散化 $T=10,dt=0.1,\beta=1/8,\alpha=1/\log N$（与 t1/t3/h2-c 基线同配置）。
 **分级**：【数值】=可复现数值；【判定】=依据数值的判断；【已证·承接】=引用已有结论；**不声称**任何渐近命题。
 
+
+## 勘误（2026-11-28）：t_max 的分支点是 2/sqrt3，不是 1
+
+原式 $t_{\max}(c)=\tfrac12$ ($c\le1$) 与 $((1-\sqrt{1-c^{-2}})/2)^{1/2}$ (否则) 在 $1<c<2/\sqrt3$ 上超过 $1/2$，即 $\eta=t^2>1/4$，**越过可容许条件**。
+修正为 $t_{\max}(c)=\min\{\tfrac12,((1-\sqrt{1-c^{-2}})/2)^{1/2}\}$，分支点 $2/\sqrt3$。
+
+在 252 点重算：$\min h_{\rm crit}=1.4604$（N=26218，c=2.030）**不变**；
+$h=\log\log N$ 的 24 个失败点**一个不变**；median 比值 0.828 -> 0.842；96/252 点公式改变。
+
+Lean 见证：`paper/src/Critical.lean` 的 `tUncapped_gt_half` 与 `tMax`。
 ---
 
 ## 0. 结论先行（判决）
@@ -59,7 +69,7 @@ $$h_{\rm crit}(N)=G_N\,t_{\max}(\bar c_N),\qquad t_{\max}(c)=\begin{cases}\tfrac
 则 $(S)(h)$ 成立 $\iff h(N)\le h_{\rm crit}(N)$。
 
 - 本轮 252 点：$\min h_{\rm crit}=1.4604$（@ $N=26218$，$\bar c=2.030$ 的极值点）；median $h_{\rm crit}=2.8071$。
-- $h_{\log\log}/h_{\rm crit}$：median 0.828，max 1.5885；**只有 24 点（9.5%）超界**，且超界幅度多数 1–10%（最坏 N=26218 超 59%）。
+- $h_{\log\log}/h_{\rm crit}$：median 0.842（原记 0.828，见下方勘误），max 1.5885；**只有 24 点（9.5%）超界**，且超界幅度多数 1–10%（最坏 N=26218 超 59%）。
 - **固定慢 $h$ 的检验**：取 $h(N)=\log\log\log N$（仍 $\to\infty$；本轮 $h=0.8337$–$0.8348$），$\eta\in[0.0199,0.0239]$，$\Theta\in[3.274,3.583]$，而 $\max\bar c=2.030$ ⇒ **0/252 失败，全域通过**。取常数 $h=2.0$ 也只有 2 点失败（$h_{\rm crit}<2$ 的两点），$h\le1.46$ 全域通过。
 - **准确结论（★）**：**不是"$(S)$ 在论文域内为假"**。准确说法是：**$(S)(h)$ 中的 $h$ 有上界约束 $h(N)\le h_{\rm crit}(N)$；$h=\log\log N$ 在低端 $N\approx2.2$–$2.7\times10^4$ 处刚好越过该上界（多数 1–10%，个别极值点 59%）；改取更慢的 $h$（$\log\log\log N$ 或任何 $\le h_{\rm crit}$ 的固定 $h$）则本轮扫描集上 $(S)(h)$ 全部成立。** 这对李–刘假设是中性/有利的——$h$ 本来就是可自由预先选取的。
 
@@ -121,7 +131,7 @@ $$h_{\rm crit}(N)=G_N\,t_{\max}(\bar c_N),\qquad t_{\max}(c)=\begin{cases}\tfrac
 （公式见 §0B；$G_N=\sqrt{N\mathfrak S}/(\log N)^{3/2}$，$t_{\max}$ 定义同上。）
 - 全部 252 个扫描点：$h_{\rm crit}\in[1.4604,\,3.9582]$，median 2.8071，mean 2.7999。
 - $h_{\log\log}=\log\log N\in[2.3032,2.3343]$（本区间）。
-- $h_{\log\log}/h_{\rm crit}$：median 0.828，max 1.5885（@26218）；24 点 >1。
+- $h_{\log\log}/h_{\rm crit}$：median 0.842（勘误后），max 1.5885（@26218）；24 点 >1。
 - **固定 $h$ 全域检验**（本轮 252 点）：
   - $h=\log\log\log N$：**0 失败**（$\eta\in[0.0199,0.0239]$，$\Theta\in[3.274,3.583]$，$\bar c_{\max}=2.030$）；
   - $h\equiv2.0$ 常数：2 失败（$h_{\rm crit}<2.0$ 的两点 26218、23774）；$h\equiv2.5$ 常数：60 失败；$h\equiv1.46$：0 失败（$=\min h_{\rm crit}$）。
