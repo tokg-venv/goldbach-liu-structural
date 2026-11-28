@@ -63,3 +63,33 @@ attempted yet.
 **Requires.** A count of coprime lattice points on the lines `m +- n = kN`
 with an error term.  The family decomposition and the range of `k` are
 formalized in `Counting.lean`; the count itself is not begun.
+
+## 1a. Follow-up: the closest attempt at the holomorphy of `U_H`
+
+A fourth attempt got much further by strengthening the hypothesis: `psi`
+continuous, integrable, and supported in `[-R, R]`.  With the support bound
+the exponential is dominated by `exp (||s|| R)`, so the dominating function
+is a constant multiple of `||psi||`, which is integrable by hypothesis -- this
+removes the integrability obstacle recorded above.
+
+The proof then failed on four smaller points, all recorded here so the next
+attempt starts where this one stopped:
+
+1. `Integrable.mono'` wants the dominating function to have the *same*
+   codomain as the integrand (here `Complex`), so a real-valued bound does not
+   fit.  Use `Integrable.mono` (real bound) instead of `mono'`.
+2. One `linarith` step in the support estimate did not close; the goal is
+   `||psi tau|| * exp (||s0|| |tau|) <= exp (||s0|| R) * ||psi tau||` under
+   `|tau| <= R`, which needs the product order argument spelled out.
+3. `Complex.hasDerivAt_exp` composed with `w |-> w * tau` produced a term whose
+   type mixes the `NormedAlgebra` instances of `Complex` and did not match;
+   the derivative of `w |-> exp (w * tau)` is better obtained from
+   `Complex.hasDerivAt_exp` applied after `hasDerivAt_id.mul_const` with the
+   composition written as an explicit `HasDerivAt` of `(fun w => ...)`.
+4. The final `HasDerivAt.const_mul _` did not match because `UH` carries the
+   factor `(1 / sqrt (2 pi) : Complex)` outside the integral; `unfold UH` then
+   `exact (hderiv s0).const_mul _` was tried in the wrong order.
+
+None of these is conceptual.  The next round should rebuild the proof with
+`Integrable.mono` and the derivative written as an explicit lambda, and expect
+to close it.
