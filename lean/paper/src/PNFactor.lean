@@ -234,4 +234,14 @@ theorem summable_log_PNprod {N : ℕ} {w : ℂ} (hw : 1 < w.re) :
   refine le_trans (Complex.norm_log_one_add_half_le_self ?_) le_rfl
   exact (norm_PNprod_term_le_third p hw).trans (by norm_num)
 
+
+/-- **`P_N` is the exponential of its logarithm series.** -/
+theorem PNprod_eq_exp_log {N : ℕ} {w : ℂ} (hw : 1 < w.re) :
+    PNprod N w = Complex.exp (∑' p : {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N},
+      Complex.log (1 + (p : ℂ) ^ (-w) / ((p : ℂ) - 2))) := by
+  rw [PNprod, ← Complex.cexp_tsum_eq_tprod]
+  · intro p
+    exact PNprod_factor_ne_zero p (by linarith : (0:ℝ) < w.re)
+  · exact summable_log_PNprod hw
+
 end BandCollapse
