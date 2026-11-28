@@ -75,4 +75,18 @@ theorem card_odd_eq_card_even {N : ℕ} [NeZero N]
   · intro hc
     by_contra hnot
     exact hc ((odd_mul_iff_not_odd ψ hψ χ).mpr hnot)
+
+/-- **The odd characters number half of `phi(N)`.** -/
+theorem two_mul_card_odd_eq_totient {N : ℕ} [NeZero N]
+    (h : ∃ ψ : DirichletCharacter ℂ N, ψ.Odd) :
+    2 * Fintype.card {χ : DirichletCharacter ℂ N // χ.Odd} = Nat.totient N := by
+  have hhalf := card_odd_eq_card_even h
+  have hle : Fintype.card {χ : DirichletCharacter ℂ N // χ.Odd}
+      ≤ Fintype.card (DirichletCharacter ℂ N) := Fintype.card_subtype_le _
+  have hcompl := Fintype.card_subtype_compl (fun χ : DirichletCharacter ℂ N => χ.Odd)
+  have htot : Fintype.card (DirichletCharacter ℂ N) = Nat.totient N := by
+    rw [← Nat.card_eq_fintype_card]
+    exact DirichletCharacter.card_eq_totient_of_hasEnoughRootsOfUnity ℂ N
+  omega
+
 end BandCollapse
