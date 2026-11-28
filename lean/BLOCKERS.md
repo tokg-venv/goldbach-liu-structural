@@ -115,3 +115,25 @@ Attempted and withdrawn in one round.  Two findings:
 
 Next attempt should start by finding the `FourierTransform` instance for
 `Real -> Complex` and the lemma that computes it, then unfold.
+
+## 1c. Follow-up: the Fourier identification, second attempt
+
+Found: the unfolding lemmas are `Real.fourier_eq` and `Real.fourier_eq'`
+(`Analysis/Fourier/FourierTransform.lean`, in the `Real` namespace, lines
+429-437), the latter reading
+
+  Real.fourier_eq' f w = int v, Complex.exp (-2 pi i <v,w>) f v.
+
+So the identification `(U_H psi)(x+it) = (2 pi)^(-1/2) hat f_x (-t/(2 pi))`
+is one unfolding plus the exponent identity
+`(x+it) tau = x tau + t tau i`.
+
+It still did not elaborate: rewriting with `Real.fourier_eq'` leaves a stuck
+`NormedSpace Real ?m` instance, because the statement uses a scalar
+multiplication `•` whose codomain is not determined by the goal.  Explicitly
+passing `(V := Real) (E := Complex)` did not help, which suggests the
+obstruction is the `•` rather than the space variables.
+
+Next attempt should either write the unfolding by hand from
+`Real.fourierChar_apply` (as `fourier_eq'` itself does), or state the
+identification for a general `E` with the `•` made explicit.
