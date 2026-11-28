@@ -42,4 +42,37 @@ theorem twinPrimeFactor_pos (p : Nat.Primes) (hp : (p : ℕ) ≠ 2) :
     nlinarith [hinv, inv_nonneg.mpr hpos.le]
   linarith
 
+/-- **The singular series never drops below `2 C_2`.**  Every odd Euler factor
+is at least one, so the product over them is at least one.
+
+Note: `Finset.one_le_prod` is not available here.  It requires `MulLeftMono R`,
+which is false for `Real` (multiplication by a negative number reverses the
+order), so the bound is proved by induction instead. -/
+theorem singularSeries_ge {N : ℕ} (hC : (0:ℝ) ≤ twinPrimeConstant) :
+    2 * twinPrimeConstant ≤ singularSeries N := by
+  unfold singularSeries
+  have key : ∀ T : Finset ℕ,
+      (∀ p ∈ T, (1:ℝ) ≤ (((p : ℝ) - 1) / ((p : ℝ) - 2))) →
+      (1:ℝ) ≤ T.prod (fun p => (((p : ℝ) - 1) / ((p : ℝ) - 2))) := by
+    intro T hT
+    induction T using Finset.induction_on with
+    | empty => simp
+    | insert a T' ha ih =>
+      rw [Finset.prod_insert ha]
+      have h1 : (1:ℝ) ≤ (((a : ℝ) - 1) / ((a : ℝ) - 2)) :=
+        hT a (Finset.mem_insert_self _ _)
+      have h2 : (1:ℝ) ≤ T'.prod (fun p => (((p : ℝ) - 1) / ((p : ℝ) - 2))) :=
+        ih (fun p hp => hT p (Finset.mem_insert_of_mem hp))
+      have h0 : (0:ℝ) ≤ T'.prod (fun p => (((p : ℝ) - 1) / ((p : ℝ) - 2))) := by
+        linarith
+      nlinarith [h1, h2, h0]
+  have hone := key (N.primeFactors.filter (fun p => p ≠ 2)) (fun p hp => by
+    simp only [Finset.mem_filter] at hp
+    exact one_le_eulerFactor (Nat.prime_of_mem_primeFactors hp.1) hp.2)
+  have h2 : (0:ℝ) ≤ 2 * twinPrimeConstant := by linarith
+  calc 2 * twinPrimeConstant = 2 * twinPrimeConstant * 1 := by ring
+    _ ≤ 2 * twinPrimeConstant * (N.primeFactors.filter (fun p => p ≠ 2)).prod
+        (fun p => (((p : ℝ) - 1) / ((p : ℝ) - 2))) :=
+        mul_le_mul_of_nonneg_left hone h2
+
 end BandCollapse
