@@ -181,3 +181,29 @@ it in).
 The remedy that has worked repeatedly: prove the smallest composable
 intermediate lemma, in the form that composes, before attempting the whole
 statement.
+## 1f. Dirichlet-series differentiability: the pieces found
+
+Two rounds built the convergence half (bounded coefficients, then polynomial
+growth) in `Dirichlet.lean` and `Dirichlet2.lean`.  For the differentiability
+half the following are now located, which is most of the value:
+
+- `hasDerivAt_tsum` and `differentiable_tsum`, both in
+  `Mathlib/Analysis/Calculus/SmoothSeries.lean`: a series of differentiable
+  functions with a summable bound on the derivatives is differentiable, and the
+  derivative is the sum of the derivatives.  No locally-uniform-convergence
+  argument needs to be written.
+- `HasDerivAt.const_cpow (hf) (h0 : c ≠ 0 ∨ f x ≠ 0) :`
+  `HasDerivAt (fun x => c ^ f x) (c ^ f x * Complex.log c * f') x`, in
+  `Mathlib/Analysis/SpecialFunctions/Pow/Deriv.lean`.  With `f = -id` this gives
+  the termwise derivative of `z |-> n^(-z)`.
+
+What is left for `D_N`'s holomorphy:
+
+1. the termwise derivative lemma (blocked only on a defeq wrinkle: `fun w => -w`
+   versus `-id`; `Pi.neg_apply` should bridge them);
+2. the summable bound `|a n| log n n^(-Re s)` on a vertical strip;
+3. the assembly with `differentiable_tsum`.
+
+So the remaining work is bounded and identified, unlike the two analytic-number-
+theory items (Proposition 4.4's pole cancellation and Proposition 3.5's error
+term), which need substantial new mathematics rather than assembly.
