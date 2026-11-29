@@ -1,0 +1,79 @@
+# 逐轮工作记录
+
+> 这份文件按轮次记录做了什么、失败在哪、更正了什么。**所有内容都在仓库里**，不依赖对话上下文。
+> 相关文档：`lean/BLOCKERS.md`（障碍与协议）、`lean/VERIFICATION.md`（验证与审计）、
+> `docs/REMAINING.md`（剩余路线图）、`docs/S-HYPOTHESIS.md`（假设 (S)）、
+> `docs/FORMALIZATION.md`（形式化指南）。
+
+## 一、本目标内的完成项
+
+| 条目 | 状态 | 产物 |
+|---|---|---|
+| Thm 7.1 区间算术 | 完成 | `Certified.lean`，N=90014/90026/40022，余量 32.54%/13.92%/0.329% |
+| Thm 5.1 Courant–Fischer | 完成 | `Variational.lean` |
+| 命题 3.5（$e^s$ 与 $e^{2s}$）| 完成 | 论文 + `CountCoprime.lean` + 312 组暴力比对 |
+| `grh-compact` 编译与审计 | 完成 | 9843 任务零错误；五条主定理公理干净，见 `lean/grh-axioms.txt` |
+| GRH 引入 | 完成 | `lean/paper/src/GRHAvailable.lean` |
+| 论文的 GRH 引用 | 完成 | `main.tex` 新增 *Note on the formalisation*，25 页，两份 PDF 同步 |
+| (S) 可攻击陈述 | 完成 | `Critical.IsS_iff_le_tMax` + `docs/S-HYPOTHESIS.md` |
+| Lemma 7.2 (7.4)(7.11)(7.10)(7.7) | 完成 | `Beta5.lean` |
+| Lemma 7.2 (7.8) 测度论部分 | 完成 | 定义、Fubini、换元、三角交换、内层 Beta |
+| Lemma 7.2 (7.8) 分析部分 | 进行中 | Mellin 分部积分 |
+
+## 二、轮次明细（本目标）
+
+| 轮 | 做了什么 | 结果 |
+|---|---|---|
+| 7 | (7.7) 第二式：仿射换元 `integral_Ioi_scale`、`beta_scale_Ioi` | 完成 |
+| 8 | cpow 商拆分 `cpow_div_one_sub`、`cpow_one_div_one_sub` | 完成；组装件撤回并记录 cpow 记账障碍 |
+| 9 | Möbius 点态恒等式 `integrand_mobius` | **一次通过**，因为 Round 8 记录了精确障碍 |
+| 10 | 发现仓库已有 `Mobius.lean`/`Mobius2.lean`；(7.7) 第二式完成 | **第四次重建已有机器**，已记录 |
+| 11 | 更正：Mathlib 确有 Mellin 与反演；`Kminus` 注释过期 | 更正三处 |
+| 12 | (S) 的可攻击形式 `IsS_iff_le_tMax` + `docs/S-HYPOTHESIS.md` | 完成 |
+| 13 | 论文新增形式化说明；`FORMALIZATION.md` 数字刷新为实测 | 完成 |
+| 14 | Mellin 层定义；Fubini 步受阻于受限乘积测度 | 记录精确障碍 |
+| 15 | `tildeC0_eq_prod` —— `setIntegral_prod` 是缺的那块 | 完成 |
+| 16 | 半直线平移 `integral_Ioi_sub_shift` | 完成 |
+| 17 | 换元 `tildeC0_iter`，**绕开平面剪切** | 完成 |
+| 18 | 平移 Beta 积分 `beta_halfline_shift` | 完成 |
+| 19 | **修正 `contour` 归一化里多余的 $i$**；接上 Mathlib 反演 | 真错误已修 |
+| 20 | 写 (7.8) 三步协议；**误判步 B 依赖 Lemma 3.4** | 后更正 |
+| 21 | `docs/REMAINING.md` 逐项依赖地图 | 完成 |
+| 22 | 象限 Fubini `integral_Ioi_Ioi_swap` —— Round 14 卡的那点 | 完成 |
+| 23 | 三角交换 `setIntegral_Ioi_ite` + `integral_Ioi_triangle`（步 A）| 完成 |
+| 24 | 内层 Beta `integral_Ioo_beta`（步 C）| 完成 |
+| 25 | 更正：`gchi` 就是论文的 $g_\chi$，(3.8) 是恒等式而非定义 | 完成 |
+| 26 | grep 核实 Mathlib 无零点计数，标记阻塞 | 后经用户要求恢复 |
+| 27 | **更正：步 B 不需要 Lemma 3.4，需要 Mellin 衰减** | 关键更正 |
+| 28 | Mellin IBP 三条前置引理；可积性遇主值 cpow 障碍 | 记录 |
+| 29 | 改走区间分部积分路线；`window_endpoint_eq_zero` | 完成 |
+
+## 三、记录下来的错误与更正
+
+1. **Round 10**：重建了仓库已有的 Möbius 机制。教训：造对象前先 `grep`。累计第四次
+   （PNHol、互素计数、Möbius、`beta_halfline_scaled` 重证 `beta_identity_first`）。
+2. **Round 11**：曾声称 §7 需要「Mathlib 里不存在的 Mellin 反演」—— **错的**，Mathlib 有。
+3. **Round 19**：`contour` 定义多了 $i$。正确归一化是 $(1/2\pi)\int f\,dt$。
+4. **Round 20 至 27**：曾声称 (7.8) 步 B 依赖 Lemma 3.4 —— **错的**，(7.8) 里没有 $g_\chi$。
+5. **Round 25**：曾把 (3.8) 当成 $g_\chi$ 的定义 —— 它是恒等式。
+6. **Round 28**：$x\mapsto(x:\mathbb C)^s$ 不全局连续（主值对数），紧支撑可积性引理不能直接用。
+7. **修剪事故 3 次**：`rfind` 找 `/--` 会留下悬空的 `open ... in`。已写 `lean/paper/scripts/trim.py` 根治。
+8. **多余收尾 4 次**：目标已被上一步关闭却多写 `simp`/`ring`，报 `No goals to be solved`。
+
+## 四、方法论教训
+
+- **不要为「看起来在推进」而拆小步**：Round 21 之后一度想停在零碎引理上，那些单独做出来不闭合任何黑箱。
+- **依赖判断要用 grep 核实**：Round 20 的误判导致误标了一次阻塞。
+- **先看目标消费什么再动手**：Round 29 的端点引理第一版多证了导数条件，白花三个未知标识符。
+- **文档直接写进仓库**：不放在 `/tmp` 里当草稿，重要信息必须在 GitHub 上。
+
+## 五、当前状态（Round 29 结束时）
+
+| 项 | 值 |
+|---|---|
+| `Beta5.lean` | 45 定理 |
+| Lean 源文件 | 84 |
+| 构建 | 绿色（9055 任务）|
+| 公理审计 | PASSED |
+| 论文 PDF | 25 页（`docs/paper`、`docs/arxiv` 同步）|
+| 仓库 | 干净、已推送 |
