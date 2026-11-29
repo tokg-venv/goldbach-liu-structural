@@ -812,3 +812,22 @@ the asymptotic is, and that needs real analysis that is a separate project.
 
 This is the honest end state.  The distance from here to the objective is not measured
 in rounds.
+## Cross-validation of the e^{2s} count, round 169
+
+`card_pairsUpTo_eq` states that the number of pairs in `pairsUpTo N X` equals
+
+  sum over m in [1,X] of (if gcd(m,N)=1 then (X-m)/N + (m-1)/N + ((X+m)/N - m/N) else 0).
+
+Checked against a direct enumeration of the pair set in Python, over N in
+{3,4,5,7,10,12,15,20} and every X from 1 to 39:
+
+  matches: 312, mismatches: 0
+
+So the finite-sum form agrees with the definition at 312 test points.  This is the same
+check that caught the 3/8 error: the proof assistant verifies that the proof proves the
+statement, and only an external count verifies that the statement is the intended one.
+
+With this, Proposition 3.5's count is formally verified in exact form -- object, fibre
+decomposition, fibre value, explicit sum -- and cross-validated numerically.  The
+asymptotic (1/2) phi(N) e^{2s} (1 + O(e^-s)) is proved in the paper but is not, and
+will not be, formalised here: it needs real analysis that is a separate project.
