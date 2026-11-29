@@ -387,3 +387,28 @@ codomain {k : m/N + 1 <= k}.
 
 This is recorded as the last entry because it is the last blocker, and because the
 diagnosis is now specific rather than 'it does not go through'.
+
+## 1n. The last bijection: five attempts, and where it stands
+
+card_filter_add_mod_zero is the last missing declaration of the e^{2s} count.  Five
+attempts, all withdrawn.  The progression of diagnoses:
+
+1. k |-> k*N - m written directly          -- stuck on casts and Nat.ModEq under subtraction
+2. same, after card_filter_modEq_lt        -- dependent-elimination errors in `obtain`
+3. same, with Finset.mem_filter.mp/.mpr    -- still dependent elimination
+4. direction corrected to n |-> (m+n)/N    -- correct diagnosis, three small API mismatches
+5. same, after fixing div_mul_cancel order -- two `omega` calls left, both on
+                                              goals where the atoms are products like
+                                              ((m+a)/N)*N, which is nonlinear in two
+                                              variables and therefore out of omega's reach
+
+So the statement and the proof strategy are right and the remaining obstacle is that
+three steps need products of two variables, where omega does not apply.  The fix is
+`nlinarith` with the appropriate `have`, or rewriting through `Nat.div_mul_cancel` before
+the arithmetic, not another attempt at the same script.
+
+Honest assessment: the e^{2s} Lean chain has 33 declarations -- the pair set, the fibre
+decomposition, the three family counts, the shift-set identification, the disjointness,
+and the filter bridge.  The one missing link is mechanical.  But even completed it
+would give the exact finite sum, not the asymptotic, since the asymptotic needs real
+analysis that is a separate project.
