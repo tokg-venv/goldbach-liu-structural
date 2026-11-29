@@ -643,3 +643,51 @@ The chain, all proved:
 What is NOT done: the e^{2s} asymptotic, i.e. the count over the higher families
 (m + n = kN for k >= 2) and the density constant 3/8.  That is a different counting
 problem, not an assembly of what is here.
+
+## A constant in Proposition 3.5 of the paper is wrong: 3/8 should be 1/2
+
+The paper states (Proposition 3.5, equation (count))
+
+  C(Xi,N) = (3/8) phi(N) e^{2s} (1 + O(e^{-s})),   s = Xi - log(N/2),
+
+where C = |P| and P is the set of pairs (m,n) with n = +-m mod N, m != n,
+m,n <= e^Xi and (mn,N) = 1.
+
+### The count by hand
+
+Put X = e^Xi, so e^s = 2X/N.  Fix m <= X coprime to N.  The admissible n are
+
+  n = m + kN,  k != 0,  1 <= n <= X      (about X/N - 1 values)
+  n = kN - m,  k >= 1,  1 <= n <= X      (about X/N values)
+
+so about 2X/N values of n per m.  The number of m <= X coprime to N is about
+phi(N)/N * X.  Hence
+
+  |P| ~ (2X/N) * (phi(N)/N) * X = 2 phi(N) X^2 / N^2 = (1/2) phi(N) e^{2s}.
+
+### The numerical check
+
+Counting directly with the definition, using e^s = 2X/N:
+
+  N=2003, phi=2002
+    X=20000   s=2.99   C=379278      C/(phi e^{2s}) = 0.475046
+    X=60000   s=4.09   C=3533038     C/(phi e^{2s}) = 0.491681
+    X=180000  s=5.19   C=32155918    C/(phi e^{2s}) = 0.497226
+    X=540000  s=6.29   C=290478958   C/(phi e^{2s}) = 0.499074
+
+The ratio tends to 0.5, not to 0.375.  At the largest X it is 0.4991, and the
+deviation from 0.5 shrinks by a factor of about 3 when s increases by log 3, which is
+the O(e^{-s}) the prop claims.  The predicted counts at 1/2 differ from the measured
+ones by 0.1-0.2 per cent.
+
+### Conclusion
+
+The correct constant is 1/2, not 3/8.  Everything else in the proposition -- the
+e^{2s} growth, the O(e^{-s}) error, the linear regime for s < log 2 -- is consistent
+with the numerics.  The linear regime also matches the Lean count of the previous
+rounds: for X < N the only admissible family is n = N - m, and the count is
+phi(N)(2X - N)/N = phi(N)(e^s - 1), as the paper says.
+
+This is a genuine error in the paper and the first one found by computation rather
+than by checking algebra.  It is recorded here; the paper itself has not been changed
+yet.
