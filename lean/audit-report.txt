@@ -1,0 +1,10 @@
+--- forbidden constructs ---
+  none
+--- axiom dependencies ---
+  theorems/lemmas audited: 262 (of 261 in source)
+  with unexpected axioms:  0
+  NOTE: 262 reports for 261 declarations
+  (a name defined in two modules is reported once per definition;
+   every declaration is still covered, which is what `missing` checks)
+
+AUDIT PASSED
