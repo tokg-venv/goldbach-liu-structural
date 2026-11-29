@@ -1,5 +1,6 @@
 import Beta4
 import Mathlib
+import IntJ
 
 /-!
 # Li--Liu (4.2): the first two Beta identities, complete
@@ -272,4 +273,59 @@ theorem J0_eq_integral {φ : ℝ → ℝ}
           · rw [Set.indicator_of_notMem hu]
             show (0 : ℝ) = φ u * φ (y - u)
             rw [hzero u hu]
+
+open MeasureTheory in
+/-- **`∫ φ = a0`.**  The support of `φ` lies in `(0,∞)`, so the full-line integral is the
+half-line one. -/
+theorem integral_phi_eq_a0 {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) :
+    ∫ u : ℝ, φ u = a0 φ := by
+  unfold a0
+  have hzero : ∀ u, u ∉ Set.Ioi (0 : ℝ) → φ u = 0 := by
+    intro u hu
+    simp only [Set.mem_Ioi, not_lt] at hu
+    by_contra hc
+    have := hsupp u hc
+    linarith [this.1]
+  calc ∫ u : ℝ, φ u
+      = ∫ u, (Set.Ioi (0 : ℝ)).indicator φ u := by
+        refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
+        by_cases hu : u ∈ Set.Ioi (0 : ℝ)
+        · rw [Set.indicator_of_mem hu]
+        · rw [Set.indicator_of_notMem hu]
+          exact hzero u hu
+    _ = ∫ u in Set.Ioi (0 : ℝ), φ u := by rw [integral_indicator measurableSet_Ioi]
+
+open MeasureTheory in
+/-- **(7.10), first identity.**  `∫_ℝ C0 = a0^2`, by Fubini and the translation
+`v = u + y`.  Halving this by evenness gives the paper's `a0^2/2`. -/
+theorem integral_C0 {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3))
+    (hint : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (u + y)))) :
+    ∫ y : ℝ, C0 φ y = (a0 φ) ^ 2 := by
+  simp_rw [C0_eq_integral hsupp]
+  rw [integral_integral_swap hint]
+  have hinner : ∀ u : ℝ, ∫ y, φ u * φ (u + y) = φ u * a0 φ := by
+    intro u
+    rw [integral_const_mul, integral_comp_add_left_eq_self, integral_phi_eq_a0 hsupp]
+  simp_rw [hinner]
+  rw [integral_mul_const, integral_phi_eq_a0 hsupp]
+  ring
+
+open MeasureTheory in
+/-- **(7.10), second identity.**  `∫_ℝ J0 = a0^2`, by Fubini and the translation
+`v = y - u`.  Since `J0` is supported in `[2/3,4/3] ⊂ [0,∞)` this is already the
+paper's `∫_0^∞ J0`. -/
+theorem integral_J0 {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3))
+    (hint : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (y - u)))) :
+    ∫ y : ℝ, J0 φ y = (a0 φ) ^ 2 := by
+  simp_rw [J0_eq_integral hsupp]
+  rw [integral_integral_swap hint]
+  have hinner : ∀ u : ℝ, ∫ y, φ u * φ (y - u) = φ u * a0 φ := by
+    intro u
+    rw [integral_const_mul, integral_comp_sub_left_eq_self, integral_phi_eq_a0 hsupp]
+  simp_rw [hinner]
+  rw [integral_mul_const, integral_phi_eq_a0 hsupp]
+  ring
 end BandCollapse
