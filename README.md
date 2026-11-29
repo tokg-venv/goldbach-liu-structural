@@ -19,6 +19,10 @@ records what can be said about $T_N$ independently of whether $(S)$ or $(R)$ is 
 | $\min_N h_{\mathrm{crit}}(N)=1.4604$ over $N\in[22028,30000]$ | Certified numerically (full $2p$ and $2^a p$ families) |
 | No level-of-distribution hypothesis implies $(S)$ | Proved; what is needed is a two-point $\Lambda\Lambda$ estimate |
 | Heavy tail of $\bar c$ | **Undetermined**: no established $\xi>0$, but $\xi>0.38$ not excluded |
+| Counting in the linear regime ($e^s$ term of Prop. 3.5) | Proved, and formalised in Lean |
+| The $e^{2s}$ constant of Prop. 3.5 | **Corrected: $3/8$ was wrong, it is $1/2$** — hand count, proof, numerics, and a formal exact finite-sum form |
+| Lean formalisation of the above | 83 source files, 6180 lines, 261 theorems and lemmas, audited (no `sorry`, no axiom beyond the three permitted), build green |
+| `grh-compact` build | Compiles: 9843 jobs, zero errors, 794 oleans, 112827 lines |
 
 ## Layout
 
@@ -31,6 +35,9 @@ records what can be said about $T_N$ independently of whether $(S)$ or $(R)$ is 
 | `docs/process-研究过程实录.md` | 13 implementation errors caught, 4 verdict flips, and the methodology |
 | `docs/S轮深挖-结构结果.md`, `docs/structural-results-compendium.md` | Structural determination of $(S)$ and $(R)$ |
 | `rig1/`, `rig2/`, `rig3/` | Matrix-element identity, certified interval arithmetic, $W^{1,2}_c$ extension |
+| `lean/paper/` | Lean 4 formalisation (Lake project): 261 audited theorems; `VERIFICATION.md` and `BLOCKERS.md` record every gap, correction and withdrawal |
+| `lean/grh-lean/grh-compact/` | The GRH formalisation, compiled from source; `lean/grh-build.log` and `lean/audit-report.txt` are the evidence |
+| `SUMMARY.md` in `docs/` | One-page summary of what is and is not done |
 | `n0/`, `c3prime/` | Certification of the $(R)$ counterexamples |
 | `u1/`, `w1/`, `w2/`, `w3/` | Family scans: $(S)$ failure density and the tail index of $\bar c$ |
 | `t1/`, `t2/`, `t3/`, `v1/` | Exact strength of $(S)$; vacuity of AP reductions; extreme-value analysis; Hilbert–Schmidt route |
