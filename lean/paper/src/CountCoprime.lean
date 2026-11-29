@@ -704,4 +704,38 @@ theorem card_modEq_ne_split (N m X : ℕ) (hN : 0 < N) (hm1 : 1 ≤ m) (hmX : m 
   rw [hsplit, Finset.card_union_of_disjoint hdisj, card_filter_modEq_Ico N m hN hm1,
     card_filter_modEq_ne N m X hN hmX]
   omega
+
+/-- **The number of partners of a fixed `m`.**  For `N > 2`, `m` coprime to `N` and
+`m <= X`, the `n <= X` that are `= +-m` mod `N` and not `m` itself number
+`(X-m)/N + (m-1)/N + ((X+m)/N - m/N)`. -/
+theorem card_fibre (N m X : ℕ) (hN : 2 < N) (hcop : Nat.Coprime m N) (hm1 : 1 ≤ m)
+    (hmX : m ≤ X) :
+    ((Finset.Icc 1 X).filter
+        (fun n => (n ≡ m [MOD N] ∨ (m + n) % N = 0) ∧ n ≠ m)).card
+      = (X - m) / N + (m - 1) / N + ((X + m) / N - m / N) := by
+  have hNpos : 0 < N := by omega
+  have hsplit : (Finset.Icc 1 X).filter
+        (fun n => (n ≡ m [MOD N] ∨ (m + n) % N = 0) ∧ n ≠ m)
+      = ((Finset.Icc 1 X).filter (fun n => n ≡ m [MOD N] ∧ n ≠ m)) ∪
+        ((Finset.Icc 1 X).filter (fun n => (m + n) % N = 0)) := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_union]
+    constructor
+    · rintro ⟨hI, (h | h), hne⟩
+      · exact Or.inl ⟨hI, h, hne⟩
+      · exact Or.inr ⟨hI, h⟩
+    · rintro (⟨hI, h, hne⟩ | ⟨hI, h⟩)
+      · exact ⟨hI, Or.inl h, hne⟩
+      · refine ⟨hI, Or.inr h, ?_⟩
+        intro hcon
+        exact not_modEq_and_add hN hcop (by rw [hcon]) h
+  have hdisj : Disjoint ((Finset.Icc 1 X).filter (fun n => n ≡ m [MOD N] ∧ n ≠ m))
+      ((Finset.Icc 1 X).filter (fun n => (m + n) % N = 0)) := by
+    refine Finset.disjoint_left.mpr ?_
+    intro n hn1 hn2
+    simp only [Finset.mem_filter] at hn1 hn2
+    exact not_modEq_and_add hN hcop hn1.2.1 hn2.2
+  rw [hsplit, Finset.card_union_of_disjoint hdisj,
+    card_modEq_ne_split N m X hNpos hm1 hmX,
+    card_filter_add_mod_zero N m X hNpos]
 end BandCollapse
