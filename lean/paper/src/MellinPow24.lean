@@ -38,7 +38,8 @@ theorem J0C_norm_bound {φ : ℝ → ℂ} {M : ℝ} (hφb : ∀ u : ℝ, ‖φ u
   have hfinite : (volume : Measure ℝ)
       (Set.Ioc (0 : ℝ) t ∩ Set.Ioo (1 / 3 : ℝ) (2 / 3)) < ⊤ := by
     have h1 : (volume : Measure ℝ) (Set.Ioc (0 : ℝ) t ∩ Set.Ioo (1 / 3 : ℝ) (2 / 3))
-        ≤ volume (Set.Ioo (1 / 3 : ℝ) (2 / 3)) := MeasureTheory.measure_mono Set.inter_subset_right
+        ≤ volume (Set.Ioo (1 / 3 : ℝ) (2 / 3)) :=
+      MeasureTheory.measure_mono Set.inter_subset_right
     have h2 : (volume : Measure ℝ) (Set.Ioo (1 / 3 : ℝ) (2 / 3)) < ⊤ := by
       rw [Real.volume_Ioo]
       exact ENNReal.ofReal_lt_top
@@ -53,13 +54,14 @@ theorem J0C_norm_bound {φ : ℝ → ℂ} {M : ℝ} (hφb : ∀ u : ℝ, ‖φ u
       have hIooFin : (volume : Measure ℝ) (Set.Ioo (1 / 3 : ℝ) (2 / 3)) ≠ ⊤ := by
         rw [Real.volume_Ioo]
         exact ENNReal.ofReal_ne_top
-      have hmono : (volume : Measure ℝ) (Set.Ioc (0 : ℝ) t ∩ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+      have hmono : (volume : Measure ℝ)
+          (Set.Ioc (0 : ℝ) t ∩ Set.Ioo (1 / 3 : ℝ) (2 / 3))
           ≤ volume (Set.Ioo (1 / 3 : ℝ) (2 / 3)) :=
         MeasureTheory.measure_mono Set.inter_subset_right
-      rw [MeasureTheory.Measure.real, MeasureTheory.Measure.real]
-      have := ENNReal.toReal_mono hIooFin hmono
-      rw [Real.volume_Ioo, ENNReal.toReal_ofReal (by norm_num)] at this
-      exact this
+      rw [MeasureTheory.Measure.real]
+      have h2 := ENNReal.toReal_mono hIooFin hmono
+      rw [Real.volume_Ioo, ENNReal.toReal_ofReal (by norm_num)] at h2
+      linarith [h2]
     exact mul_le_mul_of_nonneg_left hreal (mul_nonneg hM0 hM0)
   · intro u hu
     rw [norm_mul]
@@ -80,9 +82,14 @@ theorem J0C_eq_zero_of_notMem {φ : ℝ → ℂ}
     · have hmem2 := hφsupp (t - u) h2
       exfalso
       simp only [Set.mem_Ioo] at ht hmem hmem2
-      rcases not_and.mp ht with h | h
-      · linarith [hmem.2, hmem2.1]
-      · linarith [hmem.1, hmem2.2]
+      by_cases hle : t ≤ 2 / 3
+      · linarith [hmem.1, hmem2.1, hle]
+      · push_neg at hle
+        have hge : 4 / 3 ≤ t := by
+          by_contra hlt
+          push_neg at hlt
+          exact ht ⟨hle, hlt⟩
+        linarith [hmem.2, hmem2.2, hge]
 
 /-- **Mellin integrability of `J0C φ`.** -/
 theorem integrable_mellin_J0C {φ : ℝ → ℂ} {M : ℝ} {w : ℂ}
@@ -108,16 +115,24 @@ theorem integrable_mellin_J0C {φ : ℝ → ℂ} {M : ℝ} {w : ℂ}
   have hfinIoo : (volume : Measure ℝ) (Set.Ioo (2 / 3 : ℝ) (4 / 3)) < ⊤ := by
     rw [Real.volume_Ioo]
     exact ENNReal.ofReal_lt_top
-  have hconst : IntegrableOn (fun _ : ℝ => (K * (M * M * (1 / 3))))
-      (Set.Ioo (2 / 3 : ℝ) (4 / 3)) (volume : Measure ℝ) :=
-    MeasureTheory.integrableOn_const (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_ne_top)
+  have hone : Integrable ((Set.Ioo (2 / 3 : ℝ) (4 / 3)).indicator (fun _ => (1 : ℝ)))
+      (volume : Measure ℝ) := by
+    rw [MeasureTheory.integrable_indicator_iff measurableSet_Ioo]
+    exact MeasureTheory.integrableOn_const (by rw [Real.volume_Ioo]; exact ENNReal.ofReal_ne_top)
       (by simp)
-  have hidx : Integrable ((Set.Ioo (2 / 3 : ℝ) (4 / 3)).indicator
-      (fun _ : ℝ => (K * (M * M * (1 / 3))))) (volume : Measure ℝ) :=
-    MeasureTheory.integrable_indicator_iff measurableSet_Ioo |>.mpr hconst
+  have hdom0 : Integrable (fun t : ℝ => (Set.Ioo (2 / 3 : ℝ) (4 / 3)).indicator
+      (fun _ : ℝ => (K * (M * M * (1 / 3)))) t) (volume : Measure ℝ) := by
+    have h := hone.const_mul (K * (M * M * (1 / 3)))
+    refine h.congr (Filter.Eventually.of_forall fun t => ?_)
+    change K * (M * M * (1 / 3)) * (Set.Ioo (2 / 3 : ℝ) (4 / 3)).indicator (fun _ => (1 : ℝ)) t
+      = (Set.Ioo (2 / 3 : ℝ) (4 / 3)).indicator (fun _ => (K * (M * M * (1 / 3)))) t
+    by_cases ht : t ∈ Set.Ioo (2 / 3 : ℝ) (4 / 3)
+    · rw [Set.indicator_of_mem ht, Set.indicator_of_mem ht]
+      ring
+    · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem ht, mul_zero]
   have hdom : Integrable (fun t : ℝ => (Set.Ioo (2 / 3 : ℝ) (4 / 3)).indicator
       (fun _ : ℝ => (K * (M * M * (1 / 3)))) t) (volume.restrict (Set.Ioi (0 : ℝ))) :=
-    hidx.mono_measure MeasureTheory.Measure.restrict_le_self
+    hdom0.mono_measure MeasureTheory.Measure.restrict_le_self
   refine hdom.mono' hmeas ?_
   filter_upwards [MeasureTheory.self_mem_ae_restrict measurableSet_Ioi] with t ht
   have ht0 : (0 : ℝ) < t := ht
@@ -128,8 +143,7 @@ theorem integrable_mellin_J0C {φ : ℝ → ℂ} {M : ℝ} {w : ℂ}
       congr 1
     rw [hnorm]
     have h1 : t ^ (w.re - 1) ≤ K := hrpow_le t hmem
-    calc t ^ (w.re - 1) * ‖J0C φ t‖ ≤ K * (M * M * (1 / 3)) :=
-          mul_le_mul h1 (J0C_norm_bound hφb hφsupp t) (norm_nonneg _) hKnn
+    exact mul_le_mul h1 (J0C_norm_bound hφb hφsupp t) (norm_nonneg _) hKnn
   · rw [Set.indicator_of_notMem hmem]
     rw [J0C_eq_zero_of_notMem hφsupp hmem, smul_zero, norm_zero]
 
