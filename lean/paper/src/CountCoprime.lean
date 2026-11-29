@@ -314,4 +314,21 @@ theorem sum_moebius_div_eq (N : ℕ) (hN : 0 < N) :
   rw [hcast]
   field_simp
 
+
+/-- **The main term of the linear-regime count.**  The divisor sum of real quotients
+collapses to `phi(N)/N` times the window length. -/
+theorem main_term_eq (N X : ℕ) (hN : 0 < N) :
+    (∑ k ∈ N.divisors, (ArithmeticFunction.moebius k : ℝ) *
+        ((X : ℝ) / k - ((N - X - 1 : ℕ) : ℝ) / k))
+      = (Nat.totient N : ℝ) / N * ((X : ℝ) - ((N - X - 1 : ℕ) : ℝ)) := by
+  have hfac : ∀ k ∈ N.divisors, (ArithmeticFunction.moebius k : ℝ) *
+      ((X : ℝ) / k - ((N - X - 1 : ℕ) : ℝ) / k)
+      = ((X : ℝ) - ((N - X - 1 : ℕ) : ℝ)) *
+        ((ArithmeticFunction.moebius k : ℝ) / k) := by
+    intro k hk
+    have hkpos : 0 < k := Nat.pos_of_mem_divisors hk
+    have hk0 : (k : ℝ) ≠ 0 := by exact_mod_cast hkpos.ne'
+    field_simp
+  rw [Finset.sum_congr rfl hfac, ← Finset.mul_sum, sum_moebius_div_eq N hN]
+  ring
 end BandCollapse
