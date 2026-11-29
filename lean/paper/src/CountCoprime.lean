@@ -407,4 +407,23 @@ theorem main_term_paper_form (N X : ℕ) (hN : 0 < N) (hX : X < N) :
   have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast (Nat.pos_iff_ne_zero.mp hN)
   field_simp
   ring
+
+/-- **Coprimality is invariant under adding multiples of `N`.** -/
+theorem coprime_add_mul_iff {N m k : ℕ} :
+    Nat.Coprime (m + k * N) N ↔ Nat.Coprime m N := by
+  unfold Nat.Coprime
+  rw [Nat.gcd_comm (m + k * N) N, Nat.gcd_comm m N,
+    Nat.gcd_add_mul_right_right]
+
+/-- **Coprimality is invariant under subtracting `m` from a multiple of `N`.**
+For `1 <= m < N` and `k >= 1`, `kN - m` is coprime to `N` exactly when `m` is. -/
+theorem coprime_sub_mul_iff {N m k : ℕ} (hm1 : 1 ≤ m) (hmN : m ≤ N) (hk : 1 ≤ k) :
+    Nat.Coprime (k * N - m) N ↔ Nat.Coprime m N := by
+  have hrw : k * N - m = (N - m) + (k - 1) * N := by
+    have h1 : 1 * N ≤ k * N := Nat.mul_le_mul_right N hk
+    have hexp : (k - 1) * N = k * N - N := by
+      rw [Nat.sub_mul, one_mul]
+    rw [hexp]
+    omega
+  rw [hrw, coprime_add_mul_iff, Nat.coprime_self_sub_left hmN]
 end BandCollapse
