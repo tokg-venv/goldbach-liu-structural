@@ -990,4 +990,25 @@ theorem hasDerivAt_cpow_of_mem_tsupport {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠
   have hxpos : (0 : ℝ) < x := by linarith [hmem.1]
   exact hasDerivAt_ofReal_cpow_const (ne_of_gt hxpos) hs
 
+
+open MeasureTheory in
+/-- **The weight vanishes at the two endpoints of its window.**  This is what makes the
+interval integration by parts of the Mellin identity boundary-free: `Φ` is continuous and
+`Φ = 0` off `(1/3, 2/3)`, so `Φ (1/3) = Φ (2/3) = 0`.
+
+This is why the interval route is better than the line route: the whole computation then
+happens on `[1/3, 2/3]`, where `x |-> (x : C)^s` is honestly continuous, sidestepping the
+principal-branch obstruction recorded in round 28. -/
+theorem window_endpoint_eq_zero {Φ : ℝ → ℂ}
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    Φ (1 / 3) = 0 ∧ Φ (2 / 3) = 0 := by
+  have hleft : Φ (1 / 3) = 0 := by
+    by_contra h
+    have := hsupp _ h
+    exact absurd this.1 (by norm_num)
+  have hright : Φ (2 / 3) = 0 := by
+    by_contra h
+    have := hsupp _ h
+    exact absurd this.2 (by norm_num)
+  exact ⟨hleft, hright⟩
 end BandCollapse
