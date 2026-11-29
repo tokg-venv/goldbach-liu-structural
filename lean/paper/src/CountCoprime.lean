@@ -738,4 +738,33 @@ theorem card_fibre (N m X : ℕ) (hN : 2 < N) (hcop : Nat.Coprime m N) (hm1 : 1 
   rw [hsplit, Finset.card_union_of_disjoint hdisj,
     card_modEq_ne_split N m X hNpos hm1 hmX,
     card_filter_add_mod_zero N m X hNpos]
+
+/-- **The fibre with the coprimality condition written inside.** -/
+theorem card_fibre_ite (N m X : ℕ) (hN : 2 < N) (hm1 : 1 ≤ m) (hmX : m ≤ X) :
+    ((Finset.Icc 1 X).filter
+        (fun n => Nat.Coprime m N ∧ (m ≡ n [MOD N] ∨ (m + n) % N = 0) ∧ m ≠ n)).card
+      = if Nat.Coprime m N then
+          (X - m) / N + (m - 1) / N + ((X + m) / N - m / N) else 0 := by
+  by_cases hcop : Nat.Coprime m N
+  · rw [if_pos hcop]
+    have hEq : (Finset.Icc 1 X).filter
+          (fun n => Nat.Coprime m N ∧ (m ≡ n [MOD N] ∨ (m + n) % N = 0) ∧ m ≠ n)
+        = (Finset.Icc 1 X).filter
+          (fun n => (n ≡ m [MOD N] ∨ (m + n) % N = 0) ∧ n ≠ m) := by
+      refine Finset.filter_congr (fun n _ => ?_)
+      constructor
+      · rintro ⟨-, (h | h), hne⟩
+        · exact ⟨Or.inl h.symm, fun hc => hne hc.symm⟩
+        · exact ⟨Or.inr h, fun hc => hne hc.symm⟩
+      · rintro ⟨(h | h), hne⟩
+        · exact ⟨hcop, Or.inl h.symm, fun hc => hne hc.symm⟩
+        · exact ⟨hcop, Or.inr h, fun hc => hne hc.symm⟩
+    rw [hEq, card_fibre N m X hN hcop hm1 hmX]
+  · rw [if_neg hcop]
+    have hempty : (Finset.Icc 1 X).filter
+          (fun n => Nat.Coprime m N ∧ (m ≡ n [MOD N] ∨ (m + n) % N = 0) ∧ m ≠ n) = ∅ := by
+      rw [Finset.filter_eq_empty_iff]
+      intro n _ hn
+      exact hcop hn.1
+    rw [hempty, Finset.card_empty]
 end BandCollapse
