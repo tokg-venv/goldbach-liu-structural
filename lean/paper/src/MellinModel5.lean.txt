@@ -1,0 +1,42 @@
+import MellinModel4
+
+namespace BandCollapse
+
+open MeasureTheory
+
+/-- **`mellin (C0 phi) w` as an outer `phi(r)` times an inner Beta-shaped integral.**
+
+  mellin (C0 phi) w = ∫_{r>0} phi(r) ∫_{0<u<=r} (r-u)^(w-1) phi(u) du dr.
+
+Chain: definition of `mellin` (with `smul = mul`); `C0_eq_translate` for each `C0 phi y`
+(coercing the real integral to C via `integral_ofReal`); the triangle Fubini
+`integral_Ioi_integral_Ioi_eq`; then factor `phi(r)` out of the inner integral and apply
+`inner_subst` to turn `∫_0^r y^(w-1) phi(r-y) dy` into `∫_0^r (r-u)^(w-1) phi(u) du`. -/
+theorem mellin_C0_rewrite {φ : ℝ → ℝ} {w : ℂ}
+    (hint : Integrable (fun p : ℝ × ℝ =>
+      if 0 < p.1 ∧ p.1 < p.2 then
+        ((p.1 : ℂ) ^ (w - 1)) * ((φ (p.2 - p.1) : ℝ) : ℂ) * ((φ p.2 : ℝ) : ℂ) else 0)
+      (volume.prod volume)) :
+    mellin (fun y => (C0 φ y : ℂ)) w
+      = ∫ r in Set.Ioi (0 : ℝ), ((φ r : ℝ) : ℂ) * ∫ u in Set.Ioc (0 : ℝ) r,
+          (((r - u : ℝ)) : ℂ) ^ (w - 1) * ((φ u : ℝ) : ℂ) := by
+  rw [mellin]
+  simp only [smul_eq_mul]
+  have hC0 : ∀ y : ℝ, (C0 φ y : ℂ)
+      = ∫ r in Set.Ioi y, ((φ (r - y) : ℝ) : ℂ) * ((φ r : ℝ) : ℂ) := by
+    intro y
+    rw [C0_eq_translate y, ← integral_ofReal]
+    push_cast
+    rfl
+  simp only [hC0]
+  rw [integral_Ioi_integral_Ioi_eq
+    (F := fun y r => ((y : ℂ) ^ (w - 1)) * ((φ (r - y) : ℝ) : ℂ) * ((φ r : ℝ) : ℂ)) hint]
+  refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
+  rw [MeasureTheory.integral_mul_const]
+  have hinner : (∫ y in Set.Ioc (0 : ℝ) r, ((y : ℂ) ^ (w - 1)) * ((φ (r - y) : ℝ) : ℂ))
+      = ∫ u in Set.Ioc (0 : ℝ) r, (((r - u : ℝ)) : ℂ) ^ (w - 1) * ((φ u : ℝ) : ℂ) := by
+    rw [← intervalIntegral.integral_of_le hr.le, ← intervalIntegral.integral_of_le hr.le]
+    exact inner_subst
+  rw [hinner, mul_comm]
+
+end BandCollapse
