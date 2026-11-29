@@ -1,0 +1,53 @@
+import MellinJoint
+
+namespace BandCollapse
+
+open MeasureTheory
+
+/-- **Joint continuity of the cpow kernel on `x > 0`.**  Written through the exp-log form, the
+kernel `x^(s(t)-1) Φ(x)` is a product of compositions of continuous maps, so it is continuous
+on the open set `{x > 0}`.  This is the input for the measurability of the joint integrand in
+the four-fold exchange of (7.8). -/
+theorem continuousOn_cpow_kernel_joint {Φ : ℝ → ℂ} {η : ℝ} (hcont : Continuous Φ) :
+    ContinuousOn (fun p : ℝ × ℝ =>
+      (p.2 : ℂ) ^ (((η : ℂ) + (p.1 : ℂ) * Complex.I) - 1) * Φ p.2)
+      {p : ℝ × ℝ | 0 < p.2} := by
+  have hG : ContinuousOn (fun p : ℝ × ℝ =>
+      Complex.exp ((Real.log p.2 : ℂ) * (((η : ℂ) + (p.1 : ℂ) * Complex.I) - 1)) * Φ p.2)
+      {p : ℝ × ℝ | 0 < p.2} := by
+    intro p hp
+    have hx0 : p.2 ≠ 0 := ne_of_gt hp
+    have hlog : ContinuousAt (fun p : ℝ × ℝ => Real.log p.2) p :=
+      (Real.continuousAt_log hx0).comp continuous_snd.continuousAt
+    have hcast : ContinuousAt (fun p : ℝ × ℝ => (Real.log p.2 : ℂ)) p :=
+      Complex.continuous_ofReal.continuousAt.comp hlog
+    have hlin : ContinuousAt (fun p : ℝ × ℝ =>
+        ((η : ℂ) + (p.1 : ℂ) * Complex.I) - 1) p := by
+      continuity
+    have hexp : ContinuousAt (fun p : ℝ × ℝ =>
+        Complex.exp ((Real.log p.2 : ℂ) * (((η : ℂ) + (p.1 : ℂ) * Complex.I) - 1))) p :=
+      Complex.continuous_exp.continuousAt.comp (hcast.mul hlin)
+    exact (hexp.mul (hcont.continuousAt.comp continuous_snd.continuousAt)).continuousWithinAt
+  refine hG.congr ?_
+  intro p hp
+  rw [cpow_ofReal_of_pos hp]
+
+/-- **Measurability of the joint cpow kernel** for the product measure whose second marginal
+is restricted to `(0,∞)` — the measure in which the four-fold exchange lives.  The restriction
+is exactly the set `{x > 0}` on which the continuity above holds. -/
+theorem aestronglyMeasurable_cpow_kernel_joint {Φ : ℝ → ℂ} {η : ℝ} (hcont : Continuous Φ) :
+    AEStronglyMeasurable (fun p : ℝ × ℝ =>
+      (p.2 : ℂ) ^ (((η : ℂ) + (p.1 : ℂ) * Complex.I) - 1) * Φ p.2)
+      ((volume : Measure ℝ).prod (volume.restrict (Set.Ioi (0 : ℝ)))) := by
+  have hset : (Set.univ ×ˢ Set.Ioi (0 : ℝ)) = {p : ℝ × ℝ | 0 < p.2} := by
+    ext p
+    simp
+  rw [show (volume : Measure ℝ).prod (volume.restrict (Set.Ioi (0 : ℝ)))
+      = ((volume : Measure ℝ).prod volume).restrict (Set.univ ×ˢ Set.Ioi (0 : ℝ)) by
+    rw [MeasureTheory.Measure.prod_restrict]
+    simp]
+  rw [hset]
+  exact (continuousOn_cpow_kernel_joint (Φ := Φ) (η := η) hcont).aestronglyMeasurable
+    (isOpen_lt continuous_const continuous_snd).measurableSet
+
+end BandCollapse
