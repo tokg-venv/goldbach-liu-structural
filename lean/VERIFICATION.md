@@ -725,3 +725,31 @@ sub-items, and the last is not a matter of effort.
 The largest remaining gap is unchanged: Li--Liu's main theorem is not formalised,
 and the identity (2.12), Lemma 3.4's zero-counting bounds, and the contour
 integration of sections 5-6 are all needed for it and none exist in Mathlib.
+
+## State at round 143, and what is left
+
+  build        green (9130 jobs)
+  audit        PASSED, 256 reports for 255 declarations, 0 unexpected axioms
+  sources      83 files, 6040 lines
+  CountCoprime 28 declarations (the whole e^{2s} counting chain)
+
+Since round 117 the formalization has grown from 229 to 255 declarations and from 5589
+to 6040 lines, essentially all of it the count in Proposition 3.5 and its correction.
+
+### What the remaining work actually is
+
+For Proposition 3.5, the Lean side now has the two families counted separately and
+the identification of each with its shift set.  What is missing is joining them into a
+single pair count and summing over coprime m -- routine but several rounds of
+Finset bookkeeping.
+
+Beyond that, nothing that the instruction asks for is reachable:
+
+  - six of the nine black boxes need mathematics absent from Mathlib
+    ((2.12), Lemma 4.3's continuation, Lemma 3.4's zero counting, the contour
+    integration of sections 5-6, the Hardy space theory of section 7)
+  - Hexagon's Theorem 6.1 needs a 527-line matrix-element identity
+  - unconditionalization would prove Goldbach
+
+So the position is: four of the six actionable items complete, the paper corrected,
+three black boxes closed, and the rest not a matter of more rounds.
