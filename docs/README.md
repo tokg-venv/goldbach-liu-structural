@@ -66,7 +66,7 @@ $$\boxed{\begin{array}{l}
 | Thm 4.1 | $D$ 部分的 Hilbert–Schmidt 精确闭式 | **[T]** |
 | Prop 4.2 | Poisson 局部性：Hardy 权把长程 Dirichlet 核变成短程核 | **[T]** |
 | Thm 3.4 | **定量坍缩**：$\big|\langle(P-D)h,h\rangle\big|\le C(N,\Xi)\|h\|^2$（显式）| **[T]** |
-| Prop 3.5 | 计数 $\mathcal C(\Xi,N)=\frac38\varphi(N)e^{2s}(1+O(e^{-s}))$ | **[T]** |
+| Prop 3.5 | 计数 $\mathcal C(\Xi,N)=\frac12\varphi(N)e^{2s}(1+O(e^{-s}))$ | **[T]** |
 | Thm 5.1 | 全 $g$ 上确界的 Green 核闭式 | **[T]**（证明为 sketch）|
 | **Thm 6.1** | **一般 $(f,g)$ 的矩阵元恒等式（放开 $b_f+b_g\le2$）** | **\[T\]** 已证（rig1，527 行），数值独立核对到 $3\times10^{-16}$ |
 | **Thm 7.1** | **$N=90014$ 上 $\|T_N\|>\delta_{90014}$，余量 $32.54\%$**（另：90026 余量 $13.92\%$、40022 余量 $0.329\%$）| **\[T\]（条件）** 精确有理 + 区间算术；余量覆盖区间宽 $4.5\times10^6$ 倍 |

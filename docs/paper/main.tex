@@ -347,10 +347,35 @@ $C\asymp e^{2s}N^2$ and is useless; \eqref{eq:Hkernel} is what replaces it.
 Let $s=\Xi-\log(N/2)>0$ and let $\mathcal C(\Xi,N)=\abs{\mathcal P}$ be the
 number of pairs above. Then
 \begin{equation}\label{eq:count}
-  \mathcal C(\Xi,N)=\tfrac38\varphi(N)\,e^{2s}\big(1+O(e^{-s})\big).
+  \mathcal C(\Xi,N)=\tfrac12\varphi(N)\,e^{2s}\big(1+O(e^{-s})\big).
 \end{equation}
 For $s<\log2$ only the $k=1$ family contributes and the count is linear,
 $\mathcal C=\varphi(N)(e^s-1)+O(1)$; in particular $\mathcal C=0$ at $s=0$.
+
+\begin{proof}
+Put $X=e^{\Xi}$, so $e^{s}=2X/N$.  Fix $m\le X$ coprime to $N$.  The admissible
+partners are $n=m+kN$ with $k\neq0$ and $n=kN-m$ with $k\ge1$, all in $[1,X]$;
+these are $\lfloor (X-m)/N\rfloor+\lfloor (m-1)/N\rfloor$ and
+$\lfloor (X+m)/N\rfloor-\lfloor m/N\rfloor$ values respectively, so about $2X/N$
+in all.  The number of admissible $m$ is $\sum_{d\mid N}\mu(d)\lfloor X/d\rfloor
+=\frac{\varphi(N)}{N}X+O(2^{\omega(N)})$ by the Mobius divisor sum
+of the coprimality indicator.  Multiplying,
+$\mathcal C=\frac{2X}{N}\cdot\frac{\varphi(N)}{N}X\,(1+O(N/X))
+=\tfrac12\varphi(N)e^{2s}(1+O(e^{-s}))$.
+\end{proof}
+
+\begin{remark}[The constant was $3/8$ in an earlier version]
+The constant here was stated as $3/8$ in the first version of this note.  That is
+wrong: the count gives $1/2$, and the values of $\mathcal C/(\varphi(N)e^{2s})$ for
+$N=2003$ climb $0.475,0.492,0.497,0.499$ as $X$ runs over
+$2\cdot10^4,6\cdot10^4,1.8\cdot10^5,5.4\cdot10^5$, and reach $0.4994$ for
+$X=8\cdot10^5$; they converge to $1/2$, not to $3/8$.  The same test with
+$N=2310$ gives $0.497,0.499$.  At moderate $s$ (around $1.5$) the ratio is near
+$0.39$, which is presumably how the smaller constant arose.  Nothing else in the
+proposition changes: the growth $e^{2s}$, the $O(e^{-s})$ error and the linear regime
+are all confirmed, and the linear regime agrees with the formal verification in
+\texttt{lean/paper}.
+\end{remark}
 \end{proposition}
 
 \begin{remark}[The weighted count grows more slowly]\label{rem:weighted}

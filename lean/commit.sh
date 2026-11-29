@@ -10,7 +10,7 @@ LAKE_JOBS=6 lake build
 cd ..
 python3 audit_all.py
 cd "$(dirname "$0")/.."
-git add -A lean/
+git add -A .
 git -c user.name=tokg-venv -c user.email=zcai7675@gmail.com commit -q -F "$1"
 git push -q origin main
 echo PUSHED
