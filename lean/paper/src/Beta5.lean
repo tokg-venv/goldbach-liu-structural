@@ -539,4 +539,26 @@ by
     rw [Complex.real_smul, mul_comm]
     exact integrand_scale hr (le_of_lt (Set.mem_Ioi.mp hx)) S W
   rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_const_mul]
+
+open MeasureTheory in
+/-- **The two cpows split at the pole-free quotient.** -/
+theorem cpow_div_one_sub (A : ℂ) {t : ℝ} (ht : 0 < t) (ht1 : t < 1) :
+    (((t / (1 - t) : ℝ)) : ℂ) ^ A = (t : ℂ) ^ A / (((1 - t : ℝ)) : ℂ) ^ A := by
+  have ht0 : (0 : ℝ) ≤ t := ht.le
+  have h1t0 : (0 : ℝ) ≤ 1 - t := by linarith
+  rw [← Complex.div_cpow_ofReal_nonneg ht0 h1t0 A]
+  push_cast
+  rfl
+
+open MeasureTheory in
+theorem cpow_one_div_one_sub (B : ℂ) {t : ℝ} (ht1 : t < 1) :
+    (((1 / (1 - t) : ℝ)) : ℂ) ^ B = 1 / (((1 - t : ℝ)) : ℂ) ^ B := by
+  have h1t0 : (0 : ℝ) ≤ 1 - t := by linarith
+  have h := Complex.div_cpow_ofReal_nonneg (zero_le_one : (0 : ℝ) ≤ 1) h1t0 B
+  rw [show (((1 : ℝ)) : ℂ) = 1 from by norm_num, Complex.one_cpow] at h
+  rw [show (((1 / (1 - t) : ℝ)) : ℂ) = ((1 : ℝ) : ℂ) / (((1 - t : ℝ)) : ℂ) by
+    push_cast
+    ring]
+  exact h
+
 end BandCollapse
