@@ -27,7 +27,7 @@ theorem mellinInv_eq (σ : ℝ) (f : ℂ → ℂ) (u : ℝ) :
 
   phi(u) = (1/2pi) ∫_t u^(-1/2-(sigma+it)) PhiTilde(sigma+it) dt. -/
 theorem phi_eq_contour {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {u : ℝ} (hu : 0 < u)
-    (hσ : 1 ≤ σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))

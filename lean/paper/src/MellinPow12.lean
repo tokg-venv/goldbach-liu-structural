@@ -16,7 +16,7 @@ noncomputable def outerKernel (Φ : ℝ → ℂ) (σ : ℝ) (w : ℂ) (p : ℝ �
 `(C/(1+t^2)) * L * 1_[1/3,2/3](r)`: the Mellin factor decays quadratically, `phi` is bounded
 (norm_phi_le, using the support of `Phi`), and the Beta factor is bounded by norm_Beta_le. -/
 theorem outer_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
-    (hσ : 1 ≤ σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
@@ -46,7 +46,9 @@ theorem outer_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} 
     intro t
     have h1 : (0 : ℝ) < (1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)).re := by
       simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.I_re, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+      have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
+      rw [hhalf]
       linarith
     have h2 : (0 : ℝ) < w.re := hw
     have h := norm_Beta_le (s := 1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)) (t := w) h1 h2

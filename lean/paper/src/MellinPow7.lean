@@ -16,7 +16,7 @@ theorem inner_beta_Ioo {s w : ℂ} {r : ℝ} (hr : 0 < r) :
 /-- **The `t <-> u` exchange inside `Ctilde0`.**  This is `integral_integral_swap` applied to
 the joint integrability of round 62. -/
 theorem inner_swap {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ} {r : ℝ}
-    (hr : 0 < r) (hσ : 1 ≤ σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hr : 0 < r) (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))

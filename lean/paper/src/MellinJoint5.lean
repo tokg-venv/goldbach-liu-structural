@@ -23,7 +23,7 @@ theorem contour_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ η u β 
     Integrable (fun p : ℝ × ℝ =>
       (p.2 : ℂ) ^ (((η : ℂ) + (p.1 : ℂ) * Complex.I) - 1) * Φ p.2 * mellin Φ ((u : ℂ) + ((β - p.1 : ℝ) : ℂ) * Complex.I) * Kminus ((η : ℂ) + (p.1 : ℂ) * Complex.I) ((u : ℂ) + ((β - p.1 : ℝ) : ℂ) * Complex.I))
       ((volume : Measure ℝ).prod (volume.restrict (Set.Ioi (0 : ℝ)))) := by
-  obtain ⟨C₂, hC₂⟩ := norm_mellin_sq_decay (Φ := Φ) (M₂ := M₂) (u := u) hu hM₂ hsupp₂ hsupp
+  obtain ⟨C₂, hC₂⟩ := norm_mellin_sq_decay (Φ := Φ) (M₂ := M₂) (u := u) (by linarith) hM₂ hsupp₂ hsupp
     hsupp' hdiff hcd hdiff' hcd'
   have hC₂0 : (0 : ℝ) ≤ C₂ := by
     have h := hC₂ 0

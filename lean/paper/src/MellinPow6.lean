@@ -11,7 +11,7 @@ The modulus of `(r-u)^(w-1) u^(-1/2-s) PhiTilde(s)` (with `s = sigma + it`) is b
 measurability is `inner_integrand_continuousOn`.  The exponent conditions are `Re w > 0` and
 `sigma < 1/2`. -/
 theorem inner_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ} {r : ℝ}
-    (hr : 0 < r) (hσ : 1 ≤ σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hr : 0 < r) (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))

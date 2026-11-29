@@ -13,7 +13,7 @@ with `C` depending only on the second derivative bound.  This is what the four-f
 of (7.8) needs: after one Mellin factor is integrated out, the remaining one has to be
 integrable in `s` on its own, and `1/(1+s²)` is exactly the shape `integrable_of_le_inv_one_add_sq`
 consumes. -/
-theorem norm_mellin_sq_decay {Φ : ℝ → ℂ} {M₂ u : ℝ} (hu : 1 ≤ u)
+theorem norm_mellin_sq_decay {Φ : ℝ → ℂ} {M₂ u : ℝ} (hu : 0 < u)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
@@ -26,7 +26,11 @@ theorem norm_mellin_sq_decay {Φ : ℝ → ℂ} {M₂ u : ℝ} (hu : 1 ≤ u)
   have hM₂0 : (0 : ℝ) ≤ M₂ := le_trans (norm_nonneg _) (hM₂ 0)
   have hC₂0 : (0 : ℝ) ≤ M₂ * (2 / 3 : ℝ) ^ (u + 1) * (1 / 3) :=
     mul_nonneg (mul_nonneg hM₂0 (Real.rpow_nonneg (by norm_num) _)) (by norm_num)
-  refine ⟨M₂ * (2 / 3 : ℝ) ^ (u + 1) * (1 / 3), ?_⟩
+  set D : ℝ := (min (u ^ 2) 1)⁻¹ with hD
+  have hu2 : (0 : ℝ) < u ^ 2 := by positivity
+  have hDpos : (0 : ℝ) < min (u ^ 2) 1 := lt_min hu2 zero_lt_one
+  have hDnn : (0 : ℝ) ≤ D := inv_nonneg.mpr hDpos.le
+  refine ⟨M₂ * (2 / 3 : ℝ) ^ (u + 1) * (1 / 3) * D, ?_⟩
   intro s
   set z : ℂ := (u : ℂ) + (s : ℂ) * Complex.I with hz
   have hzre : z.re = u := by simp [hz]
@@ -66,23 +70,35 @@ theorem norm_mellin_sq_decay {Φ : ℝ → ℂ} {M₂ u : ℝ} (hu : 1 ≤ u)
     have h := norm_pos_iff.mpr hz1
     exact h
   have hp0 : (0 : ℝ) < ‖z‖ := norm_pos_iff.mpr hz0
+  have hp0sq : (0 : ℝ) < ‖z‖ ^ 2 := by positivity
   have hstep1 : ‖1 / (z * (z + 1)) * mellin (deriv (deriv Φ)) (z + 2)‖
       ≤ (1 / (‖z‖ * ‖z + 1‖)) * Cz := by
     rw [norm_mul, norm_div, norm_one, norm_mul]
     have hp : (0 : ℝ) ≤ 1 / (‖z‖ * ‖z + 1‖) := by positivity
     exact mul_le_mul_of_nonneg_left hbound hp
-  refine le_trans hstep1 ?_
-  rw [div_eq_mul_inv, div_eq_mul_inv]
-  have hp2' : (1 : ℝ) + s ^ 2 ≤ ‖z‖ ^ 2 := by rw [hp2]; nlinarith
+  have hp2' : min (u ^ 2) 1 * (1 + s ^ 2) ≤ ‖z‖ ^ 2 := by
+    rw [hp2]
+    by_cases h : u ^ 2 ≤ 1
+    · rw [min_eq_left h]
+      nlinarith [mul_le_mul_of_nonneg_left h (sq_nonneg s)]
+    · push_neg at h
+      rw [min_eq_right h.le]
+      nlinarith
   have hpq : (1 : ℝ) / (‖z‖ * ‖z + 1‖) ≤ 1 / (‖z‖ ^ 2) := by
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     nlinarith [hp0, norm_nonneg (z + 1), hqp]
-  have hfin : (1 : ℝ) / (‖z‖ ^ 2) ≤ 1 / (1 + s ^ 2) := by
-    rw [div_le_div_iff₀ (by positivity) hp1]
-    nlinarith
-  calc (1 / (‖z‖ * ‖z + 1‖)) * Cz = Cz * (1 / (‖z‖ * ‖z + 1‖)) := by ring
-    _ ≤ Cz * (1 / (1 + s ^ 2)) := by
-        exact mul_le_mul_of_nonneg_left (le_trans hpq hfin) hC₂0
-    _ = Cz / (1 + s ^ 2) := by ring
+  have hfin : (1 : ℝ) / (‖z‖ ^ 2) ≤ D / (1 + s ^ 2) := by
+    have h1 : (1 + s ^ 2) ≤ ‖z‖ ^ 2 * D := by
+      have h2 : (1 + s ^ 2) ≤ ‖z‖ ^ 2 / min (u ^ 2) 1 := by
+        rw [le_div_iff₀ hDpos]
+        linarith [hp2']
+      simpa [hD, div_eq_mul_inv] using h2
+    rw [div_le_div_iff₀ hp0sq hp1]
+    simpa [one_mul, mul_comm] using h1
+  have hfin2 : (1 / (‖z‖ * ‖z + 1‖)) * Cz ≤ (Cz * D) / (1 + s ^ 2) := by
+    calc (1 / (‖z‖ * ‖z + 1‖)) * Cz = Cz * (1 / (‖z‖ * ‖z + 1‖)) := by ring
+      _ ≤ Cz * (D / (1 + s ^ 2)) := mul_le_mul_of_nonneg_left (le_trans hpq hfin) hC₂0
+      _ = (Cz * D) / (1 + s ^ 2) := by ring
+  exact le_trans hstep1 hfin2
 
 end BandCollapse

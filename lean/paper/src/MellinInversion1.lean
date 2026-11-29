@@ -45,7 +45,7 @@ theorem mellinConvergent_of_window {Φ : ℝ → ℂ} {MΦ : ℝ} {s : ℂ}
 /-- **Vertical integrability of `mellin Φ` on the line `Re = σ`.**  Quadratic decay
 (`norm_mellin_sq_decay`) makes `y ↦ mellin Φ (σ + iy)` integrable. -/
 theorem verticalIntegrable_mellin_of_window {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ}
-    (hσ : 1 ≤ σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
@@ -55,11 +55,11 @@ theorem verticalIntegrable_mellin_of_window {Φ : ℝ → ℂ} {M₂ MΦ σ : �
     (hdiff' : ∀ x : ℝ, HasDerivAt (deriv Φ) (deriv (deriv Φ) x) x)
     (hcd' : Continuous (deriv (deriv Φ))) :
     Complex.VerticalIntegrable (mellin Φ) σ := by
-  obtain ⟨C₂, hC₂⟩ := norm_mellin_sq_decay (Φ := Φ) (M₂ := M₂) (u := σ) hσ
-    hM₂ hsupp₂ hsupp hsupp' hdiff hcd hdiff' hcd'
+  obtain ⟨C₂, hC₂⟩ := norm_mellin_sq_decay (Φ := Φ) (M₂ := M₂) (u := σ)
+    hσ hM₂ hsupp₂ hsupp hsupp' hdiff hcd hdiff' hcd'
   have hmeas : AEStronglyMeasurable (fun t : ℝ => mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I))
-      volume := aestronglyMeasurable_mellin_vertical (Φ := Φ) (c := 1) (M := MΦ) one_pos
-    hsupp hcont hMΦ hσ
+      volume := aestronglyMeasurable_mellin_vertical (Φ := Φ) (c := σ / 2) (M := MΦ)
+    (by positivity) hsupp hcont hMΦ (by linarith)
   have hg : Integrable (fun t : ℝ => C₂ / (1 + t ^ 2)) := by
     have h := integrable_inv_one_add_sq.const_mul C₂
     simpa only [div_eq_mul_inv, mul_comm] using h
@@ -72,7 +72,7 @@ theorem verticalIntegrable_mellin_of_window {Φ : ℝ → ℂ} {M₂ MΦ σ : �
 with `mellinInv σ f x = (1/2π) ∫ y, x^(-(σ+iy)) f(σ+iy)`.  Both convergence hypotheses are the
 two lemmas above, continuity at `u > 0` is `hcont`. -/
 theorem mellinInversion_of_window {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ}
-    (hσ : 1 ≤ σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))

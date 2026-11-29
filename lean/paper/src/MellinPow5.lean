@@ -6,7 +6,7 @@ namespace BandCollapse
 open MeasureTheory
 
 theorem inner_integrand_continuousOn {Φ : ℝ → ℂ} {MΦ σ : ℝ} {w : ℂ} {r : ℝ}
-    (hσ : 1 ≤ σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
     ContinuousOn (fun p : ℝ × ℝ =>
         (((r - p.2 : ℝ)) : ℂ) ^ (w - 1)
@@ -46,7 +46,8 @@ theorem inner_integrand_continuousOn {Φ : ℝ → ℂ} {MΦ σ : ℝ} {w : ℂ}
   have hF3 : ContinuousOn (fun p : ℝ × ℝ => mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I))
       (Set.univ ×ˢ Set.Ioo (0 : ℝ) r) := by
     have hg : Continuous (fun t : ℝ => mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)) :=
-      continuous_mellin_vertical (Φ := Φ) (c := 1) (M := MΦ) one_pos hsupp hcont hMΦ hσ
+      continuous_mellin_vertical (Φ := Φ) (c := σ / 2) (M := MΦ) (by positivity) hsupp hcont hMΦ
+        (by linarith)
     have h := Continuous.comp_continuousOn
       (s := Set.univ ×ˢ Set.Ioo (0 : ℝ) r)
       (g := fun t : ℝ => mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I))

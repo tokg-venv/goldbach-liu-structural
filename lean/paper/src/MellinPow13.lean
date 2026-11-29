@@ -19,7 +19,7 @@ theorem mellin_C0C_contour' {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
       (volume.prod volume))
     (hFmeas : AEStronglyMeasurable (outerKernel Φ σ w)
       (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod volume))
-    (hσ : 1 ≤ σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
