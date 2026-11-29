@@ -791,3 +791,21 @@ explicit type first.
 
 and then apply the lemma to `betaKernel s t`, whose type is `ℝ → ℂ` by construction.  That
 should remove the ambiguity at its source rather than working around it at each call site.
+
+### (goal round 1) The fix that works for the stall
+
+A **named** integrand defeats the `NormedSpace ℝ ?m` stall:
+
+```lean
+noncomputable def betaKernel (s t : ℂ) (x : ℝ) : ℂ :=
+  (x : ℂ) ^ (s - 1) * (1 - (x : ℂ)) ^ (t - 1)
+```
+
+applying `intervalIntegral.norm_integral_le_integral_norm (f := betaKernel s t)` now works --
+`E = ℂ` is fixed by construction.  Remaining, all routine:
+
+1. `volume ({0,1} : Set ℝ) = 0` -- `simp` after `MeasureTheory.ae_iff` leaves
+   `¬x = 0 → x = 1 ↔ x = 0 ∨ x = 1`, which `tauto` should close.
+2. In `uIoc 0 1` the lower bound is already strict (`0 < x`), so use `hxc.1` directly.
+3. `Complex.norm_cpow_eq_rpow_re_of_pos` needs `((1 - x : ℝ) : ℂ)`, not `1 - (x : ℂ)`;
+   insert `have hcast : (1 - (x : ℂ)) = ((1 - x : ℝ) : ℂ) := by push_cast; ring`.
