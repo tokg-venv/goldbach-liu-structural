@@ -210,3 +210,54 @@ vert^{-2}$ ✓
 两个因子相乘得 $O(1/((1+|t|)(1+|t-\beta|)))$，交给 `integrable_of_ae_le_inv_mul`。
 
 剩余：第 3 步四重交换（从未尝试）、第 4 步 Beta 收尾。
+
+---
+
+## (7.8) 已作为定理证出（Rounds 41–82）
+
+**主定理**（`paper/src/MellinPow19.lean`）：
+
+```lean
+theorem Htilde0_eq_contourRHS {Φ : ℝ → ℂ} {σ : ℝ} {w : ℂ}
+    (hf hg : ...) (hC hJ : ...) (hA hB hAsym : ...) (hσw : 2 * σ = w.re) :
+    Htilde0 (fun u => u^(-1/2) * Φ u) w = contourRHS Φ σ w
+```
+
+即 `Htilde_0(w) = (1/2π) ∫_t PhiTilde(s) PhiTilde(w-s) K_-(s, w-s) dt`（s = σ + it），
+条件 `Re w = 2σ`（论文原文："On Re w = 2 sigma, replacing s by w-s gives the second Beta
+term for C0"）。
+
+**装配链**：
+
+| 步骤 | 定理 | 模块 |
+|---|---|---|
+| Htilde = 2 Ctilde - Jtilde | `mellin_H0C` | MellinPow17 |
+| Ctilde 单轮廓 | `mellin_C0C_contour'` | MellinPow13（Round 70）|
+| Jtilde 单轮廓 | `mellin_J0C_contour` | MellinPow16（Round 76）|
+| s ↔ w-s 对称 | `contourB_symm` | MellinPow18（Round 78）|
+| K_- 展开合并 | `Htilde0_eq_contourRHS` | MellinPow19（Round 78）|
+| 实例化 hC/hJ | `Htilde0_eq_contourRHS_full` | MellinPow20（Round 79）|
+
+**已兑现的背景假设**（Rounds 80–82）：
+
+- `cA`/`cB`/`cAsym` 三个轮廓被积函数可积（`integrable_cA/cB/cAsym`，MellinPow21–22）：用
+  `norm_mellin_sq_decay` 两次（Re s = σ 与 Re(w-s) = 2σ-σ = σ 都等于 σ）+ `norm_Beta_le`；
+- C0C/J0C 的 Mellin 可积性（`integrable_mellin_C0C`、`integrable_mellin_J0C`，
+  MellinPow23–24）：`‖C0C‖ ≤ M²/3`（支撑截断 + `norm_setIntegral_le_of_norm_le_const`），
+  C0C 在 t ≥ 1/3 为零；J0C 支撑在 (2/3, 4/3)，其上 t^(Re w-1) 有界。
+
+**尚未兑现的假设**（均为显式核的可积性/可测性，非数学新假设）：
+
+- `hintC`/`hintJ`：C0C/J0C 二重积分核（三角形区域，紧支撑有界）
+- `hFmeas`：`outerKernel` 可测
+- `hinnerJ`/`hjJ`：J 侧两个联合交换核（需要 Re w < 1/2+σ，已由 2σ = Re w 与 σ < 1/2 得到）
+- 各 Mellin 被积函数的可测性（含 t ↦ B(1/2-σ-it, w)；Mathlib 无 betaIntegral 可测性/可微性引理，
+  需要参数积分或另行证明）
+
+**关键 Lean 经验**（已写入 `lean/BLOCKERS.md`）：
+
+1. `Kminus` 是 `noncomputable def`，`rw [Kminus]` 失败 ⟹ 用 `simp only [Kminus, ...]`；
+2. `Measure.real` 每个 goal 只能 `rw` 一次（第二次已展开）；
+3. `Integrable.congr` / `integral_congr_ae` 的 goal 常是 beta-redex ⟹ 先 `change`；
+4. `norm_setIntegral_le_of_norm_le_const` 无需可测性，只要有限测度集 + 逐点界；
+5. 支撑截断：用 `integral_indicator` 把 `∫_{Ioi 0}` 转成 `∫` 的指示函数，再逐点比较成小集合的指示函数。
