@@ -817,4 +817,21 @@ theorem contour_mellin_inv {f : ℝ → ℂ} {σ : ℝ} {x : ℝ} (hx : 0 < x)
     contour σ (fun s => (x : ℂ) ^ (-s) * mellin f s) = f x := by
   rw [contour_eq_mellinInv]
   exact mellinInv_mellin_eq σ f hx hf hFf hfx
+
+open MeasureTheory in
+/-- **Fubini on the quadrant.**  Swapping the two integrations when both are restricted to
+`(0,∞)` -- the half-line analogue of `integral_integral_swap`, and the point that blocked
+round 14.  The input is `IntegrableOn` for the product set, which is what
+`setIntegral_prod` asks for; `Measure.prod_restrict` converts it into the integrability
+needed for the restricted product measure. -/
+theorem integral_Ioi_Ioi_swap (f : ℝ → ℝ → ℂ)
+    (hint : IntegrableOn (Function.uncurry (fun (y r : ℝ) => f y r))
+      (Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ))) :
+    ∫ y in Set.Ioi (0 : ℝ), ∫ r in Set.Ioi (0 : ℝ), f y r
+      = ∫ r in Set.Ioi (0 : ℝ), ∫ y in Set.Ioi (0 : ℝ), f y r := by
+  have h2 : Integrable (Function.uncurry (fun (y r : ℝ) => f y r))
+      ((volume.restrict (Set.Ioi (0 : ℝ))).prod (volume.restrict (Set.Ioi (0 : ℝ)))) := by
+    rw [MeasureTheory.Measure.prod_restrict]
+    exact hint
+  exact MeasureTheory.integral_integral_swap h2
 end BandCollapse
