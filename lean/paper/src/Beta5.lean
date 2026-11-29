@@ -1,5 +1,6 @@
 import Beta4
 import Mathlib
+import Mobius2
 import IntJ
 
 /-!
@@ -596,4 +597,64 @@ theorem integrand_mobius (A B : ℂ) {t : ℝ} (ht : 0 < t) (ht1 : t < 1) :
     (Complex.cpow_add _ _ hne).symm
   rw [← hcpow]
   field_simp
+
+
+open MeasureTheory in
+/-- **(7.7), step 2: the Moebius substitution.**  For complex `A`, `B`,
+
+  ∫_0^∞ x^A (1+x)^B dx = ∫_0^1 t^A (1-t)^(-(A+B+2)) dt.
+
+The change of variables is the project's `integral_Ioi_eq_mobius` (in `Mobius2.lean`),
+which already packages `integral_image_eq_integral_abs_deriv_smul` for the Moebius map
+`t |-> h t/(1-t)`; the cpow bookkeeping is `integrand_mobius` together with
+`1 + t/(1-t) = 1/(1-t)`. -/
+theorem integral_Ioi_mobius (A B : ℂ) :
+    ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ A * (((1 + x : ℝ)) : ℂ) ^ B
+      = ∫ t in Set.Ioo (0 : ℝ) 1, (t : ℂ) ^ A * (1 - (t : ℂ)) ^ (-(A + B + 2)) := by
+  rw [integral_Ioi_eq_mobius one_pos]
+  refine setIntegral_congr_fun measurableSet_Ioo (fun t ht => ?_)
+  have h1t : (0 : ℝ) < 1 - t := by linarith [ht.2]
+  have hone : (1 : ℝ) + t / (1 - t) = 1 / (1 - t) := by
+    field_simp
+    ring
+  have ht' : (1 : ℝ) * t / (1 - t) = t / (1 - t) := by ring_nf
+  rw [ht', hone]
+  exact integrand_mobius A B ht.1 ht.2
+
+open MeasureTheory in
+/-- **(7.7), second identity.**  For complex `A` and `B`,
+
+  ∫_0^∞ x^A (1+x)^B dx = B(A+1, -(A+B+1)),
+
+which is the second line of (7.7) after reading off `A = -1/2-s`, `B = w-1`: then
+`A+1 = 1/2-s` and `-(A+B+1) = 1/2+s-w`.  The bridge from the `(0,1)` set integral to
+`Complex.betaIntegral` is `intervalIntegral.integral_of_le` followed by
+`MeasureTheory.integral_Ioc_eq_integral_Ioo`. -/
+theorem beta_halfline (A B : ℂ) :
+    ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ A * (((1 + x : ℝ)) : ℂ) ^ B
+      = Complex.betaIntegral (A + 1) (-(A + B + 1)) := by
+  rw [integral_Ioi_mobius A B]
+  unfold Complex.betaIntegral
+  rw [intervalIntegral.integral_of_le zero_le_one]
+  rw [MeasureTheory.integral_Ioc_eq_integral_Ioo]
+  refine setIntegral_congr_fun measurableSet_Ioo (fun t _ => ?_)
+  have h1 : (A + 1) - 1 = A := by ring
+  have h2 : (-(A + B + 1)) - 1 = -(A + B + 2) := by ring
+  rw [h1, h2]
+
+open MeasureTheory in
+/-- **(7.7), second identity, final form.**  For `r > 0` and complex `s`, `w`,
+
+  ∫_0^∞ u^(-1/2-s) (u+r)^(w-1) du = r^(w-1/2-s) B(1/2-s, 1/2+s-w),
+
+which is the second line of (7.7) verbatim.  It is `beta_scale_Ioi` (step 1) composed with
+`beta_halfline` (step 2 + 3), with the two exponent identifications `A+1 = 1/2-S` and
+`-(A+B+1) = 1/2+S-W`. -/
+theorem beta_halfline_scaled (r : ℝ) (hr : 0 < r) (S W : ℂ) :
+    ∫ u in Set.Ioi (0 : ℝ), (u : ℂ) ^ (-(1 / 2) - S) * (((u + r : ℝ)) : ℂ) ^ (W - 1)
+      = (r : ℂ) ^ (W - 1 / 2 - S) * Complex.betaIntegral (1 / 2 - S) (1 / 2 + S - W) := by
+  rw [beta_scale_Ioi r hr S W, beta_halfline (-(1 / 2) - S) (W - 1)]
+  have h1 : (-(1 / 2) - S : ℂ) + 1 = 1 / 2 - S := by ring
+  have h2 : -((-(1 / 2) - S) + (W - 1) + 1) = 1 / 2 + S - W := by ring
+  rw [h1, h2]
 end BandCollapse
