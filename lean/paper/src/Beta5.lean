@@ -328,4 +328,86 @@ theorem integral_J0 {φ : ℝ → ℝ}
   simp_rw [hinner]
   rw [integral_mul_const, integral_phi_eq_a0 hsupp]
   ring
+
+open MeasureTheory in
+/-- **`C0` is even.**  `C0 (-y) = ∫ u, φ u * φ (u-y)`, and substituting `u = y + v` turns
+it into `∫ v, φ (y+v) * φ v = ∫ v, φ v * φ (v+y) = C0 y`. -/
+theorem C0_neg {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) (y : ℝ) :
+    C0 φ (-y) = C0 φ y := by
+  rw [C0_eq_integral hsupp, C0_eq_integral hsupp]
+  have h1 : (∫ u : ℝ, φ u * φ (u + (-y))) = ∫ u : ℝ, φ u * φ (u - y) := by
+    refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
+    show φ u * φ (u + -y) = φ u * φ (u - y)
+    rw [← sub_eq_add_neg]
+  rw [h1]
+  calc ∫ u : ℝ, φ u * φ (u - y)
+      = ∫ u : ℝ, φ (y + u) * φ u := by
+          rw [← integral_comp_add_left_eq_self (fun u : ℝ => φ u * φ (u - y)) y]
+          simp only [add_sub_cancel_left]
+    _ = ∫ u : ℝ, φ u * φ (u + y) := by
+          refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
+          show φ (y + u) * φ u = φ u * φ (u + y)
+          rw [add_comm y u, mul_comm]
+
+open MeasureTheory in
+/-- **(7.10), first identity, half line.**  `∫_0^∞ C0 = a0^2 / 2`.  Since `C0` is even,
+`C0 y = C0 |y|`, and `∫_R f|x| = 2 ∫_0^∞ f`. -/
+theorem integral_Ioi_C0 {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3))
+    (hint : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (u + y)))) :
+    ∫ y in Set.Ioi (0 : ℝ), C0 φ y = (a0 φ) ^ 2 / 2 := by
+  have habs : ∀ y : ℝ, C0 φ |y| = C0 φ y := by
+    intro y
+    by_cases h : 0 ≤ y
+    · rw [abs_of_nonneg h]
+    · push_neg at h
+      rw [abs_of_neg h]
+      exact C0_neg hsupp y
+  have hcongr : (∫ y : ℝ, C0 φ |y|) = ∫ y : ℝ, C0 φ y := by
+    refine integral_congr_ae (Filter.Eventually.of_forall habs)
+  calc ∫ y in Set.Ioi (0 : ℝ), C0 φ y
+      = (1 / 2) * (2 * ∫ y in Set.Ioi (0 : ℝ), C0 φ y) := by ring
+    _ = (1 / 2) * ∫ y : ℝ, C0 φ |y| := by rw [integral_comp_abs]
+    _ = (1 / 2) * ∫ y : ℝ, C0 φ y := by rw [hcongr]
+    _ = (a0 φ) ^ 2 / 2 := by rw [integral_C0 hsupp hint]; ring
+
+open MeasureTheory in
+/-- **(7.10), second identity, half line.**  `∫_0^∞ J0 = a0^2`.  `J0` vanishes below
+`2/3`, so its integral over `(0,∞)` is the whole-line one. -/
+theorem integral_Ioi_J0 {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3))
+    (hint : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (y - u)))) :
+    ∫ y in Set.Ioi (0 : ℝ), J0 φ y = (a0 φ) ^ 2 := by
+  have hzero : ∀ y, y ∉ Set.Ioi (0 : ℝ) → J0 φ y = 0 := by
+    intro y hy
+    simp only [Set.mem_Ioi, not_lt] at hy
+    exact J0_eq_zero_of_lt hsupp (by linarith : y < 2 / 3)
+  have hind : (∫ y : ℝ, (Set.Ioi (0 : ℝ)).indicator (J0 φ) y) = ∫ y : ℝ, J0 φ y := by
+    refine integral_congr_ae (Filter.Eventually.of_forall (fun y => ?_))
+    by_cases hy : y ∈ Set.Ioi (0 : ℝ)
+    · rw [Set.indicator_of_mem hy]
+    · rw [Set.indicator_of_notMem hy]
+      exact (hzero y hy).symm
+  calc ∫ y in Set.Ioi (0 : ℝ), J0 φ y
+      = ∫ y : ℝ, (Set.Ioi (0 : ℝ)).indicator (J0 φ) y := by
+          rw [integral_indicator measurableSet_Ioi]
+    _ = ∫ y : ℝ, J0 φ y := hind
+    _ = (a0 φ) ^ 2 := integral_J0 hsupp hint
+
+open MeasureTheory in
+/-- **(7.10), third identity.**  `∫_0^∞ H0 = 2 ∫ C0 - ∫ J0 = 0`.  In Mellin language
+this is `Htilde_0(1) = 0`, which is what makes the pole at `w = 1` removable in
+`S_N(w) Htilde_0(w)`. -/
+theorem integral_Ioi_H0 {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3))
+    (hintC : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (u + y))))
+    (hintJ : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (y - u))))
+    (hC : IntegrableOn (C0 φ) (Set.Ioi (0 : ℝ)))
+    (hJ : IntegrableOn (J0 φ) (Set.Ioi (0 : ℝ))) :
+    ∫ y in Set.Ioi (0 : ℝ), H0 φ y = 0 := by
+  unfold H0
+  rw [integral_sub (hC.const_mul 2) hJ, integral_const_mul,
+    integral_Ioi_C0 hsupp hintC, integral_Ioi_J0 hsupp hintJ]
+  ring
 end BandCollapse
