@@ -128,4 +128,5 @@ theorem integral_Ioi_eq_interval {F : ℝ → ℂ} {a b : ℝ} (ha : 0 ≤ a) (h
     rw [Set.indicator_indicator, hset, MeasureTheory.integral_indicator measurableSet_Ioc]
   rw [h1, h2, intervalIntegral.integral_of_le hab]
 
+
 end BandCollapse
