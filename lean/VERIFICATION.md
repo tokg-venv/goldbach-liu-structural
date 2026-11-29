@@ -607,3 +607,39 @@ positivity, the interval arithmetic, the Dirichlet-series infrastructure, the
 holomorphy chain for the right-hand side of (2.12), and the counts.  It is also about
 5,600 lines, against a paper of 24 pages that itself rests on two external papers, one
 of which is a conditional proof that the main theorem here is not formalized.
+
+## Prop 3.5's e^s term: complete
+
+Rounds 114-132 built, one small lemma at a time, the linear-regime half of
+Proposition 3.5.  The end result is
+
+  linear_count_asymptotic: for N > 2 and N < 2X < 2N, the count of admissible pairs
+  with coprime first coordinate differs from phi(N)/N * (2X - N + 1) by at most the
+  number of divisors of N (which is 2^omega(N)).
+
+plus, this round, the normalisation the paper states it in: with e^s = 2X/N the main
+term is phi(N)(e^s - 1) + phi(N)/N, so the count is phi(N)(e^s - 1) + O(2^omega(N)).
+
+The chain, all proved:
+
+  card_linear_regime              pairs reduce to a window (paper project)
+  card_linear_regime_coprime      coprimality restricts the window
+  filter_ne_sub_eq                the mirror condition is implied by coprimality
+  sum_moebius_dvd                 sum_{d|N} mu(d) is 1 at N=1, else 0
+  divisors_filter_dvd_eq          divisors of N dividing m are divisors of the gcd
+  sum_moebius_ite_dvd             coprimality indicator as a Mobius sum
+  card_coprime_range              coprime count up to b as a divisor sum
+  card_coprime_window             the window version
+  card_Icc_coprime_eq_sdiff       an Icc count as a difference of range counts
+  floor_div_bounds                fractional parts lie in [0,1)
+  floor_pair_error                a pair of floors costs less than one
+  sum_moebius_mul_div             phi(N) = sum_{d|N} mu(d)(N/d), over Int
+  sum_moebius_mul_div_real        the same over Real
+  sum_moebius_div_eq              sum_{d|N} mu(d)/d = phi(N)/N
+  main_term_eq                    the main term
+  admissible_coprime_closed       the count as a divisor sum of floors
+  window_length_cast, main_term_paper_form   the paper's normalisation
+
+What is NOT done: the e^{2s} asymptotic, i.e. the count over the higher families
+(m + n = kN for k >= 2) and the density constant 3/8.  That is a different counting
+problem, not an assembly of what is here.

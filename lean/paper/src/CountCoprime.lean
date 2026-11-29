@@ -389,4 +389,22 @@ theorem linear_count_asymptotic (N X : ℕ) (hN : 2 < N) (hX : X < N)
           _ = 1 := by norm_num
     _ = (N.divisors.card : ℝ) := by
         rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+
+/-- **The window length as `2X - N + 1`.** -/
+theorem window_length_cast {N X : ℕ} (hX : X < N) :
+    ((N - X - 1 : ℕ) : ℝ) = (N : ℝ) - X - 1 := by
+  have h : N - X - 1 + X + 1 = N := by omega
+  have h2 : ((N - X - 1 : ℕ) : ℝ) + (X : ℝ) + 1 = (N : ℝ) := by
+    exact_mod_cast h
+  linarith
+
+/-- **The main term in the paper's normalisation.**  With `e^s = 2X/N`, the main term
+`phi(N)/N (2X - N + 1)` is `phi(N) (e^s - 1) + phi(N)/N`. -/
+theorem main_term_paper_form (N X : ℕ) (hN : 0 < N) (hX : X < N) :
+    (Nat.totient N : ℝ) / N * ((X : ℝ) - ((N - X - 1 : ℕ) : ℝ))
+      = (Nat.totient N : ℝ) * ((2 : ℝ) * X / N - 1) + (Nat.totient N : ℝ) / N := by
+  rw [window_length_cast hX]
+  have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast (Nat.pos_iff_ne_zero.mp hN)
+  field_simp
+  ring
 end BandCollapse
