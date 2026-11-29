@@ -19,17 +19,17 @@ theorem integrable_inv_one_add_abs_sq :
   refine hbase.mono' (by fun_prop) ?_
   filter_upwards with t
   have h1 : (1 : ℝ) + t ^ 2 ≤ (1 + |t|) ^ 2 := by
-    rw [sq_abs]
-    nlinarith [abs_nonneg t]
+    nlinarith [sq_abs t, abs_nonneg t]
   have h2 : (0 : ℝ) < 1 + t ^ 2 := by positivity
   have h3 : (0 : ℝ) < (1 + |t|) ^ 2 := by positivity
+  rw [Real.norm_eq_abs, abs_of_pos (by positivity)]
   rw [inv_le_inv₀ h3 h2]
   exact h1
 
 /-- **A.e. `O(1/((1+|t|)(1+|t-a|)))` bound gives integrability.**  This is the shape the
 contour integrand really has: the two Mellin factors each give `1/(1+|t|)` after one
 integration by parts, and the two factors cannot vanish simultaneously. -/
-theorem integrable_of_ae_le_inv_mul {F : ℝ → ℂ} {C a : ℝ}
+theorem integrable_of_ae_le_inv_mul {F : ℝ → ℂ} {C a : ℝ} (hC : 0 ≤ C)
     (hmeas : AEStronglyMeasurable F volume)
     (hF : ∀ᵐ t : ℝ ∂volume,
       ‖F t‖ ≤ C / ((1 + |t|) * (1 + |t - a|))) :
@@ -41,7 +41,6 @@ theorem integrable_of_ae_le_inv_mul {F : ℝ → ℂ} {C a : ℝ}
     have hy : (0 : ℝ) < 1 + |t - a| := by positivity
     have hkey : 1 / ((1 + |t|) * (1 + |t - a|))
         ≤ 1 / (1 + |t|) ^ 2 + 1 / (1 + |t - a|) ^ 2 := inv_mul_le_inv_sq_add_inv_sq hx hy
-    have hC : (0 : ℝ) ≤ C := le_trans (norm_nonneg _) (ht.trans (by positivity))
     calc ‖F t‖ ≤ C / ((1 + |t|) * (1 + |t - a|)) := ht
       _ = C * (1 / ((1 + |t|) * (1 + |t - a|))) := by ring
       _ ≤ C * (1 / (1 + |t|) ^ 2 + 1 / (1 + |t - a|) ^ 2) := by
