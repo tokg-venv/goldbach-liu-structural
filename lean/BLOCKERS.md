@@ -717,3 +717,40 @@ Route 1 is shorter; route 2 is more robust because it gives global continuity ou
 Also worth noting: the second integrability lemma timed out at `isDefEq` (200k heartbeats),
 so whatever form these take should avoid long definitional-unfolding chains at the
 `continuous_ofReal_cpow_const` application.
+
+## Mellin IBP assembly: the endpoint point, and the a.e. fix
+
+State: IntervalIBP.lean has the four proved pieces (continuousOn_cpow_window,
+interval_ibp_cpow, integral_Ioi_eq_interval, deriv_eq_zero_off_window, plus
+window_endpoint_eq_zero in Beta5).  The assembly `mellin_deriv_eq` does not go through, and
+round 36 recorded that it was attempted, failed, and reverted -- including the fact that I
+wrongly announced it as passing mid-round because a `lake env lean | grep error` check
+reported nothing while `lake build` later did.  Single-file `lake env lean` is not a
+sufficient check; use `lake build <Module>`.
+
+### The real remaining obstruction, precisely
+
+`integral_Ioi_eq_interval` needs `F` to vanish on `(0, a] *including the endpoint a*`,
+because its split uses `Ioc 0 a`.  For F = Φ that is fine.  For F = Φ' it is false: the
+derivative of Φ at the boundary of its support window is unconstrained.
+
+Relaxing to `(0, a)` is not enough by itself, because the endpoint a also appears in the
+pointwise step: `a ∈ Ioc 0 a`, and `a ∉ Ioc a b`, so a falls in the branch where the
+hypothesis is needed.
+
+**The fix is to use a.e. equality instead of pointwise equality.**  Outside `Ioc a b`,
+`F = 0` holds for every point except possibly `a` itself (for F = Φ') and `b` itself, and
+those are two points, i.e. a null set.  So
+
+  F =ᵐ[volume] (Ioc a b).indicator F,
+
+and `MeasureTheory.setIntegral_congr_ae` gives the collapse of the half-line integral onto
+the interval without ever needing the endpoint values.  That is the route to take: it
+sidesteps precisely the point that has cost rounds 34-36.
+
+### If that still fails
+
+The fallback is to state (7.9) in conditional form -- `mellin_deriv_eq → decay` -- and leave
+the assembly in BLOCKERS.md.  All the mathematics is proved; what remains is hypothesis
+bookkeeping around one null set.  That should not be allowed to consume more rounds than the
+mathematics did.
