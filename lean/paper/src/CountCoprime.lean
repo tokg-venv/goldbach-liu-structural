@@ -577,4 +577,26 @@ theorem card_filter_modEq_lt (N m : ℕ) (hN : 0 < N) :
     have hsub : m - (m - e - 1) = e + 1 := by omega
     rw [hsub]
     exact hdvd
+
+/-- **The two families are disjoint.**  For `N > 2` and `m` coprime to `N`, a partner
+cannot be both `= m` and `= -m` mod `N`: that would force `N` to divide `2`.
+So the plus and minus families never overlap. -/
+theorem not_modEq_and_add {N m n : ℕ} (hN : 2 < N) (hcop : Nat.Coprime m N)
+    (h1 : n ≡ m [MOD N]) (h2 : (m + n) % N = 0) : False := by
+  have h3 : (2 * (m % N)) % N = 0 := by
+    have h4 : (m + n) % N = ((m % N) + (n % N)) % N := Nat.add_mod m n N
+    rw [h4, h1] at h2
+    have h5 : (2 * (m % N)) = (m % N) + (m % N) := by ring
+    rw [h5]
+    exact h2
+  have hdvd : N ∣ 2 * (m % N) := Nat.dvd_of_mod_eq_zero h3
+  have hcop' : Nat.Coprime N (m % N) := by
+    rw [Nat.Coprime, Nat.gcd_comm N (m % N)]
+    have h6 : (m % N).gcd N = m.gcd N := by
+      rw [← Nat.gcd_rec N m, Nat.gcd_comm N m]
+    rw [h6]
+    exact hcop
+  have h2dvd : N ∣ 2 := hcop'.dvd_of_dvd_mul_left (by rw [mul_comm]; exact hdvd)
+  have := Nat.le_of_dvd (by norm_num) h2dvd
+  omega
 end BandCollapse
