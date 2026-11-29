@@ -351,4 +351,13 @@ theorem le_Theta_iff_le_tMax {c t : ℝ} (hc : 0 < c) (ht0 : 0 < t)
     rw [htm]
     exact le_Theta_iff_le_tUncapped hc1 ht0 ht
 
+
+/-- **(S) in attackable form.**  `(S)` at `eta = t^2` holds exactly when the scalar
+threshold `t` is at most the explicit `tMax c`.  This is the form in which `(S)` is a
+statement one can attack: nothing is left but a scalar inequality in `t`, and `tMax c` is
+a closed expression in `c`. -/
+theorem IsS_iff_le_tMax {c t : ℝ} (hc : 0 < c) (ht0 : 0 < t) (ht : t ≤ 1 / 2) :
+    IsS c (t ^ 2) ↔ t ≤ tMax c := by
+  unfold IsS
+  exact le_Theta_iff_le_tMax hc ht0 ht
 end BandCollapse
