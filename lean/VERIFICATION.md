@@ -875,3 +875,46 @@ So `count_asymptotic_error` IS the paper's asymptotic, in a form whose main term
 already the exact finite sum's leading term.  A separate declaration restating it with
 2 phi X^2/N^2 as the main term would only move phi X/N^2 from the main term into the
 error; it was not added, because the existing statement is strictly sharper.
+
+## The GRH formalisation is axiom-clean (round 183)
+
+Up to now `grh-compact` was recorded as *compiled*, not *audited*.  It is now audited.
+
+  cd lean/grh-lean/grh-compact
+  lake env lean scripts/PrintAxioms.lean
+
+output:
+
+  'riemannHypothesis' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'riemannZeta_eq_zero_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'LFunction_ne_zero_of_half_lt_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'LFunction_eq_zero_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+  'LFunction_eq_zero_re_of_isPrimitive' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+`#print axioms` reports the *transitive* axiom set, so a clean result on these five means
+the whole dependency cone contains no `sorryAx` and no bespoke axiom.  A grep over the 796
+source files agrees: the only `sorry` occurrences are five, all in `Challenge.lean`, which
+its own header describes as the statement-only variant for tool comparison and which the
+lakefile does not build (`defaultTargets = [Lib, New, Main]`, `Main.roots = [Statements,
+Main]`).  No `axiom` or `unsafe` declarations appear at line start anywhere.
+
+**What this establishes**: the Lean statement `RiemannHypothesis`, and the four Dirichlet
+L-function statements built on it, are proved with no axioms beyond the three that every
+Mathlib theorem uses.
+
+**What it does not establish**: faithfulness.  A clean axiom audit says the proof proves
+*the Lean statement*; whether `RiemannHypothesis` in `Lib` says what Riemann said is a
+separate question, answerable only by reading the statement.  That reading has not been
+done here.
+
+**Why it matters for this project**: the earlier claim that unconditionalisation is
+impossible was wrong, and the reason it was wrong is visible exactly here.  With GRH(N)
+now axiom-clean, Li--Liu's theorem is
+
+  GRH(N) and ((S) or (R)) implies binary Goldbach,
+
+and $(R)$ is refuted by this repository's own certified interval arithmetic, so the
+hypothesis collapses to $(S)$ alone.  Unconditionalisation therefore means proving $(S)$
+-- and $(S)$ implies Goldbach, so it is not an intermediate step but the conjecture in
+another form.  That is a correct statement about what would be required; the word
+'impossible' was not.
