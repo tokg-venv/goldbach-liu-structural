@@ -142,4 +142,24 @@ theorem deriv_support_window {Φ : ℝ → ℂ}
 
 
 
+
+/-- **The closed support stays inside the open window under differentiation.**  This is what
+lets `mellin_deriv_eq` be iterated: each step applies the identity to the next derivative,
+which needs the same support hypothesis, and `tsupport ⊆ Ioo` is preserved because a
+function vanishing on a neighbourhood of the boundary has derivatives vanishing there too. -/
+theorem tsupport_deriv_subset {Φ : ℝ → ℂ}
+    (hts : tsupport Φ ⊆ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    tsupport (deriv Φ) ⊆ Set.Ioo (1 / 3 : ℝ) (2 / 3) := by
+  intro x hx
+  by_contra hmem
+  have hxs : x ∉ tsupport Φ := fun h => hmem (hts h)
+  have hev : Φ =ᶠ[nhds x] (fun _ => 0) := notMem_tsupport_iff_eventuallyEq.mp hxs
+  have hev2 : deriv Φ =ᶠ[nhds x] (fun _ => 0) := by
+    have hy : ∀ᶠ y in nhds x, Φ =ᶠ[nhds y] (fun _ => 0) := hev.eventually_nhds
+    filter_upwards [hy] with y hyy
+    rw [hyy.deriv_eq, deriv_const]
+  exact absurd hx (notMem_tsupport_iff_eventuallyEq.mpr hev2)
+
+
+
 end BandCollapse
