@@ -466,4 +466,22 @@ theorem card_filter_modEq_le (N r X : ℕ) (hN : 0 < N) (hrX : r ≤ X) :
     · have h3 : b * N < a * N := Nat.mul_lt_mul_of_pos_right hlt hN
       omega
   rw [Finset.card_image_of_injective _ hinj, Finset.card_range]
+
+/-- **The same count excluding `n = r`.** -/
+theorem card_filter_modEq_ne (N r X : ℕ) (hN : 0 < N) (hrX : r ≤ X) :
+    ((Finset.Icc r X).filter (fun n => n ≡ r [MOD N] ∧ n ≠ r)).card = (X - r) / N := by
+  have hset : (Finset.Icc r X).filter (fun n => n ≡ r [MOD N] ∧ n ≠ r)
+      = ((Finset.Icc r X).filter (fun n => n ≡ r [MOD N])).erase r := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_erase]
+    constructor
+    · rintro ⟨h1, h2, h3⟩
+      exact ⟨h3, h1, h2⟩
+    · rintro ⟨h3, h1, h2⟩
+      exact ⟨h1, h2, h3⟩
+  have hmem : r ∈ (Finset.Icc r X).filter (fun n => n ≡ r [MOD N]) := by
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    exact ⟨⟨le_rfl, hrX⟩, Nat.ModEq.refl r⟩
+  rw [hset, Finset.card_erase_of_mem hmem, card_filter_modEq_le N r X hN hrX,
+    Nat.add_sub_cancel]
 end BandCollapse
