@@ -731,4 +731,25 @@ theorem integral_Ioi_sub_shift (g : ℝ → ℂ) (u : ℝ) :
     (f := fun r : ℝ => r - u) (f' := fun _ => 1) measurableSet_Ioi hderiv hinj g
   rw [him] at h
   simpa using h.symm
+
+open MeasureTheory in
+/-- **(7.8), the substitution `r = u + y`.**  Keeping the outer integration in `y` --
+which is where `tildeC0` naturally lives -- the substitution is a half-line translation
+for each fixed `y`, so no planar shear is needed:
+
+  tildeC0 Φ w = ∫_{y>0} (∫_{r>y} Φ (r-y) Φ r dr) y^(w-1) dy.
+
+That is `integral_Ioi_sub_shift` with `g t = Φ t * Φ (t+y)`, applied inside the inner
+integral. -/
+theorem tildeC0_iter (Φ : ℝ → ℂ) (w : ℂ) :
+    tildeC0 Φ w
+      = ∫ y in Set.Ioi (0 : ℝ), (∫ r in Set.Ioi y, Φ (r - y) * Φ r) * (y : ℂ) ^ (w - 1) :=
+by
+  unfold tildeC0 C0c
+  refine setIntegral_congr_fun measurableSet_Ioi (fun y _ => ?_)
+  congr 1
+  rw [← integral_Ioi_sub_shift (fun t : ℝ => Φ t * Φ (t + y)) y]
+  refine setIntegral_congr_fun measurableSet_Ioi (fun r _ => ?_)
+  have h : (r - y) + y = r := by ring
+  rw [h]
 end BandCollapse
