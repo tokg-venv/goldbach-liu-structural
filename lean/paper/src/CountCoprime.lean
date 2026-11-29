@@ -881,4 +881,45 @@ theorem count_main_term_error (N X : ℕ) (hN : 2 < N) :
           simp
     _ = 4 * (((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ) := by
         rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm]
+
+/-- **The coprime count is `phi(N)/N * X` up to one per divisor.** -/
+theorem coprime_count_error (N X : ℕ) (hN : 0 < N) :
+    |((((Finset.range X).filter (fun e => Nat.Coprime (e + 1) N)).card : ℝ))
+      - (Nat.totient N : ℝ) / N * X| ≤ N.divisors.card := by
+  have h1 : (((Finset.range X).filter (fun e => Nat.Coprime (e + 1) N)).card : ℝ)
+      = ∑ d ∈ N.divisors, (ArithmeticFunction.moebius d : ℝ) * ((X / d : ℕ) : ℝ) := by
+    have h := card_coprime_range N X hN
+    have h2 : ((∑ d ∈ N.divisors,
+        ArithmeticFunction.moebius d * ((X / d : ℕ) : ℤ) : ℤ) : ℝ)
+        = ∑ d ∈ N.divisors, (ArithmeticFunction.moebius d : ℝ) * ((X / d : ℕ) : ℝ) := by
+      push_cast
+      rfl
+    rw [← h2, ← h]
+    push_cast
+    rfl
+  have h3 : (Nat.totient N : ℝ) / N * X
+      = ∑ d ∈ N.divisors, (ArithmeticFunction.moebius d : ℝ) * ((X : ℝ) / d) := by
+    rw [← sum_moebius_div_eq N hN, Finset.sum_mul]
+    refine Finset.sum_congr rfl (fun d _ => ?_)
+    ring
+  rw [h1, h3, ← Finset.sum_sub_distrib]
+  refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
+  calc (∑ d ∈ N.divisors, |(ArithmeticFunction.moebius d : ℝ) * ((X / d : ℕ) : ℝ)
+        - (ArithmeticFunction.moebius d : ℝ) * ((X : ℝ) / d)|)
+      ≤ ∑ d ∈ N.divisors, (1 : ℝ) := by
+        refine Finset.sum_le_sum (fun d hd => ?_)
+        have hdpos : 0 < d := Nat.pos_of_mem_divisors hd
+        obtain ⟨hfa, hfb⟩ := floor_div_bounds (k := d) (X := X) hdpos
+        have hmu : |(ArithmeticFunction.moebius d : ℝ)| ≤ 1 := by
+          rw [← Int.cast_abs, ← Int.cast_one]
+          exact_mod_cast ArithmeticFunction.abs_moebius_le_one (n := d)
+        calc _ = |(ArithmeticFunction.moebius d : ℝ)| * |((X / d : ℕ) : ℝ) - (X : ℝ) / d| := by
+              rw [← abs_mul]; ring_nf
+          _ ≤ 1 * 1 := by
+              refine mul_le_mul hmu ?_ (abs_nonneg _) (by norm_num)
+              rw [abs_le]
+              constructor <;> linarith
+          _ = 1 := by norm_num
+    _ = (N.divisors.card : ℝ) := by
+        rw [Finset.sum_const, nsmul_eq_mul, mul_one]
 end BandCollapse
