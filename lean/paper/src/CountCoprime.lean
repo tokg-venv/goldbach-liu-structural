@@ -780,4 +780,26 @@ theorem card_pairsUpTo_eq (N X : ℕ) (hN : 2 < N) :
   have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm).1
   have hmX : m ≤ X := (Finset.mem_Icc.mp hm).2
   exact card_fibre_ite N m X hN hm1 hmX
+
+/-- **The coprime count on `Icc 1 X` in the `range X` form** used by
+`card_coprime_range`. -/
+theorem card_Icc_coprime_eq_range (N X : ℕ) :
+    ((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card
+      = ((Finset.range X).filter (fun e => Nat.Coprime (e + 1) N)).card := by
+  refine Finset.card_bij (fun m _ => m - 1) ?_ ?_ ?_
+  · rintro m hm
+    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_range] at hm ⊢
+    obtain ⟨⟨hm1, hmX⟩, hcop⟩ := hm
+    refine ⟨by omega, ?_⟩
+    rw [Nat.sub_add_cancel hm1]
+    exact hcop
+  · intro a ha b hb hab
+    simp only [Finset.mem_filter, Finset.mem_Icc] at ha hb
+    omega
+  · rintro e he
+    simp only [Finset.mem_filter, Finset.mem_range] at he
+    obtain ⟨heX, hcop⟩ := he
+    refine ⟨e + 1, ?_, by omega⟩
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    exact ⟨⟨by omega, by omega⟩, hcop⟩
 end BandCollapse
