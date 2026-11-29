@@ -162,4 +162,29 @@ theorem tsupport_deriv_subset {Φ : ℝ → ℂ}
 
 
 
+
+/-- **The closed support stays inside the window for every derivative.**  Iterating
+`tsupport_deriv_subset` gives the support hypothesis at each step of the Mellin IBP
+iteration. -/
+theorem tsupport_iterate_deriv_subset {Φ : ℝ → ℂ}
+    (hts : tsupport Φ ⊆ Set.Ioo (1 / 3 : ℝ) (2 / 3)) (n : ℕ) :
+    tsupport ((deriv^[n]) Φ) ⊆ Set.Ioo (1 / 3 : ℝ) (2 / 3) := by
+  induction n with
+  | zero => simpa using hts
+  | succ k ih =>
+    have h : (deriv^[k + 1]) Φ = deriv ((deriv^[k]) Φ) :=
+      Function.iterate_succ_apply' deriv k Φ
+    rw [h]
+    exact tsupport_deriv_subset ih
+
+/-- **The support hypothesis in the `support` form needed by `mellin_deriv_eq`.** -/
+theorem support_iterate_deriv_subset {Φ : ℝ → ℂ}
+    (hts : tsupport Φ ⊆ Set.Ioo (1 / 3 : ℝ) (2 / 3)) (n : ℕ) :
+    ∀ x : ℝ, ((deriv^[n]) Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) := by
+  have h := tsupport_iterate_deriv_subset hts n
+  intro x hx
+  exact h (subset_tsupport _ hx)
+
+
+
 end BandCollapse
