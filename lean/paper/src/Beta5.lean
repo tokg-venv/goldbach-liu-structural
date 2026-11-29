@@ -438,4 +438,52 @@ theorem beta_segment_gamma (r : ℝ) (hr : 0 < r) (S W : ℂ)
         * (Complex.Gamma (1 / 2 - S) * Complex.Gamma W / Complex.Gamma (1 / 2 - S + W)) :=
 by
   rw [beta_segment r hr S W, Complex.betaIntegral_eq_Gamma_mul_div (1 / 2 - S) W hS hW]
+
+open MeasureTheory in
+/-- **Affine scaling of the (7.7) integrand.**  For `r > 0` and `x > 0`,
+
+  (r x)^(-1/2-S) (r x + r)^(W-1) * r = r^(W-1/2-S) * (x^(-1/2-S) (1+x)^(W-1)),
+
+which is the pointwise content of the substitution `u = r x` in (7.7).  The two
+factorisations are `Complex.mul_cpow_ofReal_nonneg`; the three `r`-powers combine through
+`Complex.cpow_add`. -/
+theorem integrand_scale {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) (S W : ℂ) :
+    (((r * x : ℝ)) : ℂ) ^ (-(1 / 2) - S) * (((r * x + r : ℝ)) : ℂ) ^ (W - 1) * (r : ℂ)
+      = (r : ℂ) ^ (W - 1 / 2 - S)
+        * ((x : ℂ) ^ (-(1 / 2) - S) * (((1 + x : ℝ)) : ℂ) ^ (W - 1)) := by
+  have hr0 : (0 : ℝ) ≤ r := hr.le
+  have hx1 : (0 : ℝ) ≤ 1 + x := by linarith
+  have hrne : (r : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hr
+  have h1 : (((r * x : ℝ)) : ℂ) ^ (-(1 / 2) - S)
+      = (r : ℂ) ^ (-(1 / 2) - S) * (x : ℂ) ^ (-(1 / 2) - S) := by
+    rw [← Complex.mul_cpow_ofReal_nonneg hr0 hx (-(1 / 2) - S)]
+    push_cast
+    rfl
+  have h2 : (((r * x + r : ℝ)) : ℂ) = (r : ℂ) * (((1 + x : ℝ)) : ℂ) := by
+    push_cast
+    ring
+  have h3 : ((r : ℂ) * (((1 + x : ℝ)) : ℂ)) ^ (W - 1)
+      = (r : ℂ) ^ (W - 1) * (((1 + x : ℝ)) : ℂ) ^ (W - 1) :=
+    Complex.mul_cpow_ofReal_nonneg hr0 hx1 (W - 1)
+  have hA : ((-(1 / 2) - S) + (W - 1)) + 1 = W - 1 / 2 - S := by ring
+  have hcomb : (r : ℂ) ^ (-(1 / 2) - S) * (r : ℂ) ^ (W - 1) * (r : ℂ)
+      = (r : ℂ) ^ (W - 1 / 2 - S) := by
+    have step1 : (r : ℂ) ^ (-(1 / 2) - S) * (r : ℂ) ^ (W - 1)
+        = (r : ℂ) ^ ((-(1 / 2) - S) + (W - 1)) := (Complex.cpow_add _ _ hrne).symm
+    rw [step1]
+    have step2 : (r : ℂ) ^ ((-(1 / 2) - S) + (W - 1)) * (r : ℂ)
+        = (r : ℂ) ^ (((-(1 / 2) - S) + (W - 1)) + 1) := by
+      calc (r : ℂ) ^ ((-(1 / 2) - S) + (W - 1)) * (r : ℂ)
+          = (r : ℂ) ^ ((-(1 / 2) - S) + (W - 1)) * (r : ℂ) ^ (1 : ℂ) := by
+              rw [Complex.cpow_one]
+        _ = (r : ℂ) ^ (((-(1 / 2) - S) + (W - 1)) + 1) :=
+              (Complex.cpow_add _ _ hrne).symm
+    rw [step2, hA]
+  rw [h1, h2, h3]
+  calc (r : ℂ) ^ (-(1 / 2) - S) * (x : ℂ) ^ (-(1 / 2) - S)
+        * ((r : ℂ) ^ (W - 1) * (((1 + x : ℝ)) : ℂ) ^ (W - 1)) * (r : ℂ)
+      = ((r : ℂ) ^ (-(1 / 2) - S) * (r : ℂ) ^ (W - 1) * (r : ℂ))
+        * ((x : ℂ) ^ (-(1 / 2) - S) * (((1 + x : ℝ)) : ℂ) ^ (W - 1)) := by ring
+    _ = (r : ℂ) ^ (W - 1 / 2 - S)
+        * ((x : ℂ) ^ (-(1 / 2) - S) * (((1 + x : ℝ)) : ℂ) ^ (W - 1)) := by rw [hcomb]
 end BandCollapse
