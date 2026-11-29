@@ -406,7 +406,7 @@ theorem main_term_paper_form (N X : ℕ) (hN : 0 < N) (hX : X < N) :
   rw [window_length_cast hX]
   have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast (Nat.pos_iff_ne_zero.mp hN)
   field_simp
-  ring
+  ring_nf
 
 /-- **Coprimality is invariant under adding multiples of `N`.** -/
 theorem coprime_add_mul_iff {N m k : ℕ} :
@@ -802,4 +802,30 @@ theorem card_Icc_coprime_eq_range (N X : ℕ) :
     refine ⟨e + 1, ?_, by omega⟩
     simp only [Finset.mem_filter, Finset.mem_Icc]
     exact ⟨⟨by omega, by omega⟩, hcop⟩
+
+/-- **The four real quotients sum to `(2X-1)/N`.**  The numerators telescope:
+`(X-m) + (m-1) + (X+m) - m = 2X-1` for `1 <= m <= X`. -/
+theorem real_sum_eq (N X m : ℕ) (hN : 0 < N) (hm1 : 1 ≤ m) (hmX : m ≤ X) :
+    ((X - m : ℕ) : ℝ) / N + ((m - 1 : ℕ) : ℝ) / N
+      + ((X + m : ℕ) : ℝ) / N - (m : ℝ) / N
+      = ((2 * X - 1 : ℕ) : ℝ) / N := by
+  have h1 : ((X - m : ℕ) : ℝ) = (X : ℝ) - m := by
+    have : ((X - m : ℕ) : ℝ) + (m : ℝ) = (X : ℝ) := by
+      exact_mod_cast Nat.sub_add_cancel hmX
+    linarith
+  have h2 : ((m - 1 : ℕ) : ℝ) = (m : ℝ) - 1 := by
+    have : ((m - 1 : ℕ) : ℝ) + 1 = (m : ℝ) := by
+      exact_mod_cast Nat.sub_add_cancel hm1
+    linarith
+  have h3 : ((2 * X - 1 : ℕ) : ℝ) = 2 * (X : ℝ) - 1 := by
+    have hX1 : 1 ≤ 2 * X := by omega
+    have hc : ((2 * X - 1 : ℕ) : ℝ) + 1 = ((2 * X : ℕ) : ℝ) := by
+      exact_mod_cast Nat.sub_add_cancel hX1
+    push_cast at hc
+    linarith
+  rw [h1, h2, h3]
+  push_cast
+  have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast (Nat.pos_iff_ne_zero.mp hN)
+  field_simp
+  ring_nf
 end BandCollapse
