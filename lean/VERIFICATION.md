@@ -918,3 +918,42 @@ hypothesis collapses to $(S)$ alone.  Unconditionalisation therefore means provi
 -- and $(S)$ implies Goldbach, so it is not an intermediate step but the conjecture in
 another form.  That is a correct statement about what would be required; the word
 'impossible' was not.
+
+## Correction (round 11): Mathlib does have Mellin, and §7 uses it
+
+Several earlier entries in this file say that the §7 black boxes need objects that do not
+exist in Mathlib -- "Hardy spaces, contour integration, Mellin inversion".  The last of
+those three is wrong, and it is wrong in a way that changes the assessment of the
+remaining work.
+
+Mathlib has:
+
+  Mathlib/Analysis/MellinTransform.lean
+    MellinConvergent, mellin, mellinInv, HasMellin,
+    mellin_comp_mul_left, mellin_comp_mul_right, mellin_comp_rpow, mellin_comp_inv,
+    mellin_cpow_smul, mellin_const_smul, mellin_div_const
+  Mathlib/Analysis/MellinInversion.lean
+    mellin_eq_fourier, mellinInv_eq_fourierInv,
+    mellinInv_mellin_eq  (the inversion theorem)
+
+So (7.8), the Mellin-convolution expression for Htilde_0, is not blocked by missing
+objects; it is blocked by the size of the computation, which is a different and much
+better situation.  The tables in SUMMARY.md and FORMALIZATION.md that say §7 needs
+missing Mathlib objects should be read with this correction.
+
+What remains genuinely absent: Hardy space theory in the strip (for Prop 7.4's
+Fourier-Laplace representation) and the specific contour-shift mechanism of (7.12).
+
+## Fourth duplication, and a stale docstring
+
+`Kminus.lean`'s header said that two of the three integrals of (4.2) were not yet proved.
+They are: `beta_identity_first` and `beta_identity_second` in Beta5.lean, both proved
+before this round.  The header has been corrected.
+
+And `beta_halfline_scaled` (this round) generalises `beta_identity_first`: with
+`W = 1/2 - z` it specialises to exactly that statement.  So the last two rounds rederived,
+by a longer route, something that was already in the repository.  Counting: PNHol, the
+coprime-counting lemmas, the Moebius substitution, and now this -- four times.
+
+The mechanical rule has been stated before and is restated here because it keeps
+happening: before constructing anything, grep the project for it.

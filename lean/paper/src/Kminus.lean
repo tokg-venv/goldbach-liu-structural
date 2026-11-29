@@ -8,9 +8,12 @@ From the primary source: the three integrals of (4.2), signed `+, +, -`,
 sum to `h^(-s-z) K_-(s,z)`.  This pins `K_-` to be the signed sum of the
 three Beta functions, which is how it is defined here.
 
-Two of the three integrals in (4.2) are over `(0, inf)` and are not yet
-proved (the third, over `(0,h)`, is `beta_identity_third`).  The definition
-of `K_-` itself does not depend on them. -/
+All three integrals of (4.2) are now proved: the `(0,h)` one is
+`beta_identity_third` (BetaIdentity.lean), and the two over `(0,inf)` are
+`beta_identity_first` and `beta_identity_second` (Beta5.lean).  An earlier
+version of this comment said two of them were still open; that was true when
+the file was written and is recorded here so the correction is not silent.
+-/
 
 namespace BandCollapse
 
