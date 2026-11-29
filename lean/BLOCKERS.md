@@ -862,3 +862,31 @@ closed without first formalising Mellin inversion.  The four-step plan's steps 1
 step 4 splits into 4a (Mellin inversion, new sub-project) and 4b (the Beta-sum bookkeeping,
 which is short once 4a exists).  This entry records the split rather than pretending 4 is
 nearly finished.
+## CORRECTION to the entry above: MELLIN INVERSION IS IN MATHLIB -- the blocker was false
+
+The entry above claims Mathlib has no Mellin transform and therefore no Mellin inversion, and
+cites `grep -rln 'Mellin' lean/.lake/packages/mathlib/Mathlib` returning nothing.  That grep
+proved nothing: **the path does not exist**.  `lean/.lake/packages` is absent; Mathlib lives at
+
+  lean/grh-lean/grh/.lake/packages/mathlib
+
+as the lakefile says (`path = "../grh-lean/grh/.lake/packages/mathlib"`).  Grepping there:
+
+  Mathlib/Analysis/MellinTransform.lean   -- def mellin, def mellinInv, MellinConvergent,
+                                             VerticalIntegrable, mellin_cpow_smul, ...
+  Mathlib/Analysis/MellinInversion.lean   -- mellin_eq_fourier, mellinInv_eq_fourierInv,
+                                             and the inversion theorem
+
+    theorem mellinInv_mellin_eq (sigma : R) (f : R -> E) {x : R} (hx : 0 < x)
+        (hf : MellinConvergent f sigma) (hFf : VerticalIntegrable (mellin f) sigma)
+        (hfx : ContinuousAt f x) : mellinInv sigma (mellin f) x = f x
+
+So (7.8) step 4a (the inversion step) is NOT a missing-Mathlib blocker: the required theorem
+exists, together with the Fourier-inversion proof of it.  The (7.8) derivation can proceed.
+
+Lesson, and it is the second time this pattern has bitten this project (cf. the audit-name
+entry): **absence of a grep hit is only evidence if the path exists**.  `grep` on a missing
+directory prints an error that a `2>/dev/null` swallows, and an empty result then reads as
+absence.  Before recording 'Mathlib does not have X', run `ls` on the directory first (or grep
+without suppressing stderr).  A blocker entry that says 'a standard ingredient is missing from
+Mathlib' must quote the exact path it searched and the `ls` proving the path exists.
