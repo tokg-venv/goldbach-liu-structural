@@ -676,7 +676,7 @@ open MeasureTheory in
 /-- **The vertical contour integral** `(1/2πi) ∫_(σ) f ds`, the normalisation used
 throughout section 7. -/
 noncomputable def contour (σ : ℝ) (f : ℂ → ℂ) : ℂ :=
-  (2 * Real.pi * Complex.I)⁻¹ * ∫ t : ℝ, f ((σ : ℂ) + (t : ℂ) * Complex.I)
+  (2 * Real.pi)⁻¹ * ∫ t : ℝ, f ((σ : ℂ) + (t : ℂ) * Complex.I)
 
 
 open MeasureTheory in
@@ -793,4 +793,28 @@ theorem beta_halfline_shift (A B : ℂ) {u : ℝ} (hu : 0 < u) :
           * ((x : ℂ) ^ A * (((1 + x : ℝ)) : ℂ) ^ B) from
     setIntegral_congr_fun measurableSet_Ioi hpt]
   rw [MeasureTheory.integral_const_mul, beta_halfline A B]
+
+open MeasureTheory in
+/-- **The contour integral matches Mathlib's `mellinInv`.**  The paper writes
+`(1/2πi) ∫_(σ) f(s) ds`; along the vertical line `s = σ + i t` we have `ds = i dt`, so that
+is `(1/2π) ∫ f(σ + i t) dt` -- exactly `mellinInv`'s normalisation.  In particular
+`contour σ (fun s => x^(-s) * f s) = mellinInv σ f x`. -/
+theorem contour_eq_mellinInv (σ : ℝ) (f : ℂ → ℂ) (x : ℝ) :
+    contour σ (fun s => (x : ℂ) ^ (-s) * f s) = mellinInv σ f x := by
+  simp only [contour, mellinInv, smul_eq_mul]
+  rw [Complex.real_smul]
+  congr 1
+  push_cast
+  ring
+
+open MeasureTheory in
+/-- **Mellin inversion in the paper's notation.**  For `x > 0`, if `f` is Mellin
+convergent at `σ`, `mellin f` is vertical-integrable at `σ`, and `f` is continuous at `x`,
+then `f x = (1/2πi) ∫_(σ) x^(-s) (mellin f) s ds`. -/
+theorem contour_mellin_inv {f : ℝ → ℂ} {σ : ℝ} {x : ℝ} (hx : 0 < x)
+    (hf : MellinConvergent f σ) (hFf : Complex.VerticalIntegrable (mellin f) σ)
+    (hfx : ContinuousAt f x) :
+    contour σ (fun s => (x : ℂ) ^ (-s) * mellin f s) = f x := by
+  rw [contour_eq_mellinInv]
+  exact mellinInv_mellin_eq σ f hx hf hFf hfx
 end BandCollapse
