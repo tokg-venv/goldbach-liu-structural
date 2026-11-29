@@ -112,3 +112,53 @@
 1. `linarith failed` 不是噪音（Rounds 34-35）—— 它在报告假设本身太强。
 2. `lake env lean | grep error` 不算验证（Round 36）—— 必须用 `lake build <Module>`。
 3. 在独立 scratch 模块里建、每步 `lake build`（Rounds 37-39）—— 这才是有效方式。
+
+## 七、Round 41-52 明细（Mellin 衰减与受阻点）
+
+| 轮 | 做了什么 | 结果 |
+|---|---|---|
+| 41 | `docs/PROGRESS.md` 补齐到 Round 40 | 文档 |
+| 42 | `deriv_support_window`：`tsupport ⊆ Ioo` ⟹ 导数窗口外为零 | 完成 |
+| 43 | `tsupport_deriv_subset`：闭支撑在求导下保持 | 完成 |
+| 44-45 | 多阶支撑保持（`tsupport_iterate` / `support_iterate`）| 完成（重启后重新验证）|
+| 46-47 | $k$ 重迭代归纳尝试 6 次失败后回滚；改用 `mellin_deriv_decay_one`（$k=1$）| **完成** $k=1$ |
+| 47 | 发现 **(7.8) 收敛只需 $k=1$**，$k=6$ 只对 (7.9) 的更强界需要 | 关键判断 |
+| 48 | 有界性草稿（往半直线积分硬塞指示函数）失败 | 空轮 |
+| 49 | `norm_mellin_le`：$lVert	ext{mellin }Psi,z
+Vertle M(2/3)^{Re z-1}/3$ | **完成** |
+| 50 | 发现 $K_-$ 有界性**不需要** Γ 渐近（用 Beta 积分的实部界即可）| 关键绕行 |
+| 51 | 确认 `Beta = Complex.betaIntegral` | 无新定理 |
+| 52 | Beta 绝对值界：4 次尝试均卡在类型推断，已删除草稿 | 空轮 |
+
+### 已建立的完整链条（截至 Round 52）
+
+```
+mellin_deriv_eq            mellin Φ s = -(1/s) mellin Φ' (s+1)          [完成]
+mellin_deriv_decay_one     ‖mellin Φ s‖ = ‖s‖⁻¹ ‖mellin Φ' (s+1)‖        [完成]
+norm_mellin_le             ‖mellin Ψ z‖ ≤ M (2/3)^(Re z - 1) / 3         [完成]
+tsupport 多阶保持          支撑假设在求导下无限保持                        [完成]
+```
+
+⟹ **$lVert	ext{mellin},Phi(sigma+it)
+Vertle C/lvert t
+vert$**，两个因子即 $lvert t
+vert^{-2}$ ✓
+
+### 受阻点（精确）
+
+**(7.8) 步 B** 需要两样：
+
+1. **$K_-$ 沿竖线有界** —— 数学上没有困难（$\lvert B(u,v)\rvert\le\int_0^1t^{\Re u-1}(1-t)^{\Re v-1}$，轮廓上实部固定），但 Lean 里这一步**卡在 `NormedSpace ℝ ?m` 类型推断**，4 次尝试未通过（`norm_integral_le_integral_norm` 的 `E` 未定）。
+2. **四重交换**（轮廓 × 两个实积分）—— 未开始。
+
+**(7.9)** 需要 $k=6$ 迭代 —— **归纳失败 6 次**（`ih` 只能用于固定 $\Phi$，而需要用于 $\text{deriv}\,\Phi$）。$k=1$ 已足够 (7.8) 的收敛，但不够 (7.9) 的 $(1+|t|)^{-6}$。
+
+**(7.12)** 未开始。
+
+**Lemma 3.4** 需要 Dirichlet $L$ 零点按虚部计数 —— **Mathlib 完全没有**（已 grep 核实）。
+
+**Prop 7.4** 需要条带 Hardy 空间 —— **Mathlib 没有**。
+
+**Hexagon Thm 6.1** 需要算子层与算术层的等同 —— 未开始。
+
+**无条件化** 等价于证明 Goldbach（见 `docs/S-HYPOTHESIS.md`）。
