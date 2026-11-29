@@ -82,4 +82,5 @@ theorem deriv_eq_zero_off_window {Φ : ℝ → ℂ}
       exact hright y hy
     rw [hev.deriv_eq, deriv_const]
 
+
 end BandCollapse
