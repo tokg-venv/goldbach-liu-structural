@@ -644,3 +644,44 @@ Consequences, each following from the one above:
 This is the honestly stated end of what can be done here.  Everything that could be proved
 without that infrastructure has been proved and audited; the rest needs a foundation that
 does not exist yet.
+
+## Correction (round 27): (7.8) step B does not need Lemma 3.4
+
+The round-20 dependency analysis was wrong, and the error mattered: I had said step B of
+(7.8) -- interchanging the contour integral with the two real integrals -- needs the
+convergence bound (3.9) of Lemma 3.4, and therefore that (7.8) could not close before
+Lemma 3.4 did.
+
+That is false.  Look at what (7.8) actually integrates:
+
+  Htilde_0(w) = (1/2πi) ∫_(eta) PhiTilde(s) PhiTilde(w-s) K_-(s, w-s) ds.
+
+The three factors are PhiTilde (the Mellin transform of the weight Phi), another copy of
+it, and K_- (the signed sum of Beta functions).  No g_chi appears anywhere.  So absolute
+convergence of this integral is a statement about the decay of PhiTilde along vertical
+lines -- which is a Fourier-decay statement about Phi -- and about the decay of K_-, and
+not about the L-function at all.
+
+Lemma 3.4 is still needed by the paper, and it is still in the objective; but it is needed
+for the operator T_N and its norm, not for Lemma 7.2.  The two are independent.
+
+### What step B actually needs, and how to get it
+
+Decay of `mellin Φ` on vertical lines, i.e. (7.9)'s analytic content.  Since Φ is a smooth
+compactly supported weight, the route is Mellin integration by parts:
+
+  ∫_0^inf t^(s-1) Φ(t) dt = -(1/s) ∫_0^inf t^s Φ'(t) dt,
+
+i.e. `mellin Φ s = -(1/s) mellin Φ' (s+1)`, and iterating k times gives
+`mellin Φ (σ+it) = O(|s|^{-k})` provided Φ is C^k with the right support.
+
+The tool is `MeasureTheory.integral_mul_deriv_eq_deriv_mul` (probed and available):
+
+  ∫ u * v' = b' - a' - ∫ u' * v,
+
+with u x = x^s, v = Φ, and both boundary terms zero because Φ is compactly supported.
+Mathlib has no Mellin integration by parts (`mellin_hasDerivAt_of_isBigO_rpow` is
+differentiation in s, not in t), so this has to be built.
+
+So the next concrete target is `mellin_deriv_eq`, then its k-fold iteration, then the
+`(1+|t|)^{-k}` bound.  That unblocks (7.8) step B and is also what (7.9) asks for.
