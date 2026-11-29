@@ -315,3 +315,29 @@ Two ways forward, both routine:
 This is the same pattern as the coprimality indicator two rounds before: the
 statement is right, the arithmetic tactic is the wrong tool, and the fix is a rewrite
 rather than an idea.  Recorded exactly so the next attempt does not rediscover it.
+
+## 1k. The minus family in n-form, and its exact blockers
+
+The last missing piece of the e^{2s} count is
+
+  card_filter_add_mod_zero: #{n <= X : (m+n) % N = 0} = (X+m)/N - m/N,
+
+to be obtained from card_minus_family by the bijection k |-> k*N - m, whose domain is
+the k with m < kN <= X+m (filter_div_iff_mul).
+
+Two rounds attempted it and it was withdrawn both times.  The blockers, exactly:
+
+1. card_minus_family counts {k : m/N + 1 <= k} while filter_div_iff_mul relates
+   {k : m/N < k and k <= (X+m)/N} to {k : m < kN and kN <= X+m}.  The two shapes do not
+   line up, and a `rw` fails with exactly that mismatch; the bridge needs
+   m/N + 1 <= k iff m/N < k plus k <= (X+m)/N iff k < (X+m)/N + 1, both omega but
+   applied to a filter equality, which is where it went wrong.
+
+2. `obtain ⟨j, hj⟩ := Nat.dvd_of_mod_eq_zero hmod` produces dependent-elimination
+   failures ('Failed to solve equation 0 = match m + k, N with ...') because the
+   modulus is not a literal.  Eliminating the divisor needs `Nat.dvd_iff_mod_eq_zero`
+   in the other direction, or an explicit lemma about multiples.
+
+Both are mechanical.  Recorded because this project's experience is that writing down
+the exact shape mismatch is what makes the next attempt succeed on the first try (see
+the coprimality indicator and the below-m count, both of which were closed that way).

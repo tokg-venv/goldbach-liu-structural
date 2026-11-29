@@ -599,4 +599,5 @@ theorem not_modEq_and_add {N m n : ℕ} (hN : 2 < N) (hcop : Nat.Coprime m N)
   have h2dvd : N ∣ 2 := hcop'.dvd_of_dvd_mul_left (by rw [mul_comm]; exact hdvd)
   have := Nat.le_of_dvd (by norm_num) h2dvd
   omega
+
 end BandCollapse
