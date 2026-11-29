@@ -341,3 +341,27 @@ Two rounds attempted it and it was withdrawn both times.  The blockers, exactly:
 Both are mechanical.  Recorded because this project's experience is that writing down
 the exact shape mismatch is what makes the next attempt succeed on the first try (see
 the coprimality indicator and the below-m count, both of which were closed that way).
+
+## 1l. The final bijection, and why it kept failing
+
+card_filter_add_mod_zero (the minus family in n-form) needs the bijection
+k |-> k*N - m from {k : m < kN <= X+m} to {n <= X : (m+n) % N = 0}.
+
+The filter-shape blocker is gone (filter_div_bridge).  What remains is that `obtain`
+on the membership hypothesis fails with dependent-elimination errors:
+
+  Tactic `cases` failed with a nested error: Dependent elimination failed:
+  Failed to solve equation 0 = match m + k, N with ...
+
+and in the surjectivity direction even `simp only [Finset.mem_range]` leaves a goal
+mentioning List.range.loop.  So the simplifier is not reducing the range membership
+the way the script assumes, and every downstream `obtain` then has a dependent type.
+
+The reliable fix in this situation, used twice before in this project, is to stop
+destructuring and instead name the pieces with `have` from the `Finset.mem_filter`
+equivalence directly, or to use `Finset.mem_filter.mp`/`.mpr` rather than `simp only`
+plus `obtain`.
+
+Recorded because this is now the single blocking step, and because the failure is not
+conceptual: it is that the simplifier's output shape does not match what `obtain`
+expects, so the proof needs restructuring rather than a new idea.
