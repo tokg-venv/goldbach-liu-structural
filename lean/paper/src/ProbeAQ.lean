@@ -1,9 +1,0 @@
-import MellinModel
-#check @MeasureTheory.Measure.integral_comp_sub_left
-#check @MeasureTheory.integral_comp_sub_left
-#check @MeasureTheory.setIntegral_comp_sub_left
-#check @MeasureTheory.Measure.integral_comp_add_left
-#check @Real.sq_sqrt
-#check @Real.sqrt_eq_rpow
-#check @Complex.ofReal_cpow
-#check @Complex.cpow_add
