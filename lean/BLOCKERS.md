@@ -809,3 +809,56 @@ applying `intervalIntegral.norm_integral_le_integral_norm (f := betaKernel s t)`
 2. In `uIoc 0 1` the lower bound is already strict (`0 < x`), so use `hxc.1` directly.
 3. `Complex.norm_cpow_eq_rpow_re_of_pos` needs `((1 - x : ℝ) : ℂ)`, not `1 - (x : ℂ)`;
    insert `have hcast : (1 - (x : ℂ)) = ((1 - x : ℝ) : ℂ) := by push_cast; ring`.
+
+## (goal round 39) (7.8) step 4 is blocked by the ABSENCE OF MELLIN INVERSION
+
+Steps 1-3 of the (7.8) plan are now formalised (rounds 22-38):
+
+* K_- bounded on vertical lines          -- BetaBound2.norm_Kminus_bdd
+* contour integrand integrable           -- ContourAssembly.contour_integrand_integrable
+* joint integrability on R x (0,inf)     -- MellinJoint5.contour_integrand_joint_integrable
+* both contour x halfline exchanges      -- MellinJoint6.contour_exchange_x,
+                                           MellinJoint8.contour_exchange_y
+
+Step 4 cannot be done as stated.  The reason is not a Lean difficulty: the identity
+
+  (7.8)  Htilde_0(w) = (1/2pi i) INT_(eta) PhiTilde(s) PhiTilde(w-s) K_-(s, w-s) ds
+
+is DERIVED in Li--Liu from the double convolution integrals (7.4) for C0 and J0 by applying
+Mellin inversion to PhiTilde inside the convolution transforms (their proof text: 'Insert
+Mellin inversion for phi(u) = u^(-1/2) Phi(u) into the convolution transforms').  Without
+inversion there is no way to get from the real-variable convolutions C0, J0 to an expression
+involving PhiTilde on a vertical line: the two sides live in different variables.
+
+Evidence that Mathlib cannot supply it:
+
+  $ grep -rln 'Mellin' lean/.lake/packages/mathlib/Mathlib   -->  no output at all
+
+Mathlib has no Mellin transform, hence no Mellin inversion.  The `mellin` used throughout
+this development is defined locally (paper/src/Mellin*.lean).  So the situation is the same
+shape as the earlier blockers (Lemma 3.4 needs zero counting, Prop 7.4 needs strip Hardy
+spaces): a standard analytic ingredient that Mathlib simply does not have yet.
+
+What a formalisation of Mellin inversion would take (assessment, not a claim):
+
+1. reduce to Fourier inversion by the change of variable u = e^x: for phi compactly supported
+   in (0, inf) and smooth, the Mellin inversion formula on a vertical line becomes Fourier
+   inversion of a compactly supported smooth function, which Mathlib DOES have
+   (Schwartz/Fourier inversion machinery in Mathlib.Analysis.Fourier);
+2. handle the half-density u^(-1/2) and the passage from the strip 0 < Re s < 1 to the
+   specific lines Re s = sigma used in the model integral;
+3. bookkeeping for the two variables s and w-s (the second Mellin factor is evaluated at
+   w-s, so the inversion must be applied with a shift).
+
+That is a self-contained project of its own size, roughly comparable to the contour machine
+built in rounds 22-38 but with a different flavour (real analysis / Fourier rather than
+complex contour estimates).  It is NOT a matter of 'finishing' (7.8) with the Beta identities
+of Beta5.lean: those identities (7.7) are exactly what converts the halfline integrals of the
+KERNEL into Beta functions, i.e. they are used on the contour side AFTER inversion has put
+PhiTilde there -- they are not a substitute for inversion.
+
+Consequence for the goal: the (7.8) objective as stated (formalise the identity) cannot be
+closed without first formalising Mellin inversion.  The four-step plan's steps 1-3 are done;
+step 4 splits into 4a (Mellin inversion, new sub-project) and 4b (the Beta-sum bookkeeping,
+which is short once 4a exists).  This entry records the split rather than pretending 4 is
+nearly finished.
