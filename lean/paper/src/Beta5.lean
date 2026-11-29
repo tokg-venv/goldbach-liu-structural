@@ -657,4 +657,25 @@ theorem beta_halfline_scaled (r : ℝ) (hr : 0 < r) (S W : ℂ) :
   have h1 : (-(1 / 2) - S : ℂ) + 1 = 1 / 2 - S := by ring
   have h2 : -((-(1 / 2) - S) + (W - 1) + 1) = 1 / 2 + S - W := by ring
   rw [h1, h2]
+
+open MeasureTheory in
+/-- **The positive-difference convolution, complexified.**  Lemma 7.2 works with the
+weight already complexified because the Mellin inversion makes it so. -/
+noncomputable def C0c (Φ : ℝ → ℂ) (y : ℝ) : ℂ :=
+  ∫ u in Set.Ioi (0 : ℝ), Φ u * Φ (u + y)
+
+/-- **The Mellin transform of the weight.** -/
+noncomputable def tildePhi (Φ : ℝ → ℂ) (w : ℂ) : ℂ := mellin Φ w
+
+open MeasureTheory in
+/-- **The Mellin transform of `C0`.** -/
+noncomputable def tildeC0 (Φ : ℝ → ℂ) (w : ℂ) : ℂ :=
+  ∫ y in Set.Ioi (0 : ℝ), C0c Φ y * (y : ℂ) ^ (w - 1)
+
+open MeasureTheory in
+/-- **The vertical contour integral** `(1/2πi) ∫_(σ) f ds`, the normalisation used
+throughout section 7. -/
+noncomputable def contour (σ : ℝ) (f : ℂ → ℂ) : ℂ :=
+  (2 * Real.pi * Complex.I)⁻¹ * ∫ t : ℝ, f ((σ : ℂ) + (t : ℂ) * Complex.I)
+
 end BandCollapse

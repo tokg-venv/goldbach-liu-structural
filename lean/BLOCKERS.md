@@ -480,3 +480,26 @@ b = 1/2+S-W, which is `Complex.betaIntegral (1/2 - S) (1/2 + S - W)` by definiti
 
 Honest estimate: four to six rounds of cpow bookkeeping, no conceptual gap.  Recorded here
 so the next attempt starts from the lemmas rather than from a search.
+
+## (7.8) Fubini step: the exact obstruction
+
+`tildeC0 Φ w = ∫_{y>0} (∫_{u>0} Φ u Φ(u+y)) y^(w-1) dy`, and the first step of (7.8) is
+to swap the two integrations. Two approaches fail, and the reasons are worth recording:
+
+1. `MeasureTheory.integral_integral_swap` needs `Integrable (uncurry f) (μ.prod ν)`.  With
+   set integrals the measure is `(volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))`,
+   so the integrability input has to be stated for the *restricted* product, not for
+   `volume.prod volume`.  Stated over `volume.prod volume` the rewrite does not fire.
+
+2. Replacing the half-line integrals by full-line ones does **not** work, and the reason is
+   specific: the factor `y^(w-1)` is not zero for `y < 0`.  Mathlib's `Complex.cpow` is
+   `exp(z * log x)` with the principal branch, and `Complex.log` is defined on
+   `{0}ᶜ` -- which includes the negative reals, where it returns `log|x| + iπ`.  So the
+   integrand does not vanish off `y > 0` and the support of `Φ` cannot be used to drop the
+   restriction.  (This is different from (7.10), where the integrand had no `y^(w-1)` and
+   the restriction was free.)
+
+So the swap has to be done with `IntegrableOn (uncurry f) (Set.Ioi 0 ×ˢ Set.Ioi 0)` and
+whatever lemma converts a set integral over a product set into an iterated one.  That is
+the next thing to look for; the definitions `C0c`, `tildePhi`, `tildeC0`, `contour` are in
+place and build.
