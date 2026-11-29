@@ -544,4 +544,37 @@ theorem card_pairsUpTo (N X : ℕ) :
   unfold pairsUpTo
   exact card_filter_product (Finset.Icc 1 X) (Finset.Icc 1 X)
     (fun a b => Nat.Coprime a N ∧ (a ≡ b [MOD N] ∨ (a + b) % N = 0) ∧ a ≠ b)
+
+/-- **Counting the partners below `m`.**  The `n < m` congruent to `m` mod `N` are
+`m - kN`, so there are `(m-1)/N` of them. -/
+theorem card_filter_modEq_lt (N m : ℕ) (hN : 0 < N) :
+    ((Finset.Icc 1 (m - 1)).filter (fun n => n ≡ m [MOD N])).card = (m - 1) / N := by
+  have h0 : (m - 1) / N
+      = ((Finset.range (m - 1)).filter (fun e => N ∣ e + 1)).card :=
+    (Nat.card_multiples (m - 1) N).symm
+  rw [h0]
+  refine Finset.card_bij (fun n _ => m - n - 1) ?_ ?_ ?_
+  · rintro n hn
+    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_range] at hn ⊢
+    obtain ⟨⟨hn1, hnm⟩, hmod⟩ := hn
+    have hle : n ≤ m := by omega
+    have hdvd : N ∣ m - n := (Nat.modEq_iff_dvd' hle).mp hmod
+    have hpos : 1 ≤ m - n := by omega
+    refine ⟨by omega, ?_⟩
+    rw [show m - n - 1 + 1 = m - n from Nat.sub_add_cancel hpos]
+    exact hdvd
+  · intro a ha b hb hab
+    simp only [Finset.mem_filter, Finset.mem_Icc] at ha hb
+    omega
+  · rintro e he
+    simp only [Finset.mem_filter, Finset.mem_range] at he
+    obtain ⟨her, hdvd⟩ := he
+    have hge : N ≤ e + 1 := Nat.le_of_dvd (by omega) hdvd
+    refine ⟨m - e - 1, ?_, by omega⟩
+    simp only [Finset.mem_filter, Finset.mem_Icc]
+    refine ⟨⟨by omega, by omega⟩, ?_⟩
+    rw [Nat.modEq_iff_dvd' (by omega)]
+    have hsub : m - (m - e - 1) = e + 1 := by omega
+    rw [hsub]
+    exact hdvd
 end BandCollapse
