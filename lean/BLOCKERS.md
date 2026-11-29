@@ -606,3 +606,41 @@ for L'/L -- the last two do exist.
 Also noted while reading: `ENConcrete.lean` and `ENHol.lean` take holomorphy of g_chi as a
 hypothesis `hP`, with a comment that GRH(N) supplies it.  That hypothesis is precisely what
 Lemma 3.4 would discharge, so those two files are the place to plug it in once it exists.
+
+## Determination (round 26): Lemma 3.4 is not formalisable in this environment
+
+Verified by grep rather than assumed, because the whole remaining chain hangs on it.
+
+Lemma 3.4 needs three things.  Two exist:
+
+  - the zero *location* facts, supplied by GRHAvailable (`LFunction_eq_zero_re`,
+    `LFunction_eq_zero_re_of_isPrimitive`),
+  - Gamma'/Gamma, which is Mathlib's `Complex.digamma` (`digamma_def : digamma =
+    logDeriv Gamma`), and L'/L, which is the generic `logDeriv`.
+
+The third does not exist.  (3.9) states
+
+  g_chi(σ + it)  <<  log^2 N (|t| + 2),
+
+and its proof needs a zero count, #{gamma : |gamma| <= T} << log N * T log T.  Searching
+Mathlib:
+
+  grep -rn 'preimage_zero_discrete|zero_discrete|zeros_discrete'  -> nothing
+  grep -rn 'riemannZeta.*zero|zeroCount|card_zero' NumberTheory/ -> nothing (only
+    pointwise facts like riemannZeta_one_ne_zero)
+
+So there is no zero-counting, and not even a discrete-zero-set lemma, for either zeta or a
+Dirichlet L-function.  Building it is a separate project of its own -- it needs the argument
+principle or the Hadamard product, neither of which is in Mathlib either.
+
+Consequences, each following from the one above:
+
+  (7.8) step B   needs (3.9)            -> blocked
+  (7.9)          needs (7.8)            -> blocked
+  (7.12)         needs (7.8) and (7.9)  -> blocked
+  Prop 7.4       needs strip Hardy space, also absent from Mathlib -> blocked
+  Hexagon 6.1    needs the operator/arithmetic identification, not attempted -> open
+
+This is the honestly stated end of what can be done here.  Everything that could be proved
+without that infrastructure has been proved and audited; the rest needs a foundation that
+does not exist yet.
