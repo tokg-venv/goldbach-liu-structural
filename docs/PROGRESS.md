@@ -77,3 +77,38 @@
 | 公理审计 | PASSED |
 | 论文 PDF | 25 页（`docs/paper`、`docs/arxiv` 同步）|
 | 仓库 | 干净、已推送 |
+
+## 六、Round 30-40 明细（Mellin 分部积分）
+
+| 轮 | 做了什么 | 结果 |
+|---|---|---|
+| 30 | `IntervalIBP.lean`：`continuousOn_cpow_window`、`interval_ibp_cpow` | 完成。关键发现：`Complex.continuousAt_ofReal_cpow_const` 只要求 $x\ne0$，导数版还要求 $s\ne0$；从导数引理反推连续性会卡在多余条件。另：新模块必须加入 `lakefile.toml` 的 `roots` |
+| 31 | `deriv_eq_zero_off_window` | 完成 |
+| 32 | 桥接引理首次尝试 | 失败：`setIntegral_union` 是四参数，只传了两个 |
+| 33 | `integral_Ioi_eq_interval`（示性函数路线）| 完成 |
+| 34 | `mellin_deriv_eq` 首次组装 | 失败：`linarith` 两处失败 + `integral_const_mul` 方向反 |
+| 35 | 定位真因 | 桥接要求闭段 $(0,a]$ 上为零，对 $\Phi'$ 在端点不成立 |
+| 36 | 放宽后组装 | 失败并回滚；同轮错误宣布通过（检查方法错）|
+| 37 | 找到 a.e. 修法 | 端点问题成为零测集问题 |
+| 38 | `integral_Ioi_eq_interval_ae`、`mellin_eq_interval_ae` | 完成 |
+| 39 | `mellin_deriv_eq_interval_ae`、`mellin_deriv_eq` | 完成并 `lake build` 验证 |
+| 40 | 完整门禁 | EXIT=0、AUDIT PASSED、PUSHED；提交 2bc0d33；全项目 327 定理 |
+
+### 里程碑公式
+
+`mellin Φ s = -(1/s) * mellin (deriv Φ) (s+1)`
+
+这是 (7.9) 的分析内容，也是 (7.8) 步 B 的收敛性输入。
+
+### 迭代到 k=6 的精确前置条件（尚未满足）
+
+第二次调用需把 Φ 换成 `deriv Φ`，于是需要 `deriv Φ x ≠ 0 → x ∈ Ioo (1/3) (2/3)`。
+目前证不出来：`deriv_eq_zero_off_window` 只给「`Icc` 之外为零」，而 `tsupport Φ ⊆ closure(Ioo) = Icc`，端点上的导数确实无约束。
+
+**修法**：假设加强为 `tsupport Φ ⊆ Set.Ioo (1/3) (2/3)`（闭支撑含于开窗口），这样端点上 Φ 在邻域恒零、导数也为零，`tsupport (deriv Φ) ⊆ Ioo` 成立，迭代可通过。
+
+### 流程教训（三次代价高昂）
+
+1. `linarith failed` 不是噪音（Rounds 34-35）—— 它在报告假设本身太强。
+2. `lake env lean | grep error` 不算验证（Round 36）—— 必须用 `lake build <Module>`。
+3. 在独立 scratch 模块里建、每步 `lake build`（Rounds 37-39）—— 这才是有效方式。
