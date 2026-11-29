@@ -8,7 +8,7 @@
 |---|---|---|
 | **Thm 7.1 区间算术** | N=90014 上余量 32.54%（另 90026：13.92%、40022：0.329%），精确有理 + 区间算术 | lean/paper/src/Certified.lean 等 |
 | **Thm 5.1 Courant–Fischer** | 全 g 上确界的 Green 核闭式 | lean/paper/src/Variational.lean |
-| **grh-compact 编译** | 794 文件 / 112,827 行 / 9843 任务 / 零错误 / 794 olean | lean/grh-lean/grh-compact |
+| **grh-compact 编译** | 796 文件 / 112,854 行 / 9843 任务 / 零错误 / 796 olean | lean/grh-lean/grh-compact |
 | **Prop 3.5** | **论文层面**: e^s 项完整；e^{2s} 常数从错误的 3/8 修正为 1/2 并给出证明。**Lean 层面**: $e^{2s}$ 的精确有限和形式 **以及带显式误差项的渐近** 均已形式化（45 条声明），精确形式经 312 组暴力比对 | docs/paper/main.tex + lean/paper/src/CountCoprime.lean |
 | **9 黑箱中的 3 个** | Lemma 4.1（K_-）、Lemma 5.2（等距）、Prop 3.2（正性+核+秩界） | lean/paper/src/ |
 | **Prop 4.5** | 以 (2.12) 右端为定义组装完成 | lean/paper/src/ENConcrete.lean |
