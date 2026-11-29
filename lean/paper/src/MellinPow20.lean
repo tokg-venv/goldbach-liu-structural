@@ -4,35 +4,33 @@ namespace BandCollapse
 
 open MeasureTheory
 
-/-- **(7.8), instantiated**: the two single-contour identities `hC`, `hJ` of round 78 are now
-supplied by the theorems `mellin_C0C_contour'` (round 70) and `mellin_J0C_contour` (round 76),
-so this version depends only on the model-function hypotheses plus the explicit integrability
-of the various explicit kernels. -/
+/-- **(7.8), instantiated**: `hC` and `hJ` of round 78 are supplied by
+`mellin_C0C_contour'` (round 70) and `mellin_J0C_contour` (round 76). -/
 theorem Htilde0_eq_contourRHS_full {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
     (hintC : Integrable (fun p : ℝ × ℝ =>
       if 0 < p.1 ∧ p.1 < p.2 then
         ((p.1 : ℂ) ^ (w - 1)) * (((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) (p.2 - p.1))
           * (((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) p.2) else 0)
-      (volume.prod volume))
+      (((volume : Measure ℝ).prod (volume : Measure ℝ))))
     (hFmeas : AEStronglyMeasurable (outerKernel Φ σ w)
       (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod volume))
     (hintJ : Integrable (fun p : ℝ × ℝ =>
       if 0 < p.1 ∧ p.1 < p.2 then
         ((p.2 : ℂ) ^ (w - 1)) * (((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) p.1)
           * (((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) (p.2 - p.1)) else 0)
-      (volume.prod volume))
+      (((volume : Measure ℝ).prod (volume : Measure ℝ))))
     (hinnerJ : ∀ u : ℝ, 0 < u → Integrable (Function.uncurry (fun v (t : ℝ) =>
         (((u + v : ℝ)) : ℂ) ^ (w - 1)
           * (((v : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I)))
             * mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I))))
-      (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod volume)))
+      (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ)))
     (hjJ : Integrable (Function.uncurry (fun u (t : ℝ) =>
         (((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) u)
           * (mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)
             * (((u : ℂ) ^ (w - 1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)))
               * Beta (1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I))
                   (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I) - w)))))
-      (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod volume))
+      (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ)))
     (hf : Integrable (fun t : ℝ => (t : ℂ) ^ (w - 1) • C0C ((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) t)
       (volume.restrict (Set.Ioi (0 : ℝ))))
     (hg : Integrable (fun t : ℝ => (t : ℂ) ^ (w - 1) • J0C ((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) t)
