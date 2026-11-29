@@ -62,4 +62,29 @@ theorem beta_identity_second {s z : ℂ} {h : ℝ} (hh : 0 < h) :
       = (h : ℂ) ^ (-(s + z)) * Complex.betaIntegral (1 / 2 - z) (s + z) := by
   rw [beta_substitution_second hh, beta_residual_second]
 
+
+open MeasureTheory in
+/-- **The convolution kernels of Lemma 7.2.**  `C0` is the positive-difference
+convolution, `J0` the negative-sum one, and `cphi` the normalising constant. -/
+noncomputable def C0 (φ : ℝ → ℝ) (y : ℝ) : ℝ :=
+  ∫ u in Set.Ioi (0 : ℝ), φ u * φ (u + y)
+
+open MeasureTheory in
+noncomputable def J0 (φ : ℝ → ℝ) (y : ℝ) : ℝ :=
+  ∫ u in Set.Ioc (0 : ℝ) y, φ u * φ (y - u)
+
+open MeasureTheory in
+noncomputable def cphi (φ : ℝ → ℝ) : ℝ :=
+  ∫ u in Set.Ioc (0 : ℝ) 1, φ u ^ 2
+
+open MeasureTheory in
+/-- **`J0 1 = cphi`**, the value quoted in (7.4).  It is the symmetry
+`φ u = φ (1-u)` and nothing else: at `y = 1` the integrand is `φ u * φ (1-u)`, which is
+`φ u ^ 2`. -/
+theorem J0_one_eq_cphi {φ : ℝ → ℝ} (hφ : ∀ u, φ u = φ (1 - u)) :
+    J0 φ 1 = cphi φ := by
+  unfold J0 cphi
+  refine setIntegral_congr_fun measurableSet_Ioc (fun u _ => ?_)
+  rw [hφ u]
+  ring
 end BandCollapse
