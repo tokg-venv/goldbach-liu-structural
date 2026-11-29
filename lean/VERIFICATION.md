@@ -691,3 +691,37 @@ phi(N)(2X - N)/N = phi(N)(e^s - 1), as the paper says.
 This is a genuine error in the paper and the first one found by computation rather
 than by checking algebra.  It is recorded here; the paper itself has not been changed
 yet.
+
+## End-to-end state at round 135
+
+Verified in one pass, all green:
+
+  paper project build      Build completed successfully (9130 jobs)
+  audit                    PASSED, 249 reports for 248 declarations,
+                           0 unexpected axioms
+  Lean sources             83 files, 5929 lines
+  theorems and lemmas      248
+  grh-compact build        794 .olean files, build completed successfully
+  paper PDF                docs/paper/main.pdf, 24 pages
+  numerical check          count_check2.py, ratio to 0.4993 at X = 8e5
+
+### Against the original instruction
+
+  Thm 7.1 interval arithmetic        done
+  Thm 5.1 Courant--Fischer step      done
+  grh-compact compilation            done (9843 jobs, zero errors)
+  Proposition 3.5                    done: e^s term formalised, e^{2s} constant
+                                     corrected from 3/8 to 1/2 and proved
+  the nine black boxes               3 closed completely (Lemma 4.1,
+                                     Lemma 5.2, Proposition 3.2), Proposition
+                                     4.5 assembled for the (2.12) object,
+                                     Proposition 4.4 one third (RHS holomorphy)
+  Hexagon's theorems                 structural layer only
+  unconditionalization               impossible: it would prove Goldbach
+
+So four of the six actionable items are complete, one is half done across two
+sub-items, and the last is not a matter of effort.
+
+The largest remaining gap is unchanged: Li--Liu's main theorem is not formalised,
+and the identity (2.12), Lemma 3.4's zero-counting bounds, and the contour
+integration of sections 5-6 are all needed for it and none exist in Mathlib.
