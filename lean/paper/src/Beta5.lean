@@ -87,4 +87,63 @@ theorem J0_one_eq_cphi {φ : ℝ → ℝ} (hφ : ∀ u, φ u = φ (1 - u)) :
   refine setIntegral_congr_fun measurableSet_Ioc (fun u _ => ?_)
   rw [hφ u]
   ring
+
+open MeasureTheory in
+/-- `H0` is the combination `2 C0 - J0` of (7.4). -/
+noncomputable def H0 (φ : ℝ → ℝ) (y : ℝ) : ℝ := 2 * C0 φ y - J0 φ y
+
+open MeasureTheory in
+/-- **(7.11), first part.**  With `φ` supported in `[1/3, 2/3]`, `C0` vanishes at every
+`k >= 1`: if `φ u` and `φ (u+k)` were both nonzero, `u <= 2/3` and `u+k >= 4/3` at once.
+-/
+theorem C0_eq_zero_of_support {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) {k : ℝ} (hk : 1 ≤ k) :
+    C0 φ k = 0 := by
+  unfold C0
+  have hzero : ∀ u : ℝ, φ u * φ (u + k) = 0 := by
+    intro u
+    by_cases h : φ u = 0
+    · rw [h, zero_mul]
+    · have h1 := hsupp u h
+      have h2 : φ (u + k) = 0 := by
+        by_contra hc
+        have h3 := hsupp (u + k) hc
+        linarith [h1.1, h3.2, hk]
+      rw [h2, mul_zero]
+  rw [show (∫ u in Set.Ioi (0 : ℝ), φ u * φ (u + k))
+      = ∫ u in Set.Ioi (0 : ℝ), (0 : ℝ) from
+    setIntegral_congr_fun measurableSet_Ioi (fun u _ => hzero u)]
+  simp
+
+open MeasureTheory in
+/-- **(7.11), second part.**  `J0` vanishes at every `k >= 2`: with `u` and `k-u` both
+in the support `[1/3,2/3]`, `k = u + (k-u) <= 4/3`. -/
+theorem J0_eq_zero_of_support {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) {k : ℝ} (hk : 2 ≤ k) :
+    J0 φ k = 0 := by
+  unfold J0
+  have hzero : ∀ u : ℝ, φ u * φ (k - u) = 0 := by
+    intro u
+    by_cases h : φ u = 0
+    · rw [h, zero_mul]
+    · have h1 := hsupp u h
+      have h2 : φ (k - u) = 0 := by
+        by_contra hc
+        have h3 := hsupp (k - u) hc
+        linarith [h1.2, h3.2, hk]
+      rw [h2, mul_zero]
+  rw [show (∫ u in Set.Ioc (0 : ℝ) k, φ u * φ (k - u))
+      = ∫ u in Set.Ioc (0 : ℝ) k, (0 : ℝ) from
+    setIntegral_congr_fun measurableSet_Ioc (fun u _ => hzero u)]
+  simp
+
+open MeasureTheory in
+/-- **(7.11), third part.**  `H0 1 = -cphi`: `C0 1 = 0` by support and `J0 1 = cphi` by
+the symmetry. -/
+theorem H0_one_eq_neg_cphi {φ : ℝ → ℝ} (hφ : ∀ u, φ u = φ (1 - u))
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) :
+    H0 φ 1 = -cphi φ := by
+  unfold H0
+  rw [C0_eq_zero_of_support hsupp (le_refl (1 : ℝ)), J0_one_eq_cphi hφ]
+  ring
 end BandCollapse
