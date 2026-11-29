@@ -752,4 +752,45 @@ by
   refine setIntegral_congr_fun measurableSet_Ioi (fun r _ => ?_)
   have h : (r - y) + y = r := by ring
   rw [h]
+
+open MeasureTheory in
+/-- **The translated half-line Beta integral.**  For `u > 0`,
+
+  ∫_0^∞ x^A (x+u)^B dx = u^(A+B+1) B(A+1, -(A+B+1)).
+
+The substitution is `x |-> u x` (`integral_Ioi_scale`); the pointwise bookkeeping
+`u * (u x)^A (u x + u)^B = u^(A+B+1) x^A (1+x)^B` is only needed on `x > 0`, which is
+where the cpow factorisations hold (`(u x)^A = u^A x^A` needs `x >= 0`). -/
+theorem beta_halfline_shift (A B : ℂ) {u : ℝ} (hu : 0 < u) :
+    ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ A * (((x + u : ℝ)) : ℂ) ^ B
+      = (u : ℂ) ^ (A + B + 1) * Complex.betaIntegral (A + 1) (-(A + B + 1)) := by
+  have hun : (0 : ℝ) ≤ u := hu.le
+  have hune : (u : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hu
+  rw [integral_Ioi_scale u hu (fun t : ℝ => (t : ℂ) ^ A * (((t + u : ℝ)) : ℂ) ^ B)]
+  have hpt : ∀ x ∈ Set.Ioi (0 : ℝ),
+      u • (((u * x : ℝ) : ℂ) ^ A * (((u * x + u : ℝ)) : ℂ) ^ B)
+        = (u : ℂ) ^ (A + B + 1) * ((x : ℂ) ^ A * (((1 + x : ℝ)) : ℂ) ^ B) := by
+    intro x hx
+    have hx0 : (0 : ℝ) ≤ x := (Set.mem_Ioi.mp hx).le
+    have h1 : (((u * x : ℝ)) : ℂ) ^ A = (u : ℂ) ^ A * (x : ℂ) ^ A := by
+      rw [← Complex.mul_cpow_ofReal_nonneg hun hx0 A]
+      push_cast
+      rfl
+    have hx1 : (0 : ℝ) ≤ 1 + x := by linarith
+    have h2 : (((u * x + u : ℝ)) : ℂ) = (u : ℂ) * (((1 + x : ℝ)) : ℂ) := by
+      push_cast
+      ring
+    have h3 : ((u : ℂ) * (((1 + x : ℝ)) : ℂ)) ^ B
+        = (u : ℂ) ^ B * (((1 + x : ℝ)) : ℂ) ^ B :=
+      Complex.mul_cpow_ofReal_nonneg hun hx1 B
+    rw [h1, h2, h3, Complex.real_smul]
+    have hA : A + B + 1 = A + (B + 1) := by ring
+    rw [hA, Complex.cpow_add _ _ hune, Complex.cpow_add _ _ hune, Complex.cpow_one]
+    ring
+  rw [show (∫ x in Set.Ioi (0 : ℝ),
+        u • (((u * x : ℝ) : ℂ) ^ A * (((u * x + u : ℝ)) : ℂ) ^ B))
+      = ∫ x in Set.Ioi (0 : ℝ), (u : ℂ) ^ (A + B + 1)
+          * ((x : ℂ) ^ A * (((1 + x : ℝ)) : ℂ) ^ B) from
+    setIntegral_congr_fun measurableSet_Ioi hpt]
+  rw [MeasureTheory.integral_const_mul, beta_halfline A B]
 end BandCollapse
