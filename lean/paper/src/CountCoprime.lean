@@ -616,4 +616,44 @@ theorem filter_div_bridge (N m X : ℕ) :
 
 
 
+
+/-- **The minus family in terms of `n`.** -/
+theorem card_filter_add_mod_zero (N m X : ℕ) (hN : 0 < N) :
+    ((Finset.Icc 1 X).filter (fun n => (m + n) % N = 0)).card
+      = (X + m) / N - m / N := by
+  rw [← card_minus_family (N := N) (m := m) (X := X)]
+  refine Finset.card_bij (fun n _ => (m + n) / N) ?_ ?_ ?_
+  · intro n hn
+    obtain ⟨hnI, hnp⟩ := Finset.mem_filter.mp hn
+    obtain ⟨hn1, hnX⟩ := Finset.mem_Icc.mp hnI
+    have hdvd : N ∣ m + n := Nat.dvd_of_mod_eq_zero hnp
+    have hmn : m + n = (m + n) / N * N := (Nat.div_mul_cancel hdvd).symm
+    have hle : (m + n) / N ≤ (X + m) / N := Nat.div_le_div_right (by omega)
+    have hlt : m / N < (m + n) / N := by
+      rw [Nat.div_lt_iff_lt_mul hN]
+      calc m < m + n := by omega
+        _ = (m + n) / N * N := hmn
+    exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega⟩
+  · intro a ha b hb hab
+    obtain ⟨haI, hap⟩ := Finset.mem_filter.mp ha
+    obtain ⟨-, -⟩ := Finset.mem_Icc.mp haI
+    obtain ⟨hbI, hbp⟩ := Finset.mem_filter.mp hb
+    obtain ⟨-, -⟩ := Finset.mem_Icc.mp hbI
+    have hadm : m + a = (m + a) / N * N := (Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hap)).symm
+    have hbdm : m + b = (m + b) / N * N := (Nat.div_mul_cancel (Nat.dvd_of_mod_eq_zero hbp)).symm
+    rw [hab] at hadm
+    omega
+  · intro k hk
+    obtain ⟨hkr, hkp⟩ := Finset.mem_filter.mp hk
+    have hk1 : k < (X + m) / N + 1 := Finset.mem_range.mp hkr
+    have hlt : m < k * N := (Nat.div_lt_iff_lt_mul hN).mp (by omega)
+    have hle : k * N ≤ X + m := (Nat.le_div_iff_mul_le hN).mp (by omega)
+    have hkey : m + (k * N - m) = k * N := Nat.add_sub_cancel' (le_of_lt hlt)
+    refine ⟨k * N - m, ?_, ?_⟩
+    · refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
+      rw [hkey, mul_comm k N]
+      exact Nat.mul_mod_right N k
+    · show (m + (k * N - m)) / N = k
+      rw [hkey, mul_comm k N]
+      exact Nat.mul_div_right k hN
 end BandCollapse
