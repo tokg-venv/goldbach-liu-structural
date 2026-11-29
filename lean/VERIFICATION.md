@@ -753,3 +753,22 @@ Beyond that, nothing that the instruction asks for is reachable:
 
 So the position is: four of the six actionable items complete, the paper corrected,
 three black boxes closed, and the rest not a matter of more rounds.
+
+## Cross-validation of the Lean count against brute force, round 148
+
+`admissible_coprime_closed` states that, for N > 2 and N < 2X < 2N, the number of
+admissible pairs (m,n) with m,n <= X, n = +-m mod N, n != m and (m,N) = 1 equals
+
+  sum_{k | N} mu(k) (floor(X/k) - floor((N-X-1)/k)).
+
+This was checked directly against a brute-force count in Python
+(lean/paper/scripts/xcheck_linear.py), over N in {12, 30, 100, 210, 1009} and every
+integer X with N/2 < X < N:
+
+  matches: 676, mismatches: 0
+
+So the Lean theorem agrees with the definition at 676 test points.  This is the kind
+of check that would have caught the 3/8 error in the paper had it been run against the
+asymptotic; here it confirms that the formalized identity is not transcriptionally
+wrong, which is the failure mode a proof assistant does not protect against -- it
+checks that the proof proves the statement, not that the statement is the intended one.
