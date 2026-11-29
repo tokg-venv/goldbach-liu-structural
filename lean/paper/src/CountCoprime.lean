@@ -526,4 +526,22 @@ theorem card_filter_product (s t : Finset ℕ) (p : ℕ → ℕ → Prop) [Decid
   rw [Finset.card_filter, Finset.sum_product]
   refine Finset.sum_congr rfl (fun a _ => ?_)
   rw [Finset.card_filter]
+
+/-- **The set of admissible partners counted in Proposition 3.5.**  Pairs `(m,n)`
+with `m, n <= X`, `n = +-m` mod `N`, `n != m` and `(m,N) = 1`. -/
+noncomputable def pairsUpTo (N X : ℕ) : Finset (ℕ × ℕ) :=
+  ((Finset.Icc 1 X) ×ˢ (Finset.Icc 1 X)).filter
+    (fun p => Nat.Coprime p.1 N ∧
+      (p.1 ≡ p.2 [MOD N] ∨ (p.1 + p.2) % N = 0) ∧ p.1 ≠ p.2)
+
+/-- **The pair count as a sum over `m`.** -/
+theorem card_pairsUpTo (N X : ℕ) :
+    (pairsUpTo N X).card
+      = ∑ m ∈ Finset.Icc 1 X,
+          ((Finset.Icc 1 X).filter
+            (fun n => Nat.Coprime m N ∧
+              (m ≡ n [MOD N] ∨ (m + n) % N = 0) ∧ m ≠ n)).card := by
+  unfold pairsUpTo
+  exact card_filter_product (Finset.Icc 1 X) (Finset.Icc 1 X)
+    (fun a b => Nat.Coprime a N ∧ (a ≡ b [MOD N] ∨ (a + b) % N = 0) ∧ a ≠ b)
 end BandCollapse
