@@ -828,4 +828,18 @@ theorem real_sum_eq (N X m : ℕ) (hN : 0 < N) (hm1 : 1 ≤ m) (hmX : m ≤ X) :
   have hN0 : (N : ℝ) ≠ 0 := by exact_mod_cast (Nat.pos_iff_ne_zero.mp hN)
   field_simp
   ring_nf
+
+/-- **Replacing the four floors by their real values costs at most 4.**  The
+difference is `-f1 - f2 - f3 + f4` with each fractional part in `[0,1)`. -/
+theorem floor_sum_error (N X m : ℕ) (hN : 0 < N) (hm1 : 1 ≤ m) (hmX : m ≤ X) :
+    |(((X - m) / N : ℕ) : ℝ) + (((m - 1) / N : ℕ) : ℝ)
+      + (((X + m) / N : ℕ) : ℝ) - ((m / N : ℕ) : ℝ)
+      - ((2 * X - 1 : ℕ) : ℝ) / N| ≤ 4 := by
+  obtain ⟨h1a, h1b⟩ := floor_div_bounds (k := N) (X := X - m) hN
+  obtain ⟨h2a, h2b⟩ := floor_div_bounds (k := N) (X := m - 1) hN
+  obtain ⟨h3a, h3b⟩ := floor_div_bounds (k := N) (X := X + m) hN
+  obtain ⟨h4a, h4b⟩ := floor_div_bounds (k := N) (X := m) hN
+  have hsum := real_sum_eq N X m hN hm1 hmX
+  rw [abs_le]
+  constructor <;> linarith
 end BandCollapse
