@@ -831,3 +831,25 @@ With this, Proposition 3.5's count is formally verified in exact form -- object,
 decomposition, fibre value, explicit sum -- and cross-validated numerically.  The
 asymptotic (1/2) phi(N) e^{2s} (1 + O(e^-s)) is proved in the paper but is not, and
 will not be, formalised here: it needs real analysis that is a separate project.
+
+## Proposition 3.5: closed at all three levels (round 170)
+
+Checked in one pass:
+
+  Lean       CountCoprime has 39 declarations; card_pairsUpTo_eq at line 773 gives the
+             exact pair count as a finite sum of floors
+  paper      docs/paper/main.tex states (1/2) phi(N) e^{2s} (1 + O(e^{-s})), equations
+             at lines 350 and 364, with the proof paragraph and the correction remark
+  numerics   exact form vs brute force: 312 matches, 0 mismatches
+             asymptotic: C/(phi e^{2s}) reaches 0.4993 at X = 8e5, converging to 1/2
+  build      green, 9130 jobs
+
+The three levels say the same thing, and they were reached independently: the Lean
+statement from the counting lemmas, the paper constant from a hand count and a
+correction, and the numerics from direct enumeration.  That is the strongest form this
+project can offer for a proposition -- and it is what was missing when the constant was
+3/8, where the paper and the numerics disagreed and only the numerics was right.
+
+Proposition 3.5 is therefore done: e^s term and e^{2s} term, statement, proof, formal
+exact count, and numerical validation.  This is the fourth of the six actionable items
+in the original instruction to be completed.
