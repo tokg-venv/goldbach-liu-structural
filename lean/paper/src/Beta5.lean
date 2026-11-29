@@ -410,4 +410,32 @@ theorem integral_Ioi_H0 {φ : ℝ → ℝ}
   rw [integral_sub (hC.const_mul 2) hJ, integral_const_mul,
     integral_Ioi_C0 hsupp hintC, integral_Ioi_J0 hsupp hintJ]
   ring
+
+open MeasureTheory in
+/-- **(7.7), first identity.**  For `r > 0`,
+
+  ∫_0^r u^(-1/2-s) (r-u)^(w-1) du = r^(w-1/2-s) B(1/2-s, w),
+
+which is Euler's integral in the paper's normalisation.  It is Mathlib's
+`Complex.betaIntegral_scaled` after renaming the exponents: its `s` is our `1/2-S`, its
+`t` is our `W`, and `(1/2-S) - 1 = -1/2-S`. -/
+theorem beta_segment (r : ℝ) (hr : 0 < r) (S W : ℂ) :
+    ∫ x in (0 : ℝ)..r, (x : ℂ) ^ (-(1 / 2) - S) * ((r : ℂ) - x) ^ (W - 1)
+      = (r : ℂ) ^ (W - 1 / 2 - S) * Complex.betaIntegral (1 / 2 - S) W := by
+  have h := Complex.betaIntegral_scaled (1 / 2 - S) W hr
+  have h1 : (1 / 2 - S) - 1 = -(1 / 2) - S := by ring
+  have h2 : (1 / 2 - S) + W - 1 = W - 1 / 2 - S := by ring
+  rw [h1, h2] at h
+  exact h
+
+open MeasureTheory in
+/-- **(7.7), first identity, in Gamma form.**  `B(1/2-s, w) = Γ(1/2-s)Γ(w)/Γ(1/2-s+w)`.
+-/
+theorem beta_segment_gamma (r : ℝ) (hr : 0 < r) (S W : ℂ)
+    (hS : 0 < (1 / 2 - S).re) (hW : 0 < W.re) :
+    ∫ x in (0 : ℝ)..r, (x : ℂ) ^ (-(1 / 2) - S) * ((r : ℂ) - x) ^ (W - 1)
+      = (r : ℂ) ^ (W - 1 / 2 - S)
+        * (Complex.Gamma (1 / 2 - S) * Complex.Gamma W / Complex.Gamma (1 / 2 - S + W)) :=
+by
+  rw [beta_segment r hr S W, Complex.betaIntegral_eq_Gamma_mul_div (1 / 2 - S) W hS hW]
 end BandCollapse
