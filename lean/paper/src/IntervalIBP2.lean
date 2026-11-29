@@ -187,4 +187,21 @@ theorem support_iterate_deriv_subset {Φ : ℝ → ℂ}
 
 
 
+
+/-- **The `k = 1` decay in norm form.**  One integration by parts already gives the bound
+that the (7.8) contour integral needs: `mellin Φ` is `|s|^{-1}` times a Mellin transform of
+the compactly supported derivative.  Two such factors give `|t|^{-2}`, which is integrable
+along a vertical line, so the full `k`-fold iteration is not needed for convergence -- only
+for the sharper `(1+|t|)^{-6}` of (7.9). -/
+theorem mellin_deriv_decay_one {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠ 0)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hdiff : ∀ x : ℝ, HasDerivAt Φ (deriv Φ x) x)
+    (hcd : Continuous (deriv Φ)) :
+    ‖mellin Φ s‖ = ‖s‖⁻¹ * ‖mellin (deriv Φ) (s + 1)‖ := by
+  rw [mellin_deriv_eq hs hsupp hdiff hcd, norm_mul, norm_neg]
+  congr 1
+  simp
+
+
+
 end BandCollapse
