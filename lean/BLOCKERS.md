@@ -754,3 +754,40 @@ The fallback is to state (7.9) in conditional form -- `mellin_deriv_eq → decay
 the assembly in BLOCKERS.md.  All the mathematics is proved; what remains is hypothesis
 bookkeeping around one null set.  That should not be allowed to consume more rounds than the
 mathematics did.
+
+## (7.8) step 1: the K_- bound, blocked by a Lean elaboration stall (round 53-54)
+
+The mathematics is settled and short: for `Re s, Re t > 0`,
+
+  ‖Beta s t‖ ≤ ∫_0^1 x^(Re s - 1) (1-x)^(Re t - 1) dx,
+
+and on a vertical contour `Re z = eta` the right-hand side is a fixed number, so `K_-` is
+bounded there -- no Gamma asymptotics needed, which matters because Mathlib has none.
+
+What blocks it is Lean, not mathematics.  Every attempt stops with
+
+  typeclass instance problem is stuck: NormedSpace ℝ ?m
+
+at the application of `intervalIntegral.norm_integral_le_integral_norm`, whose signature is
+
+  {a b : ℝ} {f : ℝ → E} {μ : Measure ℝ} : a ≤ b → ‖∫ x in a..b, f x ∂μ‖ ≤ ∫ x in a..b, ‖f x‖ ∂μ.
+
+Six attempts, each failing at the same line:
+
+  1. plain application, integrand written with `((1 - x : ℝ) : ℂ)` -- wrong cast shape anyway
+  2. explicit `f :=`, correct integrand shape `(1 - (x : ℂ))` -- still stuck
+  3. added `(E := ℂ)` -- still stuck
+  4. stated the whole inequality explicitly, then `apply` -- still stuck
+  5. `intervalIntegral.norm_integral_le_of_norm_le` variant -- needs IntervalIntegrable g
+  6. same as 4 after pinning every implicit -- still stuck
+
+The likely cause is that `f` is a **lambda whose codomain type is itself a metavariable**
+until the cpow elaboration finishes, so `E` never gets determined before the instance search
+runs.  A fix that has not been tried: define the integrand as a **named function** with an
+explicit type first.
+
+    noncomputable def betaKernel (s t : ℂ) (x : ℝ) : ℂ :=
+      (x : ℂ) ^ (s - 1) * (1 - (x : ℂ)) ^ (t - 1)
+
+and then apply the lemma to `betaKernel s t`, whose type is `ℝ → ℂ` by construction.  That
+should remove the ambiguity at its source rather than working around it at each call site.
