@@ -146,4 +146,68 @@ theorem H0_one_eq_neg_cphi {φ : ℝ → ℝ} (hφ : ∀ u, φ u = φ (1 - u))
   unfold H0
   rw [C0_eq_zero_of_support hsupp (le_refl (1 : ℝ)), J0_one_eq_cphi hφ]
   ring
+
+open MeasureTheory in
+/-- **Support of `C0`.**  With `φ` supported in `[1/3,2/3]`, `C0` vanishes for `y > 1/3`:
+`u >= 1/3` and `u+y <= 2/3` force `y <= 1/3`. -/
+theorem C0_eq_zero_of_gt {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) {y : ℝ} (hy : 1/3 < y) :
+    C0 φ y = 0 := by
+  unfold C0
+  have hzero : ∀ u : ℝ, φ u * φ (u + y) = 0 := by
+    intro u
+    by_cases h : φ u = 0
+    · rw [h, zero_mul]
+    · have h1 := hsupp u h
+      have h2 : φ (u + y) = 0 := by
+        by_contra hc
+        have h3 := hsupp (u + y) hc
+        linarith [h1.1, h3.2]
+      rw [h2, mul_zero]
+  rw [show (∫ u in Set.Ioi (0 : ℝ), φ u * φ (u + y))
+      = ∫ u in Set.Ioi (0 : ℝ), (0 : ℝ) from
+    setIntegral_congr_fun measurableSet_Ioi (fun u _ => hzero u)]
+  simp
+
+open MeasureTheory in
+/-- **Support of `J0`, lower end.**  `J0` vanishes for `y < 2/3`. -/
+theorem J0_eq_zero_of_lt {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) {y : ℝ} (hy : y < 2/3) :
+    J0 φ y = 0 := by
+  unfold J0
+  have hzero : ∀ u : ℝ, φ u * φ (y - u) = 0 := by
+    intro u
+    by_cases h : φ u = 0
+    · rw [h, zero_mul]
+    · have h1 := hsupp u h
+      have h2 : φ (y - u) = 0 := by
+        by_contra hc
+        have h3 := hsupp (y - u) hc
+        linarith [h1.1, h3.1]
+      rw [h2, mul_zero]
+  rw [show (∫ u in Set.Ioc (0 : ℝ) y, φ u * φ (y - u))
+      = ∫ u in Set.Ioc (0 : ℝ) y, (0 : ℝ) from
+    setIntegral_congr_fun measurableSet_Ioc (fun u _ => hzero u)]
+  simp
+
+open MeasureTheory in
+/-- **Support of `J0`, upper end.**  `J0` vanishes for `y > 4/3`. -/
+theorem J0_eq_zero_of_gt {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) {y : ℝ} (hy : 4/3 < y) :
+    J0 φ y = 0 := by
+  unfold J0
+  have hzero : ∀ u : ℝ, φ u * φ (y - u) = 0 := by
+    intro u
+    by_cases h : φ u = 0
+    · rw [h, zero_mul]
+    · have h1 := hsupp u h
+      have h2 : φ (y - u) = 0 := by
+        by_contra hc
+        have h3 := hsupp (y - u) hc
+        linarith [h1.2, h3.2]
+      rw [h2, mul_zero]
+  rw [show (∫ u in Set.Ioc (0 : ℝ) y, φ u * φ (y - u))
+      = ∫ u in Set.Ioc (0 : ℝ) y, (0 : ℝ) from
+    setIntegral_congr_fun measurableSet_Ioc (fun u _ => hzero u)]
+  simp
 end BandCollapse
