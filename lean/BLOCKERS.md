@@ -503,3 +503,73 @@ So the swap has to be done with `IntegrableOn (uncurry f) (Set.Ioi 0 ×ˢ Set.Io
 whatever lemma converts a set integral over a product set into an iterated one.  That is
 the next thing to look for; the definitions `C0c`, `tildePhi`, `tildeC0`, `contour` are in
 place and build.
+
+## (7.8): the remaining derivation, written out
+
+State after rounds 14-19 (all committed and green): definitions `C0c`, `tildePhi`,
+`tildeC0`, `contour` (normalisation corrected: `(1/2π) ∫ f dt`, not `(1/2πi)`),
+`tildeC0_eq_prod`, `tildeC0_iter`, `beta_halfline_shift`, `contour_mellin_inv`.
+
+So we have
+
+  tildeC0 Φ w = ∫_{y>0} (∫_{r>y} Φ (r-y) Φ r dr) y^(w-1) dy.
+
+What remains splits into three steps, in order of difficulty.
+
+### Step A: the triangular swap
+
+  ∫_{y>0} ∫_{r>y} f(y,r) dr dy  =  ∫_{r>0} ∫_{0<y<r} f(y,r) dy dr.
+
+This is the same obstruction as the (7.10) triangle, which was avoided there by noting
+that both kernels were full-line convolutions.  Here that escape is not available: the
+factor `y^(w-1)` does not vanish off `y > 0` (round 14), so the indicator cannot be
+dropped.  The realistic route is `setIntegral_prod` on the set `{0 < y < r}` after
+rewriting it as the image of the quadrant under the shear `(y,u) |-> (y, u+y)`, i.e. the
+shear problem that `tildeC0_iter` avoided by keeping y outermost -- it cannot be avoided
+once the order is exchanged.
+
+### Step B: insert both Mellin inversions
+
+  Φ(r-y) = contour_σ (s |-> (r-y)^(-s) (mellin Φ) s)     needs r > y
+  Φ r     = contour_τ (t |-> r^(-t) (mellin Φ) t)
+
+using `contour_mellin_inv` with `x = r-y` and `x = r`.  Then interchange the two contour
+integrals with the real ones; absolute convergence on the contour is what licenses it, and
+that is exactly what Lemma 3.4's bound (3.9) is for.  So Step B is not independent of
+Lemma 3.4.
+
+### Step C: evaluate the inner real integral
+
+After Step B the inner integral is
+
+  ∫_{0<y<r} (r-y)^(-s) y^(w-1) dy = r^(w-s) B(w, 1-s),
+
+which is a Beta integral of exactly the shape `beta_halfline_shift` handles (with the
+substitution y = r z), and the u^(A+B+1) prefactor is r^(w-s).  Combined with the second
+factor r^(-t) this produces the kernel, and summing gives (7.8) with `K_-(s,w-s)` after
+the `c = 2 form of the Beta` bookkeeping.
+
+### Assessment
+
+Step C is within reach (one more scaling lemma on top of `beta_halfline_shift`).
+Step A is a known hard point of the same type as the (7.10) triangle.
+Step B depends on Lemma 3.4, which is itself unformalised.  So (7.8) cannot be closed
+before Lemma 3.4 is, and pretending otherwise would be dishonest.
+
+## Honest state at round 20
+
+Objective item by item:
+
+  Thm 7.1 interval arithmetic        done
+  Thm 5.1 Courant-Fischer            done
+  Prop 3.5 e^s and e^{2s}            done, all three levels
+  grh-compact                        compiled and axiom-audited
+  Lemma 7.2 (7.4)(7.11)(7.10)(7.7)   done (37 theorems in Beta5.lean)
+  Lemma 7.2 (7.8)                    measure theory done, analysis blocked on Step A/B
+  Lemma 7.2 (7.9)(7.12)              not started, depend on Step B
+  Lemma 3.4                          not started, would unblock Step B
+  Prop 7.4                           not started, needs strip Hardy space
+  Hexagon Thm 6.1                    not started, needs operator/arithmetic identification
+  paper's GRH reference              done (new section in both PDFs)
+  (S) attackable statement           done (IsS_iff_le_tMax, docs/S-HYPOTHESIS.md)
+  unconditionalisation               equivalent to proving Goldbach
