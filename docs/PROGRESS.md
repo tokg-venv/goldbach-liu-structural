@@ -162,3 +162,38 @@ vert^{-2}$ ✓
 **Hexagon Thm 6.1** 需要算子层与算术层的等同 —— 未开始。
 
 **无条件化** 等价于证明 Goldbach（见 `docs/S-HYPOTHESIS.md`）。
+
+## 八、(7.8) 交接状态（Round 14 末）
+
+### 已完成并提交
+
+| 模块 | 定理 |
+|---|---|
+| BetaBound.lean | betaKernel, norm_Beta_le |
+| BetaBound2.lean | norm_Kminus_bdd |
+| MellinDecay.lean | norm_mellin_decay |
+| ContourIntegrable.lean | inv_mul_le_inv_sq_add_inv_sq, integrable_inv_one_add_abs_sq, integrable_of_ae_le_inv_mul |
+
+### 在途：paper/src/MellinBound.lean.txt（未进 roots）
+
+目标：norm_mellin_le_combined，即 eta >= 1 时存在 C 使 ‖mellin Φ (eta+it)‖ ≤ C/(1+|t|)。
+
+结构已对：A = M*(2/3)^(eta-1)/3（norm_mellin_le 给），B = M*(2/3)^eta/3（norm_mellin_decay 给），取 C = 2(A+B)，按 |t| ≤ 1 分情况。
+
+剩余两处（simp/linarith 记账，非数学）：
+
+1. 行 58：把 hkey 的结论直接写成 |t|⁻¹ ≤ 2*(1+|t|)⁻¹（避开除法），则 mul_le_mul_of_nonneg_left 可直接用。
+2. 行 62：目标改为 B*(2/(1+|t|)) ≤ 2*(A+B)/(1+|t|)，field_simp 后 nlinarith [hA0]。
+
+### 未开始
+
+- 2b-ii 收尾：两个 norm_mellin_le_combined + norm_Kminus_bdd 相乘，交给 integrable_of_ae_le_inv_mul。
+- 第 3 步：四重交换（轮廓 × 两实积分），**从未尝试** ✗。
+- 第 4 步：用 Beta5.lean 里的 (7.7) 收尾。
+
+### 实操教训
+
+1. 每次构建 3–5 分钟；先 #check 探签名再写，能省一半轮次。
+2. 草稿不要放在 src/ 下：commit.sh 会 git add -A 把半成品提交（Round 13 因此弄坏过 HEAD）。
+3. JS 单引号字符串不能含 Lean 的撇号标识符，要用双引号字符串。
+4. 裸 simp 比手写引理表稳（目标常变形为 1 ≤ eta + (0 - t.im * I.im) 这类）。
