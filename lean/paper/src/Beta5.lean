@@ -989,4 +989,5 @@ theorem hasDerivAt_cpow_of_mem_tsupport {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠
   have hmem := tsupport_subset_window hsupp hx
   have hxpos : (0 : ℝ) < x := by linarith [hmem.1]
   exact hasDerivAt_ofReal_cpow_const (ne_of_gt hxpos) hs
+
 end BandCollapse

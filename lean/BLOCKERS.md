@@ -685,3 +685,35 @@ differentiation in s, not in t), so this has to be built.
 
 So the next concrete target is `mellin_deriv_eq`, then its k-fold iteration, then the
 `(1+|t|)^{-k}` bound.  That unblocks (7.8) step B and is also what (7.9) asks for.
+
+## Mellin IBP: the integrability step, and the exact obstruction
+
+Context: `mellin Φ s = -(1/s) mellin Φ' (s+1)` is to come from
+`MeasureTheory.integral_mul_deriv_eq_deriv_mul` with u x = x^s, v = Φ.  Its six hypotheses
+are: u differentiable on tsupport v, v differentiable on tsupport u, the two integrability
+conditions, and the two endpoint limits.  Two of those are now proved
+(`hasDerivAt_cpow_of_mem_tsupport`, `tsupport_subset_window`), and two turn out to have a
+specific obstruction:
+
+**`x |-> (x : C)^s` is not globally continuous.**  It is continuous on `(0, inf)` but not at
+or below 0, because `Complex.cpow` is defined through the principal logarithm.  So
+`Continuous.integrable_of_hasCompactSupport` cannot be applied to `x^s * deriv Φ` directly,
+even though the product is supported inside `[1/3, 2/3]` where everything is fine.
+
+This is the same phenomenon as round 14 (where `y^(w-1)` failed to vanish off `y > 0`): the
+principal-branch cpow is not the real power, and each place it is used needs the restriction
+carried explicitly rather than assumed away.
+
+Two workable routes for the next attempt, neither tried yet:
+
+1. prove the integrability from `IntegrableOn` on the bounded window plus the fact that the
+   integrand vanishes outside it (`IntegrableOn.integrable` style, with the vanishing given
+   by `eq_zero_of_not_mem_window` for Φ and by `deriv_eq_zero` off the window for Φ'),
+2. replace the integrand by its restriction to the window, i.e. define the truncated
+   function `if x ∈ Ioo (1/3) (2/3) then x^s * deriv Φ x else 0`, which is continuous because
+   Φ' vanishes on the boundary and outside, and prove the two integrals equal.
+
+Route 1 is shorter; route 2 is more robust because it gives global continuity outright.
+Also worth noting: the second integrability lemma timed out at `isDefEq` (200k heartbeats),
+so whatever form these take should avoid long definitional-unfolding chains at the
+`continuous_ofReal_cpow_const` application.
