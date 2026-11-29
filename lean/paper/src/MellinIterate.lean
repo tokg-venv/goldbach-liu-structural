@@ -23,6 +23,5 @@ theorem mellin_deriv_two {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠ 0) (hs1 : s + 
     mellin_deriv_eq (Φ := deriv Φ) (s := s + 1) hs1 hsupp' hdiff' hcd',
     show s + 1 + 1 = s + 2 by ring]
   field_simp
-  ring
 
 end BandCollapse
