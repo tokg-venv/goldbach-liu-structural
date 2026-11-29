@@ -701,4 +701,34 @@ theorem tildeC0_eq_prod {Φ : ℝ → ℂ} (w : ℂ)
   unfold tildeC0
   simp_rw [h1]
   exact (setIntegral_prod _ hint).symm
+
+open MeasureTheory in
+/-- **Half-line translation.**  For any `u`,
+
+  ∫_{r > u} g (r - u) dr = ∫_{y > 0} g y dy,
+
+the change of variables `y = r - u` restricted to the half line.  Mathlib has the
+full-line version (`integral_sub_right_eq_self`) but not the half-line one, so this goes
+through `integral_image_eq_integral_abs_deriv_smul` with `f r = r - u`, whose image of
+`Ioi u` is `Ioi 0` and whose derivative is `1`. -/
+theorem integral_Ioi_sub_shift (g : ℝ → ℂ) (u : ℝ) :
+    ∫ r in Set.Ioi u, g (r - u) = ∫ y in Set.Ioi (0 : ℝ), g y := by
+  have hderiv : ∀ r ∈ Set.Ioi u,
+      HasDerivWithinAt (fun r : ℝ => r - u) 1 (Set.Ioi u) r := by
+    intro r _
+    simpa using ((hasDerivAt_id r).sub_const u).hasDerivWithinAt
+  have hinj : Set.InjOn (fun r : ℝ => r - u) (Set.Ioi u) := by
+    intro a _ b _ hab
+    simpa using hab
+  have him : (fun r : ℝ => r - u) '' Set.Ioi u = Set.Ioi (0 : ℝ) := by
+    ext y
+    constructor
+    · rintro ⟨r, hr, rfl⟩
+      exact Set.mem_Ioi.mpr (by linarith [Set.mem_Ioi.mp hr])
+    · intro hy
+      exact ⟨y + u, Set.mem_Ioi.mpr (by linarith [Set.mem_Ioi.mp hy]), by ring⟩
+  have h := integral_image_eq_integral_abs_deriv_smul (s := Set.Ioi u)
+    (f := fun r : ℝ => r - u) (f' := fun _ => 1) measurableSet_Ioi hderiv hinj g
+  rw [him] at h
+  simpa using h.symm
 end BandCollapse
