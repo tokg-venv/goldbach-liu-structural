@@ -15,8 +15,8 @@
 
 ## 二、Lean 形式化规模
 
-- 83 个源文件、6,099 行
-- 258 条定理/引理，全部经 audit_all.py 审计
+- 83 个源文件、6,180 行
+- 261 条定理/引理，全部经 audit_all.py 审计
 - 无 sorry、无 admit、无 axiom、无 native_decide
 - 公理依赖仅 propext、Classical.choice、Quot.sound
 - 构建绿色（lake build，9130 任务）
@@ -45,7 +45,7 @@ Li-Liu 的条件性主定理本身没有被形式化，而它是本项目的最�
 
 ## 五、诚实声明
 
-- 所有缺口、纠正、撤回都记录在 lean/VERIFICATION.md（约 700 行）与 lean/BLOCKERS.md（约 300 行）
+- 所有缺口、纠正、撤回都记录在 lean/VERIFICATION.md（774 行）与 lean/BLOCKERS.md（414 行）
 - 失败的证明是删除的，不留下 sorry 充数
 - 论文本身只被修改了有充分证据的那处常数
 
