@@ -767,4 +767,17 @@ theorem card_fibre_ite (N m X : ℕ) (hN : 2 < N) (hm1 : 1 ≤ m) (hmX : m ≤ X
       intro n _ hn
       exact hcop hn.1
     rw [hempty, Finset.card_empty]
+
+/-- **The pair count as an explicit finite sum.**  This is the exact form of
+Proposition 3.5's count: the number of partners summed over the admissible `m`. -/
+theorem card_pairsUpTo_eq (N X : ℕ) (hN : 2 < N) :
+    (pairsUpTo N X).card
+      = ∑ m ∈ Finset.Icc 1 X,
+          if Nat.Coprime m N then
+            (X - m) / N + (m - 1) / N + ((X + m) / N - m / N) else 0 := by
+  rw [card_pairsUpTo]
+  refine Finset.sum_congr rfl (fun m hm => ?_)
+  have hm1 : 1 ≤ m := (Finset.mem_Icc.mp hm).1
+  have hmX : m ≤ X := (Finset.mem_Icc.mp hm).2
+  exact card_fibre_ite N m X hN hm1 hmX
 end BandCollapse
