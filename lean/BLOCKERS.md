@@ -365,3 +365,25 @@ plus `obtain`.
 Recorded because this is now the single blocking step, and because the failure is not
 conceptual: it is that the simplifier's output shape does not match what `obtain`
 expects, so the proof needs restructuring rather than a new idea.
+
+## 1m. The final bijection: the direction was wrong
+
+A concrete finding from the last attempt at card_filter_add_mod_zero: after the three
+rewrites the goal is
+
+  {k | m/N + 1 <= k ...}.card = {n <= X | (m+n) % N = 0}.card,
+
+that is, the shift set is on the LEFT.  Finset.card_bij maps FROM the left set, so the
+bijection has to be written on the shift side as the domain -- which means it must be
+n |-> (m+n)/N (from n-sets to k-sets after a symmetry rewrite), not k |-> k*N - m.
+The attempt written as k |-> k*N - m had the sets the wrong way round, and the
+`obtain` failures follow from trying to destructure a hypothesis about the wrong set:
+the membership being unpacked was the range membership of the k's, while the function
+was being applied to an n.
+
+So the next attempt should either rewrite with `← card_minus_family` on the other side,
+or state the bijection as n |-> (m+n)/N with domain {n <= X : (m+n) % N = 0} and
+codomain {k : m/N + 1 <= k}.
+
+This is recorded as the last entry because it is the last blocker, and because the
+diagnosis is now specific rather than 'it does not go through'.

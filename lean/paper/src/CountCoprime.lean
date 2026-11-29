@@ -614,4 +614,5 @@ theorem filter_div_bridge (N m X : ℕ) :
   · intro ⟨h1, h2⟩
     omega
 
+
 end BandCollapse
