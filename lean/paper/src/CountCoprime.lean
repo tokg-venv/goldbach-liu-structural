@@ -427,4 +427,43 @@ theorem coprime_sub_mul_iff {N m k : ℕ} (hm1 : 1 ≤ m) (hmN : m ≤ N) (hk : 
     omega
   rw [hrw, coprime_add_mul_iff, Nat.coprime_self_sub_left hmN]
 
+
+/-- **Counting one residue class in `[r, X]`.**  There are one plus the number of
+multiples of `N` that fit, namely `(X - r)/N + 1`. -/
+theorem card_filter_modEq_le (N r X : ℕ) (hN : 0 < N) (hrX : r ≤ X) :
+    ((Finset.Icc r X).filter (fun n => n ≡ r [MOD N])).card = (X - r) / N + 1 := by
+  have hset : (Finset.Icc r X).filter (fun n => n ≡ r [MOD N])
+      = (Finset.range ((X - r) / N + 1)).image (fun k => r + k * N) := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_Icc, Finset.mem_image, Finset.mem_range]
+    constructor
+    · rintro ⟨⟨hnr, hnX⟩, hmod⟩
+      have hdvd : N ∣ n - r := (Nat.modEq_iff_dvd' hnr).mp hmod.symm
+      obtain ⟨k, hk⟩ := hdvd
+      have h1 : k * N ≤ X - r := by
+        rw [mul_comm k N, ← hk]
+        exact Nat.sub_le_sub_right hnX r
+      have h2 : k ≤ (X - r) / N := (Nat.le_div_iff_mul_le hN).mpr h1
+      have h3 : N * k + r = n := by
+        rw [← hk]
+        exact Nat.sub_add_cancel hnr
+      exact ⟨k, Nat.lt_succ_of_le h2, by rw [mul_comm k N, add_comm]; exact h3⟩
+    · rintro ⟨k, hk, rfl⟩
+      have hk' : k ≤ (X - r) / N := by omega
+      have h1 : k * N ≤ X - r := (Nat.le_div_iff_mul_le hN).mp hk'
+      have h2 : k * N + r ≤ X := (Nat.le_sub_iff_add_le hrX).mp h1
+      refine ⟨⟨Nat.le_add_right r (k * N), by rw [add_comm]; exact h2⟩, ?_⟩
+      rw [Nat.ModEq]
+      exact Nat.add_mul_mod_self_right r k N
+  rw [hset]
+  have hinj : Function.Injective (fun k => r + k * N) := by
+    intro a b h
+    have h2 : a * N = b * N := Nat.add_left_cancel h
+    by_contra hne
+    rcases lt_or_gt_of_ne hne with hlt | hlt
+    · have h3 : a * N < b * N := Nat.mul_lt_mul_of_pos_right hlt hN
+      omega
+    · have h3 : b * N < a * N := Nat.mul_lt_mul_of_pos_right hlt hN
+      omega
+  rw [Finset.card_image_of_injective _ hinj, Finset.card_range]
 end BandCollapse
