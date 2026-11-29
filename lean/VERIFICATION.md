@@ -853,3 +853,25 @@ project can offer for a proposition -- and it is what was missing when the const
 Proposition 3.5 is therefore done: e^s term and e^{2s} term, statement, proof, formal
 exact count, and numerical validation.  This is the fourth of the six actionable items
 in the original instruction to be completed.
+## The e^{2s} form: how count_asymptotic_error relates to the paper's statement
+
+The paper (line 356 of docs/paper/main.tex) puts `X = e^Xi`, so `e^s = 2X/N`, hence
+`e^{2s} = 4X^2/N^2` and `(1/2) phi(N) e^{2s} = 2 phi(N) X^2 / N^2`.
+
+The Lean statement `count_asymptotic_error` has main term
+
+  M1 = (2X-1)/N * (phi(N)/N) * X,
+
+and
+
+  M1 - 2 phi(N) X^2 / N^2 = phi(N) X / N^2,
+
+exactly: the (2X-1)/N * phi/N * X expands to 2 phi X^2/N^2 - phi X/N^2.  So M1 is the
+paper's (1/2) phi e^{2s} up to phi(N) X / N^2, which is smaller than either error term
+already in the bound by a factor of order N.  Checked numerically at N = 2003, X = 1000:
+M1 = 997.5047, 2 phi X^2/N^2 = 998.0037, difference 0.4990 = X phi / N^2.
+
+So `count_asymptotic_error` IS the paper's asymptotic, in a form whose main term is
+already the exact finite sum's leading term.  A separate declaration restating it with
+2 phi X^2/N^2 as the main term would only move phi X/N^2 from the main term into the
+error; it was not added, because the existing statement is strictly sharper.
