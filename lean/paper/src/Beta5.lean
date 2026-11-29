@@ -561,4 +561,39 @@ theorem cpow_one_div_one_sub (B : ℂ) {t : ℝ} (ht1 : t < 1) :
     ring]
   exact h
 
+
+open MeasureTheory in
+/-- **Moebius substitution, pointwise.**  For `0 < t < 1`,
+
+  (1/(1-t)^2) * ((t/(1-t))^A * (1/(1-t))^B) = t^A * (1-t)^(-(A+B+2)),
+
+with every `1-t` written as `1 - (t : C)`.  The two quotient splits are the lemmas above;
+the `r`-powers combine through `cpow_add`, and the negative exponent splits as
+`-(A+B+2) = -(A+B) + (-2)` with `cpow_sub`. -/
+theorem integrand_mobius (A B : ℂ) {t : ℝ} (ht : 0 < t) (ht1 : t < 1) :
+    (((1 / (1 - t) ^ 2 : ℝ)) : ℂ)
+        * ((((t / (1 - t) : ℝ)) : ℂ) ^ A * (((1 / (1 - t) : ℝ)) : ℂ) ^ B)
+      = (t : ℂ) ^ A * (1 - (t : ℂ)) ^ (-(A + B + 2)) := by
+  have h1t : (0 : ℝ) < 1 - t := by linarith
+  have hne : (1 - (t : ℂ)) ≠ 0 := by
+    have h : (((1 - t : ℝ)) : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt h1t
+    simpa using h
+  rw [cpow_div_one_sub A ht ht1, cpow_one_div_one_sub B ht1]
+  push_cast
+  have hsq : (1 - (t : ℂ)) ^ (2 : ℂ) = (1 - (t : ℂ)) ^ 2 := by
+    norm_num [Complex.cpow_natCast]
+  have hneg : (1 - (t : ℂ)) ^ (-(A + B + 2))
+      = (1 / (1 - (t : ℂ)) ^ (A + B)) * (1 / (1 - (t : ℂ)) ^ (2 : ℂ)) := by
+    rw [show -(A + B + 2) = (-(A + B)) + (-(2 : ℂ)) from by ring,
+      Complex.cpow_add _ _ hne]
+    congr 1
+    · rw [show (-(A + B)) = 0 - (A + B) from by ring, Complex.cpow_sub 0 (A + B) hne]
+      simp
+    · rw [show (-(2 : ℂ)) = 0 - 2 from by ring, Complex.cpow_sub 0 2 hne]
+      simp
+  rw [hneg, hsq]
+  have hcpow : (1 - (t : ℂ)) ^ A * (1 - (t : ℂ)) ^ B = (1 - (t : ℂ)) ^ (A + B) :=
+    (Complex.cpow_add _ _ hne).symm
+  rw [← hcpow]
+  field_simp
 end BandCollapse
