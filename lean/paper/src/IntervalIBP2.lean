@@ -204,4 +204,48 @@ theorem mellin_deriv_decay_one {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠ 0)
 
 
 
+
+open MeasureTheory in
+/-- **Uniform bound on `mellin` for a bounded weight supported in the window.**  For `Re z ≥ 1`
+the kernel `t^(z-1)` is bounded on the window by its value at the right endpoint, so
+
+  ‖mellin Ψ z‖ ≤ M * (2/3)^(Re z - 1) * (1/3),
+
+where `M` bounds `Ψ`.  This is the constant that turns `mellin_deriv_decay_one` into an
+actual decay estimate along a vertical line.  The proof first moves the integral onto the
+window with `mellin_eq_interval_ae`, then uses the constant bound for interval integrals --
+doing it the other way round (sticking an indicator into the half-line integral) is what
+made the previous attempt fail. -/
+theorem norm_mellin_le {Ψ : ℝ → ℂ} {M : ℝ} (hM : ∀ x : ℝ, ‖Ψ x‖ ≤ M)
+    (hsupp : ∀ x : ℝ, Ψ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    {z : ℂ} (hz : 1 ≤ z.re) :
+    ‖mellin Ψ z‖ ≤ M * (2 / 3 : ℝ) ^ (z.re - 1) * (1 / 3) := by
+  have hM0 : (0 : ℝ) ≤ M := le_trans (norm_nonneg _) (hM 0)
+  have hbase : (0 : ℝ) ≤ (2 / 3 : ℝ) ^ (z.re - 1) := Real.rpow_nonneg (by norm_num) _
+  have hC : (0 : ℝ) ≤ M * (2 / 3 : ℝ) ^ (z.re - 1) := mul_nonneg hM0 hbase
+  rw [mellin_eq_interval_ae hsupp]
+  have hpt : ∀ t ∈ Set.uIoc (1 / 3 : ℝ) (2 / 3),
+      ‖(t : ℂ) ^ (z - 1) * Ψ t‖ ≤ M * (2 / 3 : ℝ) ^ (z.re - 1) := by
+    intro t ht
+    rw [Set.uIoc_of_le (by norm_num : (1 / 3 : ℝ) ≤ 2 / 3)] at ht
+    have ht0 : (0 : ℝ) < t := by linarith [ht.1]
+    have hnorm : ‖(t : ℂ) ^ (z - 1)‖ = t ^ (z.re - 1) := by
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos ht0]
+      simp
+    rw [norm_mul, hnorm]
+    have hle : t ^ (z.re - 1) ≤ (2 / 3 : ℝ) ^ (z.re - 1) :=
+      Real.rpow_le_rpow ht0.le ht.2 (by linarith)
+    calc t ^ (z.re - 1) * ‖Ψ t‖ ≤ t ^ (z.re - 1) * M := by
+          gcongr
+          exact hM t
+      _ ≤ (2 / 3 : ℝ) ^ (z.re - 1) * M := by
+          gcongr
+      _ = M * (2 / 3 : ℝ) ^ (z.re - 1) := by ring
+  have hbound := intervalIntegral.norm_integral_le_of_norm_le_const hpt
+  have hlen : |(2 / 3 : ℝ) - 1 / 3| = 1 / 3 := by norm_num
+  rw [hlen] at hbound
+  exact hbound
+
+
+
 end BandCollapse
