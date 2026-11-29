@@ -660,4 +660,48 @@ theorem card_filter_add_mod_zero (N m X : ℕ) (hN : 0 < N) :
 
 
 
+
+/-- **The below-`m` count in `Ico` form.** -/
+theorem card_filter_modEq_Ico (N m : ℕ) (hN : 0 < N) (hm1 : 1 ≤ m) :
+    ((Finset.Ico 1 m).filter (fun n => n ≡ m [MOD N])).card = (m - 1) / N := by
+  have h : Finset.Ico 1 m = Finset.Icc 1 (m - 1) := by
+    ext n
+    simp only [Finset.mem_Ico, Finset.mem_Icc]
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact ⟨h1, by omega⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨h1, by omega⟩
+  rw [h, card_filter_modEq_lt N m hN]
+
+/-- **The plus family splits above and below `m`, for `m >= 1`.**
+
+At `m = 0` the split fails -- `Icc 0 X` contains `n = 0` -- so that case has to be
+handled separately, which is why the hypothesis `1 <= m` is required. -/
+theorem card_modEq_ne_split (N m X : ℕ) (hN : 0 < N) (hm1 : 1 ≤ m) (hmX : m ≤ X) :
+    ((Finset.Icc 1 X).filter (fun n => n ≡ m [MOD N] ∧ n ≠ m)).card
+      = (X - m) / N + (m - 1) / N := by
+  have hsplit : (Finset.Icc 1 X).filter (fun n => n ≡ m [MOD N] ∧ n ≠ m)
+      = (Finset.Ico 1 m).filter (fun n => n ≡ m [MOD N]) ∪
+        ((Finset.Icc m X).filter (fun n => n ≡ m [MOD N] ∧ n ≠ m)) := by
+    ext n
+    simp only [Finset.mem_filter, Finset.mem_Ico, Finset.mem_Icc, Finset.mem_union]
+    constructor
+    · rintro ⟨⟨hn1, hnX⟩, hmod, hne⟩
+      by_cases h : n < m
+      · exact Or.inl ⟨⟨hn1, h⟩, hmod⟩
+      · exact Or.inr ⟨⟨not_lt.mp h, hnX⟩, hmod, hne⟩
+    · rintro (⟨⟨hn1, hnm⟩, hmod⟩ | ⟨⟨hnm, hnX⟩, hmod, hne⟩)
+      · exact ⟨⟨hn1, le_trans (le_of_lt hnm) hmX⟩, hmod, ne_of_lt hnm⟩
+      · exact ⟨⟨le_trans hm1 hnm, hnX⟩, hmod, hne⟩
+  have hdisj : Disjoint ((Finset.Ico 1 m).filter (fun n => n ≡ m [MOD N]))
+      ((Finset.Icc m X).filter (fun n => n ≡ m [MOD N] ∧ n ≠ m)) := by
+    refine Finset.disjoint_left.mpr ?_
+    intro n hn1 hn2
+    simp only [Finset.mem_filter, Finset.mem_Ico] at hn1
+    simp only [Finset.mem_filter, Finset.mem_Icc] at hn2
+    exact absurd hn2.1.1 (not_le.mpr hn1.1.2)
+  rw [hsplit, Finset.card_union_of_disjoint hdisj, card_filter_modEq_Ico N m hN hm1,
+    card_filter_modEq_ne N m X hN hmX]
+  omega
 end BandCollapse
