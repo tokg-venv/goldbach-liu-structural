@@ -1,0 +1,92 @@
+import MellinJoint4
+import MellinContinuous
+import MellinDecayTwo
+
+namespace BandCollapse
+
+open MeasureTheory
+
+/-- **The (7.8) joint integrand is integrable on `R × (0,∞)`.**  This is the hypothesis of
+`contour_swap_integral`: it allows the contour integral to be exchanged with the `x`-integral
+coming from the first Mellin factor.
+
+The bound factors: the `t`-part is `C₂C₀/(1+(t-β)²)` (quadratic decay of the second Mellin
+factor times the bound on `K_-`), the `x`-part is `2Cx/(1+x²)` (from `norm_cpow_mul_Phi_le`).
+Both are integrable, so `Integrable.mul_prod` gives the product, and `Integrable.mono'`
+transfers it to the integrand. -/
+theorem contour_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ η u β C₀ : ℝ}
+    (hu : 1 ≤ u) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ)
+    (hcont : Continuous Φ)
+    (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
+    (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hsupp' : ∀ x : ℝ, deriv Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hdiff : ∀ x : ℝ, HasDerivAt Φ (deriv Φ x) x)
+    (hcd : Continuous (deriv Φ))
+    (hdiff' : ∀ x : ℝ, HasDerivAt (deriv Φ) (deriv (deriv Φ) x) x)
+    (hcd' : Continuous (deriv (deriv Φ)))
+    (hK : ∀ t : ℝ, ‖Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)‖ ≤ C₀)
+    (hK0 : 0 ≤ C₀)
+    (hKmeas : Measurable (fun t : ℝ => Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I))) :
+    Integrable (Function.uncurry (fun (t : ℝ) (x : ℝ) =>
+      (x : ℂ) ^ (((η : ℂ) + (t : ℂ) * Complex.I) - 1) * Φ x * mellin Φ ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I) * Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)))
+      ((volume : Measure ℝ).prod (volume.restrict (Set.Ioi (0 : ℝ)))) := by
+  obtain ⟨C₂, hC₂⟩ := norm_mellin_sq_decay (Φ := Φ) (M₂ := M₂) (u := u) hu hM₂ hsupp₂ hsupp
+    hsupp' hdiff hcd hdiff' hcd'
+  have hC₂0 : (0 : ℝ) ≤ C₂ := by
+    have h := hC₂ 0
+    norm_num at h
+    linarith [norm_nonneg (mellin Φ ((u : ℂ) + (0 : ℝ) * Complex.I))]
+  set Cx : ℝ := MΦ * max ((1 / 3 : ℝ) ^ (η - 1)) ((2 / 3 : ℝ) ^ (η - 1)) with hCx
+  -- integrability of the two weights
+  have hf : Integrable (fun t : ℝ => (C₂ * C₀) / (1 + (t - β) ^ 2)) := 
+    integrable_inv_one_add_sub_sq (C₂ * C₀) β
+  have hg : Integrable (fun x : ℝ => (2 * Cx) / (1 + x ^ 2))
+      (volume.restrict (Set.Ioi (0 : ℝ))) := integrable_inv_one_add_sq_restrict (2 * Cx)
+  have hG := Integrable.mul_prod hf hg
+  -- measurability of the integrand
+  have hA := aestronglyMeasurable_cpow_kernel_joint (Φ := Φ) (η := η) hcont
+  have hv := continuous_mellin_vertical (Φ := Φ) (c := 1) (M := MΦ) one_pos hsupp hcont hMΦ hu
+  have hβ : Continuous (fun p : ℝ × ℝ => (β - p.1 : ℝ)) := by continuity
+  have hB : AEStronglyMeasurable (fun p : ℝ × ℝ => mellin Φ ((u : ℂ) + ((β - p.1 : ℝ) : ℂ) * Complex.I))
+      ((volume : Measure ℝ).prod (volume.restrict (Set.Ioi (0 : ℝ)))) := by
+    have hcomp : Continuous (fun p : ℝ × ℝ => mellin Φ ((u : ℂ) + ((β - p.1 : ℝ) : ℂ) * Complex.I)) :=
+      hv.comp hβ
+    exact hcomp.aestronglyMeasurable
+  have hC : AEStronglyMeasurable (fun p : ℝ × ℝ => Kminus ((η : ℂ) + (p.1 : ℂ) * Complex.I) ((u : ℂ) + ((β - p.1 : ℝ) : ℂ) * Complex.I))
+      ((volume : Measure ℝ).prod (volume.restrict (Set.Ioi (0 : ℝ)))) :=
+    (hKmeas.comp measurable_fst).aestronglyMeasurable
+  have hmeasF : AEStronglyMeasurable (Function.uncurry (fun (t : ℝ) (x : ℝ) =>
+      (x : ℂ) ^ (((η : ℂ) + (t : ℂ) * Complex.I) - 1) * Φ x * mellin Φ ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I) * Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)))
+      ((volume : Measure ℝ).prod (volume.restrict (Set.Ioi (0 : ℝ)))) := by
+    have hprod := ((hA.mul hB).mul hC)
+    simpa [Function.uncurry] using hprod
+  refine hG.mono' hmeasF (Filter.Eventually.of_forall ?_)
+  rintro ⟨t, x⟩
+  have hAb := norm_cpow_mul_Phi_le (Φ := Φ) (MΦ := MΦ) (η := η) hMΦ hsupp t x
+  have hBb := hC₂ (β - t)
+  have hCb := hK t
+  have hx2 : (0 : ℝ) ≤ (2 * Cx) / (1 + x ^ 2) := by
+    have : (0 : ℝ) ≤ 2 * Cx := by
+      rw [hCx]
+      exact mul_nonneg (le_trans (norm_nonneg _) (hMΦ 0)) (mul_nonneg (mul_nonneg (by norm_num) (Real.rpow_nonneg (by norm_num) _)) (Real.rpow_nonneg (by norm_num) _))
+    positivity
+  have hB0 : (0 : ℝ) ≤ C₂ / (1 + (β - t) ^ 2) := by positivity
+  have h1 : ‖(x : ℂ) ^ (((η : ℂ) + (t : ℂ) * Complex.I) - 1) * Φ x‖ * ‖mellin Φ ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)‖
+      ≤ (2 * Cx) / (1 + x ^ 2) * (C₂ / (1 + (β - t) ^ 2)) := 
+    mul_le_mul hAb hBb (norm_nonneg _) hx2
+  have h2 : ‖(x : ℂ) ^ (((η : ℂ) + (t : ℂ) * Complex.I) - 1) * Φ x‖ * ‖mellin Φ ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)‖
+      * ‖Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)‖
+      ≤ (2 * Cx) / (1 + x ^ 2) * (C₂ / (1 + (β - t) ^ 2)) * C₀ :=
+    mul_le_mul h1 hCb (norm_nonneg _) (by positivity)
+  calc ‖(fun (t : ℝ) (x : ℝ) =>
+        (x : ℂ) ^ (((η : ℂ) + (t : ℂ) * Complex.I) - 1) * Φ x * mellin Φ ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I) * Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)) t x‖
+      = ‖(x : ℂ) ^ (((η : ℂ) + (t : ℂ) * Complex.I) - 1) * Φ x‖ * ‖mellin Φ ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)‖
+          * ‖Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)‖ := by
+        simp only [norm_mul, mul_assoc]
+    _ ≤ (2 * Cx) / (1 + x ^ 2) * (C₂ / (1 + (β - t) ^ 2)) * C₀ := h2
+    _ = (C₂ * C₀) / (1 + (t - β) ^ 2) * ((2 * Cx) / (1 + x ^ 2)) := by
+        field_simp
+        ring
+
+end BandCollapse
