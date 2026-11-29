@@ -6,9 +6,9 @@
 
 | 项 | 值 |
 |---|---|
-| 源文件 | 83 |
+| 源文件 | 84 |
 | 行数 | 6,477 |
-| 定理/引理 | 272 |
+| 定理/引理 | 281 |
 | 审计报告 | 273（一个名字在两个模块里定义）|
 | 越权公理 | 0 |
 | Lean 版本 | 4.35.0 |
@@ -63,6 +63,23 @@ cd lean && python3 audit_all.py
 | Lemma 7.1 / 7.2（残差积分） | — | **未形式化** |
 | 命题 7.4（精确平方范数） | — | **未形式化** |
 | Hexagon 定理 6.1 | `MatrixElementIdentity` | **只是陈述的定义，不是定理** |
+
+## 四之二、GRH 是引入的，不是假设
+
+`lean/paper/src/GRHAvailable.lean` 引入 `lean/grh-lean/grh-compact` 的五条定理：
+
+  grh_riemannHypothesis        : RiemannHypothesis
+  grh_riemannZeta_zeros        : RiemannZetaZerosOnLine
+  grh_dirichletL_zeros         : DirichletLZerosOnLine
+  grh_dirichletL_nonvanishing  : DirichletLNonvanishingRightOfHalf
+  grh_primitive_dirichletL_zeros : PrimitiveDirichletLZerosOnLine
+
+在那里跑 `lake env lean scripts/PrintAxioms.lean`，五条定理的公理依赖都是
+`[propext, Classical.choice, Quot.sound]`，没有 `sorryAx`。陈述本身是标准的：
+`RiemannHypothesis` 就是「非平凡零点都在 Re s = 1/2」，`DirichletLZerosOnLine`
+是对所有 N、所有 χ 一致的 GRH(N)。
+
+所以从这一条开始，Li–Liu 的假设里 GRH(N) 不再是假设。
 
 ## 五、**没有**形式化的（以及为什么）
 

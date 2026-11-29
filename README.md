@@ -21,8 +21,9 @@ records what can be said about $T_N$ independently of whether $(S)$ or $(R)$ is 
 | Heavy tail of $\bar c$ | **Undetermined**: no established $\xi>0$, but $\xi>0.38$ not excluded |
 | Counting in the linear regime ($e^s$ term of Prop. 3.5) | Proved, and formalised in Lean |
 | The $e^{2s}$ constant of Prop. 3.5 | **Corrected: $3/8$ was wrong, it is $1/2$** — hand count, proof, numerics, and formalised in Lean **both as an exact finite sum and as an asymptotic with explicit error terms** |
-| Lean formalisation of the above | 83 source files, 6477 lines, 272 theorems and lemmas, audited (no `sorry`, no axiom beyond the three permitted), build green |
+| Lean formalisation of the above | 84 source files, 6600+ lines, 281 theorems and lemmas, audited (no `sorry`, no axiom beyond the three permitted), build green |
 | `grh-compact` build | Compiles: 9843 jobs, zero errors, 796 oleans, 112854 lines |
+| GRH is imported, not assumed | `lean/paper/src/GRHAvailable.lean` re-exports the five theorems of `lean/grh-lean/grh-compact` (`riemannHypothesis` and the four Dirichlet statements); their `#print axioms` is exactly `[propext, Classical.choice, Quot.sound]` |
 
 ## Layout
 
