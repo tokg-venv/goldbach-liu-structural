@@ -1,0 +1,128 @@
+import IntervalIBP
+
+namespace BandCollapse
+
+open MeasureTheory in
+/-- **Collapsing a half-line integral to an interval, with a.e. hypotheses.**  If `F` agrees
+a.e. with `1_{(a,b]} F`, then
+
+  ∫_{x>0} F x dx = ∫_a^b F x dx.
+
+This is `integral_Ioi_eq_interval` with the pointwise vanishing hypotheses replaced by a.e.
+agreement, which is what the endpoint obstruction of rounds 34-36 requires: `Φ'` need not
+vanish at the boundary of the weight window, but a single point does not matter. -/
+theorem integral_Ioi_eq_interval_ae {F : ℝ → ℂ} {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hae : F =ᵐ[volume] (Set.Ioc a b).indicator F) :
+    ∫ x in Set.Ioi (0 : ℝ), F x = ∫ x in a..b, F x := by
+  have hset : Set.Ioi (0 : ℝ) ∩ Set.Ioc a b = Set.Ioc a b := by
+    ext y
+    constructor
+    · rintro ⟨-, h⟩
+      exact h
+    · intro h
+      exact ⟨lt_of_le_of_lt ha h.1, h⟩
+  rw [show (∫ x in Set.Ioi (0 : ℝ), F x)
+      = ∫ x in Set.Ioi (0 : ℝ), (Set.Ioc a b).indicator F x from
+    MeasureTheory.setIntegral_congr_ae measurableSet_Ioi (hae.mono (fun x hx _ => hx))]
+  rw [← MeasureTheory.integral_indicator measurableSet_Ioi]
+  rw [Set.indicator_indicator, hset, MeasureTheory.integral_indicator measurableSet_Ioc]
+  rw [intervalIntegral.integral_of_le hab]
+
+
+open MeasureTheory in
+/-- **`mellin Φ` is an integral over the weight window** (a.e. form). -/
+theorem mellin_eq_interval_ae {Φ : ℝ → ℂ} {s : ℂ}
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    mellin Φ s = ∫ t in (1 / 3 : ℝ)..(2 / 3), (t : ℂ) ^ (s - 1) * Φ t := by
+  have ha : (0 : ℝ) ≤ 1 / 3 := by norm_num
+  have hab : (1 / 3 : ℝ) ≤ 2 / 3 := by norm_num
+  have hsuppI : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) :=
+    fun x hx => ⟨(hsupp x hx).1.le, (hsupp x hx).2.le⟩
+  have hae : (fun t : ℝ => (t : ℂ) ^ (s - 1) * Φ t)
+      =ᵐ[volume] (Set.Ioc (1 / 3 : ℝ) (2 / 3)).indicator
+          (fun t : ℝ => (t : ℂ) ^ (s - 1) * Φ t) := by
+    refine Filter.Eventually.of_forall (fun x => ?_)
+    by_cases hmem : x ∈ Set.Ioc (1 / 3 : ℝ) (2 / 3)
+    · rw [Set.indicator_of_mem hmem]
+    · rw [Set.indicator_of_notMem hmem]
+      have hxnot : x ∉ Set.Ioo (1 / 3 : ℝ) (2 / 3) := by
+        rintro ⟨h1, h2⟩
+        exact hmem ⟨h1, h2.le⟩
+      show (x : ℂ) ^ (s - 1) * Φ x = 0
+      rw [eq_zero_of_not_mem_window hsupp hxnot, mul_zero]
+  have hbridge := integral_Ioi_eq_interval_ae
+    (F := fun t : ℝ => (t : ℂ) ^ (s - 1) * Φ t) ha hab hae
+  unfold mellin
+  simp only [smul_eq_mul]
+  exact hbridge
+
+
+
+
+open MeasureTheory in
+/-- **`mellin (deriv Φ)` is an integral over the weight window** (a.e. form).  The exceptional
+point is `1/3`: `2/3` lies in `(1/3, 2/3]` but `1/3` does not, and `deriv Φ` need not vanish
+there.  One point is a null set, which is exactly why the a.e. form of the bridge is what
+makes this work. -/
+theorem mellin_deriv_eq_interval_ae {Φ : ℝ → ℂ} {s : ℂ}
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    mellin (deriv Φ) (s + 1)
+      = ∫ t in (1 / 3 : ℝ)..(2 / 3), (t : ℂ) ^ s * deriv Φ t := by
+  have ha : (0 : ℝ) ≤ 1 / 3 := by norm_num
+  have hab : (1 / 3 : ℝ) ≤ 2 / 3 := by norm_num
+  have hne : ∀ᵐ x : ℝ ∂volume, x ≠ 1 / 3 := by
+    rw [MeasureTheory.ae_iff]
+    simp
+  have hae : (fun t : ℝ => (t : ℂ) ^ s * deriv Φ t)
+      =ᵐ[volume] (Set.Ioc (1 / 3 : ℝ) (2 / 3)).indicator
+          (fun t : ℝ => (t : ℂ) ^ s * deriv Φ t) := by
+    refine hne.mono (fun x hx => ?_)
+    by_cases hmem : x ∈ Set.Ioc (1 / 3 : ℝ) (2 / 3)
+    · rw [Set.indicator_of_mem hmem]
+    · rw [Set.indicator_of_notMem hmem]
+      have hxnot : x ∉ Set.Icc (1 / 3 : ℝ) (2 / 3) := by
+        rintro ⟨h1, h2⟩
+        exact hmem ⟨lt_of_le_of_ne h1 (Ne.symm hx), h2⟩
+      show (x : ℂ) ^ s * deriv Φ x = 0
+      rw [deriv_eq_zero_off_window hsupp hxnot, mul_zero]
+  have hbridge := integral_Ioi_eq_interval_ae
+    (F := fun t : ℝ => (t : ℂ) ^ s * deriv Φ t) ha hab hae
+  unfold mellin
+  have hsub : ((s + 1) - 1 : ℂ) = s := by ring
+  simp only [smul_eq_mul, hsub]
+  exact hbridge
+
+
+
+
+open MeasureTheory in
+/-- **Mellin integration by parts.**  For a smooth weight supported in `(1/3, 2/3)` and
+`s ≠ 0`,
+
+  mellin Φ s = -(1/s) * mellin (deriv Φ) (s+1).
+
+This is the identity behind both the convergence of the (7.8) contour integral and the decay
+(7.9).  Iterating it `k` times writes `mellin Φ` as `s^(-k)` times the Mellin transform of
+the `k`-th derivative, so a `C^k` weight gives polynomial decay in `|Im s|`. -/
+theorem mellin_deriv_eq {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠ 0)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hdiff : ∀ x : ℝ, HasDerivAt Φ (deriv Φ x) x)
+    (hcd : Continuous (deriv Φ)) :
+    mellin Φ s = -(1 / s) * mellin (deriv Φ) (s + 1) := by
+  have hw0 : Φ (1 / 3) = 0 := (window_endpoint_eq_zero hsupp).1
+  have hw1 : Φ (2 / 3) = 0 := (window_endpoint_eq_zero hsupp).2
+  have hibp := interval_ibp_cpow hs hdiff hcd hw0 hw1
+  have hmain : s * ∫ t in (1 / 3 : ℝ)..(2 / 3), (t : ℂ) ^ (s - 1) * Φ t
+      = -∫ t in (1 / 3 : ℝ)..(2 / 3), (t : ℂ) ^ s * deriv Φ t := by
+    rw [← intervalIntegral.integral_const_mul]
+    simpa [mul_assoc] using hibp
+  have hB : -(s * ∫ t in (1 / 3 : ℝ)..(2 / 3), (t : ℂ) ^ (s - 1) * Φ t)
+      = ∫ t in (1 / 3 : ℝ)..(2 / 3), (t : ℂ) ^ s * deriv Φ t := by
+    rw [hmain]
+    ring
+  rw [mellin_eq_interval_ae hsupp, mellin_deriv_eq_interval_ae (Φ := Φ) (s := s) hsupp, ← hB]
+  field_simp
+
+
+
+end BandCollapse
