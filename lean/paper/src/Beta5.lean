@@ -210,4 +210,66 @@ theorem J0_eq_zero_of_gt {φ : ℝ → ℝ}
       = ∫ u in Set.Ioc (0 : ℝ) y, (0 : ℝ) from
     setIntegral_congr_fun measurableSet_Ioc (fun u _ => hzero u)]
   simp
+
+open MeasureTheory in
+/-- `a0` is `∫_0^∞ φ`, the constant in (7.10). -/
+noncomputable def a0 (φ : ℝ → ℝ) : ℝ := ∫ u in Set.Ioi (0 : ℝ), φ u
+
+open MeasureTheory in
+/-- **`C0` as a full-line convolution.**  With `φ` supported in `[1/3,2/3]` the
+restriction `u > 0` is free, so `C0 φ y = ∫ u, φ u * φ (u+y)` for every `y`. -/
+theorem C0_eq_integral {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) (y : ℝ) :
+    C0 φ y = ∫ u : ℝ, φ u * φ (u + y) := by
+  unfold C0
+  have hzero : ∀ u, u ∉ Set.Ioi (0 : ℝ) → φ u * φ (u + y) = 0 := by
+    intro u hu
+    simp only [Set.mem_Ioi, not_lt] at hu
+    have h1 : φ u = 0 := by
+      by_contra hc
+      have := hsupp u hc
+      linarith [this.1]
+    rw [h1, zero_mul]
+  calc ∫ u in Set.Ioi (0 : ℝ), φ u * φ (u + y)
+      = ∫ u, (Set.Ioi (0 : ℝ)).indicator (fun u => φ u * φ (u + y)) u := by
+          rw [integral_indicator measurableSet_Ioi]
+    _ = ∫ u, φ u * φ (u + y) := by
+          refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
+          by_cases hu : u ∈ Set.Ioi (0 : ℝ)
+          · rw [Set.indicator_of_mem hu]
+          · rw [Set.indicator_of_notMem hu]
+            show (0 : ℝ) = φ u * φ (u + y)
+            rw [hzero u hu]
+
+open MeasureTheory in
+/-- **`J0` as a full-line convolution.**  Outside `0 < u < y` the integrand dies: `u <= 0`
+kills `φ u`, and `u > y` kills `φ (y-u)`.  So the restricted integral is the full one. -/
+theorem J0_eq_integral {φ : ℝ → ℝ}
+    (hsupp : ∀ u, φ u ≠ 0 → u ∈ Set.Icc (1/3 : ℝ) (2/3)) (y : ℝ) :
+    J0 φ y = ∫ u : ℝ, φ u * φ (y - u) := by
+  unfold J0
+  have hzero : ∀ u, u ∉ Set.Ioc (0 : ℝ) y → φ u * φ (y - u) = 0 := by
+    intro u hu
+    simp only [Set.mem_Ioc, not_and_or, not_lt] at hu
+    rcases hu with h | h
+    · have h1 : φ u = 0 := by
+        by_contra hc
+        have := hsupp u hc
+        linarith [this.1]
+      rw [h1, zero_mul]
+    · have h1 : φ (y - u) = 0 := by
+        by_contra hc
+        have := hsupp (y - u) hc
+        linarith [this.1]
+      rw [h1, mul_zero]
+  calc ∫ u in Set.Ioc (0 : ℝ) y, φ u * φ (y - u)
+      = ∫ u, (Set.Ioc (0 : ℝ) y).indicator (fun u => φ u * φ (y - u)) u := by
+          rw [integral_indicator measurableSet_Ioc]
+    _ = ∫ u, φ u * φ (y - u) := by
+          refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
+          by_cases hu : u ∈ Set.Ioc (0 : ℝ) y
+          · rw [Set.indicator_of_mem hu]
+          · rw [Set.indicator_of_notMem hu]
+            show (0 : ℝ) = φ u * φ (y - u)
+            rw [hzero u hu]
 end BandCollapse
