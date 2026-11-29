@@ -412,3 +412,19 @@ decomposition, the three family counts, the shift-set identification, the disjoi
 and the filter bridge.  The one missing link is mechanical.  But even completed it
 would give the exact finite sum, not the asymptotic, since the asymptotic needs real
 analysis that is a separate project.
+
+## 1o. A real defect in the split, found on the twelfth attempt
+
+The partition used for the plus family -- `Ico 1 m` together with `Icc m X` -- is
+**wrong at `m = 0`**: `Icc 0 X` contains `n = 0`, which is not in `Icc 1 X`.  So the
+right-hand side is not a partition of the left-hand side, and no amount of tactic work
+would have closed it.  Two of the three errors in the final attempt were exactly this:
+a goal asking for `1 <= n` from `m <= n` and `n <= X` when nothing forces `m >= 1`.
+
+The right cut is `Ico 1 m` together with `Icc (max 1 m) X`, with `m = 0` handled
+separately -- a change to the statement, not to the tactic.
+
+Recording this because it changes the diagnosis: eleven rounds were spent on tactic
+shapes, and the twelfth found that the partition itself never held.  That is the most
+useful thing that came out of the exercise, and it is exactly what the stress of
+repeated failure eventually surfaced.
