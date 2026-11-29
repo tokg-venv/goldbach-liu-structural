@@ -887,4 +887,76 @@ theorem integral_Ioi_triangle (f : ℝ → ℝ → ℂ)
           (if y < r then f y r else 0) from
     setIntegral_congr_fun measurableSet_Ioi h1]
   rw [integral_Ioi_Ioi_swap (fun y r => if y < r then f y r else 0) hint]
+
+open MeasureTheory in
+/-- **(7.8), step C: the inner Beta integral on a segment.**  For `r > 0`,
+
+  ∫_{0<y<r} y^A (r-y)^B dy = r^(A+B+1) B(A+1, B+1).
+
+The substitution is `y = r z`, which carries `(0,1)` onto `(0,r)`; the pointwise
+bookkeeping is `(r z)^A (r - r z)^B = r^(A+B+1) z^A (1-z)^B`, and the remaining `(0,1)`
+integral is `Complex.betaIntegral` by definition. -/
+theorem integral_Ioo_beta (A B : ℂ) {r : ℝ} (hr : 0 < r) :
+    ∫ y in Set.Ioo (0 : ℝ) r, (y : ℂ) ^ A * (((r - y : ℝ)) : ℂ) ^ B
+      = (r : ℂ) ^ (A + B + 1) * Complex.betaIntegral (A + 1) (B + 1) := by
+  have hderiv : ∀ z ∈ Set.Ioo (0 : ℝ) 1,
+      HasDerivWithinAt (fun z : ℝ => r * z) r (Set.Ioo (0 : ℝ) 1) z := by
+    intro z _
+    simpa using ((hasDerivAt_id z).const_mul r).hasDerivWithinAt
+  have hinj : Set.InjOn (fun z : ℝ => r * z) (Set.Ioo (0 : ℝ) 1) := by
+    intro a _ b _ hab
+    have h : r * a = r * b := hab
+    exact mul_left_cancel₀ (ne_of_gt hr) h
+  have him : (fun z : ℝ => r * z) '' Set.Ioo (0 : ℝ) 1 = Set.Ioo (0 : ℝ) r := by
+    ext y
+    constructor
+    · rintro ⟨z, hz, rfl⟩
+      exact ⟨mul_pos hr hz.1, mul_lt_of_lt_one_right hr hz.2⟩
+    · intro hy
+      refine ⟨y / r, ⟨div_pos hy.1 hr, (div_lt_one hr).mpr hy.2⟩, ?_⟩
+      field_simp
+  have h := integral_image_eq_integral_abs_deriv_smul (s := Set.Ioo (0 : ℝ) 1)
+    (f := fun z : ℝ => r * z) (f' := fun _ => r) measurableSet_Ioo hderiv hinj
+    (fun y : ℝ => (y : ℂ) ^ A * (((r - y : ℝ)) : ℂ) ^ B)
+  rw [him] at h
+  rw [h]
+  have hpt : ∀ z ∈ Set.Ioo (0 : ℝ) 1,
+      |r| • (((r * z : ℝ) : ℂ) ^ A * (((r - r * z : ℝ)) : ℂ) ^ B)
+        = (r : ℂ) ^ (A + B + 1) * ((z : ℂ) ^ A * (((1 - z : ℝ)) : ℂ) ^ B) := by
+    intro z hz
+    have hz0 : (0 : ℝ) ≤ z := hz.1.le
+    have hz1 : (0 : ℝ) ≤ 1 - z := by linarith [hz.2]
+    have hr0 : (0 : ℝ) ≤ r := hr.le
+    have h1 : (((r * z : ℝ)) : ℂ) ^ A = (r : ℂ) ^ A * (z : ℂ) ^ A := by
+      rw [← Complex.mul_cpow_ofReal_nonneg hr0 hz0 A]
+      push_cast
+      rfl
+    have h2 : ((r - r * z : ℝ) : ℂ) = (r : ℂ) * (((1 - z : ℝ)) : ℂ) := by
+      push_cast
+      ring
+    have h3 : ((r : ℂ) * (((1 - z : ℝ)) : ℂ)) ^ B
+        = (r : ℂ) ^ B * (((1 - z : ℝ)) : ℂ) ^ B :=
+      Complex.mul_cpow_ofReal_nonneg hr0 hz1 B
+    rw [h1, h2, h3, abs_of_pos hr, Complex.real_smul]
+    have hrne : (r : ℂ) ≠ 0 := by exact_mod_cast ne_of_gt hr
+    have hA : A + B + 1 = A + (B + 1) := by ring
+    rw [hA, Complex.cpow_add _ _ hrne, Complex.cpow_add _ _ hrne, Complex.cpow_one]
+    ring
+  rw [show (∫ z in Set.Ioo (0 : ℝ) 1,
+        |r| • (((r * z : ℝ) : ℂ) ^ A * (((r - r * z : ℝ)) : ℂ) ^ B))
+      = ∫ z in Set.Ioo (0 : ℝ) 1, (r : ℂ) ^ (A + B + 1)
+          * ((z : ℂ) ^ A * (((1 - z : ℝ)) : ℂ) ^ B) from
+    setIntegral_congr_fun measurableSet_Ioo hpt]
+  rw [MeasureTheory.integral_const_mul]
+  rw [show (∫ a in Set.Ioo (0 : ℝ) 1, (a : ℂ) ^ A * (((1 - a : ℝ)) : ℂ) ^ B)
+      = Complex.betaIntegral (A + 1) (B + 1) from by
+    unfold Complex.betaIntegral
+    rw [intervalIntegral.integral_of_le (by norm_num : (0:ℝ) ≤ 1)]
+    rw [MeasureTheory.integral_Ioc_eq_integral_Ioo]
+    refine setIntegral_congr_fun measurableSet_Ioo (fun a _ => ?_)
+    have e1 : (A + 1) - 1 = A := by ring
+    have e2 : (B + 1) - 1 = B := by ring
+    rw [e1, e2]
+    push_cast
+    ring]
 end BandCollapse
