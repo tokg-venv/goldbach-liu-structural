@@ -331,4 +331,62 @@ theorem main_term_eq (N X : ℕ) (hN : 0 < N) :
     field_simp
   rw [Finset.sum_congr rfl hfac, ← Finset.mul_sum, sum_moebius_div_eq N hN]
   ring
+
+/-- **Proposition 3.5's linear-regime count, with its main term and error.**
+
+The count of admissible pairs with coprimality differs from
+`phi(N)/N * (2X - N + 1)` by at most the number of divisors of `N`. -/
+theorem linear_count_asymptotic (N X : ℕ) (hN : 2 < N) (hX : X < N)
+    (hX2 : N < 2 * X) :
+    |((((Finset.Icc 1 X ×ˢ Finset.Icc 1 X).filter
+        (fun p : ℕ × ℕ => (p.2 ≡ p.1 [MOD N] ∨ (p.1 + p.2) % N = 0) ∧ p.1 ≠ p.2
+          ∧ Nat.Coprime p.1 N)).card : ℤ) : ℝ)
+      - (Nat.totient N : ℝ) / N * ((X : ℝ) - ((N - X - 1 : ℕ) : ℝ))|
+      ≤ N.divisors.card := by
+  have hcl := admissible_coprime_closed N X hN hX hX2
+  have hsplit : ((((Finset.Icc 1 X ×ˢ Finset.Icc 1 X).filter
+        (fun p : ℕ × ℕ => (p.2 ≡ p.1 [MOD N] ∨ (p.1 + p.2) % N = 0) ∧ p.1 ≠ p.2
+          ∧ Nat.Coprime p.1 N)).card : ℤ) : ℝ)
+      = ∑ k ∈ N.divisors, (ArithmeticFunction.moebius k : ℝ) *
+          (((X / k : ℕ) : ℝ) - (((N - X - 1) / k : ℕ) : ℝ)) := by
+    rw [hcl]
+    push_cast
+    rfl
+  rw [hsplit]
+  have hmain := main_term_eq N X (by omega)
+  rw [← hmain]
+  have hsplit2 : (∑ k ∈ N.divisors,
+      (ArithmeticFunction.moebius k : ℝ) *
+        (((X / k : ℕ) : ℝ) - (((N - X - 1) / k : ℕ) : ℝ)))
+      - (∑ k ∈ N.divisors,
+        (ArithmeticFunction.moebius k : ℝ) *
+          ((X : ℝ) / k - ((N - X - 1 : ℕ) : ℝ) / k))
+      = ∑ k ∈ N.divisors, ((ArithmeticFunction.moebius k : ℝ) *
+          (((X / k : ℕ) : ℝ) - (((N - X - 1) / k : ℕ) : ℝ))
+          - (ArithmeticFunction.moebius k : ℝ) *
+            ((X : ℝ) / k - ((N - X - 1 : ℕ) : ℝ) / k)) := by
+    rw [Finset.sum_sub_distrib]
+  rw [hsplit2]
+  refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
+  calc (∑ k ∈ N.divisors, |(ArithmeticFunction.moebius k : ℝ) *
+          (((X / k : ℕ) : ℝ) - (((N - X - 1) / k : ℕ) : ℝ))
+          - (ArithmeticFunction.moebius k : ℝ) *
+            ((X : ℝ) / k - ((N - X - 1 : ℕ) : ℝ) / k)|)
+      ≤ ∑ k ∈ N.divisors, (1 : ℝ) := by
+        refine Finset.sum_le_sum (fun k hk => ?_)
+        have hkpos : 0 < k := Nat.pos_of_mem_divisors hk
+        have hp := floor_pair_error (k := k) (N := N) (X := X) hkpos
+        have hmu := ArithmeticFunction.abs_moebius_le_one (n := k)
+        have hmuR : |(ArithmeticFunction.moebius k : ℝ)| ≤ 1 := by
+          rw [← Int.cast_abs, ← Int.cast_one]
+          exact_mod_cast hmu
+        calc _ = |(ArithmeticFunction.moebius k : ℝ)| *
+              |(((X / k : ℕ) : ℝ) - (((N - X - 1) / k : ℕ) : ℝ))
+                - ((X : ℝ) / k - ((N - X - 1 : ℕ) : ℝ) / k)| := by
+              rw [← abs_mul]; ring_nf
+          _ ≤ 1 * 1 := by
+              apply mul_le_mul hmuR (le_of_lt hp) (abs_nonneg _) (by norm_num)
+          _ = 1 := by norm_num
+    _ = (N.divisors.card : ℝ) := by
+        rw [Finset.sum_const, nsmul_eq_mul, mul_one]
 end BandCollapse
