@@ -600,4 +600,17 @@ theorem not_modEq_and_add {N m n : ℕ} (hN : 2 < N) (hcop : Nat.Coprime m N)
   have := Nat.le_of_dvd (by norm_num) h2dvd
   omega
 
+
+/-- **The bridge between the two filter shapes.** -/
+theorem filter_div_bridge (N m X : ℕ) :
+    ((Finset.range ((X + m) / N + 1)).filter (fun k => m / N + 1 ≤ k))
+      = ((Finset.range ((X + m) / N + 1)).filter
+          (fun k => m / N < k ∧ k ≤ (X + m) / N)) := by
+  refine Finset.filter_congr (fun k hk => ?_)
+  simp only [Finset.mem_range] at hk
+  constructor
+  · intro h
+    exact ⟨by omega, by omega⟩
+  · intro ⟨h1, h2⟩
+    omega
 end BandCollapse
