@@ -14,20 +14,22 @@
 \contentsline {section}{\tocsection {}{9}{Discussion: where the obstruction lies}}{15}{section.9}%
 \contentsline {subsection}{\tocsubsection {}{9.1}{Operator level}}{15}{subsection.9.1}%
 \contentsline {subsection}{\tocsubsection {}{9.2}{Frequency space}}{15}{subsection.9.2}%
-\contentsline {subsection}{\tocsubsection {}{9.3}{The natural axis is a lag, not a Fourier mode}}{15}{subsection.9.3}%
+\contentsline {subsection}{\tocsubsection {}{9.3}{The natural axis is a lag, not a Fourier mode}}{16}{subsection.9.3}%
 \contentsline {subsection}{\tocsubsection {}{9.4}{The spectrum is geometric, and its tail is an artefact of finite $T$}}{16}{subsection.9.4}%
-\contentsline {subsection}{\tocsubsection {}{9.5}{There is no scaling limit}}{16}{subsection.9.5}%
+\contentsline {subsection}{\tocsubsection {}{9.5}{There is no scaling limit}}{17}{subsection.9.5}%
 \contentsline {subsection}{\tocsubsection {}{9.6}{There is no limit constant}}{17}{subsection.9.6}%
-\contentsline {subsection}{\tocsubsection {}{9.7}{The exact strength of $(S)$}}{17}{subsection.9.7}%
+\contentsline {subsection}{\tocsubsection {}{9.7}{The exact strength of $(S)$}}{18}{subsection.9.7}%
 \contentsline {subsection}{\tocsubsection {}{9.8}{Is the tail of $\bar c$ heavy?}}{19}{subsection.9.8}%
 \contentsline {subsection}{\tocsubsection {}{9.9}{Why no arithmetic-progression input suffices}}{20}{subsection.9.9}%
-\contentsline {subsection}{\tocsubsection {}{9.10}{A second-moment formulation, and why it is not a reduction}}{20}{subsection.9.10}%
+\contentsline {subsection}{\tocsubsection {}{9.10}{A second-moment formulation, and why it is not a reduction}}{21}{subsection.9.10}%
 \contentsline {section}{\tocsection {}{}{Data and code availability}}{21}{section*.3}%
-\contentsline {section}{\tocsection {}{}{Acknowledgements}}{21}{section*.4}%
+\contentsline {section}{\tocsection {}{}{Acknowledgements}}{22}{section*.4}%
 \contentsline {section}{\tocsection {Appendix}{A}{A detailed account of the Hexagon refutation of $(R)$}}{22}{appendix.A}%
 \contentsline {subsection}{\tocsubsection {}{A.1}{The strategy}}{22}{subsection.A.1}%
 \contentsline {subsection}{\tocsubsection {}{A.2}{The three analytic ingredients, and what had to be supplied}}{23}{subsection.A.2}%
 \contentsline {subsection}{\tocsubsection {}{A.3}{A typo with consequences}}{23}{subsection.A.3}%
-\contentsline {subsection}{\tocsubsection {}{A.4}{Where the doubly-exponential threshold comes from}}{23}{subsection.A.4}%
+\contentsline {subsection}{\tocsubsection {}{A.4}{Where the doubly-exponential threshold comes from}}{24}{subsection.A.4}%
 \contentsline {subsection}{\tocsubsection {}{A.5}{Verification record}}{24}{subsection.A.5}%
 \contentsline {section}{\tocsection {Appendix}{}{References}}{24}{section*.5}%
+\contentsline {section}{\tocsection {Appendix}{}{Note on the formalisation}}{25}{section*.6}%
+\contentsline {section}{Note on the formalisation}{25}{section*.6}%

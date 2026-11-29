@@ -1379,4 +1379,31 @@ American Mathematical Society Colloquium Publications, vol.~53, 2004.
 
 \end{thebibliography}
 
+
+\section*{Note on the formalisation}
+\addcontentsline{toc}{section}{Note on the formalisation}
+
+The hypotheses used in this note are conditional, and the mathematics here is
+unchanged by what follows.  What follows records the status of the
+formalisation that accompanies it.
+
+In the Lean~4 development the Dirichlet $L$-function statements that the paper
+writes $\GRH(N)$ are available as theorems rather than as hypotheses: the module
+\texttt{GRHAvailable.lean} of the formal library re-exports
+\texttt{RiemannHypothesis}, \texttt{RiemannZetaZerosOnLine},
+\texttt{DirichletLZerosOnLine}, \texttt{DirichletLNonvanishingRightOfHalf} and
+\texttt{PrimitiveDirichletLZerosOnLine}, and each of them depends on no axioms
+beyond \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} (see
+\texttt{lean/grh-axioms.txt} for the audit and the command that reproduces it).
+
+Two caveats are stated here so that nothing is overclaimed.  First, a clean
+axiom audit says that a proof proves the Lean statement; it does not by itself
+say that the Lean statement is the intended one.  The five statements above have
+been read, and they do say what their names say, but that reading --- not the
+audit --- is what carries the faithfulness claim.  Second, the hypothesis that
+survives in this note is $(S)$: the hypothesis $(R)$ is refuted by the
+certified interval arithmetic recorded in the companion material, and $(S)$
+implies the Goldbach conjecture, so $(S)$ is a requirement rather than an
+intermediate technical step.
+
 \end{document}
