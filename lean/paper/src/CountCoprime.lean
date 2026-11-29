@@ -922,4 +922,37 @@ theorem coprime_count_error (N X : ℕ) (hN : 0 < N) :
           _ = 1 := by norm_num
     _ = (N.divisors.card : ℝ) := by
         rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+
+
+/-- **The pair count is `(2X-1)/N * phi(N)/N * X` up to the two error terms.** -/
+theorem count_asymptotic_error (N X : ℕ) (hN : 2 < N) :
+    |((pairsUpTo N X).card : ℝ)
+      - ((2 * X - 1 : ℕ) : ℝ) / N * ((Nat.totient N : ℝ) / N * X)|
+      ≤ 4 * (((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ)
+        + ((2 * X - 1 : ℕ) : ℝ) / N * (N.divisors.card : ℝ) := by
+  have hNpos : 0 < N := by omega
+  have h1 := count_main_term_error N X hN
+  have h2 := coprime_count_error N X hNpos
+  have h3 : (((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ)
+      = (((Finset.range X).filter (fun e => Nat.Coprime (e + 1) N)).card : ℝ) := by
+    rw [card_Icc_coprime_eq_range]
+  have h2' : |((((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ))
+      - (Nat.totient N : ℝ) / N * X| ≤ (N.divisors.card : ℝ) := by
+    rw [h3]; exact h2
+  have hc0 : (0 : ℝ) ≤ ((2 * X - 1 : ℕ) : ℝ) / N := by positivity
+  have key : ((pairsUpTo N X).card : ℝ)
+      - ((2 * X - 1 : ℕ) : ℝ) / N * ((Nat.totient N : ℝ) / N * X)
+      = (((pairsUpTo N X).card : ℝ)
+          - ((2 * X - 1 : ℕ) : ℝ) / N
+            * (((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ))
+        + ((2 * X - 1 : ℕ) : ℝ) / N
+          * ((((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ)
+            - (Nat.totient N : ℝ) / N * X) := by ring
+  rw [key]
+  obtain ⟨h1lo, h1hi⟩ := abs_le.mp h1
+  obtain ⟨h2lo, h2hi⟩ := abs_le.mp h2'
+  rw [abs_le]
+  constructor
+  · nlinarith [h1lo, h2lo, hc0]
+  · nlinarith [h1hi, h2hi, hc0]
 end BandCollapse
