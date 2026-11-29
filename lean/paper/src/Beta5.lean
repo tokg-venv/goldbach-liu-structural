@@ -834,4 +834,57 @@ theorem integral_Ioi_Ioi_swap (f : ℝ → ℝ → ℂ)
     rw [MeasureTheory.Measure.prod_restrict]
     exact hint
   exact MeasureTheory.integral_integral_swap h2
+
+open MeasureTheory in
+/-- **Turning a truncated integral into an indicator integral.**  For `y ≥ 0`,
+
+  ∫_{r > 0} [y < r] g r = ∫_{r > y} g r.
+
+Both sides integrate `g` over `(y, ∞)`; the left one sits inside `(0, ∞)` with the
+indicator `r > y`, and `(0,∞) ∩ (y,∞) = (y,∞)` because `y ≥ 0`. -/
+theorem setIntegral_Ioi_ite (g : ℝ → ℂ) {y : ℝ} (hy : 0 ≤ y) :
+    ∫ r in Set.Ioi (0 : ℝ), (if y < r then g r else 0)
+      = ∫ r in Set.Ioi y, g r := by
+  have hset : Set.Ioi (0 : ℝ) ∩ Set.Ioi y = Set.Ioi y := by
+    ext r
+    simp only [Set.mem_inter_iff, Set.mem_Ioi]
+    constructor
+    · rintro ⟨_, h⟩
+      exact h
+    · intro h
+      exact ⟨lt_of_le_of_lt hy h, h⟩
+  have h1 : (fun r => if y < r then g r else 0) = (Set.Ioi y).indicator g := by
+    funext r
+    rw [Set.indicator_apply]
+    by_cases h : y < r
+    · simp [h, Set.mem_Ioi]
+    · simp [h, Set.mem_Ioi]
+  rw [← hset, h1, MeasureTheory.setIntegral_indicator (measurableSet_Ioi (a := y))]
+
+open MeasureTheory in
+/-- **(7.8), step A: the triangular swap.**  For an integrand vanishing off the triangle
+`0 < y < r` (which is the case after the indicator is absorbed),
+
+  ∫_{y>0} ∫_{r>y} f = ∫_{r>0} ∫_{y>0} [y<r] f,
+
+i.e. the two iterated integrals over the triangle agree.  `setIntegral_Ioi_ite` turns the
+inner truncated integral into the indicator form on `(0,∞)`, and then `integral_Ioi_Ioi_swap`
+does the Fubini step.  This is the obstruction that the (7.10) work avoided by staying on the
+full line; here it cannot be avoided, because `y^(w-1)` does not vanish off `y > 0`. -/
+theorem integral_Ioi_triangle (f : ℝ → ℝ → ℂ)
+    (hint : IntegrableOn (Function.uncurry (fun (y r : ℝ) => if y < r then f y r else 0))
+      (Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ))) :
+    ∫ y in Set.Ioi (0 : ℝ), ∫ r in Set.Ioi y, f y r
+      = ∫ r in Set.Ioi (0 : ℝ), ∫ y in Set.Ioi (0 : ℝ),
+          (if y < r then f y r else 0) := by
+  have h1 : ∀ y ∈ Set.Ioi (0 : ℝ),
+      (∫ r in Set.Ioi y, f y r)
+        = ∫ r in Set.Ioi (0 : ℝ), (if y < r then f y r else 0) := by
+    intro y hy
+    exact (setIntegral_Ioi_ite (fun r => f y r) (le_of_lt (Set.mem_Ioi.mp hy))).symm
+  rw [show (∫ y in Set.Ioi (0 : ℝ), ∫ r in Set.Ioi y, f y r)
+      = ∫ y in Set.Ioi (0 : ℝ), ∫ r in Set.Ioi (0 : ℝ),
+          (if y < r then f y r else 0) from
+    setIntegral_congr_fun measurableSet_Ioi h1]
+  rw [integral_Ioi_Ioi_swap (fun y r => if y < r then f y r else 0) hint]
 end BandCollapse

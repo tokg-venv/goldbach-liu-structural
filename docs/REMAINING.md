@@ -21,11 +21,11 @@
 **已完成**：定义（`C0c`/`tildePhi`/`tildeC0`/`contour`）、Fubini 步、换元 $r=u+y$、
 平移 Beta 积分、Mellin 反演（论文记号）。
 
-**剩三步**（`lean/BLOCKERS.md` 有详细记录）：
+**剩三步**，其中 A 已完成：
 
 | 步 | 内容 | 缺什么 |
 |---|---|---|
-| A | 三角区域交换 | 与 (7.10) 同型的障碍；这里不能用全直线逃掉，因为 $y^{w-1}$ 在 $y>0$ 外不消失 |
+| A | 三角区域交换 | ✅ **已完成**（`integral_Ioi_triangle` + `integral_Ioi_Ioi_swap` + `setIntegral_Ioi_ite`）|
 | B | **交换轮廓积分与实积分** | **需要 Lemma 3.4 的 (3.9) 绝对收敛界** |
 | C | 内层 Beta 求值 | ✅ 在 `beta_halfline_shift` 之上可及 |
 
