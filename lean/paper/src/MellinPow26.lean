@@ -13,18 +13,19 @@ theorem measurable_phi {Φ : ℝ → ℂ} (hΦ : Measurable Φ) :
   exact hsqrt.inv.mul hΦ
 
 /-- **Measurability of `t ↦ B(u t, v t)`** for measurable curves `u`, `v`. -/
-theorem measurable_beta_both {u v : ℝ → ℂ} (hu : Measurable u) (hv : Measurable v) :
-    Measurable (fun t : ℝ => Beta (u t) (v t)) := by
-  have hxg : Measurable (fun p : ℝ × ℝ => ((p.2 : ℝ) : ℂ)) :=
+theorem measurable_beta_both {α : Type*} [MeasurableSpace α] {u v : α → ℂ}
+    (hu : Measurable u) (hv : Measurable v) :
+    Measurable (fun t : α => Beta (u t) (v t)) := by
+  have hxg : Measurable (fun p : α × ℝ => ((p.2 : ℝ) : ℂ)) :=
     Complex.measurable_ofReal.comp measurable_snd
   have hgt : Measurable (Function.uncurry (fun t (x : ℝ) =>
       (x : ℂ) ^ (u t - 1) * ((1 : ℂ) - (x : ℂ)) ^ (v t - 1))) := by
-    have hexp : Measurable (fun p : ℝ × ℝ => u p.1 - 1) :=
+    have hexp : Measurable (fun p : α × ℝ => u p.1 - 1) :=
       (hu.comp measurable_fst).sub measurable_const
-    have hexpv : Measurable (fun p : ℝ × ℝ => v p.1 - 1) :=
+    have hexpv : Measurable (fun p : α × ℝ => v p.1 - 1) :=
       (hv.comp measurable_fst).sub measurable_const
-    have h1 : Measurable (fun p : ℝ × ℝ => ((p.2 : ℝ) : ℂ) ^ (u p.1 - 1)) := by
-      have hfun : (fun p : ℝ × ℝ => ((p.2 : ℝ) : ℂ) ^ (u p.1 - 1))
+    have h1 : Measurable (fun p : α × ℝ => ((p.2 : ℝ) : ℂ) ^ (u p.1 - 1)) := by
+      have hfun : (fun p : α × ℝ => ((p.2 : ℝ) : ℂ) ^ (u p.1 - 1))
           = fun p => if ((p.2 : ℝ) : ℂ) = 0 then (if u p.1 - 1 = 0 then (1 : ℂ) else 0)
               else Complex.exp (Complex.log ((p.2 : ℝ) : ℂ) * (u p.1 - 1)) := by
         funext p
@@ -34,11 +35,11 @@ theorem measurable_beta_both {u v : ℝ → ℂ} (hu : Measurable u) (hv : Measu
       · exact Measurable.ite (hexp (measurableSet_singleton 0)) measurable_const
           measurable_const
       · exact Complex.measurable_exp.comp ((Complex.measurable_log.comp hxg).mul hexp)
-    have hone_sub : Measurable (fun p : ℝ × ℝ => (1 : ℂ) - ((p.2 : ℝ) : ℂ)) :=
+    have hone_sub : Measurable (fun p : α × ℝ => (1 : ℂ) - ((p.2 : ℝ) : ℂ)) :=
       measurable_const.sub hxg
-    have h2 : Measurable (fun p : ℝ × ℝ =>
+    have h2 : Measurable (fun p : α × ℝ =>
         ((1 : ℂ) - ((p.2 : ℝ) : ℂ)) ^ (v p.1 - 1)) := by
-      have hfun : (fun p : ℝ × ℝ => ((1 : ℂ) - ((p.2 : ℝ) : ℂ)) ^ (v p.1 - 1))
+      have hfun : (fun p : α × ℝ => ((1 : ℂ) - ((p.2 : ℝ) : ℂ)) ^ (v p.1 - 1))
           = fun p => if ((1 : ℂ) - ((p.2 : ℝ) : ℂ)) = 0
               then (if v p.1 - 1 = 0 then (1 : ℂ) else 0)
               else Complex.exp (Complex.log ((1 : ℂ) - ((p.2 : ℝ) : ℂ)) * (v p.1 - 1)) := by
@@ -54,7 +55,7 @@ theorem measurable_beta_both {u v : ℝ → ℂ} (hu : Measurable u) (hv : Measu
   have hstrong : StronglyMeasurable (Function.uncurry (fun t (x : ℝ) =>
       (x : ℂ) ^ (u t - 1) * ((1 : ℂ) - (x : ℂ)) ^ (v t - 1))) :=
     hgt.stronglyMeasurable
-  have hSs : StronglyMeasurable (fun t : ℝ => ∫ x : ℝ,
+  have hSs : StronglyMeasurable (fun t : α => ∫ x : ℝ,
       (Function.uncurry (fun t (x : ℝ) =>
         (x : ℂ) ^ (u t - 1) * ((1 : ℂ) - (x : ℂ)) ^ (v t - 1))) (t, x)
       ∂((volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) 1))) := by
@@ -62,7 +63,7 @@ theorem measurable_beta_both {u v : ℝ → ℂ} (hu : Measurable u) (hv : Measu
       (ν := (volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) 1))
       (f := fun t (x : ℝ) => (x : ℂ) ^ (u t - 1) * ((1 : ℂ) - (x : ℂ)) ^ (v t - 1)) hstrong
     simpa only [Function.uncurry] using this
-  have hfun : (fun t : ℝ => Beta (u t) (v t))
+  have hfun : (fun t : α => Beta (u t) (v t))
       = fun t => ∫ x : ℝ,
           (Function.uncurry (fun t (x : ℝ) =>
             (x : ℂ) ^ (u t - 1) * ((1 : ℂ) - (x : ℂ)) ^ (v t - 1))) (t, x)
