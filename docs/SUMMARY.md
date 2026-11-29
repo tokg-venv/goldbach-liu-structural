@@ -16,7 +16,7 @@
 ## 二、Lean 形式化规模
 
 - 83 个源文件、6,477 行
-- 272 条定理/引理，全部经 audit_all.py 审计（含 Prop 3.5 的 $e^{2s}$ 计数链 39 条）
+- 272 条定理/引理，全部经 audit_all.py 审计（含 Prop 3.5 的 $e^{2s}$ 计数链 45 条）
 - 无 sorry、无 admit、无 axiom、无 native_decide
 - 公理依赖仅 propext、Classical.choice、Quot.sound
 - 构建绿色（lake build，9130 任务）
