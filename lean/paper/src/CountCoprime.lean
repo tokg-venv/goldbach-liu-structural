@@ -484,4 +484,14 @@ theorem card_filter_modEq_ne (N r X : ℕ) (hN : 0 < N) (hrX : r ≤ X) :
     exact ⟨⟨le_rfl, hrX⟩, Nat.ModEq.refl r⟩
   rw [hset, Finset.card_erase_of_mem hmem, card_filter_modEq_le N r X hN hrX,
     Nat.add_sub_cancel]
+
+/-- **An interval inside a range.**  The `k` below `b + 1` that are at least `a`
+number `b + 1 - a` (and there are none when `a > b`). -/
+theorem card_range_filter_ge (a b : ℕ) :
+    ((Finset.range (b + 1)).filter (fun k => a ≤ k)).card = b + 1 - a := by
+  have h : (Finset.range (b + 1)).filter (fun k => a ≤ k) = Finset.Icc a b := by
+    ext k
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
+    omega
+  rw [h, Nat.card_Icc]
 end BandCollapse
