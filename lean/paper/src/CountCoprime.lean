@@ -518,4 +518,12 @@ theorem filter_div_iff_mul (N m X : ℕ) (hN : 0 < N) :
     exact ⟨h1, (Nat.div_lt_iff_lt_mul hN).mp h2, (Nat.le_div_iff_mul_le hN).mp h3⟩
   · rintro ⟨h1, h2, h3⟩
     exact ⟨h1, (Nat.div_lt_iff_lt_mul hN).mpr h2, (Nat.le_div_iff_mul_le hN).mpr h3⟩
+
+/-- **A filtered product counts by fibres.** -/
+theorem card_filter_product (s t : Finset ℕ) (p : ℕ → ℕ → Prop) [DecidableRel p] :
+    ((s ×ˢ t).filter (fun x => p x.1 x.2)).card
+      = ∑ a ∈ s, (t.filter (fun b => p a b)).card := by
+  rw [Finset.card_filter, Finset.sum_product]
+  refine Finset.sum_congr rfl (fun a _ => ?_)
+  rw [Finset.card_filter]
 end BandCollapse
