@@ -573,3 +573,36 @@ Objective item by item:
   paper's GRH reference              done (new section in both PDFs)
   (S) attackable statement           done (IsS_iff_le_tMax, docs/S-HYPOTHESIS.md)
   unconditionalisation               equivalent to proving Goldbach
+
+## Lemma 3.4: what it actually says, and what `gchi` already is
+
+Reading the paper against the repository turned up a point worth fixing, because I had it
+wrong when I wrote the round-21 roadmap.
+
+The paper's section 2 defines `g_chi(s) = (L'/L)(1/2 + s, chi)`.  Lemma 3.4's display (3.8)
+is then *an identity*, not a definition:
+
+  (L'/L)(1/2+s, chi)
+    = Z_chi(s) + (2, chi)
+      - (1/2) [ (Gamma'/Gamma)(3/4 + s/2) - (Gamma'/Gamma)(3/2) ]
+      + e_chi(1/2+s) - e_chi(2),
+
+with Z_chi the zero sum (3.6) and e_chi the prime sum (3.7).  So g_chi is one object and
+(3.8) is a theorem about it; my earlier phrasing, that the paper's g_chi is the right-hand
+side, was wrong.
+
+What this changes in practice: nothing needs to be redefined.  `Operator.lean` already has
+
+  gchi N chi s = logDeriv (fun u => LFunction chi u) (1/2 + s),
+
+which is exactly the paper's g_chi.  What is missing is Lemma 3.4 itself: the identity
+(3.8), the growth bound (3.9), and the local uniform convergence of (3.6).  `GRHAvailable`
+supplies the zero-location facts those need (`LFunction_eq_zero_re` and the primitive
+variant), so the inputs are there; the missing machinery is the enumeration of the zeros by
+imaginary part and the resulting zero-count, plus Mathlib's `Complex.digamma`
+(`digamma_def : digamma = logDeriv Gamma`) for the Gamma terms and the generic `logDeriv`
+for L'/L -- the last two do exist.
+
+Also noted while reading: `ENConcrete.lean` and `ENHol.lean` take holomorphy of g_chi as a
+hypothesis `hP`, with a comment that GRH(N) supplies it.  That hypothesis is precisely what
+Lemma 3.4 would discharge, so those two files are the place to plug it in once it exists.
