@@ -41,7 +41,9 @@ theorem norm_Kminus_bdd {η : ℝ} {w : ℂ} (hη : 0 < 1 / 2 - η) (hw : 0 < w.
     (t := ((η : ℂ) + (t : ℂ) * Complex.I) + (w - (η : ℂ) - (t : ℂ) * Complex.I)) h2 h3
   have b3 := norm_Beta_le (s := (1 / 2 : ℂ) - ((η : ℂ) + (t : ℂ) * Complex.I))
     (t := (1 / 2 : ℂ) - (w - (η : ℂ) - (t : ℂ) * Complex.I)) h1 h2
-  rw [e1, e2, e3] at b1 b2 b3
+  rw [e1, e2] at b1
+  rw [e3, e2] at b2
+  rw [e1, e3] at b3
   unfold Kminus
   have st1 := norm_sub_le
     (Beta ((1 / 2 : ℂ) - ((η : ℂ) + (t : ℂ) * Complex.I))
