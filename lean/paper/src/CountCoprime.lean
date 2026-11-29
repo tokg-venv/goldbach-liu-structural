@@ -426,4 +426,5 @@ theorem coprime_sub_mul_iff {N m k : ℕ} (hm1 : 1 ≤ m) (hmN : m ≤ N) (hk : 
     rw [hexp]
     omega
   rw [hrw, coprime_add_mul_iff, Nat.coprime_self_sub_left hmN]
+
 end BandCollapse

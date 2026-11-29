@@ -289,3 +289,29 @@ exactly this.
 
 Progress in this stretch, for the record: `coprime_sub_of_coprime`,
 `card_linear_regime_coprime`, and `sum_moebius_dvd` all landed.
+
+## 1j. The residue-class count: blocked on nonlinear arithmetic, not on ideas
+
+The next lemma for the e^{2s} count is
+
+  card_filter_modEq_le: for r <= X, the number of n in [r, X] with n = r mod N is
+  (X - r)/N + 1
+
+The proof outline is settled: the set is the image of range ((X-r)/N + 1) under
+k |-> r + kN, membership forward uses Nat.modEq_iff_dvd' (with r <= n) to get
+N | n - r, and injectivity is Nat.mul_right_cancel.
+
+It was attempted twice and withdrawn.  The failure is specific: after
+`obtain ⟨k, hk⟩ := hdvd` one has `hk : n - r = N * k` and needs `k * N ≤ X - r`, and
+`omega` cannot do it, because `N * k` is nonlinear in two variables.  The same wall
+stops the goal `r + k * N = n`.
+
+Two ways forward, both routine:
+
+1. rewrite `hk` into a shape where omega treats `N * k` as an atom, or
+2. use `Nat.le_div_iff_mul_le` and explicit `Nat` inequalities
+   (`Nat.le_sub_of_add_le`, `Nat.add_sub_cancel`) instead of linear arithmetic.
+
+This is the same pattern as the coprimality indicator two rounds before: the
+statement is right, the arithmetic tactic is the wrong tool, and the fix is a rewrite
+rather than an idea.  Recorded exactly so the next attempt does not rediscover it.
