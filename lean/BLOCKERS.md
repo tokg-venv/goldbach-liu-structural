@@ -428,3 +428,55 @@ Recording this because it changes the diagnosis: eleven rounds were spent on tac
 shapes, and the twelfth found that the partition itself never held.  That is the most
 useful thing that came out of the exercise, and it is exactly what the stress of
 repeated failure eventually surfaced.
+
+## 7.7 second identity: an executable protocol
+
+Target (paper (7.7), second line), for `r > 0` and complex `s`, `w`:
+
+  ∫_0^∞ u^(-1/2-s) (u+r)^(w-1) du = r^(w-1/2-s) B(1/2-s, 1/2+s-w).
+
+Mathlib has **no** half-line Beta integral: `Complex.betaIntegral` is the (0,1) form and
+`betaIntegral_scaled` the (0,a) form.  Grepping `Mathlib/Analysis/SpecialFunctions` and
+`Mathlib/MeasureTheory/Integral` for cpow/rpow integrals over `Ioi 0` returns only the
+Gamma and rpow-CFC material.  So the substitution has to be done by hand.  Three steps,
+each with the lemma already identified:
+
+### Step 1, affine scaling (u = r x)
+
+  ∫_0^∞ u^(a-1) (u+r)^(w-1) du = r^(a+w-1) ∫_0^∞ x^(a-1) (1+x)^(w-1) dx.
+
+Lemma: `MeasureTheory.integral_comp_mul_deriv_Ioi` (MeasureTheory/Integral/
+IntegralEqImproper.lean:1115),
+
+  ContinuousOn f (Ici a) → Tendsto f atTop atTop → (∀ x ∈ Ioi a, HasDerivWithinAt f (f' x)
+  (Ioi x) x) → ContinuousOn g (f '' Ioi a) → IntegrableOn g (f '' Ici a) →
+  IntegrableOn (fun x => (g ∘ f) x * f' x) (Ici a) →
+  ∫ x in Ioi a, (g ∘ f) x * f' x = ∫ u in Ioi (f a), g u
+
+with f x = r x, f' = r, a = 0.  The only work is cpow: (r x)^(a-1) = r^(a-1) x^(a-1) and
+(r x + r)^(w-1) = r^(w-1) (1+x)^(w-1), both for x > 0 and r > 0.
+
+### Step 2, Moebius substitution (x = t/(1-t))
+
+Lemma: `MeasureTheory.integral_image_eq_integral_abs_deriv_smul` — verified this round to
+be stated for `F` any normed space over ℝ, so it applies to **complex-valued** integrands:
+
+  MeasurableSet s → (∀ x ∈ s, HasDerivWithinAt f (f' x) s x) → InjOn f s →
+  ∫ x in f '' s, g x = ∫ x in s, |f' x| • g (f x)
+
+with f t = t/(1-t), f' t = 1/(1-t)^2, s = Ioi 0, f '' Ioi 0 = Ioi 0 hmm -- careful:
+f maps (0,1) onto (0,∞), so s = Ioi 0 must be replaced by s = Ioi 0 ∩ Iio 1, or the map
+t |-> t/(1+t) used instead, which sends (0,∞) onto (0,1) and avoids the pole.  The second
+is cleaner and is the one to use.
+
+Derivative of the cpow itself: `hasDerivAt_ofReal_cpow_const`,
+
+  x ≠ 0 → r ≠ 0 → HasDerivAt (fun y => (y : ℂ) ^ r) (r * (x : ℂ) ^ (r - 1)) x.
+
+### Step 3, match `Complex.betaIntegral`
+
+After Steps 1-2 the integral is ∫_0^1 t^(a-1) (1-t)^(b-1) dt with a = 1/2-S and
+b = 1/2+S-W, which is `Complex.betaIntegral (1/2 - S) (1/2 + S - W)` by definition.
+
+Honest estimate: four to six rounds of cpow bookkeeping, no conceptual gap.  Recorded here
+so the next attempt starts from the lemmas rather than from a search.
