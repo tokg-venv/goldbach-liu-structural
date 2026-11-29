@@ -1,0 +1,61 @@
+import MellinModelC4
+import MellinInversion1
+
+namespace BandCollapse
+
+open MeasureTheory
+
+/-- **`phi(u) = u^(-1/2) Phi(u)` as a contour integral of `PhiTilde` with exponent `-1/2-s`.**
+
+  phi(u) = (1/2pi) ∫_t u^(-1/2-(sigma+it)) PhiTilde(sigma+it) dt.
+
+This is Mellin inversion for `Phi` (round 41) followed by pushing the half-density inside: the
+exponent `-1/2` is added to `-s` by `cpow_add`.  It is the form in which the inner Beta integral
+of (7.7) acts after substituting `y <-> r-y`. -/
+theorem phi_eq_contour {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {u : ℝ} (hu : 0 < u)
+    (hσ : 1 ≤ σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
+    (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hsupp' : ∀ x : ℝ, deriv Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hdiff : ∀ x : ℝ, HasDerivAt Φ (deriv Φ x) x)
+    (hcd : Continuous (deriv Φ))
+    (hdiff' : ∀ x : ℝ, HasDerivAt (deriv Φ) (deriv (deriv Φ) x) x)
+    (hcd' : Continuous (deriv (deriv Φ))) :
+    ((Real.sqrt u : ℝ) : ℂ)⁻¹ * Φ u
+      = (1 / (2 * Real.pi)) * ∫ t : ℝ,
+          (u : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I))
+            * mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I) := by
+  rw [← mellinInversion_of_window (Φ := Φ) (M₂ := M₂) (MΦ := MΦ) (σ := σ)
+    hσ hMΦ hcont hM₂ hsupp₂ hsupp hsupp' hdiff hcd hdiff' hcd' hu]
+  unfold mellinInv
+  rw [Algebra.smul_def]
+  have hu0 : (u : ℂ) ≠ 0 := by
+    intro h
+    have : u = 0 := by exact_mod_cast h
+    linarith
+  have hsqrt : ((Real.sqrt u : ℝ) : ℂ)⁻¹ = (u : ℂ) ^ (-(1 / 2) : ℂ) := by
+    rw [eq_comm]
+    rw [show ((Real.sqrt u : ℝ) : ℂ) = (u : ℂ) ^ ((1 / 2 : ℝ) : ℂ) by
+      rw [Real.sqrt_eq_rpow]
+      exact Complex.ofReal_cpow hu.le (1 / 2)]
+    rw [← Complex.cpow_neg]
+  rw [show ((1 : ℂ) / (2 * (Real.pi : ℂ))) = (1 / (2 * Real.pi) : ℝ) * (1 : ℂ) by
+    push_cast
+    ring]
+  simp only [smul_eq_mul, mul_one]
+  rw [show ((Real.sqrt u : ℝ) : ℂ)⁻¹ * ((1 / (2 * Real.pi) : ℝ) *
+        (∫ y : ℝ, (u : ℂ) ^ (-((σ : ℂ) + (y : ℂ) * Complex.I)) * mellin Φ ((σ : ℂ) + (y : ℂ) * Complex.I)))
+      = (1 / (2 * Real.pi) : ℂ) * (((Real.sqrt u : ℝ) : ℂ)⁻¹ *
+        ∫ y : ℝ, (u : ℂ) ^ (-((σ : ℂ) + (y : ℂ) * Complex.I)) * mellin Φ ((σ : ℂ) + (y : ℂ) * Complex.I)) by
+    push_cast
+    ring]
+  rw [← MeasureTheory.integral_const_mul]
+  congr 1
+  ext t
+  rw [hsqrt, ← Complex.cpow_add _ _ hu0, mul_assoc]
+  congr 2
+  push_cast
+  ring
+
+end BandCollapse
