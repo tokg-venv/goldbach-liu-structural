@@ -494,4 +494,13 @@ theorem card_range_filter_ge (a b : ℕ) :
     simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_Icc]
     omega
   rw [h, Nat.card_Icc]
+
+/-- **The number of shifts in the minus family.**  The `k` with
+`m/N + 1 <= k <= (X+m)/N` number `(X+m)/N - m/N`. -/
+theorem card_minus_family (N m X : ℕ) :
+    ((Finset.range ((X + m) / N + 1)).filter (fun k => m / N + 1 ≤ k)).card
+      = (X + m) / N - m / N := by
+  rw [card_range_filter_ge]
+  have h : m / N ≤ (X + m) / N := Nat.div_le_div_right (Nat.le_add_left m X)
+  omega
 end BandCollapse
