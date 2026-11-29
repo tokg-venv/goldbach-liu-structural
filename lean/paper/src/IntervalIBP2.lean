@@ -125,4 +125,21 @@ theorem mellin_deriv_eq {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠ 0)
 
 
 
+
+/-- **A closed support inside the open window forces the derivative to vanish off the window.**
+
+`tsupport Φ ⊆ Ioo (1/3) (2/3)` says Φ is zero on a *neighbourhood* of every point outside the
+window, not merely at those points.  So the derivative vanishes there too, which is what the
+iteration of `mellin_deriv_eq` needs: the second step applies the identity to `deriv Φ`, and
+that requires `support (deriv Φ) ⊆ Ioo`. -/
+theorem deriv_support_window {Φ : ℝ → ℂ}
+    (hts : tsupport Φ ⊆ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    ∀ x : ℝ, x ∉ Set.Ioo (1 / 3 : ℝ) (2 / 3) → deriv Φ x = 0 := by
+  intro x hx
+  have hxs : x ∉ tsupport Φ := fun h => hx (hts h)
+  have hev : Φ =ᶠ[nhds x] (fun _ => 0) := notMem_tsupport_iff_eventuallyEq.mp hxs
+  rw [hev.deriv_eq, deriv_const]
+
+
+
 end BandCollapse
