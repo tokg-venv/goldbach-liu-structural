@@ -197,3 +197,16 @@ vert^{-2}$ ✓
 2. 草稿不要放在 src/ 下：commit.sh 会 git add -A 把半成品提交（Round 13 因此弄坏过 HEAD）。
 3. JS 单引号字符串不能含 Lean 的撇号标识符，要用双引号字符串。
 4. 裸 simp 比手写引理表稳（目标常变形为 1 ≤ eta + (0 - t.im * I.im) 这类）。
+
+### (7.8) 第 2 步完成（Round 23）
+
+新增 4 个模块、3 条定理，全部构建通过：
+
+- `MellinContinuous.lean`: `continuousOn_mellin`（半平面 $\Re z\ge c$ 上连续）、
+  `continuous_mellin_vertical`（竖线切片连续）、`aestronglyMeasurable_mellin_vertical`（可测）
+- `ContourAssembly.lean`: `contour_integrand_integrable` —— 轮廓被积函数可积
+
+关键点：单靠衰减界 $C/|t|$ 在 $t=0$ 处无效，必须与常数界取小得 $C/(1+|t|)$；
+两个因子相乘得 $O(1/((1+|t|)(1+|t-\beta|)))$，交给 `integrable_of_ae_le_inv_mul`。
+
+剩余：第 3 步四重交换（从未尝试）、第 4 步 Beta 收尾。

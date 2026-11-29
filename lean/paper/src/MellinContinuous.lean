@@ -80,4 +80,28 @@ theorem continuousOn_mellin {Φ : ℝ → ℂ} {c M : ℝ} (hc : 0 < c)
   rw [heq]
   exact key
 
+/-- **`t ↦ mellin Φ (η + i t)` is continuous**, hence measurable.  Composition of the
+half-plane continuity from `continuousOn_mellin` with the affine map `t ↦ η + i t`, whose
+image lies in `{c ≤ Re z}`.  This is what makes the (7.8) contour integral well posed. -/
+theorem continuous_mellin_vertical {Φ : ℝ → ℂ} {c M η : ℝ} (hc : 0 < c)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hcont : Continuous Φ) (hM : ∀ x : ℝ, ‖Φ x‖ ≤ M) (hη : c ≤ η) :
+    Continuous (fun t : ℝ => mellin Φ ((η : ℂ) + (t : ℂ) * Complex.I)) := by
+  have hOn := continuousOn_mellin (Φ := Φ) hc hsupp hcont hM
+  have hmap : Continuous (fun t : ℝ => ((η : ℂ) + (t : ℂ) * Complex.I)) := by
+    continuity
+  have hmem : ∀ t : ℝ, ((η : ℂ) + (t : ℂ) * Complex.I) ∈ {z : ℂ | c ≤ z.re} := by
+    intro t
+    show c ≤ ((η : ℂ) + (t : ℂ) * Complex.I).re
+    simp
+    exact hη
+  exact hOn.comp_continuous hmap hmem
+
+/-- **Measurability of the vertical slice**, the form the integrability lemmas consume. -/
+theorem aestronglyMeasurable_mellin_vertical {Φ : ℝ → ℂ} {c M η : ℝ} (hc : 0 < c)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hcont : Continuous Φ) (hM : ∀ x : ℝ, ‖Φ x‖ ≤ M) (hη : c ≤ η) :
+    AEStronglyMeasurable (fun t : ℝ => mellin Φ ((η : ℂ) + (t : ℂ) * Complex.I)) volume :=
+  (continuous_mellin_vertical hc hsupp hcont hM hη).aestronglyMeasurable
+
 end BandCollapse
