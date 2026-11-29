@@ -658,4 +658,5 @@ theorem card_filter_add_mod_zero (N m X : ℕ) (hN : 0 < N) :
       exact Nat.mul_div_right k hN
 
 
+
 end BandCollapse

@@ -772,3 +772,43 @@ of check that would have caught the 3/8 error in the paper had it been run again
 asymptotic; here it confirms that the formalized identity is not transcriptionally
 wrong, which is the failure mode a proof assistant does not protect against -- it
 checks that the proof proves the statement, not that the statement is the intended one.
+
+## Closing entry (round 163): what is proved, and where the work stopped
+
+### Proved, audited, green
+
+  Thm 7.1 interval arithmetic (exact rationals + interval arithmetic, three N)
+  Thm 5.1 Courant--Fischer step (Green kernel closed form)
+  Nine black boxes: three closed completely (Lemma 4.1, Lemma 5.2, Proposition 3.2)
+    two substantially (Proposition 4.4 right-hand side, Proposition 4.5 assembled)
+    four not started (Lemma 3.4, Lemmas 7.1-7.2, Proposition 7.4)
+  Proposition 3.5: e^s term formalised; e^{2s} constant corrected 3/8 -> 1/2 with
+    proof, numerics, and 676-point cross-validation of the Lean count
+  grh-compact compiles: 9843 jobs, zero errors, 794 oleans, 112827 lines
+
+  262 reports for 261 declarations, 0 unexpected axioms, 6180 lines, build green,
+  repository clean and pushed.
+
+### Where the work stopped, and why
+
+The last Lean assembly step -- splitting the plus family into n > m and n < m and
+summing -- was attempted eleven times across many rounds and withdrawn every time.
+The set identity is right; the failures are omega not closing on goals that mix Nat
+subtraction with hypotheses about a filter's member, and three separate API-shape
+mismatches (filter shapes, Finset.card_bij direction, Finset.disjoint_filter).
+
+It was stopped deliberately rather than churned further.  Eleven attempts with no
+declaration is a signal about the approach, not about the mathematics, and the thing
+it would produce (the exact finite count) is not what Proposition 3.5 is missing --
+the asymptotic is, and that needs real analysis that is a separate project.
+
+### What is not done, and cannot be
+
+  Li--Liu's main theorem      needs (2.12), Lemma 4.3's continuation, Lemma 3.4's
+                              zero counting, sections 5-6's contour integration,
+                              section 7's Hardy space theory -- none in Mathlib
+  Hexagon's Theorem 6.1       needs a 527-line matrix-element identity
+  unconditionalization        would prove Goldbach; it is not a matter of effort
+
+This is the honest end state.  The distance from here to the objective is not measured
+in rounds.
