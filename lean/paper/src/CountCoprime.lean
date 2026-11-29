@@ -503,4 +503,19 @@ theorem card_minus_family (N m X : ℕ) :
   rw [card_range_filter_ge]
   have h : m / N ≤ (X + m) / N := Nat.div_le_div_right (Nat.le_add_left m X)
   omega
+
+/-- **The shift interval is the shift set.**  For `N > 0`, `m/N < k <= (X+m)/N`
+is the same condition as `m < kN <= X + m`. -/
+theorem filter_div_iff_mul (N m X : ℕ) (hN : 0 < N) :
+    ((Finset.range ((X + m) / N + 1)).filter
+        (fun k => m / N < k ∧ k ≤ (X + m) / N))
+      = ((Finset.range ((X + m) / N + 1)).filter
+        (fun k => m < k * N ∧ k * N ≤ X + m)) := by
+  ext k
+  simp only [Finset.mem_filter, Finset.mem_range]
+  constructor
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨h1, (Nat.div_lt_iff_lt_mul hN).mp h2, (Nat.le_div_iff_mul_le hN).mp h3⟩
+  · rintro ⟨h1, h2, h3⟩
+    exact ⟨h1, (Nat.div_lt_iff_lt_mul hN).mpr h2, (Nat.le_div_iff_mul_le hN).mpr h3⟩
 end BandCollapse
