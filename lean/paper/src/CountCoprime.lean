@@ -842,4 +842,43 @@ theorem floor_sum_error (N X m : ℕ) (hN : 0 < N) (hm1 : 1 ≤ m) (hmX : m ≤ 
   have hsum := real_sum_eq N X m hN hm1 hmX
   rw [abs_le]
   constructor <;> linarith
+
+/-- **The pair count is the main term up to four per admissible `m`.** -/
+theorem count_main_term_error (N X : ℕ) (hN : 2 < N) :
+    |((pairsUpTo N X).card : ℝ)
+      - ((2 * X - 1 : ℕ) : ℝ) / N
+        * (((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ)|
+      ≤ 4 * (((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ) := by
+  have hNpos : 0 < N := by omega
+  have hC : ((pairsUpTo N X).card : ℝ)
+      = ∑ m ∈ Finset.Icc 1 X,
+          ((if Nat.Coprime m N then
+              (X - m) / N + (m - 1) / N + ((X + m) / N - m / N) else 0 : ℕ) : ℝ) := by
+    rw [card_pairsUpTo_eq N X hN]
+    push_cast
+    rfl
+  have hR : ((2 * X - 1 : ℕ) : ℝ) / N
+        * (((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ)
+      = ∑ m ∈ Finset.Icc 1 X,
+          (if Nat.Coprime m N then ((2 * X - 1 : ℕ) : ℝ) / N else 0) := by
+    rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm]
+  rw [hC, hR, ← Finset.sum_sub_distrib]
+  refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
+  calc (∑ m ∈ Finset.Icc 1 X,
+        |((if Nat.Coprime m N then
+            (X - m) / N + (m - 1) / N + ((X + m) / N - m / N) else 0 : ℕ) : ℝ)
+          - (if Nat.Coprime m N then ((2 * X - 1 : ℕ) : ℝ) / N else 0)|)
+      ≤ ∑ m ∈ Finset.Icc 1 X, (if Nat.Coprime m N then (4 : ℝ) else 0) := by
+        refine Finset.sum_le_sum (fun m hm => ?_)
+        obtain ⟨hm1, hmX⟩ := Finset.mem_Icc.mp hm
+        by_cases hc : Nat.Coprime m N
+        · rw [if_pos hc, if_pos hc, if_pos hc]
+          have hle : m / N ≤ (X + m) / N := Nat.div_le_div_right (by omega)
+          push_cast [Nat.cast_sub hle]
+          convert floor_sum_error N X m hNpos hm1 hmX using 2
+          ring
+        · rw [if_neg hc, if_neg hc, if_neg hc]
+          simp
+    _ = 4 * (((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ) := by
+        rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm]
 end BandCollapse
