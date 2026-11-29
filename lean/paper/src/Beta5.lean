@@ -959,4 +959,34 @@ theorem integral_Ioo_beta (A B : ℂ) {r : ℝ} (hr : 0 < r) :
     rw [e1, e2]
     push_cast
     ring]
+
+open MeasureTheory in
+/-- **Vanishing of the weight outside its support window.** -/
+theorem eq_zero_of_not_mem_window {Φ : ℝ → ℂ}
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    {x : ℝ} (hx : x ∉ Set.Ioo (1 / 3 : ℝ) (2 / 3)) : Φ x = 0 := by
+  by_contra h
+  exact hx (hsupp x h)
+
+open MeasureTheory in
+/-- **The support window is compact and away from `0`.** -/
+theorem tsupport_subset_window {Φ : ℝ → ℂ}
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    tsupport Φ ⊆ Set.Icc (1 / 3 : ℝ) (2 / 3) := by
+  have h1 : Function.support Φ ⊆ Set.Ioo (1 / 3 : ℝ) (2 / 3) :=
+    fun x hx => hsupp x hx
+  have h2 : closure (Function.support Φ) ⊆ closure (Set.Ioo (1 / 3 : ℝ) (2 / 3)) :=
+    closure_mono h1
+  rw [closure_Ioo (by norm_num : (1 / 3 : ℝ) ≠ 2 / 3)] at h2
+  exact h2
+
+open MeasureTheory in
+/-- **`x^s` is differentiable on the support window.** -/
+theorem hasDerivAt_cpow_of_mem_tsupport {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠ 0)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    {x : ℝ} (hx : x ∈ tsupport Φ) :
+    HasDerivAt (fun y : ℝ => (y : ℂ) ^ s) (s * (x : ℂ) ^ (s - 1)) x := by
+  have hmem := tsupport_subset_window hsupp hx
+  have hxpos : (0 : ℝ) < x := by linarith [hmem.1]
+  exact hasDerivAt_ofReal_cpow_const (ne_of_gt hxpos) hs
 end BandCollapse
