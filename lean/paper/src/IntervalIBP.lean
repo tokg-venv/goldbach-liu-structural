@@ -83,4 +83,49 @@ theorem deriv_eq_zero_off_window {Φ : ℝ → ℂ}
     rw [hev.deriv_eq, deriv_const]
 
 
+
+open MeasureTheory in
+/-- **Collapsing a half-line integral to an interval.**  If `F` vanishes on `x ≤ 0`, on
+`(0, a]` and on `(b, ∞)`, then
+
+  ∫_{x>0} F x dx = ∫_a^b F x dx.
+
+This is the bridge between the half-line definition of `mellin` and the interval form on
+which the integration by parts is done.  The route is the indicator one: pointwise
+`F = 1_{(a,b]} F` on `(0,∞)`, then `integral_indicator` twice, using
+`(0,∞) ∩ (a,b] = (a,b]` which holds because `a ≥ 0`. -/
+theorem integral_Ioi_eq_interval {F : ℝ → ℂ} {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
+    (hneg : ∀ x : ℝ, x ≤ 0 → F x = 0)
+    (hleft : ∀ x : ℝ, 0 < x → x ≤ a → F x = 0)
+    (hright : ∀ x : ℝ, b < x → F x = 0) :
+    ∫ x in Set.Ioi (0 : ℝ), F x = ∫ x in a..b, F x := by
+  have hpt : ∀ x ∈ Set.Ioi (0 : ℝ), F x = (Set.Ioc a b).indicator F x := by
+    intro x hx
+    by_cases h : x ∈ Set.Ioc a b
+    · rw [Set.indicator_of_mem h]
+    · rw [Set.indicator_of_notMem h]
+      by_cases hxa : x ≤ a
+      · exact hleft x hx hxa
+      · push_neg at hxa
+        have hbx : b < x := by
+          by_contra hb
+          push_neg at hb
+          exact h ⟨by linarith [Set.mem_Ioi.mp hx], hb⟩
+        exact hright x hbx
+  have h1 : ∫ x in Set.Ioi (0 : ℝ), F x
+      = ∫ x in Set.Ioi (0 : ℝ), (Set.Ioc a b).indicator F x :=
+    setIntegral_congr_fun measurableSet_Ioi hpt
+  have h2 : ∫ x in Set.Ioi (0 : ℝ), (Set.Ioc a b).indicator F x
+      = ∫ x in Set.Ioc a b, F x := by
+    have hset : Set.Ioi (0 : ℝ) ∩ Set.Ioc a b = Set.Ioc a b := by
+      ext y
+      constructor
+      · rintro ⟨-, h⟩
+        exact h
+      · intro h
+        exact ⟨lt_of_le_of_lt ha h.1, h⟩
+    rw [← MeasureTheory.integral_indicator measurableSet_Ioi]
+    rw [Set.indicator_indicator, hset, MeasureTheory.integral_indicator measurableSet_Ioc]
+  rw [h1, h2, intervalIntegral.integral_of_le hab]
+
 end BandCollapse
