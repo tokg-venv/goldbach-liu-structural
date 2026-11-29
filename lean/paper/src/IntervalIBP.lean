@@ -57,4 +57,29 @@ theorem interval_ibp_cpow {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠ 0)
   rw [intervalIntegral.integral_add hA hB] at h
   exact eq_neg_of_add_eq_zero_left h
 
+
+/-- **`Φ'` vanishes off the window.**  `Φ` is zero on a neighbourhood of every point outside
+`[1/3, 2/3]`, so its derivative vanishes there too.  This is what lets the half-line Mellin
+integral of `Φ'` be replaced by an interval integral. -/
+theorem deriv_eq_zero_off_window {Φ : ℝ → ℂ}
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) {x : ℝ}
+    (hx : x ∉ Set.Icc (1 / 3 : ℝ) (2 / 3)) : deriv Φ x = 0 := by
+  have hleft : ∀ y : ℝ, y < 1 / 3 → Φ y = 0 := fun y hy =>
+    eq_zero_of_not_mem_window hsupp (by rintro ⟨h1, -⟩; linarith)
+  have hright : ∀ y : ℝ, 2 / 3 < y → Φ y = 0 := fun y hy =>
+    eq_zero_of_not_mem_window hsupp (by rintro ⟨-, h2⟩; linarith)
+  have hcases : x < 1 / 3 ∨ 2 / 3 < x := by
+    by_contra h
+    push_neg at h
+    exact hx ⟨h.1, h.2⟩
+  rcases hcases with h | h
+  · have hev : Φ =ᶠ[nhds x] (fun _ => 0) := by
+      filter_upwards [isOpen_Iio.mem_nhds h] with y hy
+      exact hleft y hy
+    rw [hev.deriv_eq, deriv_const]
+  · have hev : Φ =ᶠ[nhds x] (fun _ => 0) := by
+      filter_upwards [isOpen_Ioi.mem_nhds h] with y hy
+      exact hright y hy
+    rw [hev.deriv_eq, deriv_const]
+
 end BandCollapse
