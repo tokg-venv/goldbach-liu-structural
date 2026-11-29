@@ -678,4 +678,27 @@ throughout section 7. -/
 noncomputable def contour (σ : ℝ) (f : ℂ → ℂ) : ℂ :=
   (2 * Real.pi * Complex.I)⁻¹ * ∫ t : ℝ, f ((σ : ℂ) + (t : ℂ) * Complex.I)
 
+
+open MeasureTheory in
+/-- **(7.8), Fubini step.**  The two integrations in the definition of `C0c` can be
+swapped, i.e. `tildeC0` is the integral over the quadrant `(0,∞)^2`.  This is
+`setIntegral_prod`, which is what the previous round's probe was looking for: it converts
+an iterated set integral into an integral over the product set, and needs `IntegrableOn`
+for the product measure rather than for `volume.prod volume`. -/
+theorem tildeC0_eq_prod {Φ : ℝ → ℂ} (w : ℂ)
+    (hint : IntegrableOn
+      (Function.uncurry (fun (y u : ℝ) => Φ u * Φ (u + y) * (y : ℂ) ^ (w - 1)))
+      (Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ))) :
+    tildeC0 Φ w
+      = ∫ z in Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ),
+          Φ z.2 * Φ (z.2 + z.1) * (z.1 : ℂ) ^ (w - 1) := by
+  have h1 : ∀ y : ℝ, C0c Φ y * (y : ℂ) ^ (w - 1)
+      = ∫ u in Set.Ioi (0 : ℝ),
+          (fun p : ℝ × ℝ => Φ p.2 * Φ (p.2 + p.1) * (p.1 : ℂ) ^ (w - 1)) (y, u) := by
+    intro y
+    unfold C0c
+    rw [← MeasureTheory.integral_mul_const]
+  unfold tildeC0
+  simp_rw [h1]
+  exact (setIntegral_prod _ hint).symm
 end BandCollapse
