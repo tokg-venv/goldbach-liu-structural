@@ -486,4 +486,57 @@ theorem integrand_scale {r x : ℝ} (hr : 0 < r) (hx : 0 ≤ x) (S W : ℂ) :
         * ((x : ℂ) ^ (-(1 / 2) - S) * (((1 + x : ℝ)) : ℂ) ^ (W - 1)) := by ring
     _ = (r : ℂ) ^ (W - 1 / 2 - S)
         * ((x : ℂ) ^ (-(1 / 2) - S) * (((1 + x : ℝ)) : ℂ) ^ (W - 1)) := by rw [hcomb]
+
+open MeasureTheory in
+/-- **Affine substitution on `(0,∞)`, complex-valued.**  For `r > 0`,
+
+  ∫_0^∞ g u du = ∫_0^∞ r • g (r x) dx.
+
+This is `integral_image_eq_integral_abs_deriv_smul`, which is stated for any normed space
+over ℝ and therefore applies to complex-valued `g` — `integral_comp_mul_deriv_Ioi` does
+not, since it is real-valued only. -/
+theorem integral_Ioi_scale (r : ℝ) (hr : 0 < r) (g : ℝ → ℂ) :
+    ∫ u in Set.Ioi (0 : ℝ), g u = ∫ x in Set.Ioi (0 : ℝ), r • g (r * x) := by
+  have hderiv : ∀ x ∈ Set.Ioi (0 : ℝ),
+      HasDerivWithinAt (fun x : ℝ => r * x) r (Set.Ioi (0 : ℝ)) x := by
+    intro x _
+    simpa using ((hasDerivAt_id x).const_mul r).hasDerivWithinAt
+  have hinj : Set.InjOn (fun x : ℝ => r * x) (Set.Ioi (0 : ℝ)) := by
+    intro a _ b _ hab
+    exact mul_left_cancel₀ (ne_of_gt hr) hab
+  have him : (fun x : ℝ => r * x) '' Set.Ioi (0 : ℝ) = Set.Ioi (0 : ℝ) := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact Set.mem_Ioi.mpr (mul_pos hr hx)
+    · intro hy
+      refine ⟨y / r, Set.mem_Ioi.mpr (div_pos hy hr), ?_⟩
+      field_simp
+  have h := integral_image_eq_integral_abs_deriv_smul (s := Set.Ioi (0 : ℝ))
+    (f := fun x : ℝ => r * x) (f' := fun _ => r) measurableSet_Ioi hderiv hinj g
+  rw [him, abs_of_pos hr] at h
+  exact h
+
+open MeasureTheory in
+/-- **(7.7), step 1: the affine scaling.**  For `r > 0`,
+
+  ∫_0^∞ u^(-1/2-S) (u+r)^(W-1) du = r^(W-1/2-S) ∫_0^∞ x^(-1/2-S) (1+x)^(W-1) dx.
+
+The substitution `u = r x` (with Jacobian `r`) is `integral_Ioi_scale`, and the pointwise
+bookkeeping is `integrand_scale`. -/
+theorem beta_scale_Ioi (r : ℝ) (hr : 0 < r) (S W : ℂ) :
+    ∫ u in Set.Ioi (0 : ℝ), (u : ℂ) ^ (-(1 / 2) - S) * (((u + r : ℝ)) : ℂ) ^ (W - 1)
+      = (r : ℂ) ^ (W - 1 / 2 - S)
+        * ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ (-(1 / 2) - S) * (((1 + x : ℝ)) : ℂ) ^ (W - 1) :=
+by
+  rw [integral_Ioi_scale r hr
+    (fun u : ℝ => (u : ℂ) ^ (-(1 / 2) - S) * (((u + r : ℝ)) : ℂ) ^ (W - 1))]
+  have hpt : ∀ x ∈ Set.Ioi (0 : ℝ),
+      r • (((r * x : ℝ) : ℂ) ^ (-(1 / 2) - S) * (((r * x + r : ℝ)) : ℂ) ^ (W - 1))
+        = (r : ℂ) ^ (W - 1 / 2 - S)
+          * ((x : ℂ) ^ (-(1 / 2) - S) * (((1 + x : ℝ)) : ℂ) ^ (W - 1)) := by
+    intro x hx
+    rw [Complex.real_smul, mul_comm]
+    exact integrand_scale hr (le_of_lt (Set.mem_Ioi.mp hx)) S W
+  rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_const_mul]
 end BandCollapse
