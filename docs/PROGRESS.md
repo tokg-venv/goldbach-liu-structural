@@ -523,3 +523,20 @@ Fubini 给出 C0C、J0C、H0C 的可积性）。
 至此 (7.12) 的 (b) 步在 Φ 级完全无假设落地（配合之前 (7.10) 的 `Htilde0_one_eq_zero`，
 (c) 极点可去的两个输入全部就绪）。下一步进入算术侧 (3b)：𝔖(N)、S_N(w)=Σ_k𝔖(kN)k^{-w}、
 Euler 乘积 S_N=𝔖(N)ζ(w)P_N(w)（Re w>1）。
+
+## Round 98（目标 (7.12) 第 6 轮）：C₂ 收敛性与正性（复用 Hexagon 定义）
+
+关键发现：仓库 `Hexagon.lean`/`EulerProduct.lean` 已有 `twinPrimeConstant`、`singularSeries`
+定义及条件性结论（`singularSeries_pos` 需 0<C₂、`singularSeries_ge` 需 0≤C₂），但明确未证明
+C₂ 的收敛/正性。本模块不重复定义，只补缺口。新模块 `H0Seven12Arith.lean`：
+
+- `OddPrime`（奇素数子类型）、`primeShiftSq p := ((p:ℕ):ℝ−1)⁻¹²`；
+- `summable_primeShiftSq`：Σ_p (p−1)⁻² 收敛（与 4Σp⁻² 比较，`Nat.Primes.summable_rpow`）；
+- `summable_primeShiftSq_odd`：奇素数上收敛（indicator 归约）；
+- `multipliable_twinProduct`：因子 1−(p−1)⁻² 奇素数上可乘（`Real.multipliable_one_add_of_summable`）；
+- `twin_factor_pos`：每因子 ≥ 3/4；
+- **`twinPrimeConstant_pos`**：**0 < C₂**（exp/tsum 形式给出，Hexagon 未证）；
+- **`singularSeries_pos'`**：𝔖(N) > 0 无条件；**`singularSeries_ge'`**：𝔖(N) ≥ 2C₂ 无条件。
+
+下一步：(3b) 定义 S_N(w)=Σ_k 𝔖(kN)k^{−w} 并证明 Euler 乘积 S_N=𝔖(N)ζ(w)P_N(w)（Re w>1）；
+核心是乘性 k ↦ 𝔖(kN)/𝔖(N)。随后 (3c) (4.6) 增长界。
