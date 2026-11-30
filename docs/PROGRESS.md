@@ -505,3 +505,21 @@ c_φ 的对称形式；(4) 再做 𝔖(N)/S_N(w) 定义与 (3b) Euler 乘积。
 剩余接口：`Integrable (fun u => ‖φ u‖)` 与 `Integrable (H0C φ)`；下一轮用 Fubini 从
 φ 的连续紧支撑性统一兑现（(y,u)↦φuφ(u+y) 与 (y,u)↦φuφ(y−u) 在 ℝ² 上连续紧支撑 ⟹ 可积；
 Fubini 给出 C0C、J0C、H0C 的可积性）。
+
+## Round 97（目标 (7.12) 第 5 轮）：Fubini 兑现可积性 ⟹ (b) 全纯性完成
+
+`H0Seven12.lean` 新增：
+
+- `integrable_norm_of_continuous_support`：连续窗口支撑 ⟹ `Integrable (‖φ‖)`；
+- `integrable_C0C_of_continuous_support`：核 `(y,u)↦φu·φ(u+y)` 连续紧支撑（ℝ² 上），
+  Fubini（`Integrable.integral_prod_left`）⟹ `Integrable (C0C φ)`；
+- `integrable_J0C_of_continuous_support`：同理（核 `(y,u)↦φu·φ(y−u)`）；
+- `integrable_H0C_of_continuous_support`：`H0C = 2C0C − J0C` 可积；
+- **`Htilde0_differentiableAt_PhiSix`**：对任意 PhiSix C⁶ 模型权重，`H̃0` 在 Re w>0 全纯
+  ——**不再有任何可积性假设**；
+- **`Htilde0_differentiableAt_one_PhiSix`**：w=1 处全纯；
+- **`Htilde0_differentiableAt_of_Phi`**：Φ 级版本（Φ 光滑 + 边距支撑 ⟹ `H̃0(u^{-1/2}Φ)` 在 Re w>0 全纯）。
+
+至此 (7.12) 的 (b) 步在 Φ 级完全无假设落地（配合之前 (7.10) 的 `Htilde0_one_eq_zero`，
+(c) 极点可去的两个输入全部就绪）。下一步进入算术侧 (3b)：𝔖(N)、S_N(w)=Σ_k𝔖(kN)k^{-w}、
+Euler 乘积 S_N=𝔖(N)ζ(w)P_N(w)（Re w>1）。

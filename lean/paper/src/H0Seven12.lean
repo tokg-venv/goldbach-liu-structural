@@ -408,4 +408,151 @@ theorem Htilde0_differentiableAt_one_of_PhiSix {φ : ℝ → ℂ} {M₆ : ℝ} (
   refine Htilde0_differentiableAt_of_PhiSix hPS hIntφ hIntH0 ?_
   norm_num
 
+open MeasureTheory in
+/-- `‖φ‖` is integrable for a continuous weight supported in the open window. -/
+theorem integrable_norm_of_continuous_support {φ : ℝ → ℂ} (hφc : Continuous φ)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    Integrable (fun u : ℝ => ‖φ u‖) := by
+  refine integrable_of_continuous_of_support_subset (F := fun u : ℝ => ‖φ u‖)
+    (K := Set.Icc (1 / 3 : ℝ) (2 / 3)) hφc.norm isCompact_Icc ?_
+  intro u hu
+  rw [Function.mem_support] at hu
+  have hne : φ u ≠ 0 := by
+    intro hzero
+    exact hu (by rw [hzero, norm_zero])
+  exact ⟨(hφ u hne).1.le, (hφ u hne).2.le⟩
+
+open MeasureTheory in
+/-- `C0` is integrable for a continuous weight supported in the open window (Fubini applied
+to the continuous compactly supported kernel `(y,u) ↦ φ u · φ (u+y)`). -/
+theorem integrable_C0C_of_continuous_support {φ : ℝ → ℂ} (hφc : Continuous φ)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    Integrable (C0C φ) := by
+  set F : ℝ × ℝ → ℂ := fun p => φ p.2 * φ (p.2 + p.1) with hFdef
+  have hcont : Continuous F := by
+    rw [hFdef]
+    fun_prop
+  have hK : IsCompact {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
+      p.2 + p.1 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} := by
+    have hclosed : IsClosed {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
+        p.2 + p.1 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} := by
+      have h1 : IsClosed {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} :=
+        isClosed_Icc.preimage continuous_snd
+      have h2 : IsClosed {p : ℝ × ℝ | p.2 + p.1 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} :=
+        isClosed_Icc.preimage (continuous_snd.add continuous_fst)
+      simpa only [Set.setOf_and] using h1.inter h2
+    have hsubset : {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
+        p.2 + p.1 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} ⊆
+        Set.Icc (-1 / 3 : ℝ) (1 / 3) ×ˢ Set.Icc (1 / 3 : ℝ) (2 / 3) := by
+      rintro p ⟨hp2, hsum⟩
+      refine ⟨?_, hp2⟩
+      constructor <;> linarith [hp2.1, hp2.2, hsum.1, hsum.2]
+    exact IsCompact.of_isClosed_subset (isCompact_Icc.prod isCompact_Icc) hclosed hsubset
+  have hsupp : Function.support F ⊆
+      {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
+        p.2 + p.1 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} := by
+    intro p hp
+    rw [Function.mem_support] at hp
+    rw [hFdef] at hp
+    change φ p.2 * φ (p.2 + p.1) ≠ 0 at hp
+    rw [mul_ne_zero_iff] at hp
+    have h2 := hφ p.2 hp.1
+    have h1 := hφ (p.2 + p.1) hp.2
+    exact ⟨⟨h2.1.le, h2.2.le⟩, ⟨h1.1.le, h1.2.le⟩⟩
+  have hg : Integrable F :=
+    hcont.integrable_of_hasCompactSupport
+      (HasCompactSupport.of_support_subset_isCompact hK hsupp)
+  have hF : Integrable (fun y : ℝ => ∫ u : ℝ, F (y, u)) := hg.integral_prod_left
+  have hF' : Integrable (fun y : ℝ => ∫ u : ℝ, φ u * φ (u + y)) := by
+    simpa [hFdef] using hF
+  rw [show C0C φ = fun y : ℝ => ∫ u : ℝ, φ u * φ (u + y) from
+    funext (C0C_eq_integral hφ)]
+  exact hF'
+
+open MeasureTheory in
+/-- `J0` is integrable for a continuous weight supported in the open window. -/
+theorem integrable_J0C_of_continuous_support {φ : ℝ → ℂ} (hφc : Continuous φ)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    Integrable (J0C φ) := by
+  set F : ℝ × ℝ → ℂ := fun p => φ p.2 * φ (p.1 - p.2) with hFdef
+  have hcont : Continuous F := by
+    rw [hFdef]
+    fun_prop
+  have hK : IsCompact {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
+      p.1 - p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} := by
+    have hclosed : IsClosed {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
+        p.1 - p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} := by
+      have h1 : IsClosed {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} :=
+        isClosed_Icc.preimage continuous_snd
+      have h2 : IsClosed {p : ℝ × ℝ | p.1 - p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} :=
+        isClosed_Icc.preimage (continuous_fst.sub continuous_snd)
+      simpa only [Set.setOf_and] using h1.inter h2
+    have hsubset : {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
+        p.1 - p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} ⊆
+        Set.Icc (2 / 3 : ℝ) (4 / 3) ×ˢ Set.Icc (1 / 3 : ℝ) (2 / 3) := by
+      rintro p ⟨hp2, hdiff⟩
+      refine ⟨?_, hp2⟩
+      constructor <;> linarith [hp2.1, hp2.2, hdiff.1, hdiff.2]
+    exact IsCompact.of_isClosed_subset (isCompact_Icc.prod isCompact_Icc) hclosed hsubset
+  have hsupp : Function.support F ⊆
+      {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
+        p.1 - p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} := by
+    intro p hp
+    rw [Function.mem_support] at hp
+    rw [hFdef] at hp
+    change φ p.2 * φ (p.1 - p.2) ≠ 0 at hp
+    rw [mul_ne_zero_iff] at hp
+    have h2 := hφ p.2 hp.1
+    have h1 := hφ (p.1 - p.2) hp.2
+    exact ⟨⟨h2.1.le, h2.2.le⟩, ⟨h1.1.le, h1.2.le⟩⟩
+  have hg : Integrable F :=
+    hcont.integrable_of_hasCompactSupport
+      (HasCompactSupport.of_support_subset_isCompact hK hsupp)
+  have hF : Integrable (fun y : ℝ => ∫ u : ℝ, F (y, u)) := hg.integral_prod_left
+  have hF' : Integrable (fun y : ℝ => ∫ u : ℝ, φ u * φ (y - u)) := by
+    simpa [hFdef] using hF
+  rw [show J0C φ = fun y : ℝ => ∫ u : ℝ, φ u * φ (y - u) from
+    funext (J0C_eq_integral hφ)]
+  exact hF'
+
+open MeasureTheory in
+/-- `H0 = 2 C0 - J0` is integrable for a continuous weight supported in the open window. -/
+theorem integrable_H0C_of_continuous_support {φ : ℝ → ℂ} (hφc : Continuous φ)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    Integrable (H0C φ) := by
+  have hC := integrable_C0C_of_continuous_support hφc hφ
+  have hJ := integrable_J0C_of_continuous_support hφc hφ
+  unfold H0C
+  exact (hC.const_mul 2).sub hJ
+
+open MeasureTheory in
+/-- **(7.12), step (b), unconditional form:** for any `C^6` model weight (`PhiSix`),
+`Htilde0 φ` is holomorphic on `Re w > 0` — no integrability hypotheses remain. -/
+theorem Htilde0_differentiableAt_PhiSix {φ : ℝ → ℂ} {M₆ : ℝ} (hPS : PhiSix φ M₆)
+    {w : ℂ} (hw : 0 < w.re) : DifferentiableAt ℂ (Htilde0 φ) w := by
+  have hφc : Continuous φ := hPS.hcont 0 (by norm_num)
+  have hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) :=
+    hPS.hsupp 0 (by norm_num)
+  exact Htilde0_differentiableAt_of_PhiSix hPS
+    (integrable_norm_of_continuous_support hφc hφ)
+    (integrable_H0C_of_continuous_support hφc hφ) hw
+
+open MeasureTheory in
+/-- **(7.12), step (c) input, unconditional form:** `Htilde0` is holomorphic at `w = 1` for
+any `C^6` model weight. -/
+theorem Htilde0_differentiableAt_one_PhiSix {φ : ℝ → ℂ} {M₆ : ℝ} (hPS : PhiSix φ M₆) :
+    DifferentiableAt ℂ (Htilde0 φ) 1 := by
+  refine Htilde0_differentiableAt_PhiSix hPS ?_
+  norm_num
+
+open MeasureTheory in
+/-- **(7.12), step (b), Φ-level:** for smooth `Φ` supported with a margin inside the window,
+`Htilde0 (u^{-1/2} Φ)` is holomorphic on `Re w > 0`. -/
+theorem Htilde0_differentiableAt_of_Phi (Φ : ℝ → ℂ) {r : ℝ} (hr : 0 < r) (hr2 : r < 1 / 6)
+    (hΦ : ContDiff ℝ 7 Φ)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 + r) (2 / 3 - r))
+    {w : ℂ} (hw : 0 < w.re) : DifferentiableAt ℂ (Htilde0 (H0Weight Φ)) w := by
+  obtain ⟨M₆, hPS⟩ := PhiSix_H0Weight hr hr2 hΦ hsupp
+  exact Htilde0_differentiableAt_PhiSix hPS hw
+
 end BandCollapse
