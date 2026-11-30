@@ -473,3 +473,19 @@ c_φ 的对称形式；(4) 再做 𝔖(N)/S_N(w) 定义与 (3b) Euler 乘积。
 
 接口说明：本轮定理带显式可积性假设（hintC/hintJ/hC/hJ，Beta5 同风格）；
 下一轮从 φ=H0Weight Φ 的连续紧支撑性把这些假设兑现，并推进 H̃0 在 Re w>0 的全纯性 (b)。
+
+## Round 95（目标 (7.12) 第 3 轮）：(b) H̃0 在 Re w>0 的全纯性
+
+`H0Seven12.lean` 新增：
+
+- `mellin_differentiableAt_of_support`：若 f 在 (0,∞) 局部可积、在 0 附近有界、且 4/3 之外为 0，
+  则 `mellin f` 在 `Re w > 0` 全纯。证明：用 Mathlib `mellin_differentiableAt_of_isBigO_rpow`
+  （a := w.re+1 用紧支撑得 atTop 的 O 估计，b := 0 用 0 附近有界得 𝓝[>]0 的 O(1) 估计）；
+- `Htilde0_differentiableAt`：对窗口支撑的 φ（且 H0C φ 在 (0,∞) 局部可积、0 附近有界），
+  `H̃0` 在 Re w>0 全纯；
+- `Htilde0_differentiableAt_one`：**`H̃0` 在 w=1 全纯**（(7.12) (c) 极点可去的另一半输入，
+  配合已完成的 `Htilde0_one_eq_zero`）。
+
+接口：全纯性定理目前把 `LocallyIntegrableOn (H0C φ) (Ioi 0)` 与 0 附近有界作为假设；
+下一轮对 φ=H0Weight Φ（光滑紧支撑）兑现这两条（H0C 有界 + 可测 ⟹ 局部可积），
+随后进入 (3b) 𝔖(N)/S_N(w) 定义与 Euler 乘积。

@@ -3,6 +3,8 @@ import H0Weight
 namespace BandCollapse
 
 open MeasureTheory
+open Filter
+open scoped Topology
 
 /-!
 # Inputs for (7.12): the integer values (7.11) and the constants `c_φ`, `a₀`
@@ -207,5 +209,51 @@ theorem Htilde0_one_eq_zero {φ : ℝ → ℂ}
     rw [sub_self, Complex.cpow_zero, one_smul]
   simp_rw [hpt]
   exact integral_Ioi_H0C hsupp hintC hintJ hC hJ
+
+open MeasureTheory in
+/-- **Holomorphy of the Mellin transform of a compactly supported function that is bounded
+near `0`.**  For `Re w > 0`, the Mellin transform `∫_0^∞ f(y) y^(w-1) dy` is differentiable,
+provided `f` is locally integrable on `(0, ∞)`, bounded near `0`, and vanishes beyond `4/3`.
+
+This is Mathlib's `mellin_differentiableAt_of_isBigO_rpow` with the growth conditions at
+`0` and `∞` reduced to boundedness (near `0`) and compact support. -/
+theorem mellin_differentiableAt_of_support {f : ℝ → ℂ} {C : ℝ} {w : ℂ}
+    (hfc : LocallyIntegrableOn f (Set.Ioi (0 : ℝ)))
+    (hbound : ∀ᶠ y in 𝓝[>] (0 : ℝ), ‖f y‖ ≤ C)
+    (hsupp : ∀ y : ℝ, 4 / 3 < y → f y = 0) (hw : 0 < w.re) :
+    DifferentiableAt ℂ (mellin f) w := by
+  refine mellin_differentiableAt_of_isBigO_rpow (a := w.re + 1) (b := 0) hfc ?_ ?_ ?_ hw
+  · refine Asymptotics.IsBigO.of_bound 1 ?_
+    filter_upwards [eventually_gt_atTop (4 / 3 : ℝ)] with y hy
+    rw [hsupp y hy, norm_zero, one_mul]
+    exact norm_nonneg _
+  · linarith
+  · refine Asymptotics.IsBigO.of_bound (max C 0) ?_
+    filter_upwards [hbound] with y hy
+    rw [show (-(0 : ℝ)) = 0 by norm_num, Real.rpow_zero, norm_one, mul_one]
+    exact le_trans hy (le_max_left _ _)
+
+open MeasureTheory in
+/-- **(7.12), step (b):** `Htilde0 φ` is holomorphic on `Re w > 0` for a weight `φ` supported
+in the open window, with `H0C φ` locally integrable on `(0, ∞)` and bounded near `0`. -/
+theorem Htilde0_differentiableAt {φ : ℝ → ℂ} {C : ℝ}
+    (hfc : LocallyIntegrableOn (H0C φ) (Set.Ioi (0 : ℝ)))
+    (hbound : ∀ᶠ y in 𝓝[>] (0 : ℝ), ‖H0C φ y‖ ≤ C)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    {w : ℂ} (hw : 0 < w.re) :
+    DifferentiableAt ℂ (Htilde0 φ) w := by
+  have hsupp : ∀ y : ℝ, 4 / 3 < y → H0C φ y = 0 := fun y hy => H0C_eq_zero_of_gt hφ hy
+  exact mellin_differentiableAt_of_support hfc hbound hsupp hw
+
+open MeasureTheory in
+/-- **(7.12), step (c) input:** `Htilde0 φ` is holomorphic at `w = 1` (where the pole of
+`S_N` sits). -/
+theorem Htilde0_differentiableAt_one {φ : ℝ → ℂ} {C : ℝ}
+    (hfc : LocallyIntegrableOn (H0C φ) (Set.Ioi (0 : ℝ)))
+    (hbound : ∀ᶠ y in 𝓝[>] (0 : ℝ), ‖H0C φ y‖ ≤ C)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    DifferentiableAt ℂ (Htilde0 φ) 1 := by
+  refine Htilde0_differentiableAt hfc hbound hφ ?_
+  norm_num
 
 end BandCollapse
