@@ -1,0 +1,267 @@
+# Lean 侧交接（2026-11-30）
+
+**给接手 Lean 形式化的下一位。** 这份文档是自足的：读完它可以直接开工，不需要之前的对话。
+相关文件：`VERIFICATION.md`（逐模块的忠实性核对与更正日志）、`BLOCKERS.md`（技术障碍与 API 坑）、
+`../docs/REMAINING.md`（剩余路线图）、`../docs/PROGRESS.md`（逐轮记录）。
+`sprint/交接-给下一个研究者.md` 的 §6（第二个 §6）是上一轮的 Lean 交接，由本文接续。
+
+---
+
+## 0. 一页速览
+
+- **仓库状态（实测，见 §2）**：构建绿色、审计通过、工作树干净。
+- **本轮并入**：Lemma 7.1 的衰减估计 (7.1)；$k$ 重 Mellin 分部积分；Euler 乘积 $P_N$ 在 $\Re w>0$ 上收敛且全纯。
+  `KN212_differentiableAt` 与 `EN_differentiableAt_KN212` 不再带 `1<\Re(s+z)$ 这个额外假设。
+- **主定理仍未形式化**，距离不是几轮的事。能推进、且不依赖 Lemma 3.4 的下一批是：
+  **(7.9) → (7.5) → Lemma 4.3 的 Euler 乘积恒等式与增长界 → (7.12)**，见 §5。
+- **一处必须知道的更正**：`VERIFICATION.md` 里"P_N diverges for Re w < 1"那条"更正"是**错的**，
+  它曾导致一条定理陈述多带了一个假设。已在本轮修正并记录，见 §4。
+- **总瓶颈仍是 Lemma 3.4**（$L$ 函数零点的枚举与计数）。(7.2)、(7.3)、Prop 7.4 的算子侧、
+  笔记 Thm 3.1/3.2/6.1 的围道平移都卡在它上面。不要指望先做它。
+
+---
+
+## 1. 构建、审计、提交
+
+```bash
+export PATH=~/.elan/bin:$PATH
+
+cd lean/paper && LAKE_JOBS=6 lake build      # 门禁 1：必须 "Build completed successfully"
+cd lean && python3 audit_all.py              # 门禁 2：必须 "AUDIT PASSED"
+lean/commit.sh <提交信息文件>                 # 依次做：lake build → audit → git add -A . → commit -F → push origin main
+```
+
+**规则**（多数来自本项目自己的教训，见 `../docs/PROGRESS.md` 第三、四、六节）：
+
+1. **新模块必须加进 `lean/paper/lakefile.toml` 的 `roots`**，否则不参与构建，但 `audit_all.py` 仍会
+   `import` 它（审计脚本从 `src/` 的文件名重新生成 `paper/audit_all.lean`）。
+2. **草稿不要放进 `src/`**：`commit.sh` 是 `git add -A .`，会把半成品提交并推送。
+3. **验证用 `lake build <Module>`**。`lake env lean 文件 | grep error` 不算验证（Round 36 因此误报过一次通过）。
+   开发期用 `lake env lean /path/to/scratch.lean`（文件放在仓库外，例如 `/tmp`）迭代是可以的，
+   但并入前必须过 `lake build`。
+4. **审计是文本扫描**：`src/` 下任何代码（注释除外）出现 `sorry`、`admit`、`axiom `、`native_decide`、
+   `unsafe ` 都会失败；每条 `theorem`/`lemma` 的公理依赖只能是 `propext`、`Classical.choice`、`Quot.sound`。
+5. **改一个靠前的模块代价很大**：它的所有下游模块都要重编。Mellin 链有约 45 个模块，
+   其中 `MellinPow31.lean` 使用 `maxHeartbeats 8000000`，单文件就要十几分钟。
+   **新引理尽量放进链末尾的新模块**（例如 `import MellinBundle`），不要改 `MellinIterate`、`IntervalIBP2` 这类靠前的文件。
+6. 文档直接写进仓库，不留 `/tmp`。报告里区分「已验证」「数值证据」「推测」。
+7. `./.venv/bin/python` 里有 numpy/scipy/mpmath，不要装新包。`ll_core.py` 只读。
+
+---
+
+## 2. 现状（实测数字）
+
+| 项 | 值 |
+|---|---|
+| `lake build` | 9996 jobs，`EXIT=0`（2026-11-30 实测，含本轮 `MellinDecaySix`）|
+| `audit_all.py` | `AUDIT PASSED`：467 报告 / 465 声明，越权公理 0 |
+| 源文件 / 行数 / 定理与引理 | 154 / 13,534 / 465 |
+| Lean 版本 | 4.35.0 |
+| Mathlib | `56a005855ea17e0b0958f73ec801ae140b0a1679`，位于 `lean/grh-lean/grh/.lake/packages/mathlib` |
+
+查 Mathlib 时注意：**先 `ls` 确认路径存在**。本项目曾因对一个不存在的目录 `grep … 2>/dev/null` 而得出
+"Mathlib 没有 Mellin 反演"的错误结论（见 `BLOCKERS.md` 的 "MELLIN INVERSION IS IN MATHLIB" 条目）。
+
+---
+
+## 3. 本轮并入的内容（都在 `namespace BandCollapse` 下）
+
+### 3.1 `MellinIterate.lean`：$k$ 重分部积分
+
+```lean
+theorem mellin_iterate_ibp {k : ℕ} {Φ : ℝ → ℂ}
+    (hder : ∀ n < k, ∀ x, HasDerivAt (fun y => (deriv^[n]) Φ y) ((deriv^[n+1]) Φ x) x)
+    (hcont : ∀ n < k, Continuous (fun y => (deriv^[n+1]) Φ y))
+    (hsupp : ∀ n < k, ∀ x, (deriv^[n]) Φ x ≠ 0 → x ∈ Set.Ioo (1/3 : ℝ) (2/3 : ℝ))
+    {s : ℂ} (hs : ∀ j < k, s + j ≠ 0) :
+    mellin Φ s = ((-1 : ℂ) ^ k / ∏ j ∈ Finset.range k, (s + j)) * mellin (fun y => (deriv^[k]) Φ y) (s + k)
+```
+
+即 $\tilde\Phi(s)=\dfrac{(-1)^k}{s(s+1)\cdots(s+k-1)}\,\widetilde{\Phi^{(k)}}(s+k)$。
+`docs/PROGRESS.md` Round 46–47 记录"归纳失败 6 次"的就是它。失败原因是对固定的 $\Phi$ 归纳，
+归纳假设用不到 `deriv Φ` 上；修法是先证 `have main : ∀ k Φ, …` 再对 $k$ 归纳。
+原有的 `mellin_deriv_two`（$k=2$）现在是它的推论，不是重复代码。
+
+### 3.2 `MellinDecaySix.lean`（新模块）：Lemma 7.1 的 (7.1)
+
+```lean
+theorem norm_mellin_decay_six {Φ : ℝ → ℂ} {M₆ a b : ℝ} (ha : 0 < a)
+    (hder hcont hsupp : "各阶导数存在、连续、支撑在 [1/3, 2/3]，范围是 n < 6；支撑条件是 n ≤ 6")
+    (hM : ∀ x, ‖(deriv^[6]) Φ x‖ ≤ M₆) :
+    ∃ C : ℝ, ∀ σ ∈ Set.Icc a b, ∀ t : ℝ,
+      ‖mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C / (1 + |t|) ^ 6
+```
+
+即 $\tilde\Phi(\sigma+it)\ll_{\Phi,I}(1+|t|)^{-6}$，对紧区间 $I=[a,b]\subset(0,\infty)$ 上的 $\sigma$ 一致。
+证明：六次分部积分，再用 $\lVert s+j\rVert\ge\lvert t\rvert$ 与 $\lVert s+j\rVert\ge\sigma+j$。
+同文件还有两个小引理：`norm_prod_complex`（复数有限乘积的范数）和 `prod_le_prod_real`
+（非负因子的乘积单调性；见 §8 关于 `MulLeftMono ℝ` 的说明）。
+
+### 3.3 Euler 乘积在 $\Re w>0$ 上：原名字不变，假设从 `1 < w.re` 放宽到 `0 < w.re`
+
+$P_N(w)=\prod_{p>2,\;p\nmid N}\left(1+\dfrac{p^{-w}}{p-2}\right)$。
+
+| 模块 | 定理 | 现在的陈述 |
+|---|---|---|
+| `PNConv` | `summable_PNprod_term`、`multipliable_PNprod` | 项可和、乘积收敛，$\Re w>0$ |
+| `PNFactor` | `summable_log_PNprod`、`PNprod_eq_exp_log` | $P_N=\exp\big(\sum_p\log(1+\cdots)\big)$，$\Re w>0$ |
+| `PNLogDeriv` | `norm_deriv_log_PNprod_factor_le`、`summable_PNprod_log_deriv_bound` | 对数导数的一致可和界，在半平面 $\Re y\ge c>0$ 上 |
+| `PNProdHol` | `PNprod_differentiableAt` | $P_N$ 在 $\Re s>0$ 全纯 |
+| `KN212` | `KN212_differentiableAt` | (2.12) 右端在 $0<\Re s,\Re z<3/2$ 全纯，**无额外假设** |
+| `ENConcrete` | `EN_differentiableAt_KN212` | 同上，去掉了 `1 < Re (s + z)` |
+
+**为什么之前停在 $\Re w>1$**：两个界放得太松，不是数学问题。
+其一，`summable_PNprod_term` 把 $\frac{p^{-\sigma}}{p-2}$ 放成 $p^{-\sigma}$；用 $\frac{p}{p-2}\le3$ 应得
+$3p^{-(1+\sigma)}$。其二，对数界要求 $\lvert z_p\rvert\le\frac13$，只有 $p=3$ 且 $\sigma$ 小时例外；
+Mathlib 的 `Complex.norm_log_one_add_le` 只要求 $\lVert z\rVert<1$，那一项通过一个常数乘上可和的权
+$p^{-(2+\sigma)}$ 吸收进优函数，所以不需要拆分乘积。
+
+**没有保留并排的 `_pos` 副本**，三个只被旧界使用的引理已删除：
+`norm_PNprod_term_le_third`、`norm_inv_PNprod_factor_le`，以及旧陈述的 `summable_PNprod_log_deriv_bound`
+（同名定理仍在，陈述换成了新的界）。
+
+**没有变的东西**：`KN212` 仍然只是 (2.12) 的右端，不是论文由 (2.2) 定义的 $K_N$；恒等式 (2.12) 本身未形式化；
+`EN_differentiableAt_KN212` 仍以 `g_chi` 的全纯性 `hP` 为假设。
+
+---
+
+## 4. 仓库文档里的错误与过期条目
+
+读旧文档时按这张表理解。标 ✅ 的本轮已处理（追加更正或已改），标 ⬜ 的未改，需要时自行更正。
+
+| # | 位置 | 问题 | 状态 |
+|---|---|---|---|
+| 1 | `VERIFICATION.md` "Correction to the round-101 entry: P_N diverges for Re w < 1" | **数学错误**：说乘积对 $\Re w\le1$ 发散、额外假设"不可移除"。实际因子是 $p^{-w}/(p-2)\sim p^{-1-w}$，对 $\sigma>0$ 绝对收敛。数值（$w=0.8,0.5$ 时部分乘积收敛到 1.717774、2.323363）、论文原文、Lean 三方面一致 | ✅ 末尾追加 Addendum 取代之；原条目留作记录 |
+| 2 | `BLOCKERS.md` §1h | 把 $\Re w<1$ 说成条件收敛、"多轮工程"；诊断错误 | ✅ 末尾追加 "§1h is resolved" |
+| 3 | `BLOCKERS.md` §2 | `MulLeftMono ℝ` 实例合成失败 | ✅ 末尾追加解法 |
+| 4 | `BLOCKERS.md` "Determination (round 26)" | "(7.8) 需要 (3.9) 故受阻" | ✅ 已被其后的 round 27 条目更正 |
+| 5 | `REMAINING.md` | "(7.9) 依赖 (3.9)"、"Mathlib 无条带 Hardy 空间" | ✅ 已重写 |
+| 6 | `Operator.lean` 的 `LogDerivEulerExpansion` 文档串 | 说 Mathlib "只有 zeta 的 Euler 乘积，没有一般 Dirichlet 特征的"。实际有：`DirichletCharacter.LSeries_eulerProduct`、`LSeries_eulerProduct_exp_log`、`eulerProduct_log_eq_LSeries` | ⬜ 陈述本身仍是 `def`，未证 |
+| 7 | `Hexagon.lean` 的 `MatrixElementIdentity` 文档串 | 说算子"住在 Mathlib 没有的条带 Hardy 空间里"。`HardyStrip.lean` 与 Lemma 5.2 已存在 | ⬜ |
+| 8 | `Identity.lean` 文档串 | 说模型项 $\sum_k\mathfrak S(kN)J(k)$ "未定义"。`Hexagon.modelSum` 已定义 | ⬜ |
+| 9 | `lean/README.md` 的状态表 | 停在"29 条声明"、L1–L4 全部 todo | ⬜ |
+| 10 | 仓库根 `README.md` | 两处计数互相矛盾（84 文件/6600 行/281 定理 与 261 定理），都已过期 | ⬜ |
+| 11 | `sprint/交接-给下一个研究者.md` | 有两个 "§6"，开头说"Lean 状态以 §6 为准"指的是第二个 | ⬜ |
+| 12 | "Mathlib 完全没有零点计数" | 需改写：没有针对 $L$ 函数的零点计数，但有 Nevanlinna 理论（`Analysis/Complex/ValueDistribution/`，含 `Meromorphic`、`logCounting`）。能否用于 Lemma 3.4 **未验证** | ⬜ |
+
+以下几条**核实为仍然成立**：Mathlib 没有 `Complex.Gamma` 的 Stirling 型界
+（`Analysis/SpecialFunctions/Stirling.lean` 是定义实 $\Gamma$ 用的序列）；没有 `riemannZeta` 的模长界；
+没有 $\Gamma$ 的倍乘公式（只有 `digamma_two_mul`）。
+
+---
+
+## 5. 剩余路线图（不依赖 Lemma 3.4 的部分，按此顺序）
+
+轮数是估计；只有"已并入"的条目有构建和审计作为依据。
+
+| 步 | 目标 | 缺什么 | 估计 |
+|---|---|---|---|
+| 1 | **(7.9)** $\tilde H_0(\sigma+it)\ll_I(1+|t|)^{-6}$，紧区间 $I\subset(0,\infty)$ | 在 $x=\log y$ 变量里对 $H_0$ 分部积分；$H_0\in C^6$ | 8–12 |
+| 2 | **(7.5)** 对角积分 $=D(N)$ | (7.1) 已有；Mellin 反演；逐项求和 | 4–8 |
+| 3b | **Lemma 4.3**：$S_N(w)=\mathfrak S(N)\zeta(w)P_N(w)$，$\Re w>1$ | $S_N$ 尚不是 Lean 对象；乘性级数的 Euler 乘积 | 6–10 |
+| 3c | **(4.6)** $S_N$ 在带内的增长 | Mathlib 没有 $\zeta$ 的模长界，要自建 | 5–10 |
+| 4 | **(7.12)**，从而 (7.6) | 1、3b、3c；竖线围道平移设施 | 14–26 |
+| 5 | $(R)$ 的 `deltaN` 定义与上界 | 初等数值界 | 4–8 |
+
+走完 1–4 约需 37–66 轮，届时 Lemma 7.2 完整。详细设计见 §6。
+
+---
+
+## 6. 下一步的设计说明
+
+### 6.1 (7.9)：注意 (7.1) 并不能直接给出它
+
+(7.12) 要在 $I=[2\sigma,3/2]$ 上用 (7.9)。经 (7.8) 推只能得到 $\Re w=2\sigma$ 这一条线，因为 (7.8) 是在
+$2\sigma=\Re w$ 下证的。所以必须对 $H_0$ 本身做，而且要在**每条**竖线 $\Re w>0$ 上有效。
+
+- $H_0$ 在 $0$ 附近不为零（$H_0(y)\to2c_\phi$），而 `mellin_deriv_eq` 绑定在窗口 $[1/3,2/3]$ 上。
+- `MeasureTheory.integral_mul_deriv_eq_deriv_mul` 要求 $u$ 在 `tsupport v` 上可微，而
+  $u=x\mapsto(x:\mathbb C)^s$ 在 $0$ 处不可微，且 $0\in\mathrm{tsupport}\,H_0$。
+
+**绕开的办法**：在 Fourier 变量 $x$ 里分部积分。先用 Mathlib 的 `mellin_eq_fourier` 把
+$\tilde H_0(\sigma+it)$ 写成 $\int_{\mathbb R}H_0(e^x)e^{\sigma x}e^{itx}\,dx$（以该引理的归一化为准，**先 `#check` 它的陈述**），
+再以 $u=e^{-itx}$ 分部积分六次，$u$ 处处可微。这需要 $x\mapsto H_0(e^x)e^{\sigma x}$ 的六阶导数可积。
+
+**正则性**：$C_0(y)=\int\varphi(u)\varphi(u+y)\,du$；把 $J_0(y)=\int_0^y\varphi(u)\varphi(y-u)\,du$ 的积分延拓到整条直线
+（$\varphi$ 支撑在 $[1/3,2/3]$，所以延拓不改变值），则 $J_0(y)=\int\varphi(u)\varphi(y-u)\,du$，与 $C_0$ 同形。
+然后用 `hasDerivAt_integral_of_dominated_loc_of_deriv_le` 在积分号下求导，逐阶归纳。
+
+现有的模型假设 `MellinBundle.PhiModel` 只到二阶导，(7.9) 需要一个到六阶的版本。
+
+**一个容易踩的坑**：`MellinModelC.J0C` 的积分区间是 `Ioc 0 y`，$y$ 出现在上限里，直接对 $y$ 求导会反复受阻。
+
+### 6.2 (7.5)
+
+$\frac1{(2\pi i)^2}\iint\tilde\Phi(s)\overline{\tilde\Phi(z)}\,D_N(s+z)\,ds\,dz=D(N)$。先对 $z$ 逐项反演
+$D_N$ 的 Dirichlet 级数（$\sigma\le1/9$ 时 $\sum\Lambda^2(n)n^{-1-\sigma}$ 绝对收敛），再对 $s$ 反演一次。
+可复用：`MellinInversion1.mellinInversion_of_window`、Mathlib 的 `mellinInv_mellin_eq`（只要
+`MellinConvergent`、竖线可积、`ContinuousAt f x`）、`MellinDecaySix`。
+
+### 6.3 Lemma 4.3
+
+$S_N(w)=\sum_{k\ge1}\mathfrak S(kN)k^{-w}$。由 $\mathfrak S(kN)=\mathfrak S(N)\prod_{p\mid k,\;p\nmid 2N}\frac{p-1}{p-2}$
+得 $S_N(w)=\mathfrak S(N)\,\zeta(w)\,P_N(w)$（数值已核对：$N=194,30030,90014$）。所以 3a"把 $P_N$ 延拓到
+$\Re w>0$"**已并入**，剩的是 Euler 乘积恒等式、增长界 (4.6)、留数 (4.5) 与界 (4.7)。
+Mathlib 可用：`riemannZeta_eulerProduct_tprod`、`EulerProduct.hasSum_eulerProduct_of_summable`、
+项目自己的 `EulerProduct.lean`、`riemannZeta_residue_one`。
+增长界 (4.6) 没有 Mathlib 现成件；(7.12) 只需要 $|S_N(w)|\ll(1+|t|)^A$、$A<5$。
+
+### 6.4 (7.12)
+
+需要：把乘积围道换成单围道（Fubini + 换元）；把 $w$ 围道从 $2\sigma$ 平移到 $3/2$；在该线上逐项 Mellin 反演。
+Mathlib 有矩形 Cauchy 定理 `Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn`，
+但要自己把它接到竖线积分 $\int_{\mathbb R}f(x+it)\,dt$ 和水平边的极限上，这是本步的主要工程。
+$w=1$ 处极点可去：`riemannZeta_residue_one` 加 `Beta5` 里 (7.10) 的 $\tilde H_0(1)=0$。
+$\tilde H_0$ 的全纯性可用 `mellin_differentiableAt_of_isBigO_rpow`。
+
+### 6.5 $(R)$ 的 $\delta_N$
+
+`Certified.lean` 的 `normT`、`delta` 是任意实变量；Lean 里没有
+$\delta_N=\sqrt{\mathfrak S(N)/N}(\log N)^{3/2}$ 的定义，`singularSeries` 已在 `Hexagon.lean`。
+定义 `deltaN` 并证 `deltaN 90014 < 0.195586911273` 等三个不等式，证书就从两个数值假设减为一个。
+余量 32.54%、13.92%、0.329%：前两个只需粗界，第三个需要 $\mathfrak S$ 到约 $10^{-3}$ 的相对精度。
+$Q$ 的严格包络需要对 $L'/L$ 的值做区间算术，不建议在 Lean 里做。
+
+---
+
+## 7. 笔记 B 层与 Hexagon：现状
+
+| 定理 | Lean 里已有的 | 缺口 |
+|---|---|---|
+| Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse` | 围道平移以 `PNQuadFormIdentity` 为假设（需 Lemma 3.4）；`LogDerivEulerExpansion` 只是陈述；带限推出 $H(n)=0$ 未证 |
+| Thm 3.2（$K_N$ 消失）| 只有假设 `Operator.KNVanishes` | 全部 |
+| Cor 3.3（$T_N$ 坍缩）| `Operator.T_quadForm_vanishes` | 四个假设：上两条，加 $D$ 块一致、二次型可加性 |
+| Thm 6.1（矩阵元恒等式）| 算术侧 `Identity.lambdaSum`、`Hexagon.modelSum` | `MatrixElementIdentity` 是带抽象 `pairing` 的陈述模板，不含算子；依赖 3.1 与 3.2 |
+| Thm 7.1（$(R)$ 的认证反例）| `Certified`、`Quant.not_IsR_of_certificate`、`QuadBound.variational_lower_bound` | `deltaN`；$Q$ 的包络；$\|T_N\|$ 作为算子范数；把 6.1 推广到分段线性测试函数 |
+
+Thm 3.1 里有两块不依赖 Lemma 3.4，可独立做：`LogDerivEulerExpansion`（5–10 轮）与带限消失（4–8 轮）。
+但定理整体仍然只能以 `PNQuadFormIdentity` 为假设。
+
+---
+
+## 8. 本轮遇到的 Lean / Mathlib 坑
+
+完整列表在 `BLOCKERS.md` 末尾的 "API notes"。最容易再踩的几条：
+
+- `mul_le_mul_of_nonneg_left : b ≤ c → 0 ≤ a → a * b ≤ a * c`；`_right` 给 `b * a ≤ c * a`。
+  把内层因子的不等式传给外层乘积的引理时，报错信息看起来像名字错误。
+- `Finset.prod_le_prod` 需要实例 `[MulLeftMono ℝ]`，合成不出来。用 `MellinDecaySix.prod_le_prod_real`。
+- 自然数 cast 出的字面量与字面量是 `ring`、`rw` 眼里不同的原子：`s + ↑2` 对 `s + 2`。
+  用 `congr 2 <;> push_cast <;> ring` 收尾。
+- `have h : T := by tac₁; tac₂` 里的分号绑定在最内层的 `by` 上， tactic 要分行写。
+- Lean 的块注释可嵌套：模块文档串里写 `/-!` 会打开一个关不上的注释。
+- `Function.iterate_two` 不存在；`Set.mem_setOf_eq` 已弃用（用 `Set.mem_ofPred_eq`）；
+  `norm_neg`、`norm_one`、`one_pow` 在根命名空间。
+- `simp only [norm_inv, inv_eq_one_div]` 会先改写范数里面的逆元，使 `norm_inv` 不再匹配。
+- `field_simp` 常常直接关掉目标，后面再接 `ring` 会报 "No goals to be solved"。
+
+---
+
+## 9. 诚实边界
+
+- 本轮并入的每条定理都过了 `lake build` 与 `audit_all.py`；陈述层面的核对是并入者自己做的，
+  没有经过另一位审查者的对抗性核对。
+- §5 的轮数全部是估计。
+- §4 第 12 条（Nevanlinna 理论能否帮助 Lemma 3.4）没有验证。
+- §6 的设计没有在 Lean 里试过，只核对了所需 Mathlib 引理的存在性与签名。
+- 主定理（Li–Liu 的 Goldbach 条件证明）、Lemma 3.4、Prop 7.4、Hexagon Thm 6.1 的算子侧均未形式化。

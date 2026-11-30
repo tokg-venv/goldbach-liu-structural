@@ -1008,3 +1008,83 @@ model assumptions, and every side condition is discharged.
 **Honest caveat**: this addendum is a development-time check, not a fresh independent
 adversarial pass; a fresh pass by another reviewer is recommended before any external
 announcement.
+
+---
+
+# Addendum (2026-11-30, second pass): the Euler product on `Re w > 0`, (7.1), and iterated Mellin integration by parts
+
+This addendum supersedes the entry "Correction to the round-101 entry: P_N diverges for Re w < 1" above.
+
+## The "correction to the round-101 entry" is wrong
+
+That entry says `P_N(w)` as an Euler product "is *only defined* for Re w > 1" and that the hypothesis
+`1 < Re (s + z)` in `KN212_differentiableAt` "is not removable by better bounds".  Its premise is false.
+The factors are `p^(-w)/(p-2) ~ p^(-1-w)`, not `p^(-w)`; the entry drops the factor `1/(p-2)`.  Since
+`p/(p-2) ≤ 3` for `p ≥ 3`,
+
+    |p^(-w)/(p-2)| = p^(-Re w)/(p-2) ≤ 3 p^(-(1 + Re w)),
+
+and `sum_n n^(-(1+Re w))` converges for every `Re w > 0`.  Checked three ways:
+
+- *Numerics.*  Partial products of `prod_{p>2} (1 + p^(-w)/(p-2))` over the primes up to 2·10^7 settle at
+  1.717774 for `w = 0.8` and 2.323363 for `w = 0.5`.
+- *The source.*  Lemma 4.3 of Li--Liu: the density series "has the Euler product displayed above and
+  continues meromorphically to Re w > 0", and "controlling the remaining product gives bounds uniform in
+  the modulus".  The paper does not define `P_N` as a quotient.
+- *Lean.*  See the next section: the product is summable, multipliable and holomorphic on `Re w > 0`.
+
+So the round-101 entry ("the Euler product does converge on Re w > 0; the bound used in the tree is what
+forced Re w > 1") was right, and this file's "correction" of it was wrong.  The wrong conclusion had also
+reached a theorem statement: `EN_differentiableAt_KN212` carried `1 < Re (s + z)` with the comment "where the
+Euler product `P_N` lives (see the correction in VERIFICATION.md)".
+
+The extra hypothesis came from two lossy bounds, not from the mathematics:
+
+1. `summable_PNprod_term` bounded `p^(-σ)/(p-2)` by `p^(-σ)`, using only `p - 2 ≥ 1`.
+2. `norm_log_one_add_half_le_self` and `norm_inv_PNprod_factor_le` need `|z_p| ≤ 1/3` (or `1/2`), which
+   fails only for the single prime `p = 3` when `Re w` is small.
+
+## What changed in the tree (in place; the names are unchanged)
+
+| module | change |
+|---|---|
+| `PNConv.lean` | `summable_PNprod_term`, `multipliable_PNprod`: hypothesis `1 < Re w` replaced by `0 < Re w`.  New `norm_PNprod_term_eq`, `rpow_neg_re_le_one`, `PNprod_term_le_three_mul`, `PNprod_rho_lt_one`, `PNprod_rho_le_third_of_five` |
+| `PNFactor.lean` | `PNprod_factor_re_pos`, `PNprod_factor_mem_slitPlane`, `differentiableAt_log_PNprod_factor`, `hasDerivAt_log_PNprod_factor`, `summable_log_PNprod`, `PNprod_eq_exp_log`: hypothesis `1 < Re w` replaced by `0 < Re w`.  `norm_PNprod_term_le_third`, `norm_inv_PNprod_factor_le` removed (they were used only by the old bounds) |
+| `PNLogDeriv.lean` | `norm_deriv_log_PNprod_factor_le` and `summable_PNprod_log_deriv_bound` restated with the bound `ρ_p/(1-ρ_p) · log p`, `ρ_p = p^(-c)/(p-2)`, valid on a half-plane `Re y ≥ c > 0`.  New `exceptionalFactorConst`, `rho_three_lt_one`, `exceptionalFactorConst_nonneg`, `PNprod_deriv_bound_le` |
+| `PNProdHol.lean` | `PNprod_differentiableAt`: hypothesis `1 < Re s` replaced by `0 < Re s` |
+| `KN212.lean` | `KN212_differentiableAt`: hypothesis `1 < Re (s + z)` removed |
+| `ENConcrete.lean` | `EN_differentiableAt_KN212`: hypothesis `1 < Re (s + z)` removed; `DN_differentiableAt` is instantiated at `eps = Re (s + z) / 2` instead of `1 / 4` |
+| `MellinIterate.lean` | New `mellin_iterate_ibp`, the `k`-fold integration by parts.  `mellin_deriv_two` is now its case `k = 2` |
+| `MellinDecaySix.lean` (new, in `roots`) | `norm_mellin_decay_six`, `norm_prod_complex`, `prod_le_prod_real` |
+
+No parallel `_pos` copies were kept: the old statements were generalised where they stand.
+
+## Statements and verdicts
+
+| module | theorem | verdict vs paper |
+|---|---|---|
+| MellinIterate | `mellin_iterate_ibp` | `mellin Φ s = ((-1)^k / ∏_{j<k} (s+j)) · mellin (Φ^[k]) (s+k)` under bounded-support hypotheses up to order `k`; this is the six-integrations-by-parts step of Lemma 7.1's proof |
+| MellinDecaySix | `norm_mellin_decay_six` | **(7.1) of Lemma 7.1**: `‖PhiTilde(σ+it)‖ ≤ C (1+|t|)⁻⁶`, uniformly for `σ` in a compact interval `[a, b] ⊂ (0, ∞)`, for a model function with derivatives through order six bounded and supported in `[1/3, 2/3]` |
+| PNConv | `summable_PNprod_term`, `multipliable_PNprod` | the terms of `P_N` are summable and the product converges on `Re w > 0` |
+| PNFactor | `summable_log_PNprod`, `PNprod_eq_exp_log` | `P_N = exp(∑_p log(1 + …))` on `Re w > 0` |
+| PNLogDeriv | `norm_deriv_log_PNprod_factor_le`, `summable_PNprod_log_deriv_bound` | the derivative bound behind holomorphy, uniform on `Re y ≥ c > 0` |
+| PNProdHol | `PNprod_differentiableAt` | `P_N` holomorphic on `Re w > 0`: the half-plane that Proposition 4.4's strip `Re (s+z) > 0` actually gives |
+| KN212 | `KN212_differentiableAt` | the right-hand side of (2.12) is holomorphic on `0 < Re s, Re z < 3/2` with no extra hypothesis |
+| ENConcrete | `EN_differentiableAt_KN212` | as before, without `Re (s+z) > 1` |
+
+The faithfulness points recorded above still stand unchanged: `KN212` is the right-hand side of (2.12),
+not the paper's `K_N`; the identity (2.12) itself is not formalised; `EN_differentiableAt_KN212` still takes
+holomorphy of the `g_chi` as the hypothesis `hP`.
+
+## What is still not formalised, and was not touched
+
+- Lemma 4.3: `S_N(w)` is not a defined object (it is the constant `S : ℂ` in `KN212`); the Euler product
+  identity `S_N(w) = 𝔖(N) ζ(w) P_N(w)`, the continuation and the growth bound (4.6) are open.
+- (7.9) on vertical lines other than `Re w = 2σ`, (7.5), (7.12), (7.2), (7.3), Lemma 3.4, Proposition 7.4.
+- The delta-threshold `δ_N` is not a defined object; `Certified.lean` still takes `delta` as a variable.
+
+## Honest caveat
+
+This addendum was written in the same pass that made the changes.  The mechanical audit covers every
+declaration; the statement-level reading above is the author's own, and a fresh adversarial pass is still
+due before any external announcement.

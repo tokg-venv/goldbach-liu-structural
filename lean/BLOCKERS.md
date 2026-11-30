@@ -998,3 +998,80 @@ put both into the `simp only [...]` list, then `ring`.
 hypothesis appears as `((fun x => u) + id) x = 0`, which `linarith` cannot use.
 
 **Workaround.** `intro hzero; simp only [Pi.add_apply, id_eq] at hzero; linarith`.
+
+# Resolutions and API notes from the 2026-11-30 pass (written for the (7.9) / (7.5) / (7.12) work)
+
+## §1h is resolved: `P_N` is holomorphic on `Re w > 0`
+
+The entry above says the obstruction "is not a missing lemma" and that the product converges only
+conditionally on `Re w > 0`.  Both halves are wrong; see `VERIFICATION.md`, addendum of 2026-11-30.
+
+- The product converges *absolutely* on `Re w > 0`: `|z_p| = p^(-σ)/(p-2) ≤ 3 p^(-(1+σ))`.
+- The obstruction was two lossy bounds.  `summable_PNprod_term` now uses `p/(p-2) ≤ 3`; and for the
+  logarithm, `Complex.norm_log_one_add_le` (which only needs `‖z‖ < 1`) handles the one prime, `p = 3`,
+  where `norm_log_one_add_half_le_self` fails.  Its single term is absorbed into a majorant through a
+  constant times the summable weight `p^(-(2+σ))`, so no splitting of the product is needed.
+- `PNprod_differentiableAt`, `KN212_differentiableAt` and `EN_differentiableAt_KN212` no longer carry any
+  hypothesis beyond the paper's strip.
+
+## §2 is resolved: product monotonicity over `ℝ`
+
+`Finset.prod_le_prod` in this Mathlib revision takes an instance argument `[MulLeftMono N]`, and no such
+instance is found for `ℝ` (the synthesis fails before the pointwise argument is considered, so naming the
+arguments does not help).  `MellinDecaySix.prod_le_prod_real` proves monotonicity for nonnegative factors by
+`Finset.induction` and `mul_le_mul`; use it instead.
+
+## The `k`-fold Mellin integration by parts (rounds 46-47) is resolved
+
+`MellinIterate.mellin_iterate_ibp`.  The six failed attempts induced at a fixed `Φ`, so the induction
+hypothesis could not be instantiated at `deriv Φ`.  The fix is to prove
+`have main : ∀ k Φ, (hypotheses of order k) → …` and induce on `k` there; then the step applies the
+hypothesis at `deriv Φ` through `(deriv^[n]) (deriv Φ) = (deriv^[n+1]) Φ` (`Function.iterate_succ`).
+
+On top of it, `MellinDecaySix.norm_mellin_decay_six` is (7.1): `‖PhiTilde(σ+it)‖ ≤ C (1+|t|)⁻⁶`, uniformly
+on compact intervals of `σ`.  The support hypothesis has to range over `n ≤ 6`, not `n < 6`: the sixth
+derivative is what the remaining transform integrates.
+
+## (7.9): what is actually needed, and why (7.1) does not give it
+
+(7.12) uses (7.9) on `I = [2σ, 3/2]`.  Through (7.8) one only reaches the single line `Re w = 2σ`, since
+(7.8) is proved under `2σ = Re w`.  So (7.9) has to come from integration by parts on `H₀` itself, on every
+vertical line `Re w > 0`.  Two obstacles, both about the boundary at `0`:
+
+- `mellin_deriv_eq` is tied to the window `[1/3, 2/3]` (`mellin_eq_interval_ae`), and `H₀` does not vanish
+  near `0` (`H₀(y) → 2 c_φ` as `y → 0⁺`).
+- `MeasureTheory.integral_mul_deriv_eq_deriv_mul` needs `u` differentiable on `tsupport v`, and
+  `u = x ↦ (x : ℂ)^s` is not differentiable at `0 ∈ tsupport H₀`.
+
+The route that avoids both is to integrate by parts in the Fourier variable: write `mellin_eq_fourier` as
+`H̃₀(σ+it) = ∫_ℝ H₀(e^x) e^{σx} e^{itx} dx` (up to the normalisation of that lemma), and integrate by parts
+in `x` with `u = exp (-i t x)`, which is differentiable everywhere.  This needs `H₀ ∈ C⁶` with integrable
+derivatives of `x ↦ H₀(e^x) e^{σx}`.  For the regularity: `C₀(y) = ∫ φ(u) φ(u+y) du` and (after extending
+the integral over `(0, y)` to the whole line, which costs nothing because `φ` is supported in `[1/3, 2/3]`)
+`J₀(y) = ∫ φ(u) φ(y-u) du`; then `hasDerivAt_integral_of_dominated_loc_of_deriv_le` differentiates under
+the integral, at every order.
+
+## API notes (each cost at least one failed attempt)
+
+- `mul_le_mul_of_nonneg_left : b ≤ c → 0 ≤ a → a * b ≤ a * c` and
+  `mul_le_mul_of_nonneg_right : b ≤ c → 0 ≤ a → b * a ≤ c * a`.  Passing the inequality of the *inner*
+  factor to the lemma for the *outer* product fails with a message that looks like a name error.
+- `inv_le_inv₀` takes two positivity arguments and returns an iff; for `1 / b ≤ 1 / a` use
+  `one_div_le_one_div_of_le (ha : 0 < a) (h : a ≤ b)`.
+- `simp only [norm_inv, inv_eq_one_div]` rewrites the inverse *inside* the norm first, so `norm_inv` never
+  fires.  Use `rw [norm_inv]` and then `simp only [← one_div]`.  `norm_neg`, `norm_one`, `one_pow` are at
+  the root, not in `Complex`.
+- `Real.summable_nat_rpow : Summable (fun n => (n : ℝ) ^ p) ↔ p < -1`; `Complex.norm_log_one_add_le`
+  (`Analysis/SpecialFunctions/Complex/LogBounds.lean`) bounds `‖log (1 + z)‖` for every `‖z‖ < 1`.
+- `Real.rpow_lt_rpow_of_exponent_le (hx : 1 < x)`, `Real.rpow_le_rpow_of_exponent_le (hx : 1 ≤ x)`,
+  `pow_le_pow_left₀`.  `Real.rpow_lt_rpow_self_iff` does not exist.
+- `hasDerivAt_tsum_of_isPreconnected` takes, in order: `Summable u`, `IsOpen t`, `IsPreconnected t`,
+  the termwise derivative, the bound `‖g' n y‖ ≤ u n`, `y₀ ∈ t`, `Summable fun n => g n y₀`, `y ∈ t`.
+- `Function.iterate_two` does not exist.  After `interval_cases n`, the numerals in `deriv^[0 + 1]` are
+  not in simp normal form; `exact` closes such goals by defeq, `simpa only [Function.iterate_one]` does not.
+- `Set.mem_setOf_eq` is deprecated in favour of `Set.mem_ofPred_eq`.
+- A cast numeral and a numeral are different atoms for `ring` and `rw`: `s + ↑2` versus `s + 2`.  Close
+  with `congr 2 <;> push_cast <;> ring`, or define constants with the numeral rather than the cast.
+- In `have h : T := by tac₁; tac₂` the semicolon binds to the innermost `by`; put the tactics on separate
+  lines.
+- Block comments nest.  A module docstring that mentions `/-!` opens a comment it never closes.

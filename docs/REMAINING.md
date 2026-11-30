@@ -2,40 +2,29 @@
 
 > 这份文件回答一个问题：**还剩什么，每一项缺的是什么数学**。不写"需要更多努力"，
 > 而是写清每项的精确前置。
+>
+> **2026-11-30 更新**：Lemma 7.1 的衰减估计 (7.1) 与 Euler 乘积 `P_N` 在 `Re w > 0` 上的收敛、
+> 全纯性已并入仓库；此前"Lemma 4.3 完全没做"和"(7.9) 依赖 (3.9)"两处说法已更正。
+> Lean 侧的详细交接（设计、坑、估算依据）见 `lean/HANDOFF.md`；下表中的轮数是估计，
+> 只有标"已证"的条目有构建与审计作为依据。
 
 ## 一、已完成（可核查）
 
 | 项 | 证据 |
 |---|---|
-| Thm 7.1 区间算术 | `Certified.lean`，三个 $N$，余量 32.54%/13.92%/0.329% |
+| Thm 7.1 区间算术 | `Certified.lean`，三个 $N$，余量 32.54%/13.92%/0.329%（`delta` 仍是自由变量，见 §四） |
 | Thm 5.1 Courant–Fischer | `Variational.lean` |
 | 命题 3.5（$e^s$ 与 $e^{2s}$）| 论文 + `CountCoprime.lean` + `card_pairsUpTo_eq` + `count_asymptotic_error`，312 组暴力比对 |
 | `grh-compact` | 9843 任务零错误；五条主定理公理审计见 `lean/grh-axioms.txt` |
 | GRH 引入 | `lean/paper/src/GRHAvailable.lean`；论文新增 "Note on the formalisation" |
 | $(S)$ 可攻击陈述 | `Critical.IsS_iff_le_tMax` + `docs/S-HYPOTHESIS.md` |
-| Lemma 7.2 的 (7.4)(7.11)(7.10)(7.7) | `Beta5.lean`（37 条）|
-| Lemma 7.2 的 **(7.8)** | `MellinPow19/31/35.lean` + `MellinBundle.lean`：`Htilde0_eq_contourRHS_complete`（仅论文模型假设）与 `Htilde0_eq_contourRHS_model`（一行假设的打包 API）|
+| Lemma 7.2 的 (7.4)(7.11)(7.10)(7.7) | `Beta5.lean`（(7.7) 第二式也已完成：`beta_77_second`）|
+| Lemma 7.2 的 (7.8) | `MellinPow35.lean` + `MellinBundle.lean`：`Htilde0_eq_contourRHS_complete` / `Htilde0_eq_contourRHS_model` |
+| **Lemma 7.1 的衰减估计 (7.1)** | `MellinDecaySix.norm_mellin_decay_six`；$k$ 重分部积分 `MellinIterate.mellin_iterate_ibp` |
+| **Prop 4.4 右端：$P_N$ 在 $\Re w>0$ 收敛且全纯** | `PNConv`、`PNFactor`、`PNLogDeriv`、`PNProdHol.PNprod_differentiableAt`；`KN212_differentiableAt` 与 `EN_differentiableAt_KN212` 不再带 `1 < Re(s+z)` |
 | 9 黑箱中 3 个完整闭合 | Lemma 4.1、Lemma 5.2、Prop 3.2 |
 
-## 二、Lemma 7.2 的 (7.8)：已完成（2026-11-30）
-
-**状态**：✅ 完全形式化，且**不需要 Lemma 3.4**。
-
-- 最终定理：`lean/paper/src/MellinPow35.lean`
-  `Htilde0_eq_contourRHS_complete : Htilde0 (fun u => u^(-1/2) Φ u) w = contourRHS Φ σ w`，
-  假设仅：`0 < σ`、`0 < Re w`、`2σ = Re w`、`σ < 1/2`、`Φ` 连续、支撑 ⊂ [1/3, 2/3]、前二阶导数有界。
-- 打包 API：`lean/paper/src/MellinBundle.lean`
-  `structure PhiModel` / `structure ModelHyp` / `Htilde0_eq_contourRHS_model`（一行假设）。
-- 链条：`MellinPow11`–`17`（Mellin 反演、C̃0/J̃0 单轮廓形）→ `MellinPow19`（s ↔ w−s 对称 +
-  `K_-` 合并）→ `MellinPow20/31`（实例化与重装配）→ `MellinPow21`–`34`（10 条背景假设全部兑现，
-  含 (0,∞) 上的幂可积引理 `integrableOn_rpow_mul_add_rpow`）。
-- 为什么不需要 Lemma 3.4：(7.8) 只需在固定轮廓 `Re s = σ`（`2σ = Re w`）上做 Mellin 反演 + Fubini；
-  Lemma 3.4 的 (3.9) 是 (7.9)/(7.12) 做轮廓移动时用的。旧版本把 (7.8) 误判为依赖 Lemma 3.4，
-  已在 Round 89 修正。
-- 详细记录：`docs/PROGRESS.md` 的“（7.8）已作为定理证出（Rounds 41–82）”与
-  “（7.8）完全形式化完成（Round 89）”两节。
-
-## 三、Lemma 3.4：卡在零点计数
+## 二、Lemma 3.4：卡在零点计数（仍是总瓶颈）
 
 Lemma 3.4（GRH 之下）：
 
@@ -45,29 +34,52 @@ Lemma 3.4（GRH 之下）：
 
 **缺的三样**：
 
-1. **把 $L$ 的零点按虚部枚举并计数**（(3.6) 的求和）—— Mathlib 有 $L$ 函数，没有"零点按 $\gamma$ 排序求和"的机制
-2. **$L'/L$ 与 $\Gamma'/\Gamma$ 的组合恒等式**（(3.8)）—— Mathlib 有 $\Gamma$ 的对数导数，没有 $L'/L$
-3. **(3.9) 的 $\log^2N$ 增长界** —— 需要零点计数 $\sharp\{\gamma: |\gamma|\le T\}\ll\log N\cdot T\log T$
+1. **把 $L$ 的零点按虚部枚举并计数**（(3.6) 的求和）—— Mathlib 没有针对 zeta 或 Dirichlet $L$ 函数的零点计数。
+   但**有**一般亚纯函数的 Nevanlinna 值分布理论（`Mathlib/Analysis/Complex/ValueDistribution/`：
+   `Meromorphic`、`logCounting`、第一/第二基本定理）。旧文档"Mathlib 完全没有零点计数机制"需要按此理解；
+   这套理论能否用于 (3.9) 尚未验证。
+2. **$L'/L$ 与 $\Gamma'/\Gamma$ 的组合恒等式**（(3.8)）—— 需要 Hadamard 乘积型的显式公式；Mathlib 有
+   `Complex.digamma`（= `logDeriv Gamma`）和通用 `logDeriv`，没有 $L'/L$ 的零点展开。
+3. **(3.9) 的 $\log^2N$ 增长界** —— 需要零点计数 $\sharp\{\gamma: |\gamma|\le T\}\ll\log N\cdot T\log T$。
 
-**结论**：Lemma 3.4 是**真·研究级**形式化，不是几轮能做掉的。
+**结论**：Lemma 3.4 是**真·研究级**形式化，不是几轮能做掉的。依赖它的项：(7.2)、(7.3)、Prop 7.4 的算子侧、
+笔记 Thm 3.1/3.2/6.1 的围道平移与算子侧。
 
-## 四、其余各项
+## 三、Lemma 7.2 剩余部分与 Lemma 4.3（不依赖 Lemma 3.4，按此顺序做）
 
-| 项 | 精确前置 |
-|---|---|
-| Lemma 7.2 (7.9) | 七次分部积分 + Mellin 变换的衰减；依赖 $H_0$ 的 $C^6$ 光滑性（已有雏形）与 (3.9) |
-| Lemma 7.2 (7.12) | 轮廓移动到 $\Re w=3/2$ + $S_N$ 在 $w=1$ 的简单极点；依赖 (7.8)(7.9) 与 Lemma 4.3 的延拓 |
-| Prop 7.4 | **条带上的 Hardy 空间**（$H^2$）及其 Fourier–Laplace 表示；Mathlib 无条带 Hardy 空间 |
-| Hexagon Thm 6.1 | 把 `quadMatrix`（算术侧）与算子二次型等同；527 行矩阵元恒等式 |
-| 无条件化 | 等价于证明 Goldbach（在 GRH 之下），见 `docs/S-HYPOTHESIS.md` 第五节 |
+| 步 | 目标 | 精确前置 | 估计轮数 |
+|---|---|---|---|
+| 1 | **(7.9)**：$\tilde H_0(\sigma+it)\ll_I(1+\lvert t\rvert)^{-6}$，对任意紧区间 $I\subset(0,\infty)$ 一致 | **不需要 Lemma 3.4**，也不需要 (3.9)（论文的证明只对 $H_0$ 分部积分）。需要在 $x=\log y$ 变量里对 $H_0(e^x)e^{\sigma x}$ 做六次分部积分，以及 $H_0\in C^6$；见 `lean/BLOCKERS.md` 末尾"(7.9): what is actually needed" | 8–12 |
+| 2 | **(7.5)**：$\frac1{(2\pi i)^2}\iint \tilde\Phi(s)\overline{\tilde\Phi(z)}D_N(s+z)\,ds\,dz=D(N)$ | (7.1) 已有；Mathlib 的 `mellinInv_mellin_eq` 与 `MellinInversion1.mellinInversion_of_window`；逐项反演 + 求和交换 | 4–8 |
+| 3b | **Lemma 4.3 的 Euler 乘积恒等式**：$S_N(w)=\mathfrak S(N)\,\zeta(w)\,P_N(w)$，$\Re w>1$ | 定义 $S_N(w)=\sum_k\mathfrak S(kN)k^{-w}$；$\mathfrak S(kN)/\mathfrak S(N)$ 在 $k$ 上乘性；Mathlib 有 `riemannZeta_eulerProduct_tprod`、`DirichletCharacter.LSeries_eulerProduct`、`EulerProduct.*`。（数值已核对：$N=194,30030,90014$。）| 6–10 |
+| 3c | **(4.6)**：$S_N(w)$ 在带内的增长 $\ll_{\sigma_-,\sigma_+}\frac{N}{\varphi(N)}(1+|t|)$ | Mathlib **没有** $\zeta$ 的模长界，也**没有** $\Gamma$ 的 Stirling 型界（`Analysis/SpecialFunctions/Stirling.lean` 是定义实 $\Gamma$ 用的序列，不是界）。需用分部求和/Euler–Maclaurin 自建；(7.12) 只需 $|S_N(w)|\ll(1+|t|)^A$、$A<5$ | 5–10 |
+| 3d | (4.5) 留数 $=\frac{N}{\varphi(N)}=\mathfrak S(N)P_N(1)$；(4.7) 对 $\mathfrak S(N)$ 的界 | 纯 Euler 乘积计算；(7.12) 不需要留数值 | 2–4 |
+| 4 | **(7.12)**：围道平移到 $\Re w=3/2$，从而得到 (7.6) $I_N(\Phi)=-c_\phi\mathfrak S(N)$ | (7.8) ✓、(7.9)、3b、3c；竖线围道平移设施（Mathlib 有矩形 Cauchy 定理 `Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn`，要自己接到竖线积分与水平边极限上）；$w=1$ 处极点可去（`riemannZeta_residue_one` + (7.10) 的 $\tilde H_0(1)=0$）；$\tilde H_0$ 的全纯性（Mathlib `mellin_differentiableAt_of_isBigO_rpow`）；$\Re w=3/2$ 处逐项 Mellin 反演 | 14–26 |
 
-## 五、如果要继续，最快的路径
+**(2.12) 恒等式本身**（$K_N$ 等于 (2.12) 右端）单独列出：Mathlib 有 `riemannZeta_one_sub`（zeta 函数方程）与
+`Gamma_mul_Gamma_one_sub`（反射公式），**没有** $\Gamma$ 的倍乘公式（只有 `digamma_two_mul`）；需要先推导。
+它不是 (7.12) 的前置，但 `KN212` 目前只是 (2.12) 的右端。
 
-(7.8) 已完成，新的排序：
+## 四、笔记 B 层：现状与缺口
 
-1. **(7.9)**（H̃0 沿竖线的 6 次衰减）：七次分部积分；依赖 H0 的 C⁶ 光滑性与紧支撑（这两点已有雏形），
-   **不需要 Lemma 3.4**。预计 5–10 轮。
-2. **(7.12)**（轮廓移到 Re w = 3/2，S_N 在 w = 1 的简单极点）：依赖 (7.8)(7.9) 与 Lemma 4.3 的延拓，
-   是本条路线上下一个真正的分析关口。
-3. **Lemma 3.4**：仍是 (3.9) 及后续一切零点计数的前置，研究级（30–60 轮且把握低）。
-4. Prop 7.4 / Hexagon Thm 6.1 / 无条件化：各自独立的大门（见上表）。
+| 定理 | Lean 里已有的 | 缺口 |
+|---|---|---|
+| Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse` | 围道平移以 `PNQuadFormIdentity` 为假设；`LogDerivEulerExpansion` 只是陈述（Mathlib 有 Dirichlet 特征的 Euler 乘积，可做）；带限推出 $H(n)=0$（$n>e^\Xi$）未证 |
+| Thm 3.2（$K_N$ 消失）| 只有假设 `Operator.KNVanishes` | 全部：$S_N$ 的级数形式（3b/3c）、分步恒等式、Beta 积分 |
+| Cor 3.3（$T_N$ 坍缩）| `Operator.T_quadForm_vanishes` | 四个假设：上两条，加 $D$ 块一致、二次型可加性 |
+| Thm 6.1（矩阵元恒等式）| 算术侧 `Identity.lambdaSum`、`Hexagon.modelSum` | `Hexagon.MatrixElementIdentity` 是带抽象 `pairing` 的陈述模板，不含算子；三块的证明依赖 3.1 与 3.2 |
+| Thm 7.1（$(R)$ 的认证反例）| `Certified`、`Quant.not_IsR_of_certificate`、`QuadBound.variational_lower_bound`（抽象）| `deltaN` 的定义与严格上界；$Q$ 的严格包络；$\|T_N\|$ 作为算子范数；把 6.1 推广到分段线性测试函数 |
+
+其中两块不依赖 Lemma 3.4，可独立做：`LogDerivEulerExpansion`（5–10 轮）与带限消失（4–8 轮）。
+
+## 五、$(R)$ 的 $\delta_N$ 包络（独立的小项）
+
+`Certified.lean` 的 `normT`、`delta` 是任意实变量；Lean 里没有 $\delta_N=\sqrt{\mathfrak S(N)/N}(\log N)^{3/2}$ 的定义。
+定义 `deltaN` 并证 `deltaN 90014 < 0.195586911273` 等三个不等式即可把证书从"两个数值假设"减为一个。
+余量分别是 32.54%、13.92%、0.329%，所以前两个只需粗界，第三个需要 $\mathfrak S$ 到约 $10^{-3}$ 的相对精度。
+$Q$ 的严格包络需要对 $L'/L$ 的值做区间算术，不建议在 Lean 里做。
+
+## 六、仍然关闭的路线
+
+- **无条件化** —— 等价于在 GRH 下证明哥德巴赫，见 `docs/S-HYPOTHESIS.md` 第五节。
+- **Lemma 3.4 之前的 (7.2)/(7.3)、Prop 7.4、Hexagon Thm 6.1 的算子侧**。

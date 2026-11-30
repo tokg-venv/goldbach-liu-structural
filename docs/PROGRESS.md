@@ -354,3 +354,37 @@ $$\tilde H_0(w) = \frac{1}{2\pi}\int_t \tilde\Phi(\sigma+it)\,\tilde\Phi(w-\sigm
 仅 `MellinPow31` 保留该设置（唯一的重装配模块：需把 7 条巨大可积性陈述与底层定理逐一定义等价
 匹配），文件中已加注释说明原因。若日后进一步提速，可把 `MellinPow20`–`31` 的中间定理也全部
 改为 structure 输入，使巨大类型只在最底层出现一次。
+
+---
+
+## Round 91：Lemma 7.1 的 (7.1)、P_N 半平面全纯，与 KN212 假设移除（2026-11-30）
+
+**并入**（由另一路会话完成，本轮验证并修复后提交）：
+
+1. `MellinIterate.mellin_iterate_ibp` —— k 重 Mellin 分部积分：
+   `Φ̃(s) = ((-1)^k / ∏_{j<k}(s+j)) · (Φ^{(k)})~(s+k)`。这是 Round 46–47 记录“归纳失败 6 次”的那一步；
+   修法是把归纳陈述改为对 `Φ` 也量化（`have main : ∀ k Φ, …`）。
+2. 新模块 `MellinDecaySix.norm_mellin_decay_six` —— 论文 **(7.1)**：
+   `∃ C, ∀ σ ∈ [a,b] ⊂ (0,∞), ∀ t, ‖mellin Φ (σ + it)‖ ≤ C / (1+|t|)^6`，
+   由 6 次分部积分 + `‖s+j‖ ≥ |t|`、`‖s+j‖ ≥ σ+j` 得到。
+   草稿同时说明这推不出 (7.9)：(7.8) 只到 `Re w = 2σ`，(7.9) 需要直接对 `H₀` 做分部积分。
+3. Euler 乘积 `P_N(w) = ∏_{p>2, p∤N}(1 + p^{-w}/(p-2))` 从 `Re w > 1` 放宽到 **`Re w > 0`**：
+   `PNConv`/`PNFactor`/`PNLogDeriv`/`PNProdHol` 重证（旧的 `p^{-w}/(p-2)` 放成 `p^{-w}`，
+   实际应为 `≤ 3 p^{-1-w}`；对数界改用 `Complex.norm_log_one_add_le`），
+   于是 `PNprod_differentiableAt` 在 `Re s > 0` 全纯、`KN212_differentiableAt` 在 `0 < Re s, Re z < 3/2`
+   全纯，**不再需要额外假设 `1 < Re(s+z)`**；`EN_differentiableAt_KN212` 同步去掉该假设。
+   这修正了 `VERIFICATION.md` 旧条目“P_N 在 Re w<1 发散、该假设不可移除”的错误。
+
+**本轮验证时修复的 3 处合并破损**：
+
+- `KN212.lean`：并入编辑误删 `open MeasureTheory` 与 `namespace BandCollapse`，已恢复；
+- `MellinDecaySix.lean`：`mem_Icc.mp` 未限定命名空间，改为直接合取分解；
+- `ENConcrete.lean`：删除 `1 < Re(s+z)` 后证明仍取 `eps = Re(s+z)/2`，与 `DN_differentiableAt` 的
+  `1 + 2ε < Re(1+s+z)` 冲突；改为 `eps = Re(s+z)/4`，由 `0 < Re s, 0 < Re z` 推出。
+
+**门禁（实测）**：`lake build` 9996 jobs `EXIT=0`；`audit_all.py` `AUDIT PASSED`（467 报告 / 465 声明，
+越权公理 0）；源文件 154、行数 13,534、定理/引理 465。草稿留在 `lean/paper/drafts/`（不在 `src/`、
+不在 `roots`，作为出处保留）。
+
+**下一步**（见 `lean/HANDOFF.md` §5–§6）：(7.9)（需要 C⁶ 版 `PhiModel` 与对 `H₀` 的 Fourier 变量分部积分）
+→ (7.5) → Lemma 4.3（Euler 乘积恒等式 + (4.6)）→ (7.12)；Lemma 3.4 仍是根本瓶颈。
