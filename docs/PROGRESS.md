@@ -427,3 +427,20 @@ $$\tilde H_0(w) = \frac{1}{2\pi}\int_t \tilde\Phi(\sigma+it)\,\tilde\Phi(w-\sigm
   （各阶导支撑在窗口内、导数塔、连续、六阶导有界）——这正是目标中"需 C⁶ 级模型假设"；
   `u^{-1/2}Φ` 的导数链本身作为模型假设使用，未单独从 Φ 用乘积法则推导。
 - 交接文档 `sprint/交接-给下一个研究者.md` §6 更新：(7.9) 已完成，附定理名与提交号。
+
+## Round 92i：(7.9) 的 Φ 级桥接（u^{-1/2}Φ 的 C⁶ 模型）
+
+新模块 `paper/src/H0Weight.lean`（lakefile roots 已加）：
+
+- `H0Weight Φ := fun u => (√u)⁻¹ * Φ u`（与 (7.8) 的 `MellinBundle` 中 φ 同一定义）；
+- `contDiff_H0Weight`：Φ 光滑（C⁷）且在窗口内留边距（支撑 ⊂ (1/3+r, 2/3−r)，0<r<1/6）
+  ⟹ φ 为 C⁷；
+- `exists_open_zero_iteratedDeriv` / `deriv_iterate_eq_zero_of_eventuallyEq_zero`：局域消失
+  ⟹ 各阶导在该点消失；
+- `PhiSix_H0Weight`：**桥**——Φ 光滑 + 边距支撑 ⟹ 存在 M₆ 使 `PhiSix (u^{-1/2}Φ) M₆`；
+- `norm_Htilde0_decay_six_of_Phi`：**Φ 级 (7.9)**，即从 Φ 的光滑紧支撑假设直接得到
+  `Htilde0(u^{-1/2}Φ)` 的 |t|^{-6} 衰减（不再需要把 PhiSix 当外部假设）。
+
+边距假设的说明：`PhiSix` 要求 φ 各阶导的支撑在**开**窗口 (1/3,2/3) 内；若 Φ 只在闭
+[1/3,2/3] 内光滑紧支撑，φ 的导数在边界点可能非零，构造不成立。论文实际使用的 Φ 可取
+严格内缩的支撑（或经小扰动），故桥以边距 r 表述（0<r<1/6），这是标准做法，不是额外数学假设。
