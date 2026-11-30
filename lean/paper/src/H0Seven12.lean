@@ -68,4 +68,144 @@ theorem H0C_natCast_eq {φ : ℝ → ℂ}
       J0C_eq_zero_of_four_thirds_lt hsupp (by linarith)]
     ring
 
+open MeasureTheory in
+/-- Complex `a₀` equals the whole-line integral by support. -/
+theorem integral_phiC_eq_a0C {φ : ℝ → ℂ}
+    (hsupp : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    ∫ u : ℝ, φ u = a0C φ := by
+  unfold a0C
+  have hzero : ∀ u : ℝ, u ∉ Set.Ioi (0 : ℝ) → φ u = 0 := by
+    intro u hu
+    simp only [Set.mem_Ioi, not_lt] at hu
+    by_contra h
+    have := hsupp u h
+    linarith [this.1]
+  exact (setIntegral_eq_integral_of_forall_compl_eq_zero hzero).symm
+
+open MeasureTheory in
+/-- `C0` is even (complex version). -/
+theorem C0C_neg {φ : ℝ → ℂ}
+    (hsupp : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) (y : ℝ) :
+    C0C φ (-y) = C0C φ y := by
+  rw [C0C_eq_integral hsupp, C0C_eq_integral hsupp]
+  have h1 : (∫ u : ℝ, φ u * φ (u + (-y))) = ∫ u : ℝ, φ u * φ (u - y) := by
+    refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
+    show φ u * φ (u + -y) = φ u * φ (u - y)
+    rw [← sub_eq_add_neg]
+  rw [h1]
+  calc ∫ u : ℝ, φ u * φ (u - y)
+      = ∫ u : ℝ, φ (y + u) * φ u := by
+          rw [← integral_add_left_eq_self (μ := volume) (fun u : ℝ => φ u * φ (u - y)) y]
+          simp only [add_sub_cancel_left]
+    _ = ∫ u : ℝ, φ u * φ (u + y) := by
+          refine integral_congr_ae (Filter.Eventually.of_forall (fun u => ?_))
+          show φ (y + u) * φ u = φ u * φ (u + y)
+          rw [add_comm y u, mul_comm]
+
+open MeasureTheory in
+/-- **(7.10), first identity**, complex version: `∫_ℝ C0 = a0²`. -/
+theorem integral_C0C {φ : ℝ → ℂ}
+    (hsupp : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hint : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (u + y)))) :
+    ∫ y : ℝ, C0C φ y = (a0C φ) ^ 2 := by
+  simp_rw [C0C_eq_integral hsupp]
+  rw [integral_integral_swap hint]
+  have hinner : ∀ u : ℝ, ∫ y : ℝ, φ u * φ (u + y) = φ u * a0C φ := by
+    intro u
+    rw [integral_const_mul, integral_add_left_eq_self (μ := volume) φ u, integral_phiC_eq_a0C hsupp]
+  simp_rw [hinner]
+  rw [integral_mul_const, integral_phiC_eq_a0C hsupp]
+  ring
+
+open MeasureTheory in
+/-- **(7.10), second identity**, complex version: `∫_ℝ J0 = a0²`. -/
+theorem integral_J0C {φ : ℝ → ℂ}
+    (hsupp : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hint : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (y - u)))) :
+    ∫ y : ℝ, J0C φ y = (a0C φ) ^ 2 := by
+  simp_rw [J0C_eq_integral hsupp]
+  rw [integral_integral_swap hint]
+  have hsub : ∀ u : ℝ, (∫ y : ℝ, φ (y - u)) = ∫ v : ℝ, φ v := by
+    intro u
+    have h := integral_add_left_eq_self (μ := volume) φ (-u)
+    simpa [sub_eq_add_neg, add_comm] using h
+  have hinner : ∀ u : ℝ, ∫ y : ℝ, φ u * φ (y - u) = φ u * a0C φ := by
+    intro u
+    rw [integral_const_mul, hsub u, integral_phiC_eq_a0C hsupp]
+  simp_rw [hinner]
+  rw [integral_mul_const, integral_phiC_eq_a0C hsupp]
+  ring
+
+open MeasureTheory in
+/-- **(7.10), first identity on the half line**, complex version: `∫_0^∞ C0 = a0²/2`. -/
+theorem integral_Ioi_C0C {φ : ℝ → ℂ}
+    (hsupp : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hint : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (u + y))))
+    (hfC : Integrable (C0C φ)) :
+    ∫ y in Set.Ioi (0 : ℝ), C0C φ y = (a0C φ) ^ 2 / 2 := by
+  have hfull : ∫ y : ℝ, C0C φ y = (a0C φ) ^ 2 := integral_C0C hsupp hint
+  have hIic : ∫ y in Set.Iic (0 : ℝ), C0C φ y = ∫ y in Set.Ioi (0 : ℝ), C0C φ y := by
+    calc ∫ y in Set.Iic (0 : ℝ), C0C φ y
+        = ∫ y in Set.Iic (0 : ℝ), C0C φ (-y) :=
+          setIntegral_congr_fun measurableSet_Iic (fun y _ => (C0C_neg hsupp y).symm)
+      _ = ∫ y in Set.Ioi (-(0 : ℝ)), C0C φ y := integral_comp_neg_Iic (0 : ℝ) (C0C φ)
+      _ = ∫ y in Set.Ioi (0 : ℝ), C0C φ y := by rw [neg_zero]
+  have hsplit : (∫ y in Set.Iic (0 : ℝ), C0C φ y) + (∫ y in Set.Ioi (0 : ℝ), C0C φ y)
+      = ∫ y : ℝ, C0C φ y := by
+    have h := integral_add_compl (μ := volume) (f := C0C φ) (s := Set.Ioi (0 : ℝ))
+      measurableSet_Ioi hfC
+    rw [Set.compl_Ioi, add_comm] at h
+    exact h
+  have h2 : (2 : ℂ) * (∫ y in Set.Ioi (0 : ℝ), C0C φ y) = (a0C φ) ^ 2 := by
+    calc (2 : ℂ) * (∫ y in Set.Ioi (0 : ℝ), C0C φ y)
+        = (∫ y in Set.Iic (0 : ℝ), C0C φ y) + (∫ y in Set.Ioi (0 : ℝ), C0C φ y) := by
+          rw [two_mul, ← hIic]
+      _ = ∫ y : ℝ, C0C φ y := hsplit
+      _ = (a0C φ) ^ 2 := hfull
+  rw [eq_div_iff (by norm_num : (2 : ℂ) ≠ 0), mul_comm]
+  exact h2
+
+open MeasureTheory in
+/-- **(7.10), second identity on the half line**, complex version: `∫_0^∞ J0 = a0²`
+(the support of `J0` lies in `(0, ∞)`). -/
+theorem integral_Ioi_J0C {φ : ℝ → ℂ}
+    (hsupp : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hint : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (y - u)))) :
+    ∫ y in Set.Ioi (0 : ℝ), J0C φ y = (a0C φ) ^ 2 := by
+  have hzero : ∀ y : ℝ, y ∉ Set.Ioi (0 : ℝ) → J0C φ y = 0 := by
+    intro y hy
+    simp only [Set.mem_Ioi, not_lt] at hy
+    exact J0C_eq_zero_of_le_two_thirds hsupp (by linarith)
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
+  exact integral_J0C hsupp hint
+
+open MeasureTheory in
+/-- **(7.10), third identity**, complex version: `∫_0^∞ H0 = 0`.  In Mellin language this
+is `Htilde0(1) = 0`, the input for removability of the pole at `w = 1`. -/
+theorem integral_Ioi_H0C {φ : ℝ → ℂ}
+    (hsupp : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hintC : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (u + y))))
+    (hintJ : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (y - u))))
+    (hC : Integrable (C0C φ)) (hJ : Integrable (J0C φ)) :
+    ∫ y in Set.Ioi (0 : ℝ), H0C φ y = 0 := by
+  unfold H0C
+  rw [integral_sub (hC.integrableOn.const_mul 2) hJ.integrableOn, integral_const_mul,
+    integral_Ioi_C0C hsupp hintC hC, integral_Ioi_J0C hsupp hintJ]
+  ring
+
+open MeasureTheory in
+/-- **(7.10) in Mellin form:** `Htilde0(1) = 0`. -/
+theorem Htilde0_one_eq_zero {φ : ℝ → ℂ}
+    (hsupp : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hintC : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (u + y))))
+    (hintJ : Integrable (Function.uncurry (fun (y u : ℝ) => φ u * φ (y - u))))
+    (hC : Integrable (C0C φ)) (hJ : Integrable (J0C φ)) :
+    Htilde0 φ 1 = 0 := by
+  unfold Htilde0 mellin
+  have hpt : ∀ y : ℝ, ((y : ℂ) ^ ((1 : ℂ) - 1)) • H0C φ y = H0C φ y := by
+    intro y
+    rw [sub_self, Complex.cpow_zero, one_smul]
+  simp_rw [hpt]
+  exact integral_Ioi_H0C hsupp hintC hintJ hC hJ
+
 end BandCollapse

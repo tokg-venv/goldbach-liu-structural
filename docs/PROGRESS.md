@@ -458,3 +458,18 @@ $$\tilde H_0(w) = \frac{1}{2\pi}\int_t \tilde\Phi(\sigma+it)\,\tilde\Phi(w-\sigm
 
 下一步（(7.12) 第 2 轮）：(7.10) 的复值版本——∫_0^∞H0C=0（从而 H̃0(1)=0，极点可去）与
 c_φ 的对称形式；(4) 再做 𝔖(N)/S_N(w) 定义与 (3b) Euler 乘积。
+
+## Round 94（目标 (7.12) 第 2 轮）：复值 (7.10)，H̃0(1)=0
+
+`H0Seven12.lean` 扩充（复值版 (7.10)，为 w=1 极点可去提供输入）：
+
+- `integral_phiC_eq_a0C`：支撑 ⟹ ∫_ℝ φ = a0C φ；
+- `C0C_neg`：C0 偶性（复值）；
+- `integral_C0C` / `integral_J0C`：Fubini + 平移不变性，∫_ℝC0 = a0²、∫_ℝJ0 = a0²；
+- `integral_Ioi_C0C`：∫_0^∞C0 = a0²/2（偶性 + 全直线拆分，需 C0 全局可积假设 hfC）；
+- `integral_Ioi_J0C`：∫_0^∞J0 = a0²（J0 支撑在 (0,∞)）；
+- `integral_Ioi_H0C`：∫_0^∞H0 = 0（(7.10) 第三式，需 C0/J0 在 Ioi 可积）；
+- **`Htilde0_one_eq_zero`**：`H̃0(1) = 0`（Mellin 形式），(c) 步极点可去的核心输入。
+
+接口说明：本轮定理带显式可积性假设（hintC/hintJ/hC/hJ，Beta5 同风格）；
+下一轮从 φ=H0Weight Φ 的连续紧支撑性把这些假设兑现，并推进 H̃0 在 Re w>0 的全纯性 (b)。
