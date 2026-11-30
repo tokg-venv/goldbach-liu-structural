@@ -6,13 +6,18 @@
 
 | 项 | 值 |
 |---|---|
-| 源文件 | 84 |
-| 行数 | 7,126 |
-| 定理/引理 | 305 |
-| 审计报告 | 306（一个名字在两个模块里定义）|
+| 源文件 | 153 |
+| 行数 | 13,066 |
+| 定理/引理 | 455 |
+| 审计报告 | 457（一个名字在两个模块里各定义一次）|
 | 越权公理 | 0 |
 | Lean 版本 | 4.35.0 |
 | Mathlib | `56a005855ea17e0b0958f73ec801ae140b0a1679` |
+
+本轮（Rounds 41–90，2026-11-30）新增了 Li–Liu §7 的 Mellin 模型链：
+`MellinPow1.lean`–`MellinPow35.lean` 与 `MellinBundle.lean`（共 36 个模块，合计 3,497 行，
+73 条定理/引理），其中 (7.8) 的最终定理在 `MellinPow35.lean`（`Htilde0_eq_contourRHS_complete`）
+与 `MellinBundle.lean`（一行假设的打包版 `Htilde0_eq_contourRHS_model`）。
 
 声明最多的六个模块：
 
@@ -30,7 +35,7 @@
 ```bash
 cd lean/paper
 export PATH=~/.elan/bin:$PATH
-LAKE_JOBS=6 lake build          # 9130 jobs，绿色
+LAKE_JOBS=6 lake build          # 9995 jobs，绿色
 ```
 
 ## 三、怎么审计
@@ -60,7 +65,8 @@ cd lean && python3 audit_all.py
 | 命题 4.4 的右端全纯性 | `PNHol.lean` 等 | 完整 |
 | (2.12) 恒等式本身 | — | **未形式化** |
 | Lemma 3.4（零点计数） | — | **未形式化** |
-| Lemma 7.1 / 7.2（残差积分） | — | **未形式化** |
+| Lemma 7.2 的 (7.8)（H̃0 的单轮廓表示） | `Htilde0_eq_contourRHS_complete`（MellinPow35）、`Htilde0_eq_contourRHS_model`（MellinBundle） | **完整**（仅论文模型假设）|
+| Lemma 7.2 的 (7.9)(7.12) 与 Lemma 7.1 | — | **未形式化** |
 | 命题 7.4（精确平方范数） | — | **未形式化** |
 | Hexagon 定理 6.1 | `MatrixElementIdentity` | **只是陈述的定义，不是定理** |
 | Lemma 7.2 (7.4)(7.11)(7.10)(7.7 第一式) | `Beta5.lean` | **已完成 22 条定理** |

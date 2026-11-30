@@ -14,20 +14,26 @@
 | GRH 引入 | `lean/paper/src/GRHAvailable.lean`；论文新增 "Note on the formalisation" |
 | $(S)$ 可攻击陈述 | `Critical.IsS_iff_le_tMax` + `docs/S-HYPOTHESIS.md` |
 | Lemma 7.2 的 (7.4)(7.11)(7.10)(7.7) | `Beta5.lean`（37 条）|
+| Lemma 7.2 的 **(7.8)** | `MellinPow19/31/35.lean` + `MellinBundle.lean`：`Htilde0_eq_contourRHS_complete`（仅论文模型假设）与 `Htilde0_eq_contourRHS_model`（一行假设的打包 API）|
 | 9 黑箱中 3 个完整闭合 | Lemma 4.1、Lemma 5.2、Prop 3.2 |
 
-## 二、Lemma 7.2 的 (7.8)：卡在 Lemma 3.4
+## 二、Lemma 7.2 的 (7.8)：已完成（2026-11-30）
 
-**已完成**：定义（`C0c`/`tildePhi`/`tildeC0`/`contour`）、Fubini 步、换元 $r=u+y$、
-平移 Beta 积分、Mellin 反演（论文记号）。
+**状态**：✅ 完全形式化，且**不需要 Lemma 3.4**。
 
-**剩三步**，其中 A 与 C 已完成，只剩 B：
-
-| 步 | 内容 | 缺什么 |
-|---|---|---|
-| A | 三角区域交换 | ✅ **已完成**（`integral_Ioi_triangle` + `integral_Ioi_Ioi_swap` + `setIntegral_Ioi_ite`）|
-| B | **交换轮廓积分与实积分** | **需要 Lemma 3.4 的 (3.9) 绝对收敛界** |
-| C | 内层 Beta 求值 | ✅ **已完成**（`integral_Ioo_beta`：$\int_0^r y^A(r-y)^Bdy=r^{A+B+1}B(A+1,B+1)$）|
+- 最终定理：`lean/paper/src/MellinPow35.lean`
+  `Htilde0_eq_contourRHS_complete : Htilde0 (fun u => u^(-1/2) Φ u) w = contourRHS Φ σ w`，
+  假设仅：`0 < σ`、`0 < Re w`、`2σ = Re w`、`σ < 1/2`、`Φ` 连续、支撑 ⊂ [1/3, 2/3]、前二阶导数有界。
+- 打包 API：`lean/paper/src/MellinBundle.lean`
+  `structure PhiModel` / `structure ModelHyp` / `Htilde0_eq_contourRHS_model`（一行假设）。
+- 链条：`MellinPow11`–`17`（Mellin 反演、C̃0/J̃0 单轮廓形）→ `MellinPow19`（s ↔ w−s 对称 +
+  `K_-` 合并）→ `MellinPow20/31`（实例化与重装配）→ `MellinPow21`–`34`（10 条背景假设全部兑现，
+  含 (0,∞) 上的幂可积引理 `integrableOn_rpow_mul_add_rpow`）。
+- 为什么不需要 Lemma 3.4：(7.8) 只需在固定轮廓 `Re s = σ`（`2σ = Re w`）上做 Mellin 反演 + Fubini；
+  Lemma 3.4 的 (3.9) 是 (7.9)/(7.12) 做轮廓移动时用的。旧版本把 (7.8) 误判为依赖 Lemma 3.4，
+  已在 Round 89 修正。
+- 详细记录：`docs/PROGRESS.md` 的“（7.8）已作为定理证出（Rounds 41–82）”与
+  “（7.8）完全形式化完成（Round 89）”两节。
 
 ## 三、Lemma 3.4：卡在零点计数
 
@@ -55,12 +61,13 @@ Lemma 3.4（GRH 之下）：
 | Hexagon Thm 6.1 | 把 `quadMatrix`（算术侧）与算子二次型等同；527 行矩阵元恒等式 |
 | 无条件化 | 等价于证明 Goldbach（在 GRH 之下），见 `docs/S-HYPOTHESIS.md` 第五节 |
 
-## 五、如果要继续，最快的路径是哪条
+## 五、如果要继续，最快的路径
 
-按"每轮能推进多少"排序：
+(7.8) 已完成，新的排序：
 
-1. **(7.8) 的步 C** —— 一步可做完（内层 Beta 求值），但单独做出来**不闭合 (7.8)**
-2. **(7.8) 的步 A** —— 三角交换，5–10 轮，与 (7.10) 同型
-3. **Lemma 3.4** —— 解锁步 B 与其后一切，但需要零点计数，估计 30–60 轮且把握低
-
-**这就是为什么当前停在这里**：第 2 步做完也不闭合，第 3 步是真正的大门。
+1. **(7.9)**（H̃0 沿竖线的 6 次衰减）：七次分部积分；依赖 H0 的 C⁶ 光滑性与紧支撑（这两点已有雏形），
+   **不需要 Lemma 3.4**。预计 5–10 轮。
+2. **(7.12)**（轮廓移到 Re w = 3/2，S_N 在 w = 1 的简单极点）：依赖 (7.8)(7.9) 与 Lemma 4.3 的延拓，
+   是本条路线上下一个真正的分析关口。
+3. **Lemma 3.4**：仍是 (3.9) 及后续一切零点计数的前置，研究级（30–60 轮且把握低）。
+4. Prop 7.4 / Hexagon Thm 6.1 / 无条件化：各自独立的大门（见上表）。

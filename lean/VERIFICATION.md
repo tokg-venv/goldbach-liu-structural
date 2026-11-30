@@ -957,3 +957,54 @@ coprime-counting lemmas, the Moebius substitution, and now this -- four times.
 
 The mechanical rule has been stated before and is restated here because it keeps
 happening: before constructing anything, grep the project for it.
+
+---
+
+# Addendum (2026-11-30): the (7.8) chain, rounds 41–90
+
+This addendum records the statement-level check of the modules added for Lemma 7.2's (7.8).
+The main body above predates them.
+
+## Scope
+
+Modules: `MellinPow1`–`MellinPow35`, `MellinBundle`, together with the model layer
+`MellinModelC`–`MellinModelC5`, `Kminus`, `BetaBound`, `BetaBound2`, `Beta5`, `MellinContinuous`,
+`MellinDecay*`, `MellinInversion*`.  The mechanical audit covers all of them (no `sorry`, no
+custom axioms); this addendum checks the *fidelity of the statements*.
+
+## Normalisation conventions (checked against `docs/refs`)
+
+- `C0C φ y = ∫_{u>0} φ u φ(u+y)`, `J0C φ y = ∫_{0<u≤y} φ u φ(y−u)`,
+  `H0C = 2 C0C − J0C`, `Htilde0 φ w = mellin (H0C φ) w` — the paper's (7.4) with
+  `φ(u) = u^{-1/2} Φ(u)`.
+- `Kminus s z = B(1/2-s, s+z) + B(1/2-z, s+z) − B(1/2-s, 1/2-z)` — matches (2.9).
+- `contourRHS Φ η w = (1/(2π)) ∫_t PhiTilde(η+it) PhiTilde(w−η−it) K_-(η+it, w−η−it) dt`.
+  The paper writes `(1/2πi) ∫_(η) ... ds`; with `ds = i dt` the `i` cancels, so the two
+  normalisations agree (the Lean version absorbs `1/i`).
+- The paper's condition for (7.8) is `Re w = 2η`; here `hσw : 2 σ = w.re` with `η := σ`,
+  checked against the paper text (`On Re w = 2σ, replacing s by w−s gives the second Beta term`).
+
+## Statements and verdicts
+
+| module | theorem | verdict vs paper |
+|---|---|---|
+| MellinPow13 | `mellin_C0C_contour'` | single-contour C̃0 formula, Beta factor B(1/2−s, w) |
+| MellinPow16 | `mellin_J0C_contour` | J̃0 formula with B(1/2−s, 1/2+s−w) |
+| MellinPow17 | `mellin_H0C` | linearity H̃0 = 2C̃0 − J̃0 |
+| MellinPow18 | `contourB_symm` | the `s ↦ w−s` symmetry, valid exactly on Re w = 2σ |
+| MellinPow19 | `Htilde0_eq_contourRHS` | (7.8) assembled |
+| MellinPow20/31/35 | `..._full` / `..._final` / `..._complete` | same identity with side hypotheses discharged |
+| MellinPow21/22 | `integrable_cA/cB/cAsym` | integrability of the three contour integrands |
+| MellinPow23/24 | `integrable_mellin_C0C/J0C` | Mellin integrability of C0C/J0C |
+| MellinPow25–28 | `measurable_cpow*`, `measurable_beta_both`, `aestronglyMeasurable_*` | measurability conditions |
+| MellinPow29/30 | `integrable_hintC/hintJ` | the two double-integral kernels |
+| MellinPow32/34 | `integrable_hjJ/hinnerJ` | the two J-side joint exchanges |
+| MellinPow33 | `integrableOn_rpow_mul_add_rpow` | v-integrability under Re w < 1/2 + σ |
+| MellinBundle | `Htilde0_eq_contourRHS_model` | (7.8) from one bundled hypothesis |
+
+**Verdict**: the Lean statement of (7.8) agrees with the paper's identity under the paper's own
+model assumptions, and every side condition is discharged.
+
+**Honest caveat**: this addendum is a development-time check, not a fresh independent
+adversarial pass; a fresh pass by another reviewer is recommended before any external
+announcement.

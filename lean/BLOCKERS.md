@@ -890,3 +890,111 @@ directory prints an error that a `2>/dev/null` swallows, and an empty result the
 absence.  Before recording 'Mathlib does not have X', run `ls` on the directory first (or grep
 without suppressing stderr).  A blocker entry that says 'a standard ingredient is missing from
 Mathlib' must quote the exact path it searched and the `ls` proving the path exists.
+
+---
+
+# API blockers met while formalising (7.8) (rounds 41–90, 2026-11-30)
+
+Each entry is a place where Lean stopped us, with the exact symptom and the workaround that
+ended up in the code.  Written so the (7.9)/(7.12) work does not rediscover them.
+
+## `Kminus` is a `noncomputable def`, so `rw [Kminus]` fails
+
+**Symptom.** `rw [Kminus]` reports `Failed to rewrite using equation theorems for 'Kminus'`.
+`simp only [Kminus]` works (and then `ring_nf` can normalize the Beta arguments
+`1/2 - (w - s)`, `1/2 + s - w`, `s + (w - s)` inside the Beta atoms).
+
+## `Measurable.prod` goes the wrong way in this Mathlib
+
+**Signature.** `Measurable.prod : (Measurable fun a => (f a).1) -> (Measurable fun a => (f a).2)
+-> Measurable f` -- it proves measurability of a pairing from its projections, not the converse.
+Same for `Measurable.prod_mk` / `measurable_prod_mk`, which do not exist.
+
+**Workaround.** Never build pairings; expand the function pointwise.  For `x ^ z` use
+`Complex.cpow_def : x ^ z = if x = 0 then (if z = 0 then 1 else 0) else exp (log x * z)`
+and prove the three branches measurable while keeping the arguments separate.  The reusable
+lemma is `measurable_cpow_comp : Measurable f -> Measurable g -> Measurable (fun a => f a ^ g a)`.
+
+## No measurability/differentiability lemma for `Complex.betaIntegral`
+
+**Symptom.** `Complex.measurable_betaIntegral`, `Complex.differentiable_betaIntegral`,
+`Complex.continuous_betaIntegral` do not exist (in this Mathlib), so `t |-> B(u t, v t)` has no
+direct measurability proof.
+
+**Workaround** (`measurable_beta_vertical`, `measurable_beta_both`).  Use the definition
+`Complex.betaIntegral u v = ∫ x in 0..1, (x:ℂ)^(u-1) * (1-x)^(v-1)` and the parameter-integral
+route: `intervalIntegral.integral_of_le` turns it into an integral over
+`volume.restrict (Ioc 0 1)`, joint measurability of the uncurry of
+`(t,x) |-> x^(u t - 1) (1-x)^(v t - 1)` gives `StronglyMeasurable (uncurry ...)` via
+`Measurable.stronglyMeasurable`, and `StronglyMeasurable.integral_prod_right` gives the
+measurability of the parametrised integral.  `measurable_beta_both` is stated for an arbitrary
+measurable space so that it also applies to kernels on ℝ × ℝ.
+
+## `Measure.prod_restrict` needs one factor rewritten to `restrict univ`
+
+**Symptom.** The target `(volume.restrict (Ioi 0)).prod volume` does not match
+`Measure.prod_restrict`, whose statement is
+`(μ.restrict s).prod (ν.restrict t) = (μ.prod ν).restrict (s ×ˢ t)`.
+
+**Workaround.** First `conv_lhs => rw [← Measure.restrict_univ (μ := volume)]`, then
+`rw [Measure.prod_restrict]; simp`, giving
+`(volume.restrict (Ioi 0)).prod volume = (volume.prod volume).restrict (Ioi 0 ×ˢ univ)`.
+
+## `self_mem_ae_restrict` is the raw measure statement; use `ae_restrict_iff'`
+
+**Symptom.** `self_mem_ae_restrict h` has type `(μ.restrict s) sᶜ = 0`, not the filter
+statement `∀ᵐ x ∂(μ.restrict s), x ∈ s`; `.mono` on it fails with `Invalid field 'mono'`.
+
+**Workaround.** To prove a.e. facts on a restricted measure use
+`rw [MeasureTheory.ae_restrict_iff' hs]` and then `filter_upwards`; singleton-null facts are
+proved with `rw [MeasureTheory.ae_iff]; simp`, followed by `.mono`.
+
+## `integrableOn_Ioi_rpow_of_lt` lives in the root namespace
+
+**Symptom.** Both `MeasureTheory.integrableOn_Ioi_rpow_of_lt` and
+`Real.integrableOn_Ioi_rpow_of_lt` are unknown constants, and so is
+`intervalIntegral.integrableOn_Ioi_rpow_of_lt`.
+
+**Reason.** `Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.lean` opens
+`Real Set Filter MeasureTheory intervalIntegral` and declares no namespace, so the name is at
+the root.  With `open MeasureTheory` in the file, the bare name works.
+
+## Eight-hypothesis assembly: 8M heartbeats, and `?_` beats explicit arguments
+
+**Symptom.** In `MellinPow31`, elaborating the final assembly (seven large integrability
+hypotheses plus the model-hypothesis block) times out at `whnf`/`isDefEq` with the default
+budget (200 000).  Empirically: 800k and 4M still time out; 8M succeeds; and passing the
+arguments *explicitly* to `Htilde0_eq_contourRHS_full` is only worse (4M timed out), so
+`refine ... ?_ ...` with the proofs as separate bullets is the cheaper form.
+
+**Mitigation in the code.** (a) the seven large hypotheses are bundled in
+`structure SectionData` (MellinPow31) so the theorem statement is short; (b) only this single
+module keeps `set_option maxHeartbeats 8000000`, and `MellinPow32`–`35` were verified to build
+at the default budget (`lake build MellinPow35` ≈ 1m40s); (c) the user-facing API
+(`MellinBundle`) builds in ~30s at the default budget.  If more speed is needed, bundle the
+intermediate `MellinPow20`–`31` theorems the same way.
+
+## Small but repeated: rewriting after a factor becomes zero
+
+- After `rw [h]` with `h : φ (...) = 0`, the term is `0 * ...`; the next simplification must be
+  `zero_mul`, not `mul_zero`.  Conversely a leading `... * 0` needs `mul_zero` first.
+- A `rw` can close a `0 ≤ 0` goal, after which a following `norm_num` reports
+  `No goals to be solved` -- delete the redundant tactic.
+- `rw [MeasureTheory.Measure.real]` unfolds *all* `Measure.real` occurrences, so a second
+  `rw` of the same lemma fails with `Failed to rewrite using equation theorems`.
+
+## Real-part arithmetic with `w.re = 2σ`
+
+**Symptom.** Goals like `(1/2 + (σ + t*I) - w).re - 1 = (1/2 - σ) - 1` do not close by
+`ring`/`linarith`: `(1/2 : ℂ).re` is not simplified, and rewriting with
+`hσw : 2 * σ = w.re` fails because the needed direction is `w.re = 2 * σ`.
+
+**Recipe.** Provide `hhalf : ((1/2 : ℂ)).re = 1/2` and `hw2 : w.re = 2 * σ := hσw.symm`,
+put both into the `simp only [...]` list, then `ring`.
+
+## `ContinuousOn.rpow_const` and the opaque `((fun x => u) + id) x`
+
+**Symptom.** `Or.inl (by positivity)` fails for `u + x ≠ 0`; with `intro hzero; linarith` the
+hypothesis appears as `((fun x => u) + id) x = 0`, which `linarith` cannot use.
+
+**Workaround.** `intro hzero; simp only [Pi.add_apply, id_eq] at hzero; linarith`.
