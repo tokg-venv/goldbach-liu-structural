@@ -17,7 +17,14 @@ compact subset of the half-plane `Re s > 0`.
 The one-step identity `(s+k)·I_k = -I_{k+1}` (six times) gives the norm chain
 `‖I_0‖ · |t|^6 ≤ ‖I_6‖`, and `‖I_6‖` is bounded by the sup of `H0C^(6)` times the length of
 the support window `(0, 4/3]`.  This module contains the elementary inputs; the final
-assembly is `norm_Htilde0_decay_six`. -/
+assembly is `norm_Htilde0_decay_six`.
+
+In the application `φ` is the weight `φ(u) = u^{-1/2} Φ(u) = (√u)⁻¹ Φ(u)` of Li–Liu,
+where `Φ` is smooth and compactly supported in `[1/3, 2/3]`; the `C^6` model hypotheses on
+`φ` (derivatives supported in the window, derivative tower up to order 6, continuity,
+bounded sixth derivative) are collected in `PhiSix`, which is exactly the C^6-level model
+hypothesis required by (7.9).  `norm_Htilde0_decay_six_weight` below states the result
+directly for that weight. -/
 
 /-- The `k`-th partial Mellin integral of `H0C`: `I_k = ∫₀^∞ H0C^(k)(y) y^(s+k-1) dy`. -/
 noncomputable def H0I (φ : ℝ → ℂ) (s : ℂ) (k : ℕ) : ℂ :=
@@ -285,5 +292,16 @@ theorem norm_Htilde0_decay_six (h : PhiSix φ M₆) {a b : ℝ} (ha : 0 < a) (ha
         exact le_trans h4 h5
   rw [← H0I_zero_eq h]
   exact hmain
+
+/-- **(7.9) with the paper's weight.**  For the weight `φ(u) = u^{-1/2} Φ(u) = (√u)⁻¹ Φ(u)`
+satisfying the `C^6` model hypotheses (`PhiSix`), `Htilde0 φ` decays like `|Im s|^{-6}` on
+compact subsets of `Re s > 0`. -/
+theorem norm_Htilde0_decay_six_weight (Φ : ℝ → ℂ) (M₆ : ℝ)
+    (h : PhiSix (fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u) M₆)
+    {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+    ∃ C : ℝ, 0 < C ∧ ∀ σ ∈ Set.Icc a b, ∀ t : ℝ,
+      ‖Htilde0 (fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)
+          ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C / (1 + |t|) ^ 6 :=
+  norm_Htilde0_decay_six h ha hab
 
 end BandCollapse
