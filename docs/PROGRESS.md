@@ -540,3 +540,20 @@ C₂ 的收敛/正性。本模块不重复定义，只补缺口。新模块 `H0S
 
 下一步：(3b) 定义 S_N(w)=Σ_k 𝔖(kN)k^{−w} 并证明 Euler 乘积 S_N=𝔖(N)ζ(w)P_N(w)（Re w>1）；
 核心是乘性 k ↦ 𝔖(kN)/𝔖(N)。随后 (3c) (4.6) 增长界。
+
+## Round 99（目标 (7.12) 第 7 轮）：H0C 连续性与 Mellin 反演（(e) 步基础）
+
+新模块 `H0Seven12Inv.lean`（已入 lakefile roots）：
+
+- `continuous_C0C` / `J0C_eq_Ioi` / `continuous_J0C` / **`continuous_H0C`**：卷积连续
+  （`continuous_of_dominated`，控制函数 u↦B‖φu‖）；J₀ 的全半直线公式由支撑给出；
+- **`mellinConvergent_H0C`**：`H0C` 在 Re w>0 上 Mellin 收敛（紧支撑 + 0 附近有界，
+  用 `mellinConvergent_of_isBigO_rpow`）；
+- **`mellinInv_H0C_int`**：对任意 σ>0、整数 k≥1，`mellinInv σ H̃₀ k = H0(k)`
+  （Mathlib `mellinInv_mellin_eq`；垂直可积性作为显式假设，由 (7.9) 衰减提供）；
+- **`contour_H0C_int`**：其展开围道形式
+  `(1/(2π)) • ∫_t k^{-(σ+it)} H̃₀(σ+it) dt = H0(k)`。
+
+下一步（(e) 续）：用 (7.9) 的六阶衰减兑现 `hvert : VerticalIntegrable H̃₀ (3/2)`
+（连续性 + 控制函数 (1+|t|)^{-6} 可积），再用 (7.11) 取值得到 k=1 时为 −c_φ、k≥2 时为 0。
+
