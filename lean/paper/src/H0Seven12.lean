@@ -256,4 +256,156 @@ theorem Htilde0_differentiableAt_one {φ : ℝ → ℂ} {C : ℝ}
   refine Htilde0_differentiableAt hfc hbound hφ ?_
   norm_num
 
+open MeasureTheory in
+/-- Bounds for `C0` at the level of the sup norm: `‖C0 y‖ ≤ B ∫ ‖φ‖`. -/
+theorem norm_C0C_le {φ : ℝ → ℂ} {B : ℝ} (hφc : Continuous φ)
+    (hB : ∀ u : ℝ, ‖φ u‖ ≤ B) (hBnn : 0 ≤ B)
+    (hInt : Integrable (fun u : ℝ => ‖φ u‖)) (y : ℝ) :
+    ‖C0C φ y‖ ≤ B * ∫ u : ℝ, ‖φ u‖ := by
+  have h1 : ‖C0C φ y‖ ≤ ∫ u in Set.Ioi (0 : ℝ), ‖φ u * φ (u + y)‖ := by
+    unfold C0C
+    exact norm_integral_le_integral_norm (μ := volume.restrict (Set.Ioi (0 : ℝ))) (f := fun u : ℝ => φ u * φ (u + y))
+  have hshift : Continuous fun u : ℝ => φ (u + y) := hφc.comp (continuous_id.add continuous_const)
+  have hIntC : Integrable (fun u : ℝ => ‖φ (u + y)‖) := by
+    have := hInt.comp_add_right y
+    simpa [Function.comp, add_comm] using this
+  have hmeas1 : AEStronglyMeasurable (fun u : ℝ => ‖φ u * φ (u + y)‖)
+      (volume.restrict (Set.Ioi (0 : ℝ))) :=
+    ((hφc.measurable.mul hshift.measurable).norm).aestronglyMeasurable
+  have hInt1 : Integrable (fun u : ℝ => ‖φ u * φ (u + y)‖) (volume.restrict (Set.Ioi (0 : ℝ))) := by
+    refine Integrable.mono' ((hIntC.const_mul B).integrableOn) hmeas1 ?_
+    filter_upwards with u
+    have hb : ‖φ u * φ (u + y)‖ ≤ B * ‖φ (u + y)‖ := by
+      rw [norm_mul]
+      exact mul_le_mul_of_nonneg_right (hB u) (norm_nonneg _)
+    rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
+    exact hb
+  have h2 : ∫ u in Set.Ioi (0 : ℝ), ‖φ u * φ (u + y)‖
+      ≤ B * ∫ u in Set.Ioi (0 : ℝ), ‖φ (u + y)‖ := by
+    have hmono : ∫ u in Set.Ioi (0 : ℝ), ‖φ u * φ (u + y)‖
+        ≤ ∫ u in Set.Ioi (0 : ℝ), B * ‖φ (u + y)‖ := by
+      refine integral_mono_ae hInt1 ((hIntC.const_mul B).integrableOn) ?_
+      filter_upwards with u
+      rw [norm_mul]
+      exact mul_le_mul_of_nonneg_right (hB u) (norm_nonneg _)
+    rw [integral_const_mul] at hmono
+    exact hmono
+  have h3 : ∫ u in Set.Ioi (0 : ℝ), ‖φ (u + y)‖ ≤ ∫ u : ℝ, ‖φ u‖ := by
+    have hle : ∫ u in Set.Ioi (0 : ℝ), ‖φ (u + y)‖ ≤ ∫ u : ℝ, ‖φ (u + y)‖ :=
+      setIntegral_le_integral hIntC (Filter.Eventually.of_forall (fun u => norm_nonneg _))
+    have heq : (∫ u : ℝ, ‖φ (u + y)‖) = ∫ u : ℝ, ‖φ u‖ := by
+      simpa [add_comm] using integral_add_left_eq_self (μ := volume) (fun u : ℝ => ‖φ u‖) y
+    linarith
+  calc ‖C0C φ y‖ ≤ ∫ u in Set.Ioi (0 : ℝ), ‖φ u * φ (u + y)‖ := h1
+    _ ≤ B * ∫ u in Set.Ioi (0 : ℝ), ‖φ (u + y)‖ := h2
+    _ ≤ B * ∫ u : ℝ, ‖φ u‖ := mul_le_mul_of_nonneg_left h3 hBnn
+
+open MeasureTheory in
+/-- Bound for `J0`: `‖J0 y‖ ≤ B² (4/3)`, from the pointwise bound and support. -/
+theorem norm_J0C_le {φ : ℝ → ℂ} {B : ℝ} (hφc : Continuous φ)
+    (hB : ∀ u : ℝ, ‖φ u‖ ≤ B) (hBnn : 0 ≤ B)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) (y : ℝ) :
+    ‖J0C φ y‖ ≤ B ^ 2 * (4 / 3) := by
+  by_cases hy : y ≤ 4 / 3
+  · have h1 : ‖J0C φ y‖ ≤ ∫ u in Set.Ioc (0 : ℝ) y, ‖φ u * φ (y - u)‖ := by
+      unfold J0C
+      exact norm_integral_le_integral_norm (μ := volume.restrict (Set.Ioc (0 : ℝ) y)) (f := fun u : ℝ => φ u * φ (y - u))
+    have hshift : Continuous fun u : ℝ => φ (y - u) := hφc.comp (continuous_const.sub continuous_id)
+    have hmeas1 : AEStronglyMeasurable (fun u : ℝ => ‖φ u * φ (y - u)‖)
+        (volume.restrict (Set.Ioc (0 : ℝ) y)) :=
+      ((hφc.measurable.mul hshift.measurable).norm).aestronglyMeasurable
+    have hIntc : Integrable (fun u : ℝ => (B ^ 2 : ℝ)) (volume.restrict (Set.Ioc (0 : ℝ) y)) :=
+      integrableOn_const (μ := volume) (s := Set.Ioc (0 : ℝ) y)
+        (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_lt_top.ne)
+    have h2 : ∫ u in Set.Ioc (0 : ℝ) y, ‖φ u * φ (y - u)‖ ≤ ∫ u in Set.Ioc (0 : ℝ) y, B ^ 2 := by
+      refine integral_mono_ae ?_ hIntc ?_
+      · refine Integrable.mono' hIntc hmeas1 ?_
+        filter_upwards with u
+        have hb : ‖φ u * φ (y - u)‖ ≤ B * B := by
+          rw [norm_mul]
+          exact mul_le_mul (hB u) (hB (y - u)) (norm_nonneg _) hBnn
+        rw [Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _), pow_two]
+        exact hb
+      · filter_upwards with u
+        have hb : ‖φ u * φ (y - u)‖ ≤ B * B := by
+          rw [norm_mul]
+          exact mul_le_mul (hB u) (hB (y - u)) (norm_nonneg _) hBnn
+        rw [pow_two]
+        exact hb
+    have h3 : ∫ u in Set.Ioc (0 : ℝ) y, (B ^ 2 : ℝ) = B ^ 2 * (volume.real (Set.Ioc (0 : ℝ) y)) := by
+      rw [MeasureTheory.setIntegral_const, smul_eq_mul, mul_comm]
+    have h4 : volume.real (Set.Ioc (0 : ℝ) y) ≤ 4 / 3 := by
+      have hsub : Set.Ioc (0 : ℝ) y ⊆ Set.Ioc (0 : ℝ) (4 / 3) := fun x hx =>
+        ⟨hx.1, le_trans hx.2 hy⟩
+      calc volume.real (Set.Ioc (0 : ℝ) y) ≤ volume.real (Set.Ioc (0 : ℝ) (4 / 3)) :=
+            MeasureTheory.measureReal_mono hsub
+              (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_lt_top.ne)
+        _ = 4 / 3 := by
+            rw [MeasureTheory.measureReal_def, Real.volume_Ioc,
+              ENNReal.toReal_ofReal (by norm_num : (0 : ℝ) ≤ 4 / 3 - 0)]
+            norm_num
+    calc ‖J0C φ y‖ ≤ ∫ u in Set.Ioc (0 : ℝ) y, ‖φ u * φ (y - u)‖ := h1
+      _ ≤ ∫ u in Set.Ioc (0 : ℝ) y, B ^ 2 := h2
+      _ = B ^ 2 * volume.real (Set.Ioc (0 : ℝ) y) := h3
+      _ ≤ B ^ 2 * (4 / 3) := mul_le_mul_of_nonneg_left h4 (sq_nonneg B)
+  · push_neg at hy
+    rw [J0C_eq_zero_of_four_thirds_lt hφ hy, norm_zero]
+    exact mul_nonneg (sq_nonneg B) (by norm_num)
+
+open MeasureTheory in
+/-- Uniform bound for `H0 = 2 C0 - J0`. -/
+theorem norm_H0C_le {φ : ℝ → ℂ} {B : ℝ} (hφc : Continuous φ)
+    (hB : ∀ u : ℝ, ‖φ u‖ ≤ B) (hBnn : 0 ≤ B)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hInt : Integrable (fun u : ℝ => ‖φ u‖)) (y : ℝ) :
+    ‖H0C φ y‖ ≤ 2 * (B * ∫ u : ℝ, ‖φ u‖) + B ^ 2 * (4 / 3) := by
+  have hC := norm_C0C_le hφc hB hBnn hInt y
+  have hJ := norm_J0C_le hφc hB hBnn hφ y
+  unfold H0C
+  calc ‖2 * C0C φ y - J0C φ y‖ ≤ ‖2 * C0C φ y‖ + ‖J0C φ y‖ := norm_sub_le _ _
+    _ = 2 * ‖C0C φ y‖ + ‖J0C φ y‖ := by rw [norm_mul]; norm_num
+    _ ≤ 2 * (B * ∫ u : ℝ, ‖φ u‖) + B ^ 2 * (4 / 3) := by linarith
+
+open MeasureTheory in
+/-- **Holomorphy with integration-theoretic inputs bundled as `Integrable (H0C φ)` and a
+pointwise bound.** -/
+theorem Htilde0_differentiableAt_of_integrable {φ : ℝ → ℂ} {C : ℝ}
+    (hInt : Integrable (H0C φ)) (hB : ∀ y : ℝ, ‖H0C φ y‖ ≤ C)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    {w : ℂ} (hw : 0 < w.re) : DifferentiableAt ℂ (Htilde0 φ) w := by
+  have hfc : LocallyIntegrableOn (H0C φ) (Set.Ioi (0 : ℝ)) :=
+    hInt.locallyIntegrable.locallyIntegrableOn _
+  exact Htilde0_differentiableAt hfc (Filter.Eventually.of_forall hB) hφ hw
+
+open MeasureTheory in
+/-- **Holomorphy for a continuous compactly supported weight**, with the integrability of
+`H0C` and the sup bound supplied by the preceding estimates. -/
+theorem Htilde0_differentiableAt_of_continuous {φ : ℝ → ℂ} {B : ℝ}
+    (hφc : Continuous φ) (hB : ∀ u : ℝ, ‖φ u‖ ≤ B) (hBnn : 0 ≤ B)
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hIntφ : Integrable (fun u : ℝ => ‖φ u‖)) (hIntH0 : Integrable (H0C φ))
+    {w : ℂ} (hw : 0 < w.re) : DifferentiableAt ℂ (Htilde0 φ) w :=
+  Htilde0_differentiableAt_of_integrable hIntH0
+    (norm_H0C_le hφc hB hBnn hφ hIntφ) hφ hw
+
+open MeasureTheory in
+/-- **Holomorphy for any `C^6` model weight** (`PhiSix`): the continuity and the sup bound
+are extracted from the model, so only the two integrability inputs remain. -/
+theorem Htilde0_differentiableAt_of_PhiSix {φ : ℝ → ℂ} {M₆ : ℝ} (hPS : PhiSix φ M₆)
+    (hIntφ : Integrable (fun u : ℝ => ‖φ u‖)) (hIntH0 : Integrable (H0C φ))
+    {w : ℂ} (hw : 0 < w.re) : DifferentiableAt ℂ (Htilde0 φ) w := by
+  obtain ⟨B, hB⟩ := exists_bound_of_continuous_of_support_subset (f := φ)
+    (hPS.hcont 0 (by norm_num)) (hPS.hsupp 0 (by norm_num))
+  exact Htilde0_differentiableAt_of_continuous (hPS.hcont 0 (by norm_num))
+    (fun u => le_trans (hB u) (le_max_left _ _)) (le_max_right _ _)
+    (hPS.hsupp 0 (by norm_num)) hIntφ hIntH0 hw
+
+open MeasureTheory in
+/-- **`Htilde0` is holomorphic at `w = 1` for a `C^6` model weight.** -/
+theorem Htilde0_differentiableAt_one_of_PhiSix {φ : ℝ → ℂ} {M₆ : ℝ} (hPS : PhiSix φ M₆)
+    (hIntφ : Integrable (fun u : ℝ => ‖φ u‖)) (hIntH0 : Integrable (H0C φ)) :
+    DifferentiableAt ℂ (Htilde0 φ) 1 := by
+  refine Htilde0_differentiableAt_of_PhiSix hPS hIntφ hIntH0 ?_
+  norm_num
+
 end BandCollapse

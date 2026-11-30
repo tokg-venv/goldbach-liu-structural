@@ -489,3 +489,19 @@ c_φ 的对称形式；(4) 再做 𝔖(N)/S_N(w) 定义与 (3b) Euler 乘积。
 接口：全纯性定理目前把 `LocallyIntegrableOn (H0C φ) (Ioi 0)` 与 0 附近有界作为假设；
 下一轮对 φ=H0Weight Φ（光滑紧支撑）兑现这两条（H0C 有界 + 可测 ⟹ 局部可积），
 随后进入 (3b) 𝔖(N)/S_N(w) 定义与 Euler 乘积。
+
+## Round 96（目标 (7.12) 第 4 轮）：H0C 的界与 Φ 级全纯性
+
+`H0Seven12.lean` 新增：
+
+- `norm_C0C_le`：`‖C0C y‖ ≤ B·∫‖φ‖`（B 为 ‖φ‖ 的 sup 界；用积分范数不等式 + 平移不变性）；
+- `norm_J0C_le`：`‖J0C y‖ ≤ B²·(4/3)`（逐点 sup 界 + Ioc 长度）；
+- `norm_H0C_le`：`‖H0C y‖ ≤ 2(B∫‖φ‖) + B²(4/3)`（一致界）；
+- `Htilde0_differentiableAt_of_integrable`：`Integrable (H0C φ)` + 逐点界 ⟹ `Htilde0` 在 Re w>0 全纯；
+- `Htilde0_differentiableAt_of_continuous`：连续紧支撑权重版；
+- `Htilde0_differentiableAt_of_PhiSix` / `_one_of_PhiSix`：**对任意 PhiSix C⁶ 模型权重**，
+  `Htilde0` 在 Re w>0（及 w=1）全纯——只剩两个可积性输入待兑现。
+
+剩余接口：`Integrable (fun u => ‖φ u‖)` 与 `Integrable (H0C φ)`；下一轮用 Fubini 从
+φ 的连续紧支撑性统一兑现（(y,u)↦φuφ(u+y) 与 (y,u)↦φuφ(y−u) 在 ℝ² 上连续紧支撑 ⟹ 可积；
+Fubini 给出 C0C、J0C、H0C 的可积性）。
