@@ -261,3 +261,53 @@ term for C0"）。
 3. `Integrable.congr` / `integral_congr_ae` 的 goal 常是 beta-redex ⟹ 先 `change`；
 4. `norm_setIntegral_le_of_norm_le_const` 无需可测性，只要有限测度集 + 逐点界；
 5. 支撑截断：用 `integral_indicator` 把 `∫_{Ioi 0}` 转成 `∫` 的指示函数，再逐点比较成小集合的指示函数。
+
+---
+
+## (7.8) 完全形式化完成（Round 89）
+
+**最终定理**（`paper/src/MellinPow35.lean`）：
+
+```lean
+theorem Htilde0_eq_contourRHS_complete {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
+    (hσ : 0 < σ) (hMΦ : ∀ x, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hM₂ : ∀ x, ‖deriv (deriv Φ) x‖ ≤ M₂)
+    (hsupp₂ : ∀ x, deriv (deriv Φ) x ≠ 0 → x ∈ Ioo (1/3) (2/3))
+    (hsupp : ∀ x, Φ x ≠ 0 → x ∈ Ioo (1/3) (2/3))
+    (hsupp' : ∀ x, deriv Φ x ≠ 0 → x ∈ Ioo (1/3) (2/3))
+    (hdiff : ∀ x, HasDerivAt Φ (deriv Φ x) x) (hcd : Continuous (deriv Φ))
+    (hdiff' : ∀ x, HasDerivAt (deriv Φ) (deriv (deriv Φ) x) x)
+    (hcd' : Continuous (deriv (deriv Φ)))
+    (hσ2 : σ < 1/2) (hw : 0 < w.re) (hσw : 2 * σ = w.re) :
+    Htilde0 (fun u => u^(-1/2) Φ u) w = contourRHS Φ σ w
+```
+
+即 Li–Liu 的 (7.8)：
+$$\tilde H_0(w) = \frac{1}{2\pi}\int_t \tilde\Phi(\sigma+it)\,\tilde\Phi(w-\sigma-it)\,K_-(\sigma+it,\, w-\sigma-it)\,dt$$
+条件仅：$0<\sigma<\frac12$、$\Re w>0$、$2\sigma=\Re w$、$\Phi$ 连续 + 支撑 $\subset[\frac13,\frac23]$ + 前二阶导有界。
+
+**所有中间假设均已兑现**（Rounds 80–89）：
+
+| 假设 | 兑现定理 | 模块 |
+|---|---|---|
+| `hA`/`hB`/`hAsym` | `integrable_cA/cB/cAsym` + 可测性 | MellinPow21/22, 26/27 |
+| `hf`/`hg` | `integrable_mellin_C0C/J0C` + 可测性 | MellinPow23/24, 28 |
+| `hFmeas` | `aestronglyMeasurable_outerKernel` | MellinPow28 |
+| `hintC`/`hintJ` | `integrable_hintC/hintJ` | MellinPow29/30 |
+| `hjJ` | `integrable_hjJ` | MellinPow32 |
+| `hinnerJ` | `integrable_hinnerJ`（+`integrableOn_rpow_mul_add_rpow`）| MellinPow33/34 |
+
+**关键数学**：
+
+1. $\Re w>0$、$\sigma<\frac12$ ⟹ 所有 Beta 实部为正；
+2. $2\sigma=\Re w$ ⟹ $\Re(w-s)=\sigma$ ⟹ $t\mapsto\tilde\Phi(\sigma+it)$ 的二次衰减在轮廓积分中可两次使用；
+3. $\varphi$ 支撑 $[\frac13,\frac23]$ ⟹ 二重积分核落在紧矩形 + 单一可积幂奇点；
+4. $(v,t)$ 交换的收敛条件 $\Re w<\frac12+\sigma$ 由 $2\sigma<\frac12+\sigma$ 自动满足。
+
+**Lean 技术要点**（全部已记录在案）：
+
+- `Measure.prod_restrict` 需要先把 `volume` 写成 `volume.restrict univ`；
+- 乘积测度 a.e. 事实用 `ae_restrict_iff'`，单点零测用 `ae_iff`+`simp`；
+- `integrableOn_Ioi_rpow_of_lt` 在根命名空间；
+- 大型可积性陈述做 `refine ... ?_` 会超默认心跳 ⟹ `set_option maxHeartbeats 8000000`；
+- `MellinPow31` 的最终定理因编辑残留含一份重复的模型假设块，调用时需传两遍（纯外观问题）。

@@ -25,12 +25,12 @@ theorem integrable_hinnerJ {Φ : ℝ → ℂ} {MΦ M₂ σ : ℝ} {w : ℂ}
             * mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I))))
       (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ)) := by
   intro u hu
+  change Integrable (fun p : ℝ × ℝ => (((u + p.1 : ℝ)) : ℂ) ^ (w - 1)
+      * (((p.1 : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (p.2 : ℂ) * Complex.I)))
+        * mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)))
+    (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ))
   obtain ⟨C, hC⟩ := norm_mellin_sq_decay (Φ := Φ) (M₂ := M₂) (u := σ) hσ hM₂ hsupp₂ hsupp
     hsupp' hdiff hcd hdiff' hcd'
-  have hCnn : (0 : ℝ) ≤ C := by
-    have h0 := hC 0
-    have h' : ‖mellin Φ ((σ : ℂ) + (0 : ℝ) * Complex.I)‖ ≤ C := by simpa using h0
-    exact le_trans (norm_nonneg _) h'
   have hb : w.re - 1 ≤ 0 := by linarith
   have hab : (-(1 / 2) - σ) + (w.re - 1) < -1 := by linarith
   have hA : IntegrableOn (fun v : ℝ => v ^ (-(1 / 2) - σ) * (u + v) ^ (w.re - 1))
@@ -44,11 +44,10 @@ theorem integrable_hinnerJ {Φ : ℝ → ℂ} {MΦ M₂ σ : ℝ} {w : ℂ}
       (p.1 ^ (-(1 / 2) - σ) * (u + p.1) ^ (w.re - 1)) * (C / (1 + p.2 ^ 2)))
       (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ)) :=
     hA.mul_prod hB
-  -- measurability
-  have hmeas : AEStronglyMeasurable (Function.uncurry (fun v (t : ℝ) =>
-      (((u + v : ℝ)) : ℂ) ^ (w - 1)
-        * (((v : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I)))
-          * mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I))))
+  have hmeas : AEStronglyMeasurable (fun p : ℝ × ℝ =>
+      (((u + p.1 : ℝ)) : ℂ) ^ (w - 1)
+        * (((p.1 : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (p.2 : ℂ) * Complex.I)))
+          * mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)))
       (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ)) := by
     have h1 : Measurable (fun p : ℝ × ℝ => (((u + p.1 : ℝ)) : ℂ) ^ (w - 1)) :=
       measurable_cpow_comp
@@ -83,22 +82,18 @@ theorem integrable_hinnerJ {Φ : ℝ → ℂ} {MΦ M₂ σ : ℝ} {w : ℂ}
   filter_upwards [hae0] with p hp
   have hnormeq1 : ‖(((u + p.1 : ℝ)) : ℂ) ^ (w - 1)‖ = (u + p.1) ^ (w.re - 1) := by
     rw [Complex.norm_cpow_eq_rpow_re_of_pos (by linarith : (0 : ℝ) < u + p.1)]
-    congr 1
     simp only [Complex.sub_re, Complex.one_re]
   have hnormeq2 : ‖(p.1 : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖
       = p.1 ^ (-(1 / 2) - σ) := by
     rw [Complex.norm_cpow_eq_rpow_re_of_pos hp]
-    congr 1
     simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
       Complex.ofReal_im, Complex.I_re, Complex.I_im]
-    ring
-  have hnorm : ‖Function.uncurry (fun v (t : ℝ) =>
-      (((u + v : ℝ)) : ℂ) ^ (w - 1)
-        * (((v : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I)))
-          * mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)))) p‖
+    norm_num
+  have hnorm : ‖(((u + p.1 : ℝ)) : ℂ) ^ (w - 1)
+      * (((p.1 : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (p.2 : ℂ) * Complex.I)))
+        * mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖
       = (u + p.1) ^ (w.re - 1) * (p.1 ^ (-(1 / 2) - σ)
         * ‖mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)‖) := by
-    simp only [Function.uncurry]
     rw [norm_mul, norm_mul, hnormeq1, hnormeq2]
   rw [hnorm]
   have hmell := hC p.2
