@@ -388,3 +388,32 @@ $$\tilde H_0(w) = \frac{1}{2\pi}\int_t \tilde\Phi(\sigma+it)\,\tilde\Phi(w-\sigm
 
 **下一步**（见 `lean/HANDOFF.md` §5–§6）：(7.9)（需要 C⁶ 版 `PhiModel` 与对 `H₀` 的 Fourier 变量分部积分）
 → (7.5) → Lemma 4.3（Euler 乘积恒等式 + (4.6)）→ (7.12)；Lemma 3.4 仍是根本瓶颈。
+
+## Round 92g：(7.9) 完成（Lean 形式化）
+
+**目标**：Li–Liu Lemma 7.1 的 (7.9)：对 `[a,b] ⊂ (0,∞)` 紧区间与 `σ ∈ [a,b]`，存在常数 `C`
+使 `∀t, ‖Htilde0 φ (σ + it)‖ ≤ C (1+|t|)^(-6)`，其中 `φ` 是 C⁶ 模型（`PhiSix`：各阶导支撑在
+`(1/3,2/3)`、导数链、连续、六阶导有界），`Htilde0 = mellin (H0C φ)`。
+
+**新模块 `paper/src/H0DecayNine.lean`**（已加入 lakefile roots，audit 通过）：
+
+- `H0I φ s k = ∫₀^∞ H0C^(k)(y) y^(s+k-1) dy`；
+- `H0Decay_ibp_step_cast`：单步 IBP 的 `k:ℂ` 规范形式；
+- `H0I_succ_eq / H0I_zero_eq / H0I_step`：`I_{k+1}` 的指数改写、`I_0 = Htilde0`、
+  `(s+k) I_k = -I_{k+1}`；
+- `norm_Ioi_mul_cpow_supported_le`：支撑在 `(0,4/3]`、导数有界的 Mellin 型积分界
+  `‖∫ H0C^(n)(y) y^w‖ ≤ B (4/3)^c (4/3)`（`w.re ≤ c`，用区间积分 `norm_integral_le_of_norm_le_const`）；
+- `H0I_bound_six / H0I_bound_one / H0I_bound_zero`：`‖I_6‖ ≤ C1`、`‖I_1‖ ≤ C2`、`‖I_0‖ ≤ C2/a`；
+- `H0I_norm_step / H0I_norm_chain`：由 `(s+k) I_k = -I_{k+1}` 得 `‖I_k‖ |t| ≤ ‖I_{k+1}‖`，
+  六步相乘得 `‖I_0‖ |t|^6 ≤ ‖I_6‖`；
+- **`norm_Htilde0_decay_six`**：(7.9) 本身，常数显式取
+  `C = 64 * max (C2/a) C1 + 1`，分 `t=0`、`|t|≥1`、`0<|t|<1` 三段的初等估计。
+
+**方法要点/坑**：原计划先证乘积恒等式 `∏_{j<6}(s+j) Htilde0 = (-1)^6 ∫ H0C^(6) y^(s+5)`，
+但该证明在 Lean 里触发病态 elaboration（`rw` 在大积分项上反复统一，单文件 240s 超时、
+内存 3.4GB）。改为**只用单步等式取范数做链式不等式**（`‖I_0‖ |t|^6 ≤ ‖I_6‖`），
+完全绕开乘积恒等式，证明短、编译秒级可过。
+
+**仍未做（(7.9) 的论文级输入侧）**：由 Φ（光滑紧支撑于 `[1/3,2/3]`，C⁶）构造
+`φ(u) = u^{-1/2} Φ(u)` 并验证 `PhiSix` 假设（需要 u^{-1/2}·Φ 的 6 阶导数链），
+即把 (7.9) 接到论文实际的 Φ 上；定理目前以 `PhiSix` 模型假设陈述（数学内容相同）。
