@@ -4,8 +4,6 @@ namespace BandCollapse
 
 open MeasureTheory
 
-set_option maxHeartbeats 8000000
-
 /-- **Integrability of the `(v,t)` J-side exchange kernel** (`hinnerJ` of
 `mellin_J0C_contour`). -/
 theorem integrable_hinnerJ {Φ : ℝ → ℂ} {MΦ M₂ σ : ℝ} {w : ℂ}

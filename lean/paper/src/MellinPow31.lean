@@ -10,34 +10,44 @@ namespace BandCollapse
 
 open MeasureTheory
 
+-- The assembly below has to elaborate seven large integrability statements; a generous
+-- budget is needed for the definitional-equality checks (the bundled API in `MellinBundle`
+-- is cheap, this is the single heavy module).
 set_option maxHeartbeats 8000000
 
-/-- **(7.8), final form**: with only the two J-side joint integrability hypotheses left
-(the `(v,t)` and `(u,t)` exchanges of `mellin_J0C_contour`), everything else — the two
+/-- The seven large side hypotheses of the final assembly, bundled: the two J-side joint
+integrability statements and the five integrability statements for the `C0C`/`J0C` Mellin
+integrands and the three contour integrands. -/
+structure SectionData (Φ : ℝ → ℂ) (σ : ℝ) (w : ℂ) : Prop where
+  hinnerJ : ∀ u : ℝ, 0 < u → Integrable (Function.uncurry (fun v (t : ℝ) =>
+      (((u + v : ℝ)) : ℂ) ^ (w - 1)
+        * (((v : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I)))
+          * mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I))))
+    (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ))
+  hjJ : Integrable (Function.uncurry (fun u (t : ℝ) =>
+      (((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) u)
+        * (mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)
+          * (((u : ℂ) ^ (w - 1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)))
+            * Beta (1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I))
+                (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I) - w)))))
+    (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ))
+  hf : Integrable (fun t : ℝ => (t : ℂ) ^ (w - 1) •
+      C0C ((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) t)
+    (volume.restrict (Set.Ioi (0 : ℝ)))
+  hg : Integrable (fun t : ℝ => (t : ℂ) ^ (w - 1) •
+      J0C ((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) t)
+    (volume.restrict (Set.Ioi (0 : ℝ)))
+  hA : Integrable (cA Φ σ w) (volume : Measure ℝ)
+  hB : Integrable (cB Φ σ w) (volume : Measure ℝ)
+  hAsym : Integrable (cAsym Φ σ w) (volume : Measure ℝ)
+
+/-- **(7.8), final form**: with the two J-side joint integrability hypotheses and the five
+integrability statements supplied as the bundle `data`, everything else — the two
 single-contour forms, the symmetry, the three contour integrabilities, the Mellin
 integrability of C0C/J0C and all measurabilities — is derived from the model-function
 hypotheses. -/
 theorem Htilde0_eq_contourRHS_final {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
-    (hinnerJ : ∀ u : ℝ, 0 < u → Integrable (Function.uncurry (fun v (t : ℝ) =>
-        (((u + v : ℝ)) : ℂ) ^ (w - 1)
-          * (((v : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I)))
-            * mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I))))
-      (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ)))
-    (hjJ : Integrable (Function.uncurry (fun u (t : ℝ) =>
-        (((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) u)
-          * (mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)
-            * (((u : ℂ) ^ (w - 1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)))
-              * Beta (1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I))
-                  (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I) - w)))))
-      (((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))).prod (volume : Measure ℝ)))
-    (hf : Integrable (fun t : ℝ => (t : ℂ) ^ (w - 1) • C0C ((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) t)
-      (volume.restrict (Set.Ioi (0 : ℝ))))
-    (hg : Integrable (fun t : ℝ => (t : ℂ) ^ (w - 1) • J0C ((fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u)) t)
-      (volume.restrict (Set.Ioi (0 : ℝ))))
-    (hA : Integrable (cA Φ σ w) (volume : Measure ℝ))
-    (hB : Integrable (cB Φ σ w) (volume : Measure ℝ))
-    (hAsym : Integrable (cAsym Φ σ w) (volume : Measure ℝ))
-    (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (data : SectionData Φ σ w)
     (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
@@ -63,18 +73,11 @@ theorem Htilde0_eq_contourRHS_final {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : 
     exact hsupp u hΦ
   have hφmeas : Measurable (fun u : ℝ => (((Real.sqrt u : ℝ)) : ℂ)⁻¹ * Φ u) :=
     measurable_phi hcont.measurable
-  refine Htilde0_eq_contourRHS_full ?_ ?_ ?_ hinnerJ hjJ ?_ ?_ ?_ ?_ ?_
+  exact Htilde0_eq_contourRHS_full
+    (integrable_hintC hφmeas hφb hφsupp hw)
+    (aestronglyMeasurable_outerKernel hσ hsupp hcont hMΦ)
+    (integrable_hintJ hφmeas hφb hφsupp)
+    data.hinnerJ data.hjJ data.hf data.hg data.hA data.hB data.hAsym
     hσ hMΦ hcont hM₂ hsupp₂ hsupp hsupp' hdiff hcd hdiff' hcd' hσ2 hw hσw
-  · exact integrable_hintC hφmeas hφb hφsupp hw
-  · exact aestronglyMeasurable_outerKernel hσ hsupp hcont hMΦ
-  · exact integrable_hintJ hφmeas hφb hφsupp
-  · exact integrable_mellin_C0C hφb hφsupp hw (aestronglyMeasurable_mellin_C0C hφmeas)
-  · exact integrable_mellin_J0C hφb hφsupp (aestronglyMeasurable_mellin_J0C hφmeas)
-  · exact integrable_cA hσ hσw hσ2 hw hMΦ hcont hM₂ hsupp₂ hsupp hsupp' hdiff hcd hdiff' hcd'
-      (aestronglyMeasurable_cA hσ hσw hsupp hcont hMΦ)
-  · exact integrable_cB hσ hσw hσ2 hw hMΦ hcont hM₂ hsupp₂ hsupp hsupp' hdiff hcd hdiff' hcd'
-      (aestronglyMeasurable_cB hσ hσw hsupp hcont hMΦ)
-  · exact integrable_cAsym hσ hσw hσ2 hw hMΦ hcont hM₂ hsupp₂ hsupp hsupp' hdiff hcd hdiff'
-      hcd' (aestronglyMeasurable_cAsym hσ hσw hsupp hcont hMΦ)
 
 end BandCollapse

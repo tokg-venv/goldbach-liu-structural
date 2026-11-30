@@ -311,3 +311,46 @@ $$\tilde H_0(w) = \frac{1}{2\pi}\int_t \tilde\Phi(\sigma+it)\,\tilde\Phi(w-\sigm
 - `integrableOn_Ioi_rpow_of_lt` 在根命名空间；
 - 大型可积性陈述做 `refine ... ?_` 会超默认心跳 ⟹ `set_option maxHeartbeats 8000000`；
 - `MellinPow31` 的最终定理因编辑残留含一份重复的模型假设块，调用时需传两遍（纯外观问题）。
+
+---
+
+## 清理与 API 打包（Round 90）
+
+### 1. `MellinPow31` 重复假设块已修复
+
+`Htilde0_eq_contourRHS_final` 的语句里原先重复了一遍 `(hσ) (hMΦ) (hcont)`（编辑残留），
+调用时须传两遍；现已删除重复，调用处（`MellinPow35`）也恢复单次传入。
+
+### 2. 假设打包为 structure
+
+- `paper/src/MellinPow31.lean`：新增
+  ```lean
+  structure SectionData (Φ : ℝ → ℂ) (σ : ℝ) (w : ℂ) : Prop where
+    hinnerJ : ...   -- J 侧 (v,t) 联合可积
+    hjJ : ...       -- J 侧 (u,t) 联合可积
+    hf : ...        -- C0C Mellin 可积
+    hg : ...        -- J0C Mellin 可积
+    hA : ... hB : ... hAsym : ...
+  ```
+  `Htilde0_eq_contourRHS_final` 现在只接一个 `(data : SectionData Φ σ w)`，语句大幅缩短；
+  证明处直接 `data.hinnerJ data.hjJ ...` 传入底层定理（无元变量搜索）。
+
+- 新增 `paper/src/MellinBundle.lean`（面向用户的打包 API，**默认心跳 30 秒编译**）：
+  ```lean
+  structure PhiModel (Φ : ℝ → ℂ) (M₂ MΦ : ℝ) : Prop   -- 10 条模型函数条件
+  structure ModelHyp (Φ : ℝ → ℂ) (M₂ MΦ σ : ℝ) (w : ℂ) : Prop extends PhiModel
+      -- + hσ2 : σ < 1/2, hw : 0 < w.re, hσw : 2σ = w.re
+  theorem ModelHyp.pos : 0 < σ
+  theorem Htilde0_eq_contourRHS_model (h : ModelHyp Φ M₂ MΦ σ w) :
+      Htilde0 (fun u => u^(-1/2) Φ u) w = contourRHS Φ σ w    -- (7.8)
+  theorem integrable_cA_model / integrable_cB_model / integrable_cAsym_model
+  ```
+  即：**(7.8) 的最终陈述现在只有一行假设** `h : ModelHyp Φ M₂ MΦ σ w`。
+
+### 3. 心跳设置收敛
+
+`set_option maxHeartbeats 8000000` 已从 `MellinPow32/33/34/35` 移除（实测默认心跳即可，
+`lake build MellinPow35` ≈ 1 分 40 秒；此前四个模块各自需要 8M）。
+仅 `MellinPow31` 保留该设置（唯一的重装配模块：需把 7 条巨大可积性陈述与底层定理逐一定义等价
+匹配），文件中已加注释说明原因。若日后进一步提速，可把 `MellinPow20`–`31` 的中间定理也全部
+改为 structure 输入，使巨大类型只在最底层出现一次。

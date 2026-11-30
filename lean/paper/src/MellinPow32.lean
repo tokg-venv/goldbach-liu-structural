@@ -4,8 +4,6 @@ namespace BandCollapse
 
 open MeasureTheory
 
-set_option maxHeartbeats 8000000
-
 /-- **Integrability of the `(u,t)` J-side exchange kernel** (`hjJ`). -/
 theorem integrable_hjJ {Φ : ℝ → ℂ} {MΦ M₂ σ : ℝ} {w : ℂ}
     (hσ : 0 < σ) (hσw : 2 * σ = w.re) (hσ2 : σ < 1 / 2) (hw : 0 < w.re)

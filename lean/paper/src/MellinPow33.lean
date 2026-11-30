@@ -4,8 +4,6 @@ namespace BandCollapse
 
 open MeasureTheory
 
-set_option maxHeartbeats 8000000
-
 /-- Measurability of `v ↦ v^a (u+v)^b` on `(0,∞)` (continuous there). -/
 theorem aestronglyMeasurable_rpow_mul_add_rpow {u a b : ℝ} (hu : 0 < u) :
     AEStronglyMeasurable (fun v : ℝ => v ^ a * (u + v) ^ b)
