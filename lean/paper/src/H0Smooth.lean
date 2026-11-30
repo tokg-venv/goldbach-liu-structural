@@ -90,4 +90,107 @@ theorem H0C_eq_integral_cross
   unfold H0C
   rw [hC, hJ, hneg, hsplit, hI2']
 
+/-! ### Derivatives of `H0C`
+
+The correlation form is differentiated under the integral sign.  `H0Deriv φ n y` is
+`∫ u, (2 φ u - φ (-u)) · φ⁽ⁿ⁾(u + y)`, and `H0C φ = H0Deriv φ 0`.  Differentiating a further
+time just moves one more derivative onto `φ`. -/
+
+/-- The `n`-th derivative of `H0C`, written as an integral. -/
+noncomputable def H0Deriv (φ : ℝ → ℂ) (n : ℕ) (y : ℝ) : ℂ :=
+  ∫ u : ℝ, (2 * φ u - φ (-u)) * (deriv^[n]) φ (u + y)
+
+/-- `H0C = H0Deriv 0`. -/
+theorem H0C_eq_H0Deriv_zero
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) (hφc : Continuous φ)
+    (y : ℝ) : H0C φ y = H0Deriv φ 0 y := by
+  rw [H0C_eq_integral_cross hφ hφc y]
+  rfl
+
+/-- The support of the constant-in-`y` factor `u ↦ 2 φ u - φ (-u)`. -/
+theorem support_two_mul_sub_subset
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) :
+    Function.support (fun u : ℝ => 2 * φ u - φ (-u)) ⊆ Set.Icc (-(2 / 3) : ℝ) (2 / 3) := by
+  intro u hu
+  have hcne : 2 * φ u - φ (-u) ≠ 0 := Function.mem_support.mp hu
+  have hdisj : φ u ≠ 0 ∨ φ (-u) ≠ 0 := by
+    by_contra h
+    push_neg at h
+    exact hcne (by rw [h.1, h.2]; ring)
+  rcases hdisj with h1 | h1
+  · have h2 := hφ u h1
+    exact ⟨by linarith [h2.1], by linarith [h2.2]⟩
+  · have h2 := hφ (-u) h1
+    constructor <;> linarith [h2.1, h2.2]
+
+/-- Integrability of the `n`-th derivative integrand. -/
+theorem integrable_H0Deriv_integrand
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) (hφc : Continuous φ)
+    {n : ℕ} (hcontn : Continuous (fun x : ℝ => (deriv^[n]) φ x)) (y : ℝ) :
+    Integrable (fun u : ℝ => (2 * φ u - φ (-u)) * (deriv^[n]) φ (u + y)) := by
+  have hc : Continuous fun u : ℝ => 2 * φ u - φ (-u) :=
+    (continuous_const.mul hφc).sub (hφc.comp continuous_neg)
+  have hcont : Continuous fun u : ℝ => (2 * φ u - φ (-u)) * (deriv^[n]) φ (u + y) :=
+    hc.mul (hcontn.comp (continuous_id.add continuous_const))
+  refine integrable_of_continuous_of_support_subset hcont (K := Set.Icc (-(2 / 3) : ℝ) (2 / 3))
+    isCompact_Icc ?_
+  intro u hu
+  have hne : (2 * φ u - φ (-u)) * (deriv^[n]) φ (u + y) ≠ 0 := Function.mem_support.mp hu
+  have hcne : 2 * φ u - φ (-u) ≠ 0 := fun h => hne (by rw [h, zero_mul])
+  exact support_two_mul_sub_subset hφ (Function.mem_support.mpr hcne)
+
+/-- **Derivative of `H0Deriv`**: differentiating under the integral sign moves one more
+derivative onto `φ`.  Hypotheses: the derivative chain for `φ` up to order `n`, continuity
+up to order `n + 1`, and uniform bounds up to order `n + 1`. -/
+theorem H0Deriv_hasDerivAt
+    (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3)) (hφc : Continuous φ)
+    {n : ℕ}
+    (hder : ∀ k : ℕ, k ≤ n → ∀ y : ℝ,
+      HasDerivAt (fun x : ℝ => (deriv^[k]) φ x) ((deriv^[k + 1]) φ y) y)
+    (hcont : ∀ k : ℕ, k ≤ n + 1 → Continuous (fun x : ℝ => (deriv^[k]) φ x))
+    (hbound : ∀ k : ℕ, k ≤ n + 1 → ∃ M : ℝ, ∀ u : ℝ, ‖(deriv^[k]) φ u‖ ≤ M)
+    (y : ℝ) :
+    HasDerivAt (fun z : ℝ => H0Deriv φ n z) (H0Deriv φ (n + 1) y) y := by
+  have hc : Continuous fun u : ℝ => 2 * φ u - φ (-u) :=
+    (continuous_const.mul hφc).sub (hφc.comp continuous_neg)
+  have hc_int : Integrable (fun u : ℝ => 2 * φ u - φ (-u)) :=
+    integrable_of_continuous_of_support_subset hc isCompact_Icc (support_two_mul_sub_subset hφ)
+  obtain ⟨M, hM⟩ := hbound (n + 1) le_rfl
+  have hcontn : Continuous (fun x : ℝ => (deriv^[n]) φ x) := hcont n (by omega)
+  have hcontn1 : Continuous (fun x : ℝ => (deriv^[n + 1]) φ x) := hcont (n + 1) le_rfl
+  have hbound_int : Integrable (fun u : ℝ => ‖2 * φ u - φ (-u)‖ * M) :=
+    hc_int.norm.mul_const M
+  have hmain := hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (s := Set.univ) (x₀ := y) (μ := (volume : Measure ℝ))
+    (F := fun z u => (2 * φ u - φ (-u)) * (deriv^[n]) φ (u + z))
+    (F' := fun z u => (2 * φ u - φ (-u)) * (deriv^[n + 1]) φ (u + z))
+    (bound := fun u => ‖2 * φ u - φ (-u)‖ * M)
+    (Filter.univ_mem)
+    (Filter.Eventually.of_forall (fun z => by
+      have hz : Continuous fun u : ℝ => (2 * φ u - φ (-u)) * (deriv^[n]) φ (u + z) :=
+        hc.mul (hcontn.comp (continuous_id.add continuous_const))
+      exact hz.aestronglyMeasurable))
+    (integrable_H0Deriv_integrand hφ hφc hcontn y)
+    ((hc.mul (hcontn1.comp (continuous_id.add continuous_const))).aestronglyMeasurable)
+    (by
+      filter_upwards with u
+      intro z _hz
+      rw [norm_mul]
+      exact mul_le_mul_of_nonneg_left (hM (u + z)) (norm_nonneg _))
+    hbound_int
+    (by
+      filter_upwards with u
+      intro z _hz
+      have h1 : HasDerivAt (fun w : ℝ => u + w) 1 z := (hasDerivAt_id z).const_add u
+      have h2 : HasDerivAt (fun x : ℝ => (deriv^[n]) φ x)
+          ((deriv^[n + 1]) φ (u + z)) (u + z) :=
+        hder n le_rfl (u + z)
+      have h3 : HasDerivAt ((fun x : ℝ => (deriv^[n]) φ x) ∘ (fun w : ℝ => u + w))
+          ((deriv^[n + 1]) φ (u + z)) z := by
+        simpa only [one_smul] using h2.scomp z h1
+      simpa only [Function.comp_apply, mul_one] using h3.const_mul (2 * φ u - φ (-u)))
+  exact hmain.2
+
+
+
 end BandCollapse
