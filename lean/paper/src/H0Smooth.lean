@@ -19,8 +19,10 @@ which is the starting point for differentiating `H0C` under the integral sign up
 
 variable {φ : ℝ → ℂ}
 
-/-- A continuous function on `ℝ` whose support is contained in a compact set is integrable. -/
-theorem integrable_of_continuous_of_support_subset {F : ℝ → ℂ} (hF : Continuous F)
+/-- A continuous function on `ℝ` with values in a normed real space, whose support is
+contained in a compact set, is integrable. -/
+theorem integrable_of_continuous_of_support_subset {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] {F : ℝ → E} (hF : Continuous F)
     {K : Set ℝ} (hK : IsCompact K) (hsupp : Function.support F ⊆ K) : Integrable F :=
   hF.integrable_of_hasCompactSupport (HasCompactSupport.of_support_subset_isCompact hK hsupp)
 
