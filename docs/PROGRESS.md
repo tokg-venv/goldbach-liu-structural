@@ -739,3 +739,22 @@ Euler 乘积恒等式 `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`，再代入 `contour
 得点态控制 `C²N^{2σ}·DNmajorant N(2σ)·(1+|t|)^{-6}(1+|u|)^{-6}`，再用 `Integrable.mul_prod` 完成；
 随后逐项求和交换与两次反演得 `Ddiag N Φ`，最后终装定理。
 
+## Round 108（目标 (7.5) 第 3 轮：被积函数可积性完成）
+
+`H0Seven12Diag.lean` 新增：
+
+- `DNmajorant_nonneg`、`integrable_inv_pow_six`（`((1+|t|)^6)⁻¹` 可积）；
+- **`integrable_diagIntegrand`**：对 `N>0`、`C⁷` 边距窗口 Φ、`σ>0`，(7.5) 被积函数 `diagIntegrand N Φ σ`
+  在 ℝ² 上 **可积**。证明结构：
+  1. 由 `PhiSix_of_ContDiff` + `norm_mellin_decay_six` 得 (7.1) 衰减 `‖Φ̃(σ+it)‖ ≤ C(1+|t|)^{-6}`；
+  2. 由 `continuous_mellin_vertical`（Mellin 竖线连续）、`Continuous.const_cpow`（N^{s+z} 连续）、
+     `DNHol.DN_differentiableAt` + 半平面连续性（Re w>0 上 DN 连续）得 `diagIntegrand` 连续；
+  3. `‖N^{s+z}‖ = N^{2σ}`（`Complex.norm_cpow_eq_rpow_re_of_pos`）、`‖DN N(s+z)‖ ≤ DNmajorant N(2σ)`（`norm_DN_le`）；
+  4. 点态控制 `C²N^{2σ}DNmajorant·(1+|t|)^{-6}(1+|u|)^{-6}`，乘积函数可积由 `Integrable.mul_prod`，
+     最后 `Integrable.mono'` 完成。
+
+下一轮（(7.5) 第 4 轮）：逐项展开 `DN N(s+z) = Σ_n (n,N)=1 Λ(n)² n^{-1-(s+z)}`（`DN_eq_tsum_nat` +
+DNNat），用 `integral_tsum`/Fubini 交换求和与积分；每项用 `Phi_eq_contour_of_ContDiff` 两次反演得
+`Φ(n/N)²`；定义 `Ddiag N Φ := Σ_{(n,N)=1} Λ(n)²/n·Φ(n/N)²` 并证 `doubleContourDN N Φ σ = Ddiag N Φ`；
+再与论文 `D(N)=N^{-1}Σ Λ(n)²φ(n/N)²` 对接（用 `φ(n/N)²=(N/n)Φ(n/N)²`）。
+

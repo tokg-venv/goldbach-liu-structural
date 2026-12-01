@@ -259,4 +259,134 @@ noncomputable def diagIntegrand (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) (p : ℝ
   let z : ℂ := (σ : ℂ) + (p.2 : ℂ) * Complex.I
   mellin Φ s * mellin Φ z * (N : ℂ) ^ (s + z) * DN N (s + z)
 
+/-- `DNmajorant` is nonnegative. -/
+theorem DNmajorant_nonneg (N : ℕ) (σ : ℝ) : 0 ≤ DNmajorant N σ := by
+  refine tsum_nonneg (fun n => ?_)
+  by_cases h : Nat.Coprime n N
+  · rw [ite_eq_left h]
+    positivity
+  · rw [ite_eq_right h]
+    positivity
+
+/-- `((1 + |t|)^6)⁻¹` is integrable on `ℝ`. -/
+theorem integrable_inv_pow_six : Integrable (fun t : ℝ => ((1 + |t|) ^ 6)⁻¹) := by
+  refine Integrable.congr integrable_one_add_abs_rpow_neg_six
+    (Filter.Eventually.of_forall (fun t => ?_))
+  dsimp only
+  rw [Real.rpow_neg (by positivity : (0 : ℝ) ≤ 1 + |t|)]
+  norm_num
+
+/-- **(7.5) integrand is integrable** on `ℝ²` for `σ > 0`, `N > 0`, and a `C^7` window
+function `Φ` supported with a margin. -/
+theorem integrable_diagIntegrand {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ} {r σ : ℝ}
+    (hr : 0 < r) (hr2 : r < 1 / 6) (hΦ : ContDiff ℝ 7 Φ)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 + r) (2 / 3 - r))
+    (hσ : 0 < σ) : Integrable (diagIntegrand N Φ σ) := by
+  obtain ⟨M₆, hPS⟩ := PhiSix_of_ContDiff hr hr2 hΦ hsupp
+  obtain ⟨C, hC⟩ := norm_mellin_decay_six (Φ := Φ) (M₆ := M₆) (a := σ) (b := σ)
+    hσ hPS.hder (fun n hn => hPS.hcont (n + 1) (by omega))
+    (fun n hn x hx => hPS.hsupp n (by omega) x hx) hPS.hM
+  have hdecay : ∀ t : ℝ, ‖mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤
+      C / (1 + |t|) ^ 6 := fun t => hC σ ⟨le_rfl, le_rfl⟩ t
+  have hC0 : 0 ≤ C := by
+    have h := hdecay 0
+    have h2 : (0 : ℝ) ≤ C / (1 + |(0 : ℝ)|) ^ 6 := le_trans (norm_nonneg _) h
+    simpa using h2
+  have hsupp0 : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) :=
+    hPS.hsupp 0 (by norm_num)
+  have hcont0 : Continuous Φ := hPS.hcont 0 (by norm_num)
+  obtain ⟨MΦ, hMΦ⟩ := exists_bound_of_continuous_of_support_subset (a := 1 / 3) (b := 2 / 3)
+    hcont0 hsupp0
+  have hline : Continuous fun t : ℝ => mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I) :=
+    continuous_mellin_vertical (c := σ) (M := MΦ) hσ hsupp0 hcont0 hMΦ le_rfl
+  have hNne : (N : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by exact_mod_cast hN.ne')
+  have hcontInt : Continuous (diagIntegrand N Φ σ) := by
+    have h1 : Continuous fun p : ℝ × ℝ => mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I) :=
+      hline.comp (by fun_prop)
+    have h2 : Continuous fun p : ℝ × ℝ => mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I) :=
+      hline.comp (by fun_prop)
+    have hexp : Continuous fun p : ℝ × ℝ =>
+        ((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I) := by fun_prop
+    have hcp : Continuous fun p : ℝ × ℝ =>
+        (N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I)) :=
+      hexp.const_cpow (Or.inl hNne)
+    have hDNOn : ContinuousOn (fun w : ℂ => DN N w) {w : ℂ | 0 < w.re} := by
+      intro w hw
+      have hwre : 0 < w.re := hw
+      exact (DN_differentiableAt (N := N) (eps := w.re / 4) (by linarith)
+        (by rw [Complex.add_re, Complex.one_re]; linarith)).continuousAt.continuousWithinAt
+    have hmap : Continuous fun p : ℝ × ℝ =>
+        ((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I) := by fun_prop
+    have hmem : ∀ p : ℝ × ℝ,
+        ((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I) ∈
+          {w : ℂ | 0 < w.re} := by
+      intro p
+      show 0 < (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I)).re
+      simp [Complex.add_re]
+      linarith
+    have hDN : Continuous fun p : ℝ × ℝ =>
+        DN N (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I)) := by
+      simpa only [Function.comp_def] using hDNOn.comp_continuous hmap hmem
+    show Continuous fun p : ℝ × ℝ =>
+        mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I) *
+        mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I) *
+        ((N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I))) *
+        DN N (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I))
+    exact ((h1.mul h2).mul hcp).mul hDN
+  have hM0 : 0 ≤ DNmajorant N (2 * σ) := DNmajorant_nonneg N (2 * σ)
+  have hNpow : (0 : ℝ) ≤ (N : ℝ) ^ (2 * σ) := Real.rpow_nonneg (by positivity) _
+  have hK0 : 0 ≤ C * C * (N : ℝ) ^ (2 * σ) * DNmajorant N (2 * σ) := by positivity
+  have hprod : Integrable (fun p : ℝ × ℝ =>
+      ((1 + |p.1|) ^ 6)⁻¹ * ((1 + |p.2|) ^ 6)⁻¹) :=
+    Integrable.mul_prod integrable_inv_pow_six integrable_inv_pow_six
+  have hg : Integrable (fun p : ℝ × ℝ =>
+      C * C * (N : ℝ) ^ (2 * σ) * DNmajorant N (2 * σ) *
+        (((1 + |p.1|) ^ 6)⁻¹ * ((1 + |p.2|) ^ 6)⁻¹)) :=
+    hprod.const_mul _
+  refine Integrable.mono' hg hcontInt.aestronglyMeasurable ?_
+  filter_upwards with p
+  have hdec1 := hdecay p.1
+  have hdec2 := hdecay p.2
+  have hnormN : ‖(N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+      ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖ = (N : ℝ) ^ (2 * σ) := by
+    have hbase : (N : ℂ) = ((N : ℝ) : ℂ) := by norm_num
+    rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (x := (N : ℝ))
+      (by exact_mod_cast hN)]
+    congr 1
+    simp [Complex.add_re]
+    ring
+  have hDNb : ‖DN N (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+      ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖ ≤ DNmajorant N (2 * σ) := by
+    refine norm_DN_le hσ ?_
+    simp [Complex.add_re]
+    ring
+  calc ‖diagIntegrand N Φ σ p‖
+      = ‖mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I)‖ *
+          ‖mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)‖ *
+          ‖(N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+            ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖ *
+          ‖DN N (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖ := by
+        simp [diagIntegrand, mul_assoc]
+    _ ≤ (C / (1 + |p.1|) ^ 6) * (C / (1 + |p.2|) ^ 6) *
+          ((N : ℝ) ^ (2 * σ)) * DNmajorant N (2 * σ) := by
+        have ha0 : (0 : ℝ) ≤ C / (1 + |p.1|) ^ 6 :=
+          div_nonneg hC0 (by positivity)
+        have hb0 : (0 : ℝ) ≤ C / (1 + |p.2|) ^ 6 :=
+          div_nonneg hC0 (by positivity)
+        have hAB : ‖mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I)‖ *
+            ‖mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)‖ ≤
+              (C / (1 + |p.1|) ^ 6) * (C / (1 + |p.2|) ^ 6) :=
+          mul_le_mul hdec1 hdec2 (norm_nonneg _) ha0
+        have hABC : ‖mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I)‖ *
+            ‖mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)‖ *
+            ‖(N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+              ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖ ≤
+              (C / (1 + |p.1|) ^ 6) * (C / (1 + |p.2|) ^ 6) * ((N : ℝ) ^ (2 * σ)) :=
+          mul_le_mul hAB hnormN.le (norm_nonneg _) (mul_nonneg ha0 hb0)
+        exact mul_le_mul hABC hDNb (norm_nonneg _) (mul_nonneg (mul_nonneg ha0 hb0) hNpow)
+    _ = C * C * (N : ℝ) ^ (2 * σ) * DNmajorant N (2 * σ) *
+          (((1 + |p.1|) ^ 6)⁻¹ * ((1 + |p.2|) ^ 6)⁻¹) := by
+        rw [div_eq_mul_inv, div_eq_mul_inv]
+        ring
+
 end BandCollapse
