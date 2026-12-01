@@ -647,6 +647,28 @@ Euler 乘积恒等式 `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`，再代入 `contour
 经变量代换 `w = s + z`（即 `v = t_1 + t_2`）与 Fubini 化为 `Re w = 2σ` 上的单围道积分，再代入
 `contour_SN_Htilde0_shift_PhiSix` 完成整个 **(7.12) 与 (7.6) `I_N(Φ) = -c_φ · 𝔖(N)`**。
 
+## Round 104（目标 (7.12) 第 12 轮 —— 完结）：(a) 步双重→单围道 Fubini 与 (7.12)/(7.6) 全链路闭环
+
+新模块 `H0Seven12Full.lean`（已入 lakefile roots），完成整个 **(7.12) 与 (7.6) `I_N(Φ) = -c_φ · 𝔖(N)`** 端到端形式化：
+
+- `doubleContourIN N Φ σ`：Li–Liu (7.6)/(7.12) 在 `Re s = Re z = σ ∈ (0, 1/2)` 上的双重围道积分；
+- `PhiSix_of_ContDiff`、`PhiModel_of_PhiSix`：从论文的光滑边距支撑假设 `ContDiff ℝ 7 Φ` 一步导出
+  `PhiSix Φ` 与 `PhiModel Φ`；
+- `norm_Kminus_uniform`、`continuous_Beta_comp`：`K_-(σ+it, σ+iu)` 在固定 `σ ∈ (0, 1/2)` 上的一致有界性与连续性
+  （由 `BetaBound.norm_Beta_le` 与 `Beta_eq_Gamma`）；
+- `norm_SN_analytic_line_le`：把 `H0Seven12Zeta` 的竖带界延拓到整条线 `Re w = a ∈ (0, 1)`（含 `|v| < 1`）；
+- `integrable_prod_inv_sq_shear`：剪切核 `(1+t²)⁻¹(1+(v−t)²)⁻¹` 在 `ℝ²` 上的可积性；
+- **`doubleContourIN_eq_single_contour`**（**(a) 步**）：经内层平移 `u = v - t`、由 `(7.1)` 六阶衰减 +
+  `K_-` 一致界 + `(4.6)` 线性增长 + 三角不等式 `1+|v| ≤ (1+|t|)(1+|v-t|)` 证得的 `ℝ²` Fubini 可积性、
+  以及 `(7.8)` `MellinBundle.Htilde0_eq_contourRHS_model`，将 `doubleContourIN N Φ σ` 精确化为
+  `Re w = 2σ` 上的单围道积分；
+- **`seven12_double_contour_eq`**（**(7.12)/(7.6) 终装定理**）：对任意 `N > 0`、`C⁷` 边距窗口支撑函数 `Φ`、
+  对称权重 `φ(u) = u^{-1/2}Φ(u)`（`φ(u) = φ(1-u)`）以及任意 `σ ∈ (0, 1/2)`，**无任何额外可积性或衰减假设**：
+  `doubleContourIN N Φ σ = -cphiC (H0Weight Φ) * (singularSeries N : ℂ)`。
+
+至此，**Li–Liu Lemma 7.2（(7.4)(7.6)(7.7)(7.8)(7.9)(7.10)(7.11)(7.12)）与 Lemma 4.3 核心（Euler 乘积 + 延拓 + (4.6) 竖带增长界）已全链路闭环**。
+
+
 
 
 
