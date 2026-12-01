@@ -465,4 +465,118 @@ theorem diagIntegrand_eq_tsum {N : ℕ} {Φ : ℝ → ℂ} {σ : ℝ} (p : ℝ �
   unfold diagTerm
   ring
 
+/-- Real coefficient of the `n`-th term: `(Λ(n))²` when `(n,N)=1`, else `0`. -/
+noncomputable def diagCoeff (N n : ℕ) : ℝ :=
+  if Nat.Coprime n N then ((vonMangoldt n : ℝ)) ^ 2 else 0
+
+theorem diagCoeff_nonneg (N n : ℕ) : 0 ≤ diagCoeff N n := by
+  unfold diagCoeff
+  split_ifs with h
+  · positivity
+  · exact le_rfl
+
+theorem diagTerm_eq_coeff (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) (n : ℕ) (p : ℝ × ℝ) :
+    diagTerm N Φ σ n p = (diagCoeff N n : ℂ) *
+      (mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I) *
+       mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I) *
+       ((N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+          ((σ : ℂ) + (p.2 : ℂ) * Complex.I)) *
+        (n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+          ((σ : ℂ) + (p.2 : ℂ) * Complex.I)))))) := by
+  unfold diagTerm diagCoeff
+  split_ifs with h
+  · push_cast
+    ring
+  · simp
+
+/-- Pointwise bound for the `n`-th term of the (7.5) expansion. -/
+theorem norm_diagTerm_le {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ} {σ C : ℝ} {hC : 0 ≤ C}
+    (hdec : ∀ t : ℝ, ‖mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C / (1 + |t|) ^ 6)
+    (n : ℕ) (p : ℝ × ℝ) :
+    ‖diagTerm N Φ σ n p‖ ≤ diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+      (C * C * (N : ℝ) ^ (2 * σ)) *
+      (((1 + |p.1|) ^ 6)⁻¹ * ((1 + |p.2|) ^ 6)⁻¹) := by
+  rw [diagTerm_eq_coeff]
+  have hw : (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+      ((σ : ℂ) + (p.2 : ℂ) * Complex.I)).re = 2 * σ := by
+    simp [Complex.add_re]
+    ring
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst hn
+    have hz : diagCoeff N 0 = 0 := by
+      unfold diagCoeff
+      have h0 : (vonMangoldt 0 : ℝ) = 0 := by simp
+      simp [h0]
+    rw [hz]
+    simp
+  · have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast hn.ne'
+    have hcoeff0 : 0 ≤ diagCoeff N n := diagCoeff_nonneg N n
+    have hnpow : ‖(n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+        ((σ : ℂ) + (p.2 : ℂ) * Complex.I))))‖ = (n : ℝ) ^ (-(1 + 2 * σ)) := by
+      have hpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+      have hbase : (n : ℂ) = ((n : ℝ) : ℂ) := by norm_num
+      rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (x := (n : ℝ)) hpos]
+      simp [Complex.add_re]
+      congr 1
+      ring
+    have hNpow : ‖(N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+        ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖ = (N : ℝ) ^ (2 * σ) := by
+      have hbase : (N : ℂ) = ((N : ℝ) : ℂ) := by norm_num
+      rw [hbase, Complex.norm_cpow_eq_rpow_re_of_pos (x := (N : ℝ)) hNpos]
+      simp [Complex.add_re]
+      congr 1
+      ring
+    have hdec1 := hdec p.1
+    have hdec2 := hdec p.2
+    have hi1 : (0 : ℝ) ≤ ((1 + |p.1|) ^ 6)⁻¹ := by positivity
+    have hi2 : (0 : ℝ) ≤ ((1 + |p.2|) ^ 6)⁻¹ := by positivity
+    have hNpow0 : (0 : ℝ) ≤ (N : ℝ) ^ (2 * σ) := Real.rpow_nonneg (by positivity) _
+    have hnpow0 : (0 : ℝ) ≤ (n : ℝ) ^ (-(1 + 2 * σ)) := Real.rpow_nonneg (by positivity) _
+    calc ‖(diagCoeff N n : ℂ) * (mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I) *
+          mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I) *
+          ((N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+             ((σ : ℂ) + (p.2 : ℂ) * Complex.I)) *
+           (n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+             ((σ : ℂ) + (p.2 : ℂ) * Complex.I))))))‖
+        = diagCoeff N n *
+            (‖mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I)‖ *
+             ‖mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)‖ *
+             (‖(N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+                ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖ *
+              ‖(n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+                ((σ : ℂ) + (p.2 : ℂ) * Complex.I))))‖)) := by
+          simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hcoeff0,
+            mul_assoc]
+      _ ≤ diagCoeff N n *
+            ((C * ((1 + |p.1|) ^ 6)⁻¹) * (C * ((1 + |p.2|) ^ 6)⁻¹) *
+             ((N : ℝ) ^ (2 * σ) * (n : ℝ) ^ (-(1 + 2 * σ)))) := by
+          have d1' : ‖mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I)‖ ≤
+              C * ((1 + |p.1|) ^ 6)⁻¹ := by
+            rw [div_eq_mul_inv] at hdec1
+            exact hdec1
+          have d2' : ‖mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)‖ ≤
+              C * ((1 + |p.2|) ^ 6)⁻¹ := by
+            rw [div_eq_mul_inv] at hdec2
+            exact hdec2
+          have hmm : ‖mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I)‖ *
+              ‖mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)‖ ≤
+              (C * ((1 + |p.1|) ^ 6)⁻¹) * (C * ((1 + |p.2|) ^ 6)⁻¹) :=
+            mul_le_mul d1' d2' (norm_nonneg _) (mul_nonneg hC hi1)
+          have hstep : (‖mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I)‖ *
+              ‖mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I)‖) *
+              (‖(N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+                ((σ : ℂ) + (p.2 : ℂ) * Complex.I))‖ *
+               ‖(n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+                ((σ : ℂ) + (p.2 : ℂ) * Complex.I))))‖) ≤
+              ((C * ((1 + |p.1|) ^ 6)⁻¹) * (C * ((1 + |p.2|) ^ 6)⁻¹)) *
+              ((N : ℝ) ^ (2 * σ) * (n : ℝ) ^ (-(1 + 2 * σ))) := by
+            rw [hNpow, hnpow]
+            exact mul_le_mul hmm le_rfl (mul_nonneg hNpow0 hnpow0)
+              (mul_nonneg (mul_nonneg hC hi1) (mul_nonneg hC hi2))
+          exact mul_le_mul_of_nonneg_left hstep hcoeff0
+      _ = diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) * (C * C * (N : ℝ) ^ (2 * σ)) *
+            (((1 + |p.1|) ^ 6)⁻¹ * ((1 + |p.2|) ^ 6)⁻¹) := by
+          ring
+
 end BandCollapse

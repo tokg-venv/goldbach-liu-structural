@@ -775,3 +775,18 @@ DNNat），用 `integral_tsum`/Fubini 交换求和与积分；每项用 `Phi_eq_
 `Phi_eq_contour_of_ContDiff` 反演得 `(2π Φ(n/N))²`；定义 `Ddiag N Φ` 并终装 `doubleContourDN = Ddiag`；
 再用 `H0Weight` 桥证明与论文 `D(N)=N^{-1}Σ Λ²φ(n/N)²` 一致。
 
+## Round 110（目标 (7.5) 第 5 轮：系数分离与逐项点态界）
+
+`H0Seven12Diag.lean` 本轮：
+
+- `diagCoeff N n := (if (n,N)=1 then Λ(n)² else 0)`（实数系数）及其非负性；
+- `diagTerm_eq_coeff`：把第 n 项写成 `(diagCoeff : ℂ) * (Φ̃(s)Φ̃(z)N^{s+z}n^{-(1+s+z)})`；
+- **`norm_diagTerm_le`**：逐项点态界
+  `‖diagTerm n p‖ ≤ diagCoeff n · n^{-(1+2σ)} · C²N^{2σ} · (1+|p.1|)^{-6}(1+|p.2|)^{-6}`
+  （用 (7.1) 衰减、`‖N^{s+z}‖=N^{2σ}`、`‖n^{-(1+w)}‖=n^{-(1+2σ)}`；n=0 项为 0）。
+
+下一轮（(7.5) 第 5 轮续）：`∫⁻` 可和性 `Σ_n ∫⁻‖diagTerm n‖ < ∞`（`lintegral_prod_mul` +
+`ENNReal.ofReal_tsum_of_nonneg` + `summable_DNmajorant`），`integral_tsum` 交换求和与积分；
+然后每项用 `integral_prod_mul` + 两次 `Phi_eq_contour_of_ContDiff` 反演得 `(2πΦ(n/N))²`，
+定义 `Ddiag N Φ` 终装并接 `H0Weight` 桥。
+
