@@ -23,9 +23,9 @@ theorem PN_quadratic_form_eq_zero_of_forall_gsum_eq_zero {N : ℕ} [NeZero N]
   rw [PN_gram_re_eq]
   refine Finset.sum_eq_zero (fun χ _ => ?_)
   by_cases hodd : χ.Odd
-  · rw [if_pos hodd, h χ hodd]
+  · rw [ite_eq_left hodd, h χ hodd]
     simp
-  · rw [if_neg hodd]
+  · rw [ite_eq_right hodd]
     simp
 
 /-- **The real part of the form is bounded by the odd partial sums.** -/
@@ -51,6 +51,6 @@ theorem PN_quadratic_form_depends_on_gsum {N : ℕ} [NeZero N] {ι : Type*}
   rw [PN_gram_re_eq, PN_gram_re_eq]
   refine Finset.sum_congr rfl (fun χ _ => ?_)
   by_cases hodd : χ.Odd
-  · rw [if_pos hodd, if_pos hodd, h χ hodd]
-  · rw [if_neg hodd, if_neg hodd]
+  · rw [ite_eq_left hodd, ite_eq_left hodd, h χ hodd]
+  · rw [ite_eq_right hodd, ite_eq_right hodd]
 end BandCollapse

@@ -33,7 +33,7 @@ theorem PN_conj_symm (N : ℕ) [NeZero N] (s z : ℂ) :
   congr 1
   refine Finset.sum_congr rfl (fun χ _ => ?_)
   by_cases h : χ.Odd
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     rw [map_mul]
     have hstar : (starRingEnd ℂ) ((starRingEnd ℂ) (gchi N χ s)) = gchi N χ s := by
       exact star_star _

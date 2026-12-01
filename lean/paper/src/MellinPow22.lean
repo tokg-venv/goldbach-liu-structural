@@ -30,8 +30,8 @@ theorem integrable_of_two_decay {F : ℝ → ℂ} {C B₀ c : ℝ} (hCnn : 0 ≤
 /-- **`cB` is integrable** on `Re s = sigma` (Beta factor `B(1/2-s, 1/2+s-w)`, whose second
 argument has real part `1/2+sigma-Re w > 0`). -/
 theorem integrable_cB {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
-    (hσ : 0 < σ) (hσw : 2 * σ = w.re) (hσ2 : σ < 1 / 2) (hw : 0 < w.re)
-    (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hσ : 0 < σ) (hσw : 2 * σ = w.re) (hσ2 : σ < 1 / 2) (_hw : 0 < w.re)
+    (_hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (_hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
@@ -61,13 +61,13 @@ theorem integrable_cB {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
     intro t
     have h1 : (0 : ℝ) < (1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)).re := by
       simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
       rw [hhalf]
       linarith
     have h2 : (0 : ℝ) < (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I) - w).re := by
       simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
       rw [hhalf]
       linarith
@@ -81,14 +81,14 @@ theorem integrable_cB {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
       funext x
       have e1 : ((1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)).re - 1) = (1 / 2 - σ) - 1 := by
         simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
         rw [hhalf]
         ring
       have e2 : ((1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I) - w).re - 1)
           = (1 / 2 + σ - w.re) - 1 := by
         simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
         rw [hhalf]
         ring
@@ -101,10 +101,10 @@ theorem integrable_cB {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
         = (σ : ℂ) + ((w.im - t : ℝ) : ℂ) * Complex.I := by
       apply Complex.ext
       · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         linarith
       · simp only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         ring
     rw [hs]
     exact hC (w.im - t)
@@ -119,7 +119,7 @@ theorem integrable_cB {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
 /-- **`cAsym` is integrable** on `Re s = sigma` (Beta factor `B(1/2-w+s, w)`). -/
 theorem integrable_cAsym {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
     (hσ : 0 < σ) (hσw : 2 * σ = w.re) (hσ2 : σ < 1 / 2) (hw : 0 < w.re)
-    (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (_hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (_hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
@@ -148,7 +148,7 @@ theorem integrable_cAsym {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
     intro t
     have h1 : (0 : ℝ) < (1 / 2 - w + ((σ : ℂ) + (t : ℂ) * Complex.I)).re := by
       simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
       rw [hhalf]
       linarith
@@ -162,7 +162,7 @@ theorem integrable_cAsym {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
       have e1 : ((1 / 2 - w + ((σ : ℂ) + (t : ℂ) * Complex.I)).re - 1)
           = (1 / 2 - w.re + σ) - 1 := by
         simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
         rw [hhalf]
         ring
@@ -175,10 +175,10 @@ theorem integrable_cAsym {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
         = (σ : ℂ) + ((w.im - t : ℝ) : ℂ) * Complex.I := by
       apply Complex.ext
       · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         linarith
       · simp only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         ring
     rw [hs]
     exact hC (w.im - t)

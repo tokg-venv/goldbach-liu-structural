@@ -29,7 +29,7 @@ theorem integrableOn_rpow_mul_sub_rpow_Ioc {a b : ℝ} (ha : -1 < a) (hb : -1 < 
 
 /-- **The product dominating function is integrable** on `R x (0,r]`: the `u`-factor is the
 mixed power, the `t`-factor is the quadratic decay weight. -/
-theorem joint_dominated_integrable {a b C r : ℝ} (ha : -1 < a) (hb : -1 < b) (hC : 0 ≤ C)
+theorem joint_dominated_integrable {a b C r : ℝ} (ha : -1 < a) (hb : -1 < b) (_hC : 0 ≤ C)
     (hr : 0 < r) :
     Integrable (fun p : ℝ × ℝ => ((r - p.2) ^ a * p.2 ^ b) * (C / (1 + p.1 ^ 2)))
       ((volume : Measure ℝ).prod (volume.restrict (Set.Ioc (0 : ℝ) r))) := by

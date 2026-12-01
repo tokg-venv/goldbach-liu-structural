@@ -48,7 +48,7 @@ theorem inner_J_eq_zero {g : ℝ → ℝ} (hg : Integrable g) (u : ℝ) :
   rw [integral_comp_add_left_eq_self, integral_comp_sub_left_eq_self, sub_self]
 
 /-- **Equation (intJ).**  The model functional integrates to zero. -/
-theorem integral_Jfun_eq_zero {f g : ℝ → ℝ} (hf : Integrable f) (hg : Integrable g)
+theorem integral_Jfun_eq_zero {f g : ℝ → ℝ} (_hf : Integrable f) (hg : Integrable g)
     (hF : Integrable (Function.uncurry
       (fun (u k : ℝ) => f u * (g (u + k) - g (k - u))))) :
     ∫ k : ℝ, Jfun f g k = 0 := by

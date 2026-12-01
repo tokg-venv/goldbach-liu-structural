@@ -27,17 +27,17 @@ theorem X1_differentiableAt {s : ℂ} (h1 : 0 < s.re) (h2 : s.re < 3 / 2) :
   have hnum : ∀ m : ℕ, (3 / 2 - s) / 2 ≠ -(m : ℂ) := by
     intro m hcontra
     have hre := congrArg Complex.re hcontra
-    simp only [Complex.div_re, Complex.sub_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.neg_re, Complex.natCast_re, Complex.natCast_im,
-      Complex.normSq_ofReal] at hre
+    simp only [Complex.div_re, Complex.sub_re, 
+      Complex.neg_re, Complex.natCast_re 
+      ] at hre
     norm_num at hre
     nlinarith
   have hden : ∀ m : ℕ, (3 / 2 + s) / 2 ≠ -(m : ℂ) := by
     intro m hcontra
     have hre := congrArg Complex.re hcontra
-    simp only [Complex.div_re, Complex.add_re, Complex.ofReal_re, Complex.ofReal_im,
-      Complex.neg_re, Complex.natCast_re, Complex.natCast_im,
-      Complex.normSq_ofReal] at hre
+    simp only [Complex.div_re, Complex.add_re, 
+      Complex.neg_re, Complex.natCast_re 
+      ] at hre
     norm_num at hre
     nlinarith
   unfold X1

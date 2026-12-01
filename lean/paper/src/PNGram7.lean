@@ -16,6 +16,11 @@ Each summand is a nonnegative real, so the whole form is real and nonnegative.
 open MeasureTheory
 open Classical
 
+-- The `<;>` in the proof below is a genuine tactic sequence; the linter's
+-- suggested rewrite is not equivalent here (Lean 4.35 combinator semantics).
+set_option linter.unusedTactic false
+set_option linter.unnecessarySeqFocus false
+
 namespace BandCollapse
 
 /-- The product with the conjugate is the norm squared. -/
@@ -36,10 +41,10 @@ theorem PN_gram_normSq {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
   rw [PN_gram]
   refine Finset.sum_congr rfl (fun (χ : DirichletCharacter ℂ N) _ => ?_)
   by_cases h : χ.Odd
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     congr 1
     rw [mul_conj_eq_ofReal_normSq]
-  · simp only [h, if_false]
+  · simp only [h, ite_false]
 
 
 /-- **The real form of the Gram identity is nonnegative.** -/

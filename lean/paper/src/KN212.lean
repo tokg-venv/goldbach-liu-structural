@@ -30,7 +30,7 @@ noncomputable def KN212 (N : ℕ) (S : ℂ) (s z : ℂ) : ℂ :=
 
 /-- **`K_N` of (2.12) is holomorphic in `s` on the strip.** -/
 theorem KN212_differentiableAt {N : ℕ} (hN : 0 < N) (S : ℂ) {s z : ℂ}
-    (hs1 : 0 < s.re) (hs2 : s.re < 3 / 2) (hz1 : 0 < z.re) (hz2 : z.re < 3 / 2)
+    (hs1 : 0 < s.re) (hs2 : s.re < 3 / 2) (hz1 : 0 < z.re) (_hz2 : z.re < 3 / 2)
     :
     DifferentiableAt ℂ (fun w : ℂ => KN212 N S w z) s := by
   unfold KN212

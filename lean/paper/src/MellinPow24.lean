@@ -84,10 +84,10 @@ theorem J0C_eq_zero_of_notMem {φ : ℝ → ℂ}
       simp only [Set.mem_Ioo] at ht hmem hmem2
       by_cases hle : t ≤ 2 / 3
       · linarith [hmem.1, hmem2.1, hle]
-      · push_neg at hle
+      · push Not at hle
         have hge : 4 / 3 ≤ t := by
           by_contra hlt
-          push_neg at hlt
+          push Not at hlt
           exact ht ⟨hle, hlt⟩
         linarith [hmem.2, hmem2.2, hge]
 
@@ -109,7 +109,7 @@ theorem integrable_mellin_J0C {φ : ℝ → ℂ} {M : ℝ} {w : ℂ}
     rw [hK]
     by_cases hα : 0 ≤ w.re - 1
     · exact le_trans (Real.rpow_le_rpow (by linarith [hr.1]) hr.2.le hα) (le_max_right _ _)
-    · push_neg at hα
+    · push Not at hα
       exact le_trans (Real.rpow_le_rpow_of_nonpos (by norm_num) hr.1.le hα.le)
         (le_max_left _ _)
   have hfinIoo : (volume : Measure ℝ) (Set.Ioo (2 / 3 : ℝ) (4 / 3)) < ⊤ := by

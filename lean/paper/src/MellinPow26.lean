@@ -92,10 +92,10 @@ theorem aestronglyMeasurable_cA {Φ : ℝ → ℂ} {σ M : ℝ} {w : ℂ}
     intro t
     apply Complex.ext
     · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       linarith
     · simp only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       ring
   have hu : Measurable (fun t : ℝ => (1 / 2 : ℂ) - ((σ : ℂ) + (t : ℂ) * Complex.I)) := by
     have hcc : Continuous (fun t : ℝ => (1 / 2 : ℂ) - ((σ : ℂ) + (t : ℂ) * Complex.I)) := by

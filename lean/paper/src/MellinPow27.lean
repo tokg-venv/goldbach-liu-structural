@@ -61,7 +61,7 @@ theorem measurable_J0C {φ : ℝ → ℂ} (hφ : Measurable φ) : Measurable (J0
       have hB : MeasurableSet {p : ℝ × ℝ | p.2 ≤ p.1} := by
         have hEq : {p : ℝ × ℝ | p.2 ≤ p.1} = {p : ℝ × ℝ | 0 ≤ p.1 - p.2} := by
           ext p
-          simp only [Set.mem_setOf_eq]
+          simp only [Set.mem_ofPred_eq]
           constructor <;> intro h <;> linarith
         rw [hEq]
         exact (measurable_fst.sub measurable_snd) measurableSet_Ici

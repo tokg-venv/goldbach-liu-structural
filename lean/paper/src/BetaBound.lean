@@ -20,7 +20,7 @@ noncomputable def betaKernel (s t : ℂ) (x : ℝ) : ℂ :=
 
 On a vertical contour `Re z = eta` the right-hand side is a fixed number, which bounds the
 model kernel `K_-` there -- without needing Gamma asymptotics, which Mathlib does not have. -/
-theorem norm_Beta_le {s t : ℂ} (hs : 0 < s.re) (ht : 0 < t.re) :
+theorem norm_Beta_le {s t : ℂ} (_hs : 0 < s.re) (_ht : 0 < t.re) :
     ‖Beta s t‖ ≤ ∫ x in (0 : ℝ)..1, x ^ (s.re - 1) * (1 - x) ^ (t.re - 1) := by
   unfold Beta Complex.betaIntegral
   change ‖∫ x in (0 : ℝ)..1, betaKernel s t x‖ ≤ _
@@ -34,7 +34,7 @@ theorem norm_Beta_le {s t : ℂ} (hs : 0 < s.re) (ht : 0 < t.re) :
       rw [MeasureTheory.ae_iff]
       have hset : {x : ℝ | ¬x ∉ ({0, 1} : Set ℝ)} = ({0, 1} : Set ℝ) := by
         ext x
-        simp only [Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff, not_not]
+        simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, not_not]
       rw [hset]
       exact ((Set.finite_singleton (0 : ℝ)).union (Set.finite_singleton 1)).measure_zero volume
     filter_upwards [hne] with x hx hxc

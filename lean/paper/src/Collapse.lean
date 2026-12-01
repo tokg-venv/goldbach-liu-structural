@@ -20,7 +20,7 @@ namespace BandCollapse
 then `n = +- m (mod N)` forces `m = n`.  In the paper the hypothesis
 `2m, 2n < N` is exactly the band-limit condition `e^Xi < N/2` together with
 `m, n <= e^Xi`. -/
-theorem collapse_of_band_limit {N m n : ℕ} (hN : 0 < N)
+theorem collapse_of_band_limit {N m n : ℕ} (_hN : 0 < N)
     (hm : 2 * m < N) (hn : 2 * n < N)
     (h : n ≡ m [MOD N] ∨ (m + n) % N = 0) : m = n := by
   have hmN : m < N := by omega

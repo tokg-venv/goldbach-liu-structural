@@ -72,14 +72,14 @@ theorem odd_orthogonality {N : ℕ} [NeZero N] (a b : ZMod N) (hb : IsUnit b) :
   rw [hsum]
   by_cases hba : b = a
   · by_cases hbna : b = -a
-    · simp only [if_pos hba, if_pos hbna]
+    · simp only [ite_eq_left hba, ite_eq_left hbna]
       ring
-    · simp only [if_pos hba, if_neg hbna, sub_zero, one_div]
+    · simp only [ite_eq_left hba, ite_eq_right hbna, sub_zero, one_div]
       exact inv_mul_cancel₀ hφ
   · by_cases hbna : b = -a
-    · simp only [if_neg hba, if_pos hbna, sub_zero, zero_sub, one_div]
+    · simp only [ite_eq_right hba, ite_eq_left hbna, zero_sub, one_div]
       rw [mul_neg, inv_mul_cancel₀ hφ]
-    · simp only [if_neg hba, if_neg hbna]
+    · simp only [ite_eq_right hba, ite_eq_right hbna]
       ring
 
 end BandCollapse

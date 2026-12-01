@@ -673,3 +673,29 @@ Euler 乘积恒等式 `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`，再代入 `contour
 
 
 
+## Round 105（验收 Round 104 的 7.12 成果 + 清理全仓 warning，2026-12-01）
+
+**独立验收**（不依赖前一轮叙述，重跑构建与审计）：
+
+- HEAD `8e1cf90`，工作树干净；`lake build`：10009 jobs，EXIT=0；
+- `python3 audit_all.py`：`AUDIT PASSED`（608 报告 / 606 声明，越权公理 0）；
+  `#print axioms BandCollapse.seven12_double_contour_eq` 仅 [propext, Classical.choice, Quot.sound]；
+- 新模块 `H0Seven12Inv/SN/Zeta/Shift/Full` 无 `sorry`/`axiom`/`native_decide`；
+- 与论文原文逐条核对：φ(u)=φ(1−u)（论文在 (7.4) 后陈述）、c_φ=∫₀¹φ²、(7.1) 六阶衰减、
+  0<σ≤1/9 与形式化 0<σ<1/2 一致（形式化更强）；I_N 的被积函数按论文 Lemma 4.3 的解析延拓使用
+  S_N*(w)=𝔖(N)ζ(w)P_N(w)，且 `SN_eq_eulerProduct` 证明 Re w>1 时与 Dirichlet 级数一致；
+- **说明**：Lemma 7.2 的 (7.5)（对角积分 D(N)）仍未做；(7.12)/(7.6) 的完成不包含 (7.5)。
+
+**warning 清理**（本仓库文件，两遍共 51+25 个文件）：
+
+- 第一遍（138 条）：废弃 API 68 条（`push_neg`→`push Not`、`if_neg/if_pos`→`ite_eq_right/left`、
+  `Set.mem_setOf_eq/setOf_and`、`Real.finset_prod_rpow`、`continuousOn_iff_continuous_restrict`）、
+  未使用变量 30 条、未使用 simp 参数 31 条、tactic linter 6 条、`simpa` 冗余 1 条；
+- 第二遍（41 条）：`if_true/if_false`→`ite_true/false` 9 条、未使用变量 18 条、
+  未使用 simp 参数 6 条、tactic linter 4 条（去掉空操作 push_cast/congr 1、`<;>`→`;`）、
+  `Variational.lean` 两条 section variable 的 `omit`、`<;>` 化简 2 条；
+- 剩余（记录在案，不处理）：本仓库文件 89 条 `imports Mathlib ... consider adding module`
+  （module-system 迁移需把根模块改为 `module`/`public import`，有破坏传递导入的风险）；
+  依赖包 `grh-compact`/`grh`（不受本仓库 git 跟踪）约 290 条，不属于本仓库范围；
+- 验证：清理后 `lake build` 全量重建 EXIT=0，`audit_all.py` 仍 `AUDIT PASSED`。
+

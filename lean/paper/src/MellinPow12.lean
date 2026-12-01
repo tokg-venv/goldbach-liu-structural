@@ -16,7 +16,7 @@ noncomputable def outerKernel (Φ : ℝ → ℂ) (σ : ℝ) (w : ℂ) (p : ℝ �
 `(C/(1+t^2)) * L * 1_[1/3,2/3](r)`: the Mellin factor decays quadratically, `phi` is bounded
 (norm_phi_le, using the support of `Phi`), and the Beta factor is bounded by norm_Beta_le. -/
 theorem outer_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
-    (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hσ : 0 < σ) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (_hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
@@ -46,7 +46,7 @@ theorem outer_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} 
     intro t
     have h1 : (0 : ℝ) < (1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)).re := by
       simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
       rw [hhalf]
       linarith
@@ -56,7 +56,7 @@ theorem outer_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} 
     refine le_trans h (le_of_eq ?_)
     have hexp : ((1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)).re - 1) = (1 / 2 - σ) - 1 := by
       simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       have h1 : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
       rw [h1]
       ring
@@ -76,7 +76,7 @@ theorem outer_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} 
     rw [hKdef]
     by_cases hα0 : 0 ≤ α
     · exact le_trans (Real.rpow_le_rpow (by linarith [hr.1]) hr.2 hα0) (le_max_right _ _)
-    · push_neg at hα0
+    · push Not at hα0
       exact le_trans (Real.rpow_le_rpow_of_nonpos (by norm_num) hr.1 hα0.le)
         (le_max_left _ _)
   set L : ℝ := 3 * max MΦ 0 * K * B₀ with hLdef
@@ -135,7 +135,7 @@ theorem outer_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} 
       rw [Complex.norm_cpow_eq_rpow_re_of_pos hp1]
       congr 1
       simp only [hαdef, Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       have h1 : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
       rw [h1]
       ring

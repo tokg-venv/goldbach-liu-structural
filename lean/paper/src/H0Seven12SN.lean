@@ -96,7 +96,7 @@ theorem singularRatio_mul_coprime (N : ℕ) {m n : ℕ} (hmn : m.Coprime n) :
   · subst hn; simp [singularRatio]
   have hmn0 : m * n ≠ 0 := mul_ne_zero hm hn
   unfold singularRatio
-  rw [if_neg hmn0, if_neg hm, if_neg hn, Nat.primeFactors_mul hm hn, Finset.filter_union]
+  rw [ite_eq_right hmn0, ite_eq_right hm, ite_eq_right hn, Nat.primeFactors_mul hm hn, Finset.filter_union]
   refine Finset.prod_union ?_
   rw [Finset.disjoint_left]
   intro p hpm hpn
@@ -112,14 +112,14 @@ theorem singularRatio_prime_pow (N : ℕ) {p e : ℕ} (hp : p.Prime) (he : 1 ≤
       if p > 2 ∧ ¬ p ∣ N then (((p : ℝ) - 1) / ((p : ℝ) - 2)) else 1 := by
   have hne : p ^ e ≠ 0 := pow_ne_zero e hp.ne_zero
   unfold singularRatio
-  rw [if_neg hne, Nat.primeFactors_pow p (by omega : e ≠ 0), hp.primeFactors,
+  rw [ite_eq_right hne, Nat.primeFactors_pow p (by omega : e ≠ 0), hp.primeFactors,
     Finset.filter_singleton]
   have hiff : (p ≠ 2 ∧ ¬ p ∣ N) ↔ (p > 2 ∧ ¬ p ∣ N) := by
     have hp2 : 2 ≤ p := hp.two_le
     omega
   by_cases h : p > 2 ∧ ¬ p ∣ N
-  · rw [if_pos (hiff.mpr h), if_pos h, Finset.prod_singleton]
-  · rw [if_neg (fun h' => h (hiff.mp h')), if_neg h, Finset.prod_empty]
+  · rw [ite_eq_left (hiff.mpr h), ite_eq_left h, Finset.prod_singleton]
+  · rw [ite_eq_right (fun h' => h (hiff.mp h')), ite_eq_right h, Finset.prod_empty]
 
 /-- Each odd-prime Euler factor `(p-1)/(p-2)` is at most `2`. -/
 lemma eulerFactor_le_two {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) :
@@ -236,7 +236,7 @@ theorem singularRatio_le_rpow (N : ℕ) {δ : ℝ} (hδ : 0 < δ) :
         exact le_trans hfp (le_trans h2_le_P0 hpow)
     have h2 : ∏ p ∈ T.filter (fun p => ¬ p < P₀), (p : ℝ) ^ δ
         = (∏ p ∈ T.filter (fun p => ¬ p < P₀), (p : ℝ)) ^ δ :=
-      Real.finset_prod_rpow _ _ (fun p _ => Nat.cast_nonneg p) δ
+      Real.finsetProd_rpow _ _ (fun p _ => Nat.cast_nonneg p) δ
     have hsub : T.filter (fun p => ¬ p < P₀) ⊆ k.primeFactors := by
       intro p hp
       simp only [T, Finset.mem_filter] at hp
@@ -305,14 +305,14 @@ theorem summable_SN_coeff {N : ℕ} (hN : 0 < N) {σ : ℝ} (hσ : 1 < σ) :
   · subst hk
     simp [singularRatio_zero]
   · have hkpos : 0 < k := Nat.pos_of_ne_zero hk
-    rw [if_neg hk, singularSeries_mul_eq hN hk, Complex.norm_real,
+    rw [ite_eq_right hk, singularSeries_mul_eq hN hk, Complex.norm_real,
       Real.norm_of_nonneg (mul_nonneg singularSeries_pos'.le (singularRatio_nonneg N k)),
       norm_mul, Complex.norm_real, Real.norm_of_nonneg (singularRatio_nonneg N k),
       norm_natCast_cpow hkpos]
     simp [mul_assoc]
 
 /-- Helper: `((p ^ e : ℕ) : ℂ) ^ (-w) = ((p : ℂ) ^ (-w)) ^ e` for a prime `p`. -/
-private lemma prime_pow_cpow_neg {p : ℕ} (hp : p.Prime) (e : ℕ) (w : ℂ) :
+private lemma prime_pow_cpow_neg {p : ℕ} (_hp : p.Prime) (e : ℕ) (w : ℂ) :
     (((p ^ e : ℕ) : ℂ) ^ (-w)) = ((p : ℂ) ^ (-w)) ^ e := by
   induction e with
   | zero => simp
@@ -342,7 +342,7 @@ theorem tsum_singularRatio_prime_pow (N : ℕ) (p : Nat.Primes) {w : ℂ} (hw : 
     fun e => prime_pow_cpow_neg p.prop e w
   simp_rw [hpow]
   by_cases hcond : (p : ℕ) > 2 ∧ ¬ (p : ℕ) ∣ N
-  · rw [if_pos hcond]
+  · rw [ite_eq_left hcond]
     set c : ℂ := (((((p : ℕ) : ℝ) - 1) / (((p : ℕ) : ℝ) - 2) : ℝ) : ℂ) with hc_def
     have hsplit : (∑' e : ℕ, (singularRatio N ((p : ℕ) ^ e) : ℂ) * x ^ e)
         = (singularRatio N ((p : ℕ) ^ 0) : ℂ) * x ^ 0 +
@@ -354,14 +354,14 @@ theorem tsum_singularRatio_prime_pow (N : ℕ) (p : Nat.Primes) {w : ℂ} (hw : 
         refine h2.congr (fun e => by ring)
       refine (summable_nat_add_iff 1).mp ?_
       refine htail.congr (fun e => ?_)
-      rw [singularRatio_prime_pow N p.prop (by omega : 1 ≤ e + 1), if_pos hcond]
+      rw [singularRatio_prime_pow N p.prop (by omega : 1 ≤ e + 1), ite_eq_left hcond]
     rw [hsplit, pow_zero, singularRatio_one, Complex.ofReal_one, pow_zero, mul_one]
     have htail_eq : (∑' e : ℕ, (singularRatio N ((p : ℕ) ^ (e + 1)) : ℂ) * x ^ (e + 1))
         = c * x * (1 - x)⁻¹ := by
       have hrew : (fun e : ℕ => (singularRatio N ((p : ℕ) ^ (e + 1)) : ℂ) * x ^ (e + 1))
           = fun e : ℕ => (c * x) * x ^ e := by
         funext e
-        rw [singularRatio_prime_pow N p.prop (by omega : 1 ≤ e + 1), if_pos hcond, pow_succ]
+        rw [singularRatio_prime_pow N p.prop (by omega : 1 ≤ e + 1), ite_eq_left hcond, pow_succ]
         ring
       rw [hrew, tsum_mul_left, htsum_geom]
     rw [htail_eq]
@@ -374,7 +374,7 @@ theorem tsum_singularRatio_prime_pow (N : ℕ) (p : Nat.Primes) {w : ℂ} (hw : 
     rw [hc_eq]
     field_simp [h1mx, hp2_ne]
     ring
-  · rw [if_neg hcond, mul_one]
+  · rw [ite_eq_right hcond, mul_one]
     have hrew : (fun e : ℕ => (singularRatio N ((p : ℕ) ^ e) : ℂ) * x ^ e)
         = fun e : ℕ => x ^ e := by
       funext e
@@ -402,7 +402,7 @@ private theorem hasProd_PNprod_on_primes (N : ℕ) {w : ℂ} (hw : 0 < w.re) :
     intro p hp
     simp only [Function.mem_mulSupport, g] at hp
     by_contra hnot
-    exact hp (if_neg hnot)
+    exact hp (ite_eq_right hnot)
   rw [← hasProd_subtype_iff_of_mulSupport_subset hsupp]
   let e : {p : Nat.Primes // p ∈ s} ≃ {p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N} :=
     { toFun := fun q => ⟨(q.1 : ℕ), q.1.prop, q.2.1, q.2.2⟩
@@ -423,7 +423,7 @@ private theorem hasProd_PNprod_on_primes (N : ℕ) {w : ℂ} (hw : 0 < w.re) :
       if ((q.1 : Nat.Primes) : ℕ) > 2 ∧ ¬ ((q.1 : Nat.Primes) : ℕ) ∣ N then
         1 + (((q.1 : Nat.Primes) : ℕ) : ℂ) ^ (-w) / ((((q.1 : Nat.Primes) : ℕ) : ℂ) - 2)
       else 1
-    rw [heq, if_pos hq]
+    rw [heq, ite_eq_left hq]
   rw [← hfun]
   exact htr
 

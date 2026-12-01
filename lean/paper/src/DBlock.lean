@@ -49,7 +49,7 @@ phrases it: for every `n`, the diagonal weight `f(n/N) g(n/N)` is zero. -/
 theorem diagonal_weight_eq_zero {f g : ℝ → ℝ} {a_f b_f a_g b_g : ℝ}
     (hf : ∀ x : ℝ, f x ≠ 0 → a_f ≤ x ∧ x ≤ b_f)
     (hg : ∀ x : ℝ, g x ≠ 0 → a_g ≤ x ∧ x ≤ b_g)
-    (hsep : b_f < a_g) (N n : ℕ) (hN : 0 < N) :
+    (hsep : b_f < a_g) (N n : ℕ) (_hN : 0 < N) :
     f ((n : ℝ) / N) * g ((n : ℝ) / N) = 0 :=
   mul_eq_zero_of_support_separation hf hg hsep _
 

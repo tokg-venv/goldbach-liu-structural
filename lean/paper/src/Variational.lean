@@ -54,6 +54,7 @@ theorem variational_formula (qα qβ bilin : ℝ) (hβ : qβ ≠ 0) :
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
+omit [CompleteSpace E] in
 /-- **The operator norm is the supremum of the Rayleigh quotient**, for a
 symmetric operator.  Mathlib's `norm_eq_iSup_rayleighQuotient`, recorded here
 because it is the Courant--Fischer step of Theorem 5.1. -/
@@ -61,6 +62,7 @@ theorem norm_eq_iSup_rayleigh (T : E →L[ℝ] E) (hT : T.IsSymmetric) :
     ‖T‖ = ⨆ x : E, |T.rayleighQuotient x| :=
   T.norm_eq_iSup_rayleighQuotient hT
 
+omit [CompleteSpace E] in
 /-- **The variational inequality.**  Every vector gives a lower bound for the
 operator norm: `|<Tx,x>| <= ||T|| ||x||^2`. -/
 theorem abs_inner_apply_le (T : E →L[ℝ] E) (x : E) :
@@ -70,6 +72,7 @@ theorem abs_inner_apply_le (T : E →L[ℝ] E) (x : E) :
   have hx : (0 : ℝ) ≤ ‖x‖ := norm_nonneg x
   nlinarith [h1, h2, hx, norm_nonneg (T x)]
 
+omit [CompleteSpace E] in
 /-- **A unit vector gives a lower bound.**  Any normalised test vector
 certifies `||T|| >= |<Tx,x>|`; this is the inequality used by the certified
 violations of (R). -/

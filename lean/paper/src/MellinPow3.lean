@@ -33,7 +33,7 @@ theorem integrableOn_sub_rpow {a : ℝ} (ha : -1 < a) {r : ℝ} (hr : 0 < r) :
 
 /-- **Left half** of the mixed-power bound on `Ioo 0 r`: on `Ioc 0 (r/2)` the factor
 `(r-u)^a` is bounded. -/
-theorem mixed_r_left {a b : ℝ} (ha : -1 < a) (hb : -1 < b) {r : ℝ} (hr : 0 < r) :
+theorem mixed_r_left {a b : ℝ} (_ha : -1 < a) (hb : -1 < b) {r : ℝ} (hr : 0 < r) :
     IntegrableOn (fun u : ℝ => (r - u) ^ a * u ^ b) (Set.Ioc (0 : ℝ) (r / 2)) := by
   set C₁ : ℝ := max (r ^ a) ((r / 2 : ℝ) ^ a) with hC₁
   have hbase : Integrable (fun u : ℝ => u ^ b) (volume.restrict (Set.Ioc (0 : ℝ) (r / 2))) :=
@@ -58,7 +58,7 @@ theorem mixed_r_left {a b : ℝ} (ha : -1 < a) (hb : -1 < b) {r : ℝ} (hr : 0 <
     by_cases ha0 : 0 ≤ a
     · refine le_trans ?_ (le_max_left _ _)
       exact Real.rpow_le_rpow hru.le (by linarith [hu.1]) ha0
-    · push_neg at ha0
+    · push Not at ha0
       refine le_trans ?_ (le_max_right _ _)
       exact Real.rpow_le_rpow_of_nonpos (by linarith) (by linarith [hu.2]) ha0.le
   have hnn : (0 : ℝ) ≤ (r - u) ^ a * u ^ b :=
@@ -67,7 +67,7 @@ theorem mixed_r_left {a b : ℝ} (ha : -1 < a) (hb : -1 < b) {r : ℝ} (hr : 0 <
   calc (r - u) ^ a * u ^ b ≤ C₁ * u ^ b := mul_le_mul_of_nonneg_right hpow hub
 
 /-- **Right half**: on `Ioo (r/2) r` the factor `u^b` is bounded. -/
-theorem mixed_r_right {a b : ℝ} (ha : -1 < a) (hb : -1 < b) {r : ℝ} (hr : 0 < r) :
+theorem mixed_r_right {a b : ℝ} (ha : -1 < a) (_hb : -1 < b) {r : ℝ} (hr : 0 < r) :
     IntegrableOn (fun u : ℝ => (r - u) ^ a * u ^ b) (Set.Ioo (r / 2) r) := by
   set C₂ : ℝ := max (r ^ b) ((r / 2 : ℝ) ^ b) with hC₂
   have hbase : Integrable (fun u : ℝ => (r - u) ^ a) (volume.restrict (Set.Ioo (r / 2) r)) :=
@@ -94,7 +94,7 @@ theorem mixed_r_right {a b : ℝ} (ha : -1 < a) (hb : -1 < b) {r : ℝ} (hr : 0 
     by_cases hb0 : 0 ≤ b
     · refine le_trans ?_ (le_max_left _ _)
       exact Real.rpow_le_rpow hu0.le (by linarith [hu.2]) hb0
-    · push_neg at hb0
+    · push Not at hb0
       refine le_trans ?_ (le_max_right _ _)
       exact Real.rpow_le_rpow_of_nonpos (by linarith) hu1.le hb0.le
   have hnn : (0 : ℝ) ≤ (r - u) ^ a * u ^ b :=

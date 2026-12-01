@@ -40,7 +40,7 @@ theorem isOpen_strip (α β : ℝ) : IsOpen (strip α β) := by
     (isOpen_lt Complex.continuous_re continuous_const)
 
 theorem strip_nonempty {α β : ℝ} (h : α < β) : (strip α β).Nonempty := by
-  refine ⟨((α + β) / 2 : ℝ), ?_, ?_⟩ <;> simp [strip] <;> linarith
+  refine ⟨((α + β) / 2 : ℝ), ?_, ?_⟩ <;> simp [] <;> linarith
 
 /-- **The squared norm of `H^2(S)`**, as the supremum in Li--Liu (5.1). -/
 noncomputable def hardyNormSq (α β : ℝ) (h : ℂ → ℂ) : ℝ :=

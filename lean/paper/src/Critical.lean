@@ -129,7 +129,7 @@ theorem tUncapped_ge_half {c : ℝ} (h0 : 0 < c) (h2 : c ≤ 2 / Real.sqrt 3) :
     by_cases hneg : 1 - (c⁻¹) ^ 2 ≤ 0
     · rw [Real.sqrt_eq_zero'.mpr hneg]
       norm_num
-    · push_neg at hneg
+    · push Not at hneg
       have hsq : (Real.sqrt (1 - (c⁻¹) ^ 2)) ^ 2 = 1 - (c⁻¹) ^ 2 :=
         Real.sq_sqrt (le_of_lt hneg)
       nlinarith [hsq, hkey, Real.sqrt_nonneg (1 - (c⁻¹) ^ 2)]
@@ -212,7 +212,7 @@ theorem Theta_ge_one_of_le_half {t : ℝ} (ht0 : 0 < t) (ht : t ≤ 1 / 2) :
 
 /-- **The `c <= 1` case of the equivalence**: for `c <= 1` the hypothesis is
 automatic on the admissible window. -/
-theorem le_Theta_of_le_one {c t : ℝ} (hc : 0 < c) (hc1 : c ≤ 1)
+theorem le_Theta_of_le_one {c t : ℝ} (_hc : 0 < c) (hc1 : c ≤ 1)
     (ht0 : 0 < t) (ht : t ≤ 1 / 2) : c ≤ Theta (t ^ 2) :=
   le_trans hc1 (Theta_ge_one_of_le_half ht0 ht)
 
@@ -342,7 +342,7 @@ theorem le_Theta_iff_le_tMax {c t : ℝ} (hc : 0 < c) (ht0 : 0 < t)
       rw [tMax_eq_half hc hcB]
       exact ht
     exact iff_of_true hL hR
-  · push_neg at hcB
+  · push Not at hcB
     have hc1 : 1 < c := lt_of_le_of_lt one_le_two_div_sqrt_three hcB
     have hle : tUncapped c ≤ 1 / 2 := tUncapped_le_half_of_ge hc hcB.le
     have htm : tMax c = tUncapped c := by

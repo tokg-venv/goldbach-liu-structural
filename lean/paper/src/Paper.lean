@@ -190,7 +190,7 @@ lemma plus_class_empty_of_lt {N X m n : ℕ} (hX : X < N)
 
 /-- **Minus-class in the linear regime.**  If `X < N` and `m + n` is a
 multiple of `N`, then `m + n = N`. -/
-lemma minus_class_eq {N X m n : ℕ} (hN : 0 < N) (hX : X < N)
+lemma minus_class_eq {N X m n : ℕ} (_hN : 0 < N) (hX : X < N)
     (hm : 1 ≤ m) (hmX : m ≤ X) (hn : 1 ≤ n) (hnX : n ≤ X)
     (h : (m + n) % N = 0) : m + n = N := by
   have hpos : 0 < m + n := by omega

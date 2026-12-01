@@ -31,12 +31,11 @@ theorem UH_apply_eq_fourier {ψ : ℝ → ℂ} {x t : ℝ} :
     (Complex.exp (↑(2 * Real.pi * -inner ℝ τ (-(t / (2 * Real.pi)))) * Complex.I)) *
       (ψ τ * Complex.exp (x * τ))
   have h1 : ((x + t * Complex.I) * (τ : ℂ)) = (x * τ) + ((t * τ) * Complex.I) := by
-    push_cast
     ring
   rw [h1, Complex.exp_add]
   have hexp : (↑(2 * Real.pi * -inner ℝ τ (-(t / (2 * Real.pi)))) : ℂ) * Complex.I
       = ((t : ℂ) * ↑τ) * Complex.I := by
-    simp only [RCLike.inner_apply, map_mul, Complex.conj_ofReal]
+    simp only [RCLike.inner_apply]
     push_cast
     have hτ : (starRingEnd ℝ) τ = τ := star_trivial τ
     rw [hτ]

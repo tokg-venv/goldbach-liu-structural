@@ -25,9 +25,9 @@ theorem PN_gram_chi {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
             (starRingEnd ℂ) (∑ j : ι, c j * gchi N χ (s j))
         else (0 : ℂ) := by
   by_cases h : χ.Odd
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     rw [sum_mul_sum_conj]
-  · simp only [h, if_false]
+  · simp only [h, ite_false]
     simp
 
 end BandCollapse

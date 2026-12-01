@@ -40,10 +40,10 @@ theorem contourB_symm {Φ : ℝ → ℂ} {σ : ℝ} {w : ℂ} (hσw : 2 * σ = w
       = w - ((σ : ℂ) + (t : ℂ) * Complex.I) := by
     apply Complex.ext
     · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       linarith
     · simp only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       ring
   have hs' : w - ((σ : ℂ) + ((w.im - t : ℝ) : ℂ) * Complex.I)
       = (σ : ℂ) + (t : ℂ) * Complex.I := by

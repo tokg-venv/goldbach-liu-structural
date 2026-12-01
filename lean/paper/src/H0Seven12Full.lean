@@ -38,7 +38,7 @@ noncomputable def doubleContourIN (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) : ℂ 
 
 /-- Helper: extract `PhiSix Φ` directly from smooth `Φ` supported with a margin inside
 `(1/3, 2/3)`. -/
-theorem PhiSix_of_ContDiff {Φ : ℝ → ℂ} {r : ℝ} (hr : 0 < r) (hr2 : r < 1 / 6)
+theorem PhiSix_of_ContDiff {Φ : ℝ → ℂ} {r : ℝ} (hr : 0 < r) (_hr2 : r < 1 / 6)
     (hΦ : ContDiff ℝ 7 Φ)
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 + r) (2 / 3 - r)) :
     ∃ M₆ : ℝ, PhiSix Φ M₆ := by
@@ -71,10 +71,10 @@ theorem PhiSix_of_ContDiff {Φ : ℝ → ℂ} {r : ℝ} (hr : 0 < r) (hr2 : r < 
           have := hsupp y hne
           linarith [this.1]
         exact deriv_iterate_eq_zero_of_eventuallyEq_zero heq n
-      · push_neg at hle
+      · push Not at hle
         have hge : 2 / 3 ≤ x := by
           by_contra h
-          push_neg at h
+          push Not at h
           exact hnot ⟨hle, h⟩
         have hxr : 2 / 3 - r < x := by linarith
         have heq : Φ =ᶠ[𝓝 x] 0 := by
@@ -233,7 +233,7 @@ theorem norm_SN_analytic_line_le (N : ℕ) {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1)
   by_cases hv : 1 ≤ |v|
   · exact le_trans (hstrip a ⟨le_refl a, le_refl a⟩ v hv)
       (mul_le_mul_of_nonneg_right (le_max_left _ _) (by positivity))
-  · push_neg at hv
+  · push Not at hv
     have hmem : v ∈ Set.Icc (-1 : ℝ) 1 := abs_le.mp hv.le
     have h1 : ‖(singularSeries N : ℂ) * riemannZeta ((a : ℂ) + (v : ℂ) * Complex.I) *
         PNprod N ((a : ℂ) + (v : ℂ) * Complex.I)‖ ≤ M := hM v hmem

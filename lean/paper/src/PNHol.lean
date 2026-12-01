@@ -31,9 +31,9 @@ theorem differentiable_PN_summand {N : ℕ} [NeZero N]
     Differentiable ℂ (fun w => (2 / (Nat.totient N : ℂ)) *
       (if χ.Odd then gchi N χ w * (starRingEnd ℂ) (gchi N χ z) else (0 : ℂ))) := by
   by_cases hodd : χ.Odd
-  · simp only [hodd, if_true]
+  · simp only [hodd, ite_true]
     exact (differentiable_gchi_mul_conj z χ h).const_mul _
-  · simp only [hodd, if_false, mul_zero]
+  · simp only [hodd, ite_false, mul_zero]
     exact differentiable_const (c := (0 : ℂ))
 
 /-- **`P_N` is holomorphic in its first variable** where the `g_chi` are. -/

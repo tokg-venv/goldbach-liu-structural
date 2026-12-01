@@ -24,7 +24,7 @@ is continuous in `z`), then apply parametric dominated convergence with uniform 
 `t ↦ M · t^(c-1)`: on `t ≤ 2/3 ≤ 1` the map `t ↦ t^e` decreases in the exponent, so
 `t^(Re z - 1) ≤ t^(c-1)` for `Re z ≥ c`.  This is what makes `t ↦ mellin Φ (η + i t)`
 measurable, hence the (7.8) contour integral well posed. -/
-theorem continuousOn_mellin {Φ : ℝ → ℂ} {c M : ℝ} (hc : 0 < c)
+theorem continuousOn_mellin {Φ : ℝ → ℂ} {c M : ℝ} (_hc : 0 < c)
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hcont : Continuous Φ) (hM : ∀ x : ℝ, ‖Φ x‖ ≤ M) :
     ContinuousOn (fun z : ℂ => mellin Φ z) {z : ℂ | c ≤ z.re} := by
@@ -71,7 +71,7 @@ theorem continuousOn_mellin {Φ : ℝ → ℂ} {c M : ℝ} (hc : 0 < c)
       rw [Set.uIoc_of_le (by norm_num : (1 / 3 : ℝ) ≤ 2 / 3)] at ht
       have ht0 : t ≠ 0 := ne_of_gt (lt_trans (by norm_num) ht.1)
       exact (continuous_cpow_kernel_mul (Φ := Φ) ht0).comp continuous_subtype_val
-  rw [continuousOn_iff_continuous_restrict]
+  rw [continuousOn_iff_continuous_domRestrict]
   have heq : Set.domRestrict {z : ℂ | c ≤ z.re} (fun z : ℂ => mellin Φ z)
       = fun z : {z : ℂ // c ≤ z.re} =>
           ∫ x in (1 / 3 : ℝ)..(2 / 3), (x : ℂ) ^ ((z : ℂ) - 1) * Φ x := by

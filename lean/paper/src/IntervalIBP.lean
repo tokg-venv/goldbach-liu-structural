@@ -70,7 +70,7 @@ theorem deriv_eq_zero_off_window {Φ : ℝ → ℂ}
     eq_zero_of_not_mem_window hsupp (by rintro ⟨-, h2⟩; linarith)
   have hcases : x < 1 / 3 ∨ 2 / 3 < x := by
     by_contra h
-    push_neg at h
+    push Not at h
     exact hx ⟨h.1, h.2⟩
   rcases hcases with h | h
   · have hev : Φ =ᶠ[nhds x] (fun _ => 0) := by
@@ -95,7 +95,7 @@ which the integration by parts is done.  The route is the indicator one: pointwi
 `F = 1_{(a,b]} F` on `(0,∞)`, then `integral_indicator` twice, using
 `(0,∞) ∩ (a,b] = (a,b]` which holds because `a ≥ 0`. -/
 theorem integral_Ioi_eq_interval {F : ℝ → ℂ} {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
-    (hneg : ∀ x : ℝ, x ≤ 0 → F x = 0)
+    (_hneg : ∀ x : ℝ, x ≤ 0 → F x = 0)
     (hleft : ∀ x : ℝ, 0 < x → x ≤ a → F x = 0)
     (hright : ∀ x : ℝ, b < x → F x = 0) :
     ∫ x in Set.Ioi (0 : ℝ), F x = ∫ x in a..b, F x := by
@@ -106,10 +106,10 @@ theorem integral_Ioi_eq_interval {F : ℝ → ℂ} {a b : ℝ} (ha : 0 ≤ a) (h
     · rw [Set.indicator_of_notMem h]
       by_cases hxa : x ≤ a
       · exact hleft x hx hxa
-      · push_neg at hxa
+      · push Not at hxa
         have hbx : b < x := by
           by_contra hb
-          push_neg at hb
+          push Not at hb
           exact h ⟨by linarith [Set.mem_Ioi.mp hx], hb⟩
         exact hright x hbx
   have h1 : ∫ x in Set.Ioi (0 : ℝ), F x

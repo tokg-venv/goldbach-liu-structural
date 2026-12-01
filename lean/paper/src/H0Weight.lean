@@ -70,7 +70,7 @@ theorem H0Weight_eq_zero_of_lt {r : ℝ}
   by_cases h0 : u ≤ 0
   · rw [Real.sqrt_eq_zero_of_nonpos h0]
     simp
-  · push_neg at h0
+  · push Not at h0
     have hΦ : Φ u = 0 := by
       by_contra hne
       have := hsupp u hne
@@ -78,7 +78,7 @@ theorem H0Weight_eq_zero_of_lt {r : ℝ}
     rw [hΦ, mul_zero]
 
 /-- `H0Weight Φ` vanishes above the window. -/
-theorem H0Weight_eq_zero_of_gt {r : ℝ} (hr2 : r < 1 / 6)
+theorem H0Weight_eq_zero_of_gt {r : ℝ} (_hr2 : r < 1 / 6)
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 + r) (2 / 3 - r)) {u : ℝ}
     (hu : 2 / 3 - r < u) : H0Weight Φ u = 0 := by
   unfold H0Weight
@@ -100,7 +100,7 @@ theorem contDiff_H0Weight {r : ℝ} (hr : 0 < r) (hr2 : r < 1 / 6) (hΦ : ContDi
       filter_upwards [IsOpen.mem_nhds isOpen_Iio hx] with y hy
       exact H0Weight_eq_zero_of_lt hsupp hy
     exact contDiffAt_const.congr_of_eventuallyEq heq
-  · push_neg at hx
+  · push Not at hx
     have hxpos : 0 < x := by linarith
     have hxne : x ≠ 0 := ne_of_gt hxpos
     have hsqrt : ContDiffAt ℝ 7 (fun u : ℝ => Real.sqrt u) x :=
@@ -165,10 +165,10 @@ theorem PhiSix_H0Weight {r : ℝ} (hr : 0 < r) (hr2 : r < 1 / 6) (hΦ : ContDiff
           filter_upwards [IsOpen.mem_nhds isOpen_Iio hxr] with y hy
           exact H0Weight_eq_zero_of_lt hsupp hy
         exact deriv_iterate_eq_zero_of_eventuallyEq_zero heq n
-      · push_neg at hle
+      · push Not at hle
         have hge : 2 / 3 ≤ x := by
           by_contra h
-          push_neg at h
+          push Not at h
           exact hnot ⟨hle, h⟩
         have hxr : 2 / 3 - r < x := by linarith
         have heq : H0Weight Φ =ᶠ[𝓝 x] 0 := by

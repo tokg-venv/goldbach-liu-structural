@@ -81,7 +81,7 @@ theorem norm_mellin_sq_decay {Φ : ℝ → ℂ} {M₂ u : ℝ} (hu : 0 < u)
     by_cases h : u ^ 2 ≤ 1
     · rw [min_eq_left h]
       nlinarith [mul_le_mul_of_nonneg_left h (sq_nonneg s)]
-    · push_neg at h
+    · push Not at h
       rw [min_eq_right h.le]
       nlinarith
   have hpq : (1 : ℝ) / (‖z‖ * ‖z + 1‖) ≤ 1 / (‖z‖ ^ 2) := by

@@ -32,7 +32,7 @@ theorem norm_cpow_mul_Phi_le {Φ : ℝ → ℂ} {MΦ η : ℝ} (hMΦ : ∀ x : �
       by_cases hpos : 0 ≤ η - 1
       · refine le_trans ?_ (le_max_right _ _)
         exact Real.rpow_le_rpow hx0.le hxle hpos
-      · push_neg at hpos
+      · push Not at hpos
         refine le_trans ?_ (le_max_left _ _)
         exact Real.rpow_le_rpow_of_nonpos (by norm_num : (0 : ℝ) < 1 / 3) hxw.1.le hpos.le
     rw [norm_mul, hnorm]

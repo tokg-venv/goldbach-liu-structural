@@ -41,7 +41,6 @@ theorem UH_line_rescale {ψ : ℝ → ℂ} {x : ℝ} :
     rw [UH_apply_eq_fourier, norm_mul, mul_pow, norm_sq_normalisation]
   simp_rw [hpt]
   rw [MeasureTheory.integral_const_mul]
-  congr 1
   have hrw : ∀ a : ℝ, (-(a / (2 * Real.pi))) = a / (-(2 * Real.pi)) := by
     intro a
     ring

@@ -362,7 +362,7 @@ theorem integral_Ioi_C0 {φ : ℝ → ℝ}
     intro y
     by_cases h : 0 ≤ y
     · rw [abs_of_nonneg h]
-    · push_neg at h
+    · push Not at h
       rw [abs_of_neg h]
       exact C0_neg hsupp y
   have hcongr : (∫ y : ℝ, C0 φ |y|) = ∫ y : ℝ, C0 φ y := by

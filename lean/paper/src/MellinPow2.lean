@@ -6,7 +6,7 @@ open MeasureTheory
 
 /-- **Mixed power, left half.**  On `Ioc 0 (1/2)` the factor `(1-t)^a` is bounded, so the
 integrand is dominated by `C * t^b`, which is integrable because `b > -1`. -/
-theorem mixed_left {a b : ℝ} (ha : -1 < a) (hb : -1 < b) :
+theorem mixed_left {a b : ℝ} (_ha : -1 < a) (hb : -1 < b) :
     IntegrableOn (fun t : ℝ => t ^ b * (1 - t) ^ a) (Set.Ioc (0 : ℝ) (1 / 2)) := by
   set C₁ : ℝ := max 1 ((1 / 2 : ℝ) ^ a) with hC₁
   have hbase : Integrable (fun t : ℝ => t ^ b) (volume.restrict (Set.Ioc (0 : ℝ) (1 / 2))) :=
@@ -33,7 +33,7 @@ theorem mixed_left {a b : ℝ} (ha : -1 < a) (hb : -1 < b) :
       have hle : (1 - t) ^ a ≤ (1 : ℝ) ^ a := Real.rpow_le_rpow h1t.le (by linarith) ha0
       rw [Real.one_rpow] at hle
       exact hle
-    · push_neg at ha0
+    · push Not at ha0
       refine le_trans ?_ (le_max_right _ _)
       exact Real.rpow_le_rpow_of_nonpos (by norm_num) (by linarith [ht.2]) ha0.le
   have hnn : (0 : ℝ) ≤ t ^ b * (1 - t) ^ a :=
@@ -44,7 +44,7 @@ theorem mixed_left {a b : ℝ} (ha : -1 < a) (hb : -1 < b) :
 
 /-- **Mixed power, right half.**  On `Ioo (1/2) 1` the factor `t^b` is bounded and `(1-t)^a`
 is integrable by reflection. -/
-theorem mixed_right {a b : ℝ} (ha : -1 < a) (hb : -1 < b) :
+theorem mixed_right {a b : ℝ} (ha : -1 < a) (_hb : -1 < b) :
     IntegrableOn (fun t : ℝ => t ^ b * (1 - t) ^ a) (Set.Ioo (1 / 2 : ℝ) 1) := by
   set C₂ : ℝ := max 1 ((1 / 2 : ℝ) ^ b) with hC₂
   have hbase : Integrable (fun t : ℝ => (1 - t) ^ a)
@@ -72,7 +72,7 @@ theorem mixed_right {a b : ℝ} (ha : -1 < a) (hb : -1 < b) :
       have hle : t ^ b ≤ (1 : ℝ) ^ b := Real.rpow_le_rpow htpos.le (by linarith [ht.2]) hb0
       rw [Real.one_rpow] at hle
       exact hle
-    · push_neg at hb0
+    · push Not at hb0
       refine le_trans ?_ (le_max_right _ _)
       exact Real.rpow_le_rpow_of_nonpos (by norm_num) ht1.le hb0.le
   have hnn : (0 : ℝ) ≤ t ^ b * (1 - t) ^ a :=

@@ -7,7 +7,7 @@ open MeasureTheory
 /-- **Integrability of the `(v,t)` J-side exchange kernel** (`hinnerJ` of
 `mellin_J0C_contour`). -/
 theorem integrable_hinnerJ {Φ : ℝ → ℂ} {MΦ M₂ σ : ℝ} {w : ℂ}
-    (hσ : 0 < σ) (hσw : 2 * σ = w.re) (hσ2 : σ < 1 / 2) (hw : 0 < w.re)
+    (hσ : 0 < σ) (hσw : 2 * σ = w.re) (hσ2 : σ < 1 / 2) (_hw : 0 < w.re)
     (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))

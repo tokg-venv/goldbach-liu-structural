@@ -46,9 +46,9 @@ theorem integrableOn_rpow_mul_add_rpow {u a b : ℝ} (hu : 0 < u) (ha : -1 < a) 
     filter_upwards [hae0] with v hv
     have hv0 : (0 : ℝ) < v := hv
     by_cases hlt : v < 1
-    · rw [Set.indicator_of_mem (show v ∈ Set.Ioo (0 : ℝ) 1 from ⟨hv0, hlt⟩), if_pos hlt]
+    · rw [Set.indicator_of_mem (show v ∈ Set.Ioo (0 : ℝ) 1 from ⟨hv0, hlt⟩), ite_eq_left hlt]
     · rw [Set.indicator_of_notMem (by simp only [Set.mem_Ioo]; exact fun h => hlt h.2),
-        if_neg hlt]
+        ite_eq_right hlt]
   -- piece 2: 1 < v
   have hind2 : Integrable ((Set.Ioi (1 : ℝ)).indicator (fun v : ℝ => v ^ (a + b)))
       (volume : Measure ℝ) :=
@@ -58,8 +58,8 @@ theorem integrableOn_rpow_mul_add_rpow {u a b : ℝ} (hu : 0 < u) (ha : -1 < a) 
     refine (hind2.mono_measure MeasureTheory.Measure.restrict_le_self).congr ?_
     filter_upwards with v
     by_cases hlt : 1 < v
-    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hlt), if_pos hlt]
-    · rw [Set.indicator_of_notMem (by simpa using hlt), if_neg hlt]
+    · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hlt), ite_eq_left hlt]
+    · rw [Set.indicator_of_notMem (by simpa using hlt), ite_eq_right hlt]
   have hg : Integrable (fun v : ℝ => (if v < 1 then u ^ b * v ^ a else 0)
       + (if 1 < v then v ^ (a + b) else 0))
       ((volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))) := hg1.add hg2
@@ -72,14 +72,14 @@ theorem integrableOn_rpow_mul_add_rpow {u a b : ℝ} (hu : 0 < u) (ha : -1 < a) 
   rw [hnorm]
   by_cases hlt : v < 1
   · have hgt : ¬ (1 : ℝ) < v := by linarith
-    rw [if_pos hlt, if_neg hgt, add_zero]
+    rw [ite_eq_left hlt, ite_eq_right hgt, add_zero]
     calc v ^ a * (u + v) ^ b ≤ v ^ a * u ^ b := by
           refine mul_le_mul_of_nonneg_left ?_ hva
           exact Real.rpow_le_rpow_of_nonpos hu (by linarith : u ≤ u + v) hb
       _ = u ^ b * v ^ a := by ring
   · have hge : (1 : ℝ) ≤ v := by linarith
     have hgt : (1 : ℝ) < v := lt_of_le_of_ne hge (Ne.symm hvne)
-    rw [if_neg hlt, if_pos hgt, zero_add]
+    rw [ite_eq_right hlt, ite_eq_left hgt, zero_add]
     calc v ^ a * (u + v) ^ b ≤ v ^ a * v ^ b := by
           refine mul_le_mul_of_nonneg_left ?_ hva
           exact Real.rpow_le_rpow_of_nonpos hv0 (by linarith : v ≤ u + v) hb

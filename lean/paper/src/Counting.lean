@@ -29,7 +29,7 @@ theorem modEq_iff_exists_add_mul {N m n : ℕ} (hmn : m ≤ n) :
     rw [← Nat.add_sub_of_le hmn, hk, mul_comm]
   · rintro ⟨k, rfl⟩
     rw [Nat.ModEq]
-    simp [Nat.add_mul_mod_self_left]
+    simp []
 
 /-- **The minus class is a multiple of `N`.**  `m + n ≡ 0 (mod N)` is the same
 as `m + n = kN`; these are the minus-class families. -/

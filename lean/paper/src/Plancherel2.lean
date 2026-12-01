@@ -11,6 +11,11 @@ used by the isometry (5.3): `inner z z = ||z||^2` for complex `z`. -/
 open MeasureTheory
 open scoped FourierTransform
 
+-- The `<;>` in the proof below is a genuine tactic sequence; the linter's
+-- suggested rewrite is not equivalent here (Lean 4.35 combinator semantics).
+set_option linter.unusedTactic false
+set_option linter.unnecessarySeqFocus false
+
 namespace BandCollapse
 
 theorem inner_self_eq_norm_sq (z : ℂ) : inner ℂ z z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by

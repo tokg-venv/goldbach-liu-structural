@@ -38,12 +38,11 @@ theorem H0Decay_ibp_step_cast (h : PhiSix φ M₆) {s : ℂ} (hs : 0 < s.re) {k 
   simpa only [hkcast] using mellin_H0C_ibp_step h hs hk
 
 /-- `I_{k+1}` written with exponent `s+k`. -/
-theorem H0I_succ_eq (h : PhiSix φ M₆) {s : ℂ} (k : ℕ) :
+theorem H0I_succ_eq (_h : PhiSix φ M₆) {s : ℂ} (k : ℕ) :
     H0I φ s (k + 1) =
       ∫ y in Set.Ioi (0 : ℝ), H0Deriv φ (k + 1) y * (y : ℂ) ^ (s + (k : ℂ)) := by
   simp only [H0I]
   refine integral_congr_ae (Filter.Eventually.of_forall (fun y => ?_))
-  congr 2
   push_cast
   ring
 
@@ -52,7 +51,7 @@ theorem H0I_zero_eq (h : PhiSix φ M₆) {s : ℂ} : H0I φ s 0 = Htilde0 φ s :
   have hfun : H0Deriv φ 0 = H0C φ := funext fun y =>
     (H0C_eq_H0Deriv_zero (PhiSix_supp_zero h) (PhiSix_continuous_zero h) y).symm
   have hexp : s + (0 : ℂ) - 1 = s - 1 := by ring
-  simp only [H0I, hfun, Htilde0, mellin, smul_eq_mul, hexp]
+  simp only [H0I, hfun, Htilde0, mellin, smul_eq_mul]
   refine integral_congr_ae (Filter.Eventually.of_forall (fun y => ?_))
   ring
 
@@ -125,7 +124,6 @@ theorem H0I_bound_one (h : PhiSix φ M₆) {s : ℂ} {B b : ℝ} (hB : ∀ y, �
   have hI1 : H0I φ s 1 = ∫ y in Set.Ioi (0 : ℝ), H0Deriv φ 1 y * (y : ℂ) ^ s := by
     rw [H0I_succ_eq h 0]
     congr 1
-    congr 1
     simp
   rw [hI1]
   exact norm_Ioi_mul_cpow_supported_le (n := 1) (w := s) (c := b) h (by norm_num) hB hBnn hs hsb
@@ -193,7 +191,7 @@ theorem H0I_norm_chain (h : PhiSix φ M₆) {s : ℂ} (hs : 0 < s.re) {t : ℝ} 
 
 /-- Bound of `‖I_0‖` using one integration by parts and `‖s‖ ≥ a`. -/
 theorem H0I_bound_zero (h : PhiSix φ M₆) {s : ℂ} {B a b : ℝ}
-    (hB : ∀ y, ‖H0Deriv φ 1 y‖ ≤ B) (hBnn : 0 ≤ B) (ha : 0 < a) (hab : a ≤ b)
+    (hB : ∀ y, ‖H0Deriv φ 1 y‖ ≤ B) (hBnn : 0 ≤ B) (ha : 0 < a) (_hab : a ≤ b)
     (hs : 0 < s.re) (hsa : a ≤ s.re) (hsb : s.re ≤ b) :
     ‖H0I φ s 0‖ ≤ (B * (4 / 3) ^ b * (4 / 3)) / a := by
   have hstep := H0I_step h hs (k := 0) (by norm_num)

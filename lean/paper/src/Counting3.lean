@@ -21,7 +21,7 @@ def plusFamily (N k X : ℕ) : Finset (ℕ × ℕ) :=
   (Finset.Icc 1 X ×ˢ Finset.Icc 1 X).filter (fun p : ℕ × ℕ => p.2 = p.1 + k * N)
 
 /-- **The exact count of the plus-class family.** -/
-theorem card_plusFamily {N k X : ℕ} (hk : 0 < k) :
+theorem card_plusFamily {N k X : ℕ} (_hk : 0 < k) :
     (plusFamily N k X).card = X - k * N := by
   unfold plusFamily
   rw [show (X - k * N) = (Finset.Icc 1 (X - k * N)).card from by simp]

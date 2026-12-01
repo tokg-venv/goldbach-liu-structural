@@ -99,7 +99,7 @@ theorem integrable_mellin_C0C {φ : ℝ → ℂ} {M : ℝ} {w : ℂ}
       _ ≤ (M * M * (1 / 3)) * t ^ (w.re - 1) :=
           mul_le_mul_of_nonneg_right (C0C_norm_bound hφb hφsupp t)
             (Real.rpow_nonneg ht0.le _)
-  · push_neg at hsmall
+  · push Not at hsmall
     have hnot : t ∉ Set.Ioo (0 : ℝ) (1 / 3) := by
       simp only [Set.mem_Ioo]
       exact fun h => not_lt_of_ge hsmall h.2

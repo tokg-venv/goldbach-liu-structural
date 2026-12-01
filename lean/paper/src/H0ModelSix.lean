@@ -70,7 +70,7 @@ theorem PhiSix_H0Deriv_eq_zero_of_lt (h : PhiSix φ M₆) {k : ℕ} (hk : k ≤ 
     exfalso
     have hdisj : φ u ≠ 0 ∨ φ (-u) ≠ 0 := by
       by_contra hh
-      push_neg at hh
+      push Not at hh
       exact hc (by rw [hh.1, hh.2]; ring)
     have hdy := h.hsupp k hk (u + y) hk'
     rcases hdisj with h1 | h1
@@ -96,7 +96,7 @@ theorem PhiSix_H0Deriv_eq_zero_of_gt (h : PhiSix φ M₆) {k : ℕ} (hk : k ≤ 
     exfalso
     have hdisj : φ u ≠ 0 ∨ φ (-u) ≠ 0 := by
       by_contra hh
-      push_neg at hh
+      push Not at hh
       exact hc (by rw [hh.1, hh.2]; ring)
     have hdy := h.hsupp k hk (u + y) hk'
     rcases hdisj with h1 | h1

@@ -26,7 +26,7 @@ theorem norm_Kminus_bdd {η : ℝ} {w : ℂ} (hη : 0 < 1 / 2 - η) (hw : 0 < w.
     rw [esum]
   have e3 : ((1 / 2 : ℂ) - (w - (η : ℂ) - (t : ℂ) * Complex.I)).re
       = 1 / 2 - w.re + η := by
-    simp [Complex.sub_re, Complex.add_re, Complex.mul_re]
+    simp [Complex.sub_re, Complex.mul_re]
     ring
   have h1 : (0 : ℝ) < ((1 / 2 : ℂ) - ((η : ℂ) + (t : ℂ) * Complex.I)).re := by
     rw [e1]; exact hη

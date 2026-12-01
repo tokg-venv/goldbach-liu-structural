@@ -48,8 +48,7 @@ theorem norm_phi_le {Φ : ℝ → ℂ} {MΦ : ℝ} (hMΦ : ∀ x : ℝ, ‖Φ x�
         rw [div_le_iff₀ hs]
         nlinarith [hsr]
       have h2 : Real.sqrt 3 ≤ 3 := by
-        have h : Real.sqrt 3 ≤ Real.sqrt 9 := Real.sqrt_le_sqrt (by norm_num)
-        simpa using h
+        nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 3), Real.sqrt_nonneg 3]
       calc (Real.sqrt r)⁻¹ = 1 / Real.sqrt r := by ring
         _ ≤ Real.sqrt 3 := h1
         _ ≤ 3 := h2

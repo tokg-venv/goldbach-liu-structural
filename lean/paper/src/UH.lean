@@ -40,7 +40,7 @@ theorem norm_exp_mul_le (z : ℂ) (τ : ℝ) :
 
 /-- Consequently the integrand of `U_H` is dominated by an integrable
 quantity on any ball of `s`. -/
-theorem norm_integrand_le {ψ : ℝ → ℂ} {R : ℝ} (z : ℂ) (τ : ℝ) :
+theorem norm_integrand_le {ψ : ℝ → ℂ} {_R : ℝ} (z : ℂ) (τ : ℝ) :
     ‖ψ τ * Complex.exp (z * τ)‖ ≤ ‖ψ τ‖ * Real.exp (‖z‖ * |τ|) := by
   rw [norm_mul]
   exact mul_le_mul_of_nonneg_left (norm_exp_mul_le z τ) (norm_nonneg _)
@@ -68,7 +68,7 @@ theorem UH_differentiable {ψ : ℝ → ℂ} {R : ℝ} (hR : 0 ≤ R)
         by_cases hτ : R < |τ|
         · have h0 : ψ τ = 0 := hsupp τ hτ
           simp [h0]
-        · push_neg at hτ
+        · push Not at hτ
           rw [norm_mul]
           have hexp : ‖Complex.exp (s₀ * τ)‖ ≤ Real.exp (‖s₀‖ * |τ|) := norm_exp_mul_le s₀ τ
           have hexp2 : Real.exp (‖s₀‖ * |τ|) ≤ Real.exp (‖s₀‖ * R) := by
@@ -108,7 +108,7 @@ theorem UH_differentiable {ψ : ℝ → ℂ} {R : ℝ} (hR : 0 ≤ R)
       by_cases hτ : R < |τ|
       · have h0 : ψ τ = 0 := hsupp τ hτ
         simp [h0]
-      · push_neg at hτ
+      · push Not at hτ
         have habs : |τ| ≤ R + 1 := by linarith [abs_nonneg τ]
         have hR1 : (0:ℝ) < R + 1 := by linarith
         have hexp : ‖Complex.exp (z * τ)‖ ≤ Real.exp ((‖s₀‖ + 1) * (R + 1)) := by
@@ -170,7 +170,7 @@ theorem UH_add_of_integrable {ψ φ : ℝ → ℂ} {s : ℂ}
 
 /-- **`U_H` is homogeneous.** -/
 theorem UH_smul_of_integrable (c : ℂ) {ψ : ℝ → ℂ} {s : ℂ}
-    (hψ : Integrable (fun τ : ℝ => ψ τ * Complex.exp (s * τ))) :
+    (_hψ : Integrable (fun τ : ℝ => ψ τ * Complex.exp (s * τ))) :
     UH (fun τ => c * ψ τ) s = c * UH ψ s := by
   unfold UH
   have h1 : (fun τ : ℝ => (fun τ => c * ψ τ) τ * Complex.exp (s * τ))

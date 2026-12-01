@@ -117,7 +117,7 @@ theorem support_two_mul_sub_subset
   have hcne : 2 * φ u - φ (-u) ≠ 0 := Function.mem_support.mp hu
   have hdisj : φ u ≠ 0 ∨ φ (-u) ≠ 0 := by
     by_contra h
-    push_neg at h
+    push Not at h
     exact hcne (by rw [h.1, h.2]; ring)
   rcases hdisj with h1 | h1
   · have h2 := hφ u h1

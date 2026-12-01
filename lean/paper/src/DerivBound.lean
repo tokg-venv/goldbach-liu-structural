@@ -18,7 +18,7 @@ namespace BandCollapse
 
 /-- **The bound on the termwise derivative.** -/
 theorem norm_deriv_dirichlet_le {a : ℕ → ℂ} {C eps : ℝ} (hC : 0 ≤ C)
-    (heps : 0 < eps) (h0 : a 0 = 0)
+    (_heps : 0 < eps) (h0 : a 0 = 0)
     (h : ∀ n : ℕ, ‖a n‖ ≤ C * (n : ℝ) ^ eps)
     {y : ℂ} (hy : 1 + 2 * eps < y.re) (n : ℕ) :
     ‖a n * ((n : ℂ) ^ ((-1 : ℂ) * y) * Complex.log (n : ℂ) * (-1))‖
@@ -36,7 +36,7 @@ theorem norm_deriv_dirichlet_le {a : ℕ → ℂ} {C eps : ℝ} (hC : 0 ≤ C)
     have hpow : ‖(n : ℂ) ^ ((-1 : ℂ) * y)‖ = (n : ℝ) ^ (-y.re) := by
       have hcast : (n : ℂ) = ((n : ℝ) : ℂ) := by simp
       rw [hcast, Complex.norm_cpow_eq_rpow_re_of_pos hpos]
-      simp [Complex.mul_re]
+      simp []
     have hneg : ‖(-1 : ℂ)‖ = 1 := by simp
     rw [norm_mul, norm_mul, norm_mul, hpow, hnorm_log, hneg, mul_one]
     have hdecay : (n : ℝ) ^ (-y.re) ≤ (n : ℝ) ^ (-(1 + 2 * eps)) := by

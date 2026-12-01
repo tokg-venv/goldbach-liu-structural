@@ -82,10 +82,10 @@ theorem charFactorNat_eq_zero {N m n : ℕ} (hN : 0 < N)
   unfold charFactorNat
   have hnot := not_admissible_of_ne hN hm hn hne
   by_cases hcop : Nat.Coprime (m * n) N
-  · rw [if_pos hcop, if_neg (fun h => hnot (Or.inl h)),
-      if_neg (fun h => hnot (Or.inr h))]
+  · rw [ite_eq_left hcop, ite_eq_right (fun h => hnot (Or.inl h)),
+      ite_eq_right (fun h => hnot (Or.inr h))]
     ring
-  · rw [if_neg hcop]
+  · rw [ite_eq_right hcop]
 
 /-- **The band-limited collapse of the quadratic form.**  If every index is
 below `N/2`, only the diagonal survives. -/
@@ -106,25 +106,25 @@ Below `N/2` the character factor is `1` on the diagonal, and the weight
 exactly the paper's `sum_m Lambda(m)^2 / m * |H(m)|^2`. -/
 
 /-- **The character factor is `1` on the diagonal** below `N/2`. -/
-theorem charFactorNat_self {N m : ℕ} (hN : 0 < N) (hm : 1 ≤ m) (h2m : 2 * m < N)
+theorem charFactorNat_self {N m : ℕ} (_hN : 0 < N) (hm : 1 ≤ m) (h2m : 2 * m < N)
     (hcop : Nat.Coprime m N) :
     charFactorNat N m m = 1 := by
   unfold charFactorNat
   have hcop' : Nat.Coprime (m * m) N := by
     have hh := hcop.pow_left 2
     rwa [pow_two] at hh
-  rw [if_pos hcop', if_pos (Nat.ModEq.refl m)]
+  rw [ite_eq_left hcop', ite_eq_left (Nat.ModEq.refl m)]
   have hne : (m + m) % N ≠ 0 := by
     intro h
     have hdvd : N ∣ m + m := Nat.dvd_of_mod_eq_zero h
     have hlt : m + m < N := by omega
     have hzero : m + m = 0 := Nat.eq_zero_of_dvd_of_lt hdvd hlt
     omega
-  rw [if_neg hne]
+  rw [ite_eq_right hne]
   ring
 
 /-- **The diagonal weight is `Lambda(m)^2 / m`.** -/
-theorem lambdaWeight_self {m : ℕ} (hm : 1 ≤ m) :
+theorem lambdaWeight_self {m : ℕ} (_hm : 1 ≤ m) :
     lambdaWeight m m = (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) := by
   unfold lambdaWeight
   have hsqrt : Real.sqrt ((m : ℝ) * m) = (m : ℝ) := by
@@ -145,14 +145,14 @@ theorem quadForm_diagonal {N M : ℕ} (hN : 0 < N) (hM : 2 * M < N) (H : ℕ →
   intro m hm
   simp only [Finset.mem_Icc] at hm
   by_cases hcop : Nat.Coprime m N
-  · rw [if_pos hcop, charFactorNat_self hN hm.1 (by omega) hcop,
+  · rw [ite_eq_left hcop, charFactorNat_self hN hm.1 (by omega) hcop,
       lambdaWeight_self hm.1, mul_one]
-  · rw [if_neg hcop]
+  · rw [ite_eq_right hcop]
     unfold charFactorNat
     have hcop' : ¬ Nat.Coprime (m * m) N := by
       intro hc
       exact hcop (hc.coprime_dvd_left (dvd_mul_right m m))
-    rw [if_neg hcop']
+    rw [ite_eq_right hcop']
     ring
 
 end BandCollapse

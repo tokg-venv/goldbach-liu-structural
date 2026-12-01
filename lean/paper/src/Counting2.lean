@@ -27,7 +27,7 @@ def minusImage (N k X : ℕ) : Finset ℕ :=
   (Finset.Icc 1 X).filter (fun m => 1 ≤ k * N - m ∧ k * N - m ≤ X ∧ m ≠ k * N - m)
 
 /-- **The exact count of the minus-class family.** -/
-theorem card_minusFamily {N k X : ℕ} (hN : 0 < N) :
+theorem card_minusFamily {N k X : ℕ} (_hN : 0 < N) :
     (minusFamily N k X).card = (minusImage N k X).card := by
   unfold minusFamily minusImage
   refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_

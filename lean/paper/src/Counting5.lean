@@ -22,7 +22,7 @@ theorem admissible_of_mirror {N n k : ℕ} : (n + k * N) ≡ n [MOD N] :=
 
 /-- **The plus and mirror families are disjoint** for `N > 0`. -/
 theorem plus_mirror_disjoint {N k k' m n : ℕ} (hN : 0 < N)
-    (hk : 0 < k) (hk' : 0 < k')
+    (hk : 0 < k) (_hk' : 0 < k')
     (h1 : n = m + k * N) (h2 : m = n + k' * N) : False := by
   have h : k' * N + k * N = 0 := by omega
   have hk0 : k * N = 0 := by omega

@@ -56,7 +56,6 @@ lemma one_le_eulerFactor {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) :
     have : (2 : ℝ) < (p : ℝ) := by exact_mod_cast hp2
     linarith
   rw [le_div_iff₀ hpos]
-  push_cast
   linarith
 
 /-- The Euler product factor is positive for odd primes. -/
@@ -120,7 +119,7 @@ theorem modelSum_eq_of_vanishes {N K₀ K : ℕ} (hK : K₀ ≤ K) {J : ℕ → 
   simp only [Finset.mem_Icc] at hk hknot
   have hkgt : K₀ < k := by
     by_contra hle
-    push_neg at hle
+    push Not at hle
     exact hknot ⟨hk.1, hle⟩
   rw [hJ k hkgt]
   ring

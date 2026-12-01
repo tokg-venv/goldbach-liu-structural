@@ -35,7 +35,7 @@ theorem PN_gram_re_eq {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
   rw [map_sum Complex.reCLM]
   refine Finset.sum_congr rfl (fun (χ : DirichletCharacter ℂ N) _ => ?_)
   by_cases h : χ.Odd
-  · simp only [h, if_true]
+  · simp only [h, ite_true]
     rw [show ((2 / (Nat.totient N : ℂ)) *
           ((Complex.normSq (∑ i : ι, c i * gchi N χ (s i)) : ℝ) : ℂ))
         = ((2 / (Nat.totient N : ℝ) *
@@ -44,7 +44,7 @@ theorem PN_gram_re_eq {N : ℕ} [NeZero N] {ι : Type*} [Fintype ι]
       push_cast
       ring]
     exact Complex.ofReal_re _
-  · simp only [h, if_false]
+  · simp only [h, ite_false]
     simp
 
 

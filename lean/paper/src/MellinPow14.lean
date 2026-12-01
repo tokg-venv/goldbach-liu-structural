@@ -21,7 +21,7 @@ theorem integral_Ioi_comp_add_right {f : ℝ → ℂ} {u : ℝ} :
     · rw [Set.indicator_of_mem (Set.mem_Ioi.mpr hv)]
       rw [Set.indicator_of_mem (by simp only [Set.mem_Ioi]; linarith : v + u ∈ Set.Ioi u)]
       ring_nf
-    · push_neg at hv
+    · push Not at hv
       rw [Set.indicator_of_notMem (by simp only [Set.mem_Ioi]; linarith : v + u ∉ Set.Ioi u)]
       rw [Set.indicator_of_notMem (by simp only [Set.mem_Ioi]; linarith : v ∉ Set.Ioi (0 : ℝ))]
   rw [hfun, ← MeasureTheory.integral_indicator measurableSet_Ioi]

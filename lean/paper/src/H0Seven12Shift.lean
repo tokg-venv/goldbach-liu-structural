@@ -130,7 +130,7 @@ private lemma integrable_of_continuous_decay_sq {h : ℝ → ℂ} {C : ℝ} (hC 
           mul_le_mul_of_nonneg_left ((inv_le_inv₀ hpos2 hpos1).mpr hsq) hC
       _ ≤ K * (1 + t ^ 2)⁻¹ :=
           mul_le_mul_of_nonneg_right (le_max_right _ _) (by positivity)
-  · push_neg at ht
+  · push Not at ht
     have hmem : t ∈ Set.Icc (-1 : ℝ) 1 := abs_le.mp ht.le
     have hht : ‖h t‖ ≤ max M 0 := le_trans (hM t hmem) (le_max_left M 0)
     have h1t : (1 : ℝ) + t ^ 2 ≤ 2 := by

@@ -7,7 +7,7 @@ namespace BandCollapse
 open MeasureTheory
 
 theorem contour_exchange_y {Φ : ℝ → ℂ} {MΦ u β η C₀ a b : ℝ}
-    (hab : a ≤ b) (hu : 1 ≤ u) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (hab : a ≤ b) (_hu : 1 ≤ u) (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hK : ∀ t : ℝ, ‖Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)‖ ≤ C₀)
     (hK0 : 0 ≤ C₀)

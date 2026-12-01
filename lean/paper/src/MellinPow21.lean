@@ -12,7 +12,7 @@ sigma), and |B(1/2-s, w)| <= B0; the second factor is <= its maximum C, so the p
 dominated by a constant times 1/(1+t^2). -/
 theorem integrable_cA {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
     (hσ : 0 < σ) (hσw : 2 * σ = w.re) (hσ2 : σ < 1 / 2) (hw : 0 < w.re)
-    (hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (hcont : Continuous Φ)
+    (_hMΦ : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (_hcont : Continuous Φ)
     (hM₂ : ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M₂)
     (hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
     (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
@@ -39,7 +39,7 @@ theorem integrable_cA {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
     intro t
     have h1 : (0 : ℝ) < (1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)).re := by
       simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+        Complex.ofReal_im, Complex.I_re, Complex.I_im]
       have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
       rw [hhalf]
       linarith
@@ -52,7 +52,7 @@ theorem integrable_cA {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
       funext x
       have hexp : ((1 / 2 - ((σ : ℂ) + (t : ℂ) * Complex.I)).re - 1) = (1 / 2 - σ) - 1 := by
         simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         have hhalf : ((1 / 2 : ℂ)).re = 1 / 2 := by norm_num
         rw [hhalf]
         ring
@@ -65,10 +65,10 @@ theorem integrable_cA {Φ : ℝ → ℂ} {M₂ MΦ σ : ℝ} {w : ℂ}
         = (σ : ℂ) + ((w.im - t : ℝ) : ℂ) * Complex.I := by
       apply Complex.ext
       · simp only [Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         linarith
       · simp only [Complex.sub_im, Complex.add_im, Complex.mul_im, Complex.ofReal_re,
-          Complex.ofReal_im, Complex.I_re, Complex.I_im, Complex.one_re]
+          Complex.ofReal_im, Complex.I_re, Complex.I_im]
         ring
     rw [hs]
     exact hC (w.im - t)

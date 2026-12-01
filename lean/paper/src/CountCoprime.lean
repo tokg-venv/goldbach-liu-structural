@@ -186,7 +186,7 @@ theorem filter_ne_sub_eq {N X : ℕ} (hN : 2 < N) (hX : X ≤ N) :
     exact ⟨h, coprime_ne_sub hN hmN hc, hc⟩
 
 /-- **An `Icc` count as a difference of `range` counts.** -/
-theorem card_Icc_coprime_eq_sdiff (N c b : ℕ) (hN : 0 < N) (hc : 1 ≤ c) (hcb : c ≤ b) :
+theorem card_Icc_coprime_eq_sdiff (N c b : ℕ) (_hN : 0 < N) (hc : 1 ≤ c) (_hcb : c ≤ b) :
     (((Finset.Icc c b).filter (fun m => Nat.Coprime m N)).card : ℤ)
       = (((((Finset.range b).filter (fun e => Nat.Coprime (e + 1) N))
         \ ((Finset.range (c - 1)).filter (fun e => Nat.Coprime (e + 1) N))).card : ℤ)) := by
@@ -417,7 +417,7 @@ theorem coprime_add_mul_iff {N m k : ℕ} :
 
 /-- **Coprimality is invariant under subtracting `m` from a multiple of `N`.**
 For `1 <= m < N` and `k >= 1`, `kN - m` is coprime to `N` exactly when `m` is. -/
-theorem coprime_sub_mul_iff {N m k : ℕ} (hm1 : 1 ≤ m) (hmN : m ≤ N) (hk : 1 ≤ k) :
+theorem coprime_sub_mul_iff {N m k : ℕ} (_hm1 : 1 ≤ m) (hmN : m ≤ N) (hk : 1 ≤ k) :
     Nat.Coprime (k * N - m) N ↔ Nat.Coprime m N := by
   have hrw : k * N - m = (N - m) + (k - 1) * N := by
     have h1 : 1 * N ≤ k * N := Nat.mul_le_mul_right N hk
@@ -547,7 +547,7 @@ theorem card_pairsUpTo (N X : ℕ) :
 
 /-- **Counting the partners below `m`.**  The `n < m` congruent to `m` mod `N` are
 `m - kN`, so there are `(m-1)/N` of them. -/
-theorem card_filter_modEq_lt (N m : ℕ) (hN : 0 < N) :
+theorem card_filter_modEq_lt (N m : ℕ) (_hN : 0 < N) :
     ((Finset.Icc 1 (m - 1)).filter (fun n => n ≡ m [MOD N])).card = (m - 1) / N := by
   have h0 : (m - 1) / N
       = ((Finset.range (m - 1)).filter (fun e => N ∣ e + 1)).card :=
@@ -746,7 +746,7 @@ theorem card_fibre_ite (N m X : ℕ) (hN : 2 < N) (hm1 : 1 ≤ m) (hmX : m ≤ X
       = if Nat.Coprime m N then
           (X - m) / N + (m - 1) / N + ((X + m) / N - m / N) else 0 := by
   by_cases hcop : Nat.Coprime m N
-  · rw [if_pos hcop]
+  · rw [ite_eq_left hcop]
     have hEq : (Finset.Icc 1 X).filter
           (fun n => Nat.Coprime m N ∧ (m ≡ n [MOD N] ∨ (m + n) % N = 0) ∧ m ≠ n)
         = (Finset.Icc 1 X).filter
@@ -760,7 +760,7 @@ theorem card_fibre_ite (N m X : ℕ) (hN : 2 < N) (hm1 : 1 ≤ m) (hmX : m ≤ X
         · exact ⟨hcop, Or.inl h.symm, fun hc => hne hc.symm⟩
         · exact ⟨hcop, Or.inr h, fun hc => hne hc.symm⟩
     rw [hEq, card_fibre N m X hN hcop hm1 hmX]
-  · rw [if_neg hcop]
+  · rw [ite_eq_right hcop]
     have hempty : (Finset.Icc 1 X).filter
           (fun n => Nat.Coprime m N ∧ (m ≡ n [MOD N] ∨ (m + n) % N = 0) ∧ m ≠ n) = ∅ := by
       rw [Finset.filter_eq_empty_iff]
@@ -872,12 +872,12 @@ theorem count_main_term_error (N X : ℕ) (hN : 2 < N) :
         refine Finset.sum_le_sum (fun m hm => ?_)
         obtain ⟨hm1, hmX⟩ := Finset.mem_Icc.mp hm
         by_cases hc : Nat.Coprime m N
-        · rw [if_pos hc, if_pos hc, if_pos hc]
+        · rw [ite_eq_left hc, ite_eq_left hc, ite_eq_left hc]
           have hle : m / N ≤ (X + m) / N := Nat.div_le_div_right (by omega)
           push_cast [Nat.cast_sub hle]
           convert floor_sum_error N X m hNpos hm1 hmX using 2
           ring
-        · rw [if_neg hc, if_neg hc, if_neg hc]
+        · rw [ite_eq_right hc, ite_eq_right hc, ite_eq_right hc]
           simp
     _ = 4 * (((Finset.Icc 1 X).filter (fun m => Nat.Coprime m N)).card : ℝ) := by
         rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_comm]

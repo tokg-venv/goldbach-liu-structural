@@ -13,7 +13,7 @@ theorem measurable_hintC_kernel {φ : ℝ → ℂ} {w : ℂ} (hφ : Measurable �
     have hB : MeasurableSet {p : ℝ × ℝ | p.1 < p.2} := by
       have hEq : {p : ℝ × ℝ | p.1 < p.2} = {p : ℝ × ℝ | 0 < p.2 - p.1} := by
         ext p
-        simp only [Set.mem_setOf_eq]
+        simp only [Set.mem_ofPred_eq]
         constructor <;> intro h <;> linarith
       rw [hEq]
       exact (measurable_snd.sub measurable_fst) measurableSet_Ioi
@@ -78,7 +78,7 @@ theorem integrable_hintC {φ : ℝ → ℂ} {M : ℝ} {w : ℂ} (hφ : Measurabl
     fun p => mul_nonneg (mul_nonneg hM0 hM0) (mul_nonneg (hAnn p.1) (hBnn p.2))
   filter_upwards with p
   by_cases hcond : 0 < p.1 ∧ p.1 < p.2
-  · rw [if_pos hcond]
+  · rw [ite_eq_left hcond]
     by_cases h1 : φ (p.2 - p.1) = 0
     · rw [h1, mul_zero, zero_mul, norm_zero]
       exact hRHSnn p
@@ -103,7 +103,7 @@ theorem integrable_hintC {φ : ℝ → ℂ} {M : ℝ} {w : ℂ} (hφ : Measurabl
               refine mul_le_mul (mul_le_mul_of_nonneg_left h1' hrpownn) h2' (norm_nonneg _) ?_
               exact mul_nonneg hrpownn hM0
           _ = M * M * (p.1 ^ (w.re - 1) * 1) := by ring
-  · rw [if_neg hcond, norm_zero]
+  · rw [ite_eq_right hcond, norm_zero]
     exact hRHSnn p
 
 end BandCollapse

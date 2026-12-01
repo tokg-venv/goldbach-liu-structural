@@ -13,7 +13,7 @@ theorem measurable_hintJ_kernel {φ : ℝ → ℂ} {w : ℂ} (hφ : Measurable �
     have hB : MeasurableSet {p : ℝ × ℝ | p.1 < p.2} := by
       have hEq : {p : ℝ × ℝ | p.1 < p.2} = {p : ℝ × ℝ | 0 < p.2 - p.1} := by
         ext p
-        simp only [Set.mem_setOf_eq]
+        simp only [Set.mem_ofPred_eq]
         constructor <;> intro h <;> linarith
       rw [hEq]
       exact (measurable_snd.sub measurable_fst) measurableSet_Ioi
@@ -45,7 +45,7 @@ theorem integrable_hintJ {φ : ℝ → ℂ} {M : ℝ} {w : ℂ} (hφ : Measurabl
     rw [hK]
     by_cases hα : 0 ≤ w.re - 1
     · exact le_trans (Real.rpow_le_rpow (by linarith [hr.1]) hr.2.le hα) (le_max_right _ _)
-    · push_neg at hα
+    · push Not at hα
       exact le_trans (Real.rpow_le_rpow_of_nonpos (by norm_num) hr.1.le hα.le)
         (le_max_left _ _)
   have hA : Integrable ((Set.Ioo (1 / 3 : ℝ) (2 / 3)).indicator (fun _ : ℝ => (1 : ℝ)))
@@ -88,7 +88,7 @@ theorem integrable_hintJ {φ : ℝ → ℂ} {M : ℝ} {w : ℂ} (hφ : Measurabl
       (mul_nonneg (hAnn p.1) (hBnn p.2))
   filter_upwards with p
   by_cases hcond : 0 < p.1 ∧ p.1 < p.2
-  · rw [if_pos hcond]
+  · rw [ite_eq_left hcond]
     by_cases h1 : φ p.1 = 0
     · rw [h1, mul_zero, zero_mul, norm_zero]
       exact hRHSnn p
@@ -115,7 +115,7 @@ theorem integrable_hintJ {φ : ℝ → ℂ} {M : ℝ} {w : ℂ} (hφ : Measurabl
               refine mul_le_mul (mul_le_mul hK' h1' (norm_nonneg _) hKnn) h2' (norm_nonneg _) ?_
               exact mul_nonneg hKnn hM0
           _ = M * M * K * (1 * 1) := by ring
-  · rw [if_neg hcond, norm_zero]
+  · rw [ite_eq_right hcond, norm_zero]
     exact hRHSnn p
 
 end BandCollapse

@@ -28,8 +28,8 @@ theorem DN_eq_tsum_nat (N : ℕ) (w : ℂ) :
   congr 1
   funext n
   by_cases h : Nat.Coprime n N
-  · rw [Set.indicator_of_mem (show n ∈ {n : ℕ | Nat.Coprime n N} from h), if_pos h]
-  · rw [Set.indicator_of_notMem (show n ∉ {n : ℕ | Nat.Coprime n N} from h), if_neg h,
+  · rw [Set.indicator_of_mem (show n ∈ {n : ℕ | Nat.Coprime n N} from h), ite_eq_left h]
+  · rw [Set.indicator_of_notMem (show n ∉ {n : ℕ | Nat.Coprime n N} from h), ite_eq_right h,
       zero_mul]
 
 end BandCollapse

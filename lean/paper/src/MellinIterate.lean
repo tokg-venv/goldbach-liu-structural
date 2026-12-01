@@ -131,6 +131,6 @@ theorem mellin_deriv_two {Φ : ℝ → ℂ} {s : ℂ} (hs : s ≠ 0) (hs1 : s + 
     rfl
   rw [hprod, hfun] at h
   rw [h]
-  congr 2 <;> push_cast <;> ring
+  congr 2; ring
 
 end BandCollapse

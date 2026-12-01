@@ -64,7 +64,7 @@ theorem H0C_natCast_eq {φ : ℝ → ℂ}
   · have hk2 : (2 : ℝ) ≤ (k : ℝ) := by
       exact_mod_cast (by omega : 2 ≤ k)
     have hk1 : (1 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-    simp only [if_neg h1]
+    simp only [ite_eq_right h1]
     unfold H0C
     rw [C0C_eq_zero_of_one_third_lt hsupp (by linarith),
       J0C_eq_zero_of_four_thirds_lt hsupp (by linarith)]
@@ -348,7 +348,7 @@ theorem norm_J0C_le {φ : ℝ → ℂ} {B : ℝ} (hφc : Continuous φ)
       _ ≤ ∫ u in Set.Ioc (0 : ℝ) y, B ^ 2 := h2
       _ = B ^ 2 * volume.real (Set.Ioc (0 : ℝ) y) := h3
       _ ≤ B ^ 2 * (4 / 3) := mul_le_mul_of_nonneg_left h4 (sq_nonneg B)
-  · push_neg at hy
+  · push Not at hy
     rw [J0C_eq_zero_of_four_thirds_lt hφ hy, norm_zero]
     exact mul_nonneg (sq_nonneg B) (by norm_num)
 
@@ -440,7 +440,7 @@ theorem integrable_C0C_of_continuous_support {φ : ℝ → ℂ} (hφc : Continuo
         isClosed_Icc.preimage continuous_snd
       have h2 : IsClosed {p : ℝ × ℝ | p.2 + p.1 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} :=
         isClosed_Icc.preimage (continuous_snd.add continuous_fst)
-      simpa only [Set.setOf_and] using h1.inter h2
+      simpa only [Set.ofPred_and] using h1.inter h2
     have hsubset : {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
         p.2 + p.1 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} ⊆
         Set.Icc (-1 / 3 : ℝ) (1 / 3) ×ˢ Set.Icc (1 / 3 : ℝ) (2 / 3) := by
@@ -486,7 +486,7 @@ theorem integrable_J0C_of_continuous_support {φ : ℝ → ℂ} (hφc : Continuo
         isClosed_Icc.preimage continuous_snd
       have h2 : IsClosed {p : ℝ × ℝ | p.1 - p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} :=
         isClosed_Icc.preimage (continuous_fst.sub continuous_snd)
-      simpa only [Set.setOf_and] using h1.inter h2
+      simpa only [Set.ofPred_and] using h1.inter h2
     have hsubset : {p : ℝ × ℝ | p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3) ∧
         p.1 - p.2 ∈ Set.Icc (1 / 3 : ℝ) (2 / 3)} ⊆
         Set.Icc (2 / 3 : ℝ) (4 / 3) ×ˢ Set.Icc (1 / 3 : ℝ) (2 / 3) := by

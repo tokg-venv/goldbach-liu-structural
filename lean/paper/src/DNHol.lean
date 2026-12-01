@@ -22,17 +22,17 @@ theorem DN_differentiableAt {N : ℕ} {eps : ℝ} (heps : 0 < eps) {w : ℂ}
   have hC : (0:ℝ) ≤ 4 / eps ^ 2 := by positivity
   have h0 : (if Nat.Coprime 0 N then ((vonMangoldt 0 : ℂ) ^ 2) else 0) = 0 := by
     by_cases h : Nat.Coprime 0 N
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       simp
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
   have hgrow : ∀ n : ℕ,
       ‖(if Nat.Coprime n N then ((vonMangoldt n : ℂ) ^ 2) else 0)‖
         ≤ (4 / eps ^ 2) * (n : ℝ) ^ eps := by
     intro n
     by_cases h : Nat.Coprime n N
-    · rw [if_pos h]
+    · rw [ite_eq_left h]
       exact norm_vonMangoldt_sq_le heps n
-    · rw [if_neg h, norm_zero]
+    · rw [ite_eq_right h, norm_zero]
       exact mul_nonneg (by positivity) (Real.rpow_nonneg (Nat.cast_nonneg n) eps)
   have hfun : (fun w : ℂ => DN N w) = fun w => ∑' n : ℕ,
       (if Nat.Coprime n N then ((vonMangoldt n : ℂ) ^ 2) else 0) *

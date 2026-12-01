@@ -41,7 +41,7 @@ noncomputable def PhiOf (φ : ℝ → ℝ) : ℝ → ℂ := fun u => ((Real.sqrt
 
 /-- On the window, `PhiOf` is `u^(1/2) phi(u)`, i.e. the relation `phi = u^(-1/2) Phi` used in
 the Lemma 7.2 derivation. -/
-theorem PhiOf_eq_sqrt_mul {φ : ℝ → ℝ} {u : ℝ} (hu : 0 < u) :
+theorem PhiOf_eq_sqrt_mul {φ : ℝ → ℝ} {u : ℝ} (_hu : 0 < u) :
     PhiOf φ u = (Real.sqrt u : ℂ) * (φ u : ℂ) := rfl
 
 /-- **`PhiOf` inherits the support of `phi`.** -/

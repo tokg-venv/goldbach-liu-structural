@@ -28,7 +28,7 @@ open scoped Topology BigOperators
 /-- **`C0` is continuous** for a continuous weight bounded by `B` with integrable `‖φ‖`.
 Dominated convergence with dominating function `u ↦ B ‖φ u‖` on `(0, ∞)`. -/
 theorem continuous_C0C {φ : ℝ → ℂ} {B : ℝ} (hφc : Continuous φ)
-    (hB : ∀ u : ℝ, ‖φ u‖ ≤ B) (hBnn : 0 ≤ B)
+    (hB : ∀ u : ℝ, ‖φ u‖ ≤ B) (_hBnn : 0 ≤ B)
     (hint : Integrable (fun u : ℝ => ‖φ u‖)) : Continuous (C0C φ) := by
   have hbound : Integrable (fun u : ℝ => B * ‖φ u‖) (volume.restrict (Set.Ioi (0 : ℝ))) :=
     hint.integrableOn.const_mul B
@@ -73,7 +73,7 @@ theorem J0C_eq_Ioi {φ : ℝ → ℂ}
 /-- **`J0` is continuous** for a window-supported continuous bounded weight. -/
 theorem continuous_J0C {φ : ℝ → ℂ} {B : ℝ} (hφc : Continuous φ)
     (hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
-    (hB : ∀ u : ℝ, ‖φ u‖ ≤ B) (hBnn : 0 ≤ B)
+    (hB : ∀ u : ℝ, ‖φ u‖ ≤ B) (_hBnn : 0 ≤ B)
     (hint : Integrable (fun u : ℝ => ‖φ u‖)) : Continuous (J0C φ) := by
   have hbound : Integrable (fun u : ℝ => B * ‖φ u‖) (volume.restrict (Set.Ioi (0 : ℝ))) :=
     hint.integrableOn.const_mul B

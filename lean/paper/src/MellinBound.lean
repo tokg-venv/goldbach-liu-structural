@@ -37,7 +37,7 @@ theorem norm_mellin_le_combined {Φ : ℝ → ℂ} {M : ℝ} (hM : ∀ x : ℝ, 
       rw [le_div_iff₀ h2]
       nlinarith [hA0, hB0, hb]
     exact le_trans hconst hkey
-  · push_neg at ht
+  · push Not at ht
     have ht0 : t ≠ 0 := by
       intro h0
       rw [h0, abs_zero] at ht

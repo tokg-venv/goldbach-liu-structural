@@ -18,7 +18,7 @@ theorem contour_integrand_joint_integrable {Φ : ℝ → ℂ} {M₂ MΦ η u β 
     (hdiff' : ∀ x : ℝ, HasDerivAt (deriv Φ) (deriv (deriv Φ) x) x)
     (hcd' : Continuous (deriv (deriv Φ)))
     (hK : ∀ t : ℝ, ‖Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I)‖ ≤ C₀)
-    (hK0 : 0 ≤ C₀)
+    (_hK0 : 0 ≤ C₀)
     (hKmeas : Measurable (fun t : ℝ => Kminus ((η : ℂ) + (t : ℂ) * Complex.I) ((u : ℂ) + ((β - t : ℝ) : ℂ) * Complex.I))) :
     Integrable (fun p : ℝ × ℝ =>
       (p.2 : ℂ) ^ (((η : ℂ) + (p.1 : ℂ) * Complex.I) - 1) * Φ p.2 * mellin Φ ((u : ℂ) + ((β - p.1 : ℝ) : ℂ) * Complex.I) * Kminus ((η : ℂ) + (p.1 : ℂ) * Complex.I) ((u : ℂ) + ((β - p.1 : ℝ) : ℂ) * Complex.I))
