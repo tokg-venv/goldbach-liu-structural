@@ -598,5 +598,33 @@ Euler 乘积恒等式 `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`，再代入 `contour
 `ζ(w)` 在 `|Im w| ≥ 1` 上有多项式增长界（例如 `‖ζ(σ+it)‖ ≤ C (1 + |t|)`，(7.12) 只需 `|t|^A, A < 5`），
 从而给出水平边积分在 `T → ∞` 趋于 0 的精确控制。
 
+## Round 102（目标 (7.12) 第 10 轮）：(3c) 竖带增长界 (4.6) 与水平边衰减
+
+新模块 `H0Seven12Zeta.lean`（已入 lakefile roots），无 Stirling/Γ 界依赖，全部由初等 Euler–Maclaurin 完成：
+
+- **`norm_PNprod_le`**：对任意 `a > 0`，`P_N(w)` 在半平面 `Re w ≥ a` 上一致有界
+  `‖P_N(w)‖ ≤ exp(∑_{p>2, p∤N} p^{-a}/(p-2))`（用 `Real.add_one_le_exp` 与 `HasProd.norm`）；
+- `zetaFractInt_eq_mellin`、`differentiableAt_zetaFractInt`、`differentiableAt_zetaEM`：把余项积分
+  `∫_1^∞ {x} x^{-(s+1)} dx` 写成 `mellin fractInd (-s)`，直接用 `mellin_differentiableAt_of_isBigO_rpow`
+  得到在 `Re s > 0` 上全纯；
+- `unit_interval_zetaFractInt`、`riemannZeta_eq_zetaEM_of_one_lt`、`isPreconnected_rightHalfPlane_punctured`、
+  **`riemannZeta_eq_zetaEM`**：在穿孔右半平面 `{Re s > 0, s ≠ 1}` 上建立经典 Euler–Maclaurin 恒等式
+  `ζ(s) = s/(s-1) - s ∫_1^∞ {x} x^{-(s+1)} dx`（`Re s > 1` 逐区间原函数裂项相消 + 解析延拓唯一性）；
+- **`norm_riemannZeta_le_of_re_pos` / `norm_riemannZeta_strip_le`**：`‖ζ(s)‖ ≤ ‖s‖/‖s-1‖ + ‖s‖/a`，
+  在任意竖带 `a ≤ σ ≤ b, |t| ≥ 1` 上给出线性增长 `‖ζ(σ+it)‖ ≤ C(a,b)(1+|t|)`；
+- **`norm_SN_analytic_strip_le`**：**(4.6)** 竖带内线性增长 `‖𝔖(N)·ζ(σ+it)·P_N(σ+it)‖ ≤ C(1+|t|)`；
+- **`norm_SN_mul_Htilde0_strip_le`**：结合 (7.9) 六阶衰减，得到 `(𝔖(N)·ζ·P_N)·H̃₀` 在竖带 `[a,b]×{|t|≥1}`
+  上一致的 `O((1+|t|)^{-5})` 衰减，直接驱动 (d) 步水平边积分趋于 0。
+
+下一步（(d) 步：围道平移）：
+1. 构造 `w = 1` 处的可去奇点延拓 `G(w)`（`w ≠ 1` 时等于 `𝔖(N)·ζ(w)·P_N(w)·H̃₀(w)`，`w = 1` 时等于极限
+   `𝔖(N)·P_N(1)·H̃₀'(1)`），用 `Complex.differentiableOn_update_limUnder_of_isLittleO`（或 Mathlib 可去奇点定理）
+   证 `G` 在整个右半平面 `Re w > 0` 上全纯；
+2. 对矩形 `[a, 3/2] × [-T, T]` 应用 `Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn`，
+   让 `T → ∞`（水平边由 `norm_SN_mul_Htilde0_strip_le` 控为 `O(T^{-5}) → 0`），直接把 `Re w = 2σ` 上的单围道积分
+   平移到 `Re w = 3/2`，接上 Round 101 的 `contour_SN_Htilde0_three_halves_PhiSix` 得到 `= -c_φ · 𝔖(N)`；
+3. 最后完成 (a) 步（双重围道 → 单围道，复用 `MellinBundle` 的 (7.8)）并组装 (7.12)/(7.6)。
+
+
 
 
