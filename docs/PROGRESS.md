@@ -577,4 +577,26 @@ C₂ 的收敛/正性。本模块不重复定义，只补缺口。新模块 `H0S
 Euler 乘积恒等式 `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`，再代入 `contour_dirichlet_Htilde0_PhiSix`
 即可直接给出 `Re w = 3/2` 围道积分 `= -c_φ · 𝔖(N)`。
 
+## Round 101（目标 (7.12) 第 9 轮）：(3b) `S_N` 级数与 Euler 乘积 + (e) 步彻底闭合
+
+新模块 `H0Seven12SN.lean`（已入 lakefile roots），完成 Lemma 4.3 的 Euler 乘积恒等式与 (7.12) 的 (e) 步：
+
+- `singularRatio N k`：乘性比值 `𝔖(kN)/𝔖(N)`；
+- `singularSeries_mul_eq`：`𝔖(kN) = 𝔖(N) · singularRatio N k`（`N > 0, k ≠ 0`）；
+- `singularRatio_mul_coprime`、`singularRatio_prime_pow`：互素乘性与素数幂取值；
+- **`singularRatio_le_rpow`**：初等增长界 `singularRatio N k ≤ C_δ · k^δ`（对任意 `δ > 0`，
+  按素因子 `< P₀` 与 `≥ P₀` 拆分，无对数依赖），直接推出 `summable_norm_singularRatio_mul_cpow`
+  与 `summable_SN_coeff`（`Re w > 1` 绝对收敛）；
+- `tsum_singularRatio_prime_pow`：局部 Euler 因子 `(1 - p^{-w})⁻¹ · (1 + p^{-w}/(p-2))`（`p>2, p∤N`）
+  或 `(1 - p^{-w})⁻¹`；
+- **`SN_eq_eulerProduct`**：**Lemma 4.3 Euler 乘积恒等式** `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`（`N > 0, Re w > 1`），
+  由 Mathlib `EulerProduct.eulerProduct_hasProd`、`riemannZeta_eulerProduct_hasProd` 与 `multipliable_PNprod` 组合；
+- **`contour_SN_Htilde0_three_halves_PhiSix`**：**完整闭合 (7.12) 的 (e) 步**——在平移后的竖线 `Re w = 3/2` 上，
+  `(1/(2π)) • ∫_t (𝔖(N)·ζ(3/2+it)·P_N(3/2+it))·H̃₀(3/2+it) dt = -c_φ · 𝔖(N)`。
+
+下一步（(3c)）：(4.6) 增长界——在竖带 `σ₁ ≤ Re w ≤ σ₂`（`0 < σ₁ < 1 < σ₂`）上，证明 `P_N(w)` 一致有界、
+`ζ(w)` 在 `|Im w| ≥ 1` 上有多项式增长界（例如 `‖ζ(σ+it)‖ ≤ C (1 + |t|)`，(7.12) 只需 `|t|^A, A < 5`），
+从而给出水平边积分在 `T → ∞` 趋于 0 的精确控制。
+
+
 
