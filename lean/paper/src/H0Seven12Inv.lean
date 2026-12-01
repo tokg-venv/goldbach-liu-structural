@@ -154,4 +154,218 @@ theorem contour_H0C_int {φ : ℝ → ℂ} {B : ℝ} {σ : ℝ} (hσ : 0 < σ)
   have h := mellinInv_H0C_int hσ hφc hφ hB hBnn hint hvert k hk
   simpa only [mellinInv] using h
 
+/-- **`t ↦ Htilde0 φ (σ + it)` is continuous** on every vertical line `σ > 0` for a `C^6`
+model weight `φ`, since `Htilde0 φ` is holomorphic on `Re w > 0`. -/
+theorem continuous_Htilde0_vertical_PhiSix {φ : ℝ → ℂ} {M₆ σ : ℝ} (hPS : PhiSix φ M₆)
+    (hσ : 0 < σ) :
+    Continuous (fun t : ℝ => Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)) := by
+  refine continuous_iff_continuousAt.mpr (fun t => ?_)
+  have hw : 0 < ((σ : ℂ) + (t : ℂ) * Complex.I).re := by
+    simp [hσ]
+  have hd : DifferentiableAt ℂ (Htilde0 φ) ((σ : ℂ) + (t : ℂ) * Complex.I) :=
+    Htilde0_differentiableAt_PhiSix hPS hw
+  have hline : ContinuousAt (fun x : ℝ => (σ : ℂ) + (x : ℂ) * Complex.I) t :=
+    (continuous_const.add (Complex.continuous_ofReal.mul continuous_const)).continuousAt
+  exact ContinuousAt.comp (g := Htilde0 φ)
+    (f := fun x : ℝ => (σ : ℂ) + (x : ℂ) * Complex.I) hd.continuousAt hline
+
+/-- **Vertical integrability of `Htilde0 φ` on any line `Re w = σ > 0`** for a `C^6` model
+weight `φ`.  This discharges the `hvert` hypothesis of `mellinInv_H0C_int` using the
+six-fold decay (7.9) (`norm_Htilde0_decay_six`). -/
+theorem verticalIntegrable_Htilde0_PhiSix {φ : ℝ → ℂ} {M₆ σ : ℝ} (hPS : PhiSix φ M₆)
+    (hσ : 0 < σ) :
+    Complex.VerticalIntegrable (Htilde0 φ) σ := by
+  obtain ⟨C, hCpos, hdecay⟩ := norm_Htilde0_decay_six hPS hσ (le_refl σ)
+  have hmeas : AEStronglyMeasurable
+      (fun t : ℝ => Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)) volume :=
+    (continuous_Htilde0_vertical_PhiSix hPS hσ).aestronglyMeasurable
+  have hg : Integrable (fun t : ℝ => C * (1 + t ^ 2)⁻¹) :=
+    integrable_inv_one_add_sq.const_mul C
+  refine hg.mono' hmeas (Eventually.of_forall (fun t => ?_))
+  have hdec := hdecay σ ⟨le_refl σ, le_refl σ⟩ t
+  have h1 : (1 : ℝ) ≤ 1 + |t| := by linarith [abs_nonneg t]
+  have hsq : (1 : ℝ) + t ^ 2 ≤ (1 + |t|) ^ 2 := by
+    nlinarith [sq_abs t, abs_nonneg t]
+  have hpow : (1 + |t|) ^ 2 ≤ (1 + |t|) ^ 6 :=
+    pow_le_pow_right₀ h1 (by norm_num)
+  have hden : (1 : ℝ) + t ^ 2 ≤ (1 + |t|) ^ 6 := le_trans hsq hpow
+  have hpos1 : (0 : ℝ) < 1 + t ^ 2 := by positivity
+  have hpos6 : (0 : ℝ) < (1 + |t|) ^ 6 := by positivity
+  calc ‖Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖
+      ≤ C / (1 + |t|) ^ 6 := hdec
+    _ = C * ((1 + |t|) ^ 6)⁻¹ := by rw [div_eq_mul_inv]
+    _ ≤ C * (1 + t ^ 2)⁻¹ :=
+        mul_le_mul_of_nonneg_left ((inv_le_inv₀ hpos6 hpos1).mpr hden) hCpos.le
+
+/-- **Step (e) of (7.12), `PhiSix` level:** for any `C^6` symmetric weight `φ`, any `σ > 0`,
+and any positive integer `k`, the inverse Mellin transform of `Htilde0 φ` at `k` equals
+`-c_φ` when `k = 1` and `0` when `k ≥ 2`. -/
+theorem mellinInv_H0C_int_PhiSix {φ : ℝ → ℂ} {M₆ σ : ℝ} (hPS : PhiSix φ M₆)
+    (hσ : 0 < σ) (hφsym : ∀ u : ℝ, φ u = φ (1 - u)) (k : ℕ) (hk : 1 ≤ k) :
+    mellinInv σ (Htilde0 φ) (k : ℝ) = if k = 1 then -cphiC φ else 0 := by
+  have hφc : Continuous φ := hPS.hcont 0 (by norm_num)
+  have hφ : ∀ u : ℝ, φ u ≠ 0 → u ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) := hPS.hsupp 0 (by norm_num)
+  obtain ⟨B, hB⟩ := exists_bound_of_continuous_of_support_subset hφc hφ
+  have hinv := mellinInv_H0C_int hσ hφc hφ
+    (fun u => le_trans (hB u) (le_max_left _ _)) (le_max_right _ _)
+    (integrable_norm_of_continuous_support hφc hφ)
+    (verticalIntegrable_Htilde0_PhiSix hPS hσ) k hk
+  rw [hinv]
+  exact H0C_natCast_eq hφ hφsym k hk
+
+/-- **Step (e) of (7.12) in expanded contour form (`PhiSix` level).** -/
+theorem contour_H0C_int_PhiSix {φ : ℝ → ℂ} {M₆ σ : ℝ} (hPS : PhiSix φ M₆)
+    (hσ : 0 < σ) (hφsym : ∀ u : ℝ, φ u = φ (1 - u)) (k : ℕ) (hk : 1 ≤ k) :
+    (1 / (2 * Real.pi) : ℝ) • ∫ t : ℝ,
+        (((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I))) • Htilde0 φ (σ + (t : ℂ) * Complex.I)
+      = if k = 1 then -cphiC φ else 0 := by
+  have h := mellinInv_H0C_int_PhiSix hPS hσ hφsym k hk
+  simpa only [mellinInv] using h
+
+/-- **Step (e) of (7.12) on the line `Re w = 3/2`.** -/
+theorem contour_H0C_int_three_halves_PhiSix {φ : ℝ → ℂ} {M₆ : ℝ} (hPS : PhiSix φ M₆)
+    (hφsym : ∀ u : ℝ, φ u = φ (1 - u)) (k : ℕ) (hk : 1 ≤ k) :
+    (1 / (2 * Real.pi) : ℝ) • ∫ t : ℝ,
+        (((k : ℝ) : ℂ) ^ (-((3 / 2 : ℝ) + (t : ℂ) * Complex.I))) •
+          Htilde0 φ ((3 / 2 : ℝ) + (t : ℂ) * Complex.I)
+      = if k = 1 then -cphiC φ else 0 :=
+  contour_H0C_int_PhiSix hPS (by norm_num : (0 : ℝ) < 3 / 2) hφsym k hk
+
+/-- **Term-by-term Mellin inversion of a Dirichlet series against `Htilde0` on `Re w = σ > 0`.**
+If `a 0 = 0` and `∑ ‖a k‖ k^(-σ)` converges, then integrating
+`(∑' k, a k · k^(-w)) · H̃₀(w)` along `Re w = σ` picks off only the `k = 1` term:
+`(1/(2π)) ∫_t (∑' k, a k k^{-(σ+it)}) H̃₀(σ+it) dt = -c_φ · a 1`.
+
+Applying this at `σ = 3/2` with `a k = 𝔖(kN)` (for `k ≥ 1`) gives the right-hand side
+`-c_φ 𝔖(N)` of (7.12)/(7.6). -/
+theorem contour_dirichlet_Htilde0_PhiSix {φ : ℝ → ℂ} {M₆ σ : ℝ} (hPS : PhiSix φ M₆)
+    (hσ : 0 < σ) (hφsym : ∀ u : ℝ, φ u = φ (1 - u))
+    {a : ℕ → ℂ} (ha0 : a 0 = 0)
+    (hasum : Summable (fun k : ℕ => ‖a k‖ * (k : ℝ) ^ (-σ))) :
+    (1 / (2 * Real.pi) : ℝ) • ∫ t : ℝ,
+        (∑' k : ℕ, a k * (((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I)))) *
+          Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)
+      = -cphiC φ * a 1 := by
+  have hvert : Integrable (fun t : ℝ => Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)) :=
+    verticalIntegrable_Htilde0_PhiSix hPS hσ
+  have hcontH : Continuous (fun t : ℝ => Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)) :=
+    continuous_Htilde0_vertical_PhiSix hPS hσ
+  have hsummable_t : ∀ t : ℝ,
+      Summable (fun k : ℕ => a k * (((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I)))) := by
+    intro t
+    refine Summable.of_norm_bounded (g := fun k : ℕ => ‖a k‖ * (k : ℝ) ^ (-σ)) hasum (fun k => ?_)
+    by_cases hk : k = 0
+    · subst hk
+      simp [ha0]
+    · have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hk
+      rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hkpos]
+      have hre : (-(σ + (t : ℂ) * Complex.I)).re = -σ := by simp
+      rw [hre]
+  have hdist : ∀ t : ℝ,
+      (∑' k : ℕ, a k * (((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I)))) *
+          Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)
+        = ∑' k : ℕ, (a k * (((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I)))) *
+            Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I) := by
+    intro t
+    exact ((hsummable_t t).tsum_mul_right _).symm
+  simp_rw [hdist]
+  let f : ℕ → ℝ → ℂ := fun k t =>
+    (a k * (((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I)))) *
+      Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)
+  have hf_meas : ∀ k : ℕ, AEStronglyMeasurable (f k) volume := by
+    intro k
+    by_cases hk : k = 0
+    · subst hk
+      have : f 0 = fun _ => 0 := by
+        funext t
+        simp [f, ha0]
+      rw [this]
+      exact aestronglyMeasurable_const
+    · have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hk
+      have hkne : ((k : ℝ) : ℂ) ≠ 0 := by exact_mod_cast hkpos.ne'
+      have hcpow : Continuous (fun t : ℝ =>
+          (((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I)))) := by
+        have h1 : Continuous (fun t : ℝ => -((σ : ℂ) + (t : ℂ) * Complex.I)) :=
+          (continuous_const.add (Complex.continuous_ofReal.mul continuous_const)).neg
+        have heq : (fun t : ℝ => (((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I)))) =
+            fun t : ℝ => Complex.exp (Complex.log ((k : ℝ) : ℂ) * (-((σ : ℂ) + (t : ℂ) * Complex.I))) := by
+          funext t
+          rw [Complex.cpow_def_of_ne_zero hkne]
+        rw [heq]
+        exact Complex.continuous_exp.comp (continuous_const.mul h1)
+      exact ((continuous_const.mul hcpow).mul hcontH).aestronglyMeasurable
+  have hnorm_eq : ∀ k : ℕ, ∀ t : ℝ,
+      ‖f k t‖ = (‖a k‖ * (k : ℝ) ^ (-σ)) * ‖Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ := by
+    intro k t
+    by_cases hk : k = 0
+    · subst hk
+      simp [f, ha0]
+    · have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hk
+      simp only [f, norm_mul]
+      rw [Complex.norm_cpow_eq_rpow_re_of_pos hkpos]
+      have hre : (-(σ + (t : ℂ) * Complex.I)).re = -σ := by simp
+      rw [hre]
+  have hf_sum : (∑' k : ℕ, ∫⁻ t : ℝ, ‖f k t‖ₑ) ≠ ⊤ := by
+    have hterm : ∀ k : ℕ,
+        ∫⁻ t : ℝ, ‖f k t‖ₑ
+          = ENNReal.ofReal (‖a k‖ * (k : ℝ) ^ (-σ)) *
+              ∫⁻ t : ℝ, ‖Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ₑ := by
+      intro k
+      have hpt : ∀ t : ℝ,
+          ‖f k t‖ₑ = ENNReal.ofReal (‖a k‖ * (k : ℝ) ^ (-σ)) *
+            ‖Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ₑ := by
+        intro t
+        rw [← ofReal_norm, hnorm_eq k t,
+          ENNReal.ofReal_mul (by positivity), ofReal_norm]
+      simp_rw [hpt]
+      exact lintegral_const_mul' _ _ ENNReal.ofReal_ne_top
+    simp_rw [hterm]
+    rw [ENNReal.tsum_mul_right]
+    refine ENNReal.mul_ne_top ?_ hvert.2.ne
+    have hle : (∑' k : ℕ, ENNReal.ofReal (‖a k‖ * (k : ℝ) ^ (-σ)))
+        = ENNReal.ofReal (∑' k : ℕ, ‖a k‖ * (k : ℝ) ^ (-σ)) :=
+      (ENNReal.ofReal_tsum_of_nonneg (fun k => by positivity) hasum).symm
+    rw [hle]
+    exact ENNReal.ofReal_ne_top
+  change (1 / (2 * Real.pi) : ℝ) • ∫ t : ℝ, ∑' k : ℕ, f k t = -cphiC φ * a 1
+  rw [integral_tsum hf_meas hf_sum]
+  have hterm_int : ∀ k : ℕ,
+      (1 / (2 * Real.pi) : ℝ) • ∫ t : ℝ, f k t =
+        a k * (if k = 1 then -cphiC φ else 0) := by
+    intro k
+    by_cases hk : k = 0
+    · subst hk
+      have h0 : f 0 = fun _ => 0 := by
+        funext t
+        simp [f, ha0]
+      rw [h0, integral_zero, smul_zero, ha0, zero_mul]
+    · have hk1 : 1 ≤ k := Nat.one_le_iff_ne_zero.mpr hk
+      have hpull : ∫ t : ℝ, f k t =
+          a k * ∫ t : ℝ,
+            (((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I))) •
+              Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I) := by
+        have hrew : f k = fun t : ℝ => a k * ((((k : ℝ) : ℂ) ^ (-(σ + (t : ℂ) * Complex.I))) •
+            Htilde0 φ ((σ : ℂ) + (t : ℂ) * Complex.I)) := by
+          funext t
+          simp only [f, smul_eq_mul, mul_assoc]
+        rw [hrew, integral_const_mul]
+      rw [hpull, ← mul_smul_comm, contour_H0C_int_PhiSix hPS hσ hφsym k hk1]
+  have hsmul : (1 / (2 * Real.pi) : ℝ) • ∑' k : ℕ, ∫ t : ℝ, f k t
+      = ∑' k : ℕ, (1 / (2 * Real.pi) : ℝ) • ∫ t : ℝ, f k t := by
+    exact (tsum_const_smul'' (1 / (2 * Real.pi) : ℝ)).symm
+  rw [hsmul]
+  simp_rw [hterm_int]
+  rw [tsum_eq_single 1]
+  · simp [mul_comm]
+  · intro k hk
+    simp [hk]
+
+/-- **Vertical integrability of `Htilde0 (H0Weight Φ)` on `Re w = σ > 0`** at the `Φ` level. -/
+theorem verticalIntegrable_Htilde0_of_Phi (Φ : ℝ → ℂ) {r σ : ℝ} (hr : 0 < r) (hr2 : r < 1 / 6)
+    (hΦ : ContDiff ℝ 7 Φ) (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 + r) (2 / 3 - r))
+    (hσ : 0 < σ) :
+    Complex.VerticalIntegrable (Htilde0 (H0Weight Φ)) σ := by
+  obtain ⟨M₆, hPS⟩ := PhiSix_H0Weight hr hr2 hΦ hsupp
+  exact verticalIntegrable_Htilde0_PhiSix hPS hσ
+
 end BandCollapse

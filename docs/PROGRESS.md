@@ -557,3 +557,24 @@ C₂ 的收敛/正性。本模块不重复定义，只补缺口。新模块 `H0S
 下一步（(e) 续）：用 (7.9) 的六阶衰减兑现 `hvert : VerticalIntegrable H̃₀ (3/2)`
 （连续性 + 控制函数 (1+|t|)^{-6} 可积），再用 (7.11) 取值得到 k=1 时为 −c_φ、k≥2 时为 0。
 
+## Round 100（目标 (7.12) 第 8 轮）：(e) 续 —— 垂直可积性、(7.11) 取值与 Dirichlet 级数逐项反演
+
+`H0Seven12Inv.lean` 扩充，完成 (7.12) 的 (e) 步主体：
+
+- `continuous_Htilde0_vertical_PhiSix`：对任意 `PhiSix` 模型与 `σ > 0`，`t ↦ H̃₀(σ+it)` 连续
+  （由 `Htilde0_differentiableAt_PhiSix`）；
+- **`verticalIntegrable_Htilde0_PhiSix`**：`Complex.VerticalIntegrable (Htilde0 φ) σ`
+  （由 (7.9) 六阶衰减 `norm_Htilde0_decay_six` 比较 `C/(1+t²)`，兑现 Round 99 的 `hvert` 假设）；
+- **`mellinInv_H0C_int_PhiSix`** / **`contour_H0C_int_PhiSix`** / **`contour_H0C_int_three_halves_PhiSix`**：
+  结合 (7.11) `H0C_natCast_eq`，在任意竖线 `Re w = σ > 0`（特化至 `3/2`）上得到
+  `k=1` 时为 `-c_φ`，`k≥2` 时为 `0`；
+- **`contour_dirichlet_Htilde0_PhiSix`**：对任意绝对收敛 Dirichlet 级数（`a 0 = 0` 且
+  `∑ ‖a k‖ k^{-σ} < ∞`），经 `integral_tsum` 交换积分与求和，直接算出
+  `(1/(2π)) ∫_t (∑_k a_k k^{-(σ+it)}) H̃₀(σ+it) dt = -c_φ · a_1`；
+- `verticalIntegrable_Htilde0_of_Phi`：Φ 级包装。
+
+下一步（(3b)）：定义 `S_N(w) = ∑'_{k≥1} 𝔖(kN) k^{-w}`，证明其绝对收敛（`Re w > 1`）与
+Euler 乘积恒等式 `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`，再代入 `contour_dirichlet_Htilde0_PhiSix`
+即可直接给出 `Re w = 3/2` 围道积分 `= -c_φ · 𝔖(N)`。
+
+
