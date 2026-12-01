@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.MeasureTheory.Function.JacobianOneDim
 
 /-!
 # Half-line Beta integrals (Möbius substitution) and modulus bound
@@ -7,7 +8,7 @@ Candidate PR for `Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean`.
 
 ## Main results
 
-* `Complex.norm_betaIntegral_le`: for `0 < u.re` and `0 < v.re`,
+* `Complex.norm_betaIntegral_le`:
   `‖betaIntegral u v‖ ≤ ∫ x in (0 : ℝ)..1, x ^ (u.re - 1) * (1 - x) ^ (v.re - 1)`.
 * `Complex.betaIntegral_eq_integral_Ioi`:
   `∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ (u - 1) * (1 + (x : ℂ)) ^ (-(u + v)) = betaIntegral u v`.
@@ -69,14 +70,13 @@ private lemma ofReal_cpow_eq_exp {q : ℝ} (hq : 0 < q) (w : ℂ) :
     (q : ℂ) ^ w = exp (((Real.log q : ℝ) : ℂ) * w) := by
   rw [cpow_def_of_ne_zero (ofReal_ne_zero.mpr hq.ne'), ← ofReal_log hq.le]
 
-/-- **Modulus bound for `Complex.betaIntegral`:** for `0 < u.re` and `0 < v.re`,
+/-- **Modulus bound for `Complex.betaIntegral`:**
 `‖betaIntegral u v‖ ≤ ∫ x in (0 : ℝ)..1, x ^ (u.re - 1) * (1 - x) ^ (v.re - 1)`. -/
-theorem norm_betaIntegral_le {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) :
+theorem norm_betaIntegral_le (u v : ℂ) :
     ‖betaIntegral u v‖ ≤ ∫ x in (0 : ℝ)..1, x ^ (u.re - 1) * (1 - x) ^ (v.re - 1) := by
   let K : ℝ → ℂ := fun x => (x : ℂ) ^ (u - 1) * (1 - (x : ℂ)) ^ (v - 1)
   have h := intervalIntegral.norm_integral_le_integral_norm (μ := volume)
     (f := K) (a := (0 : ℝ)) (b := 1) (by norm_num)
-  have _ := hu; have _ := hv
   refine le_trans h (le_of_eq ?_)
   refine intervalIntegral.integral_congr_ae ?_
   have hne : ∀ᵐ x : ℝ ∂volume, x ∉ ({0, 1} : Set ℝ) := by

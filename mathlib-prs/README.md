@@ -19,8 +19,8 @@
 | 序号 | 文件 | 建议上游目标位置 | 核心定理 | 泛化改动说明 |
 |---|---|---|---|---|
 | 1 | `01_RiemannZetaEulerMaclaurin.lean` | `Mathlib/NumberTheory/LSeries/RiemannZeta.lean`（或新文件 `RiemannZetaBounds.lean`） | `riemannZeta_eq_sub_mul_integral_fract`、`norm_riemannZeta_le_of_re_pos`、`norm_riemannZeta_strip_le` | 剥离 `PNprod`/`singularSeries`，保留纯 $\zeta$ 的 Euler–Maclaurin 延拓（$\Re s > 0, s \ne 1$）与右半平面 / 竖带线性模长界 |
-| 2 | `02_VerticalContourShift.lean` | `Mathlib/Analysis/Complex/CauchyIntegral.lean` 或 `Mathlib/Analysis/MellinTransform.lean` | `Complex.verticalIntegral_eq_of_differentiableOn_strip`、`Complex.verticalIntegral_eq_of_decay_sq` | 泛化到任意 Banach 空间值函数 `g : ℂ → E`、任意闭竖带 `[a, b] ×ℂ ℝ`、以及抽象水平边趋零条件（加 $O((1+\|t\|)^{-2})$ 一键推论） |
-| 3 | `03_BetaIntegralHalfLine.lean` | `Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean` | `Complex.norm_betaIntegral_le`、`Complex.betaIntegral_eq_integral_Ioi`、`Complex.betaIntegral_eq_integral_Ioi_scaled` | 去掉项目 `Beta` 包装与 `Mobius1–3` 拆分，直接写入 `namespace Complex` 针对 `Complex.betaIntegral` 陈述 |
+| 2 | `02_VerticalContourShift.lean`（[逐行详解](GUIDE_02_VerticalContourShift.md)） | `Mathlib/Analysis/Complex/CauchyIntegral.lean` 或 `Mathlib/Analysis/MellinTransform.lean` | `Complex.verticalIntegral_eq_of_differentiableOn_strip`、`Complex.verticalIntegral_eq_of_decay_sq` | **已完成最小精确 import**；泛化为任意赋范复空间 `E`、任意闭竖带 `[a, b] ×ℂ ℝ`、无需 `[CompleteSpace E]` |
+| 3 | `03_BetaIntegralHalfLine.lean`（[逐行详解](GUIDE_03_BetaIntegralHalfLine.md)） | `Mathlib/Analysis/SpecialFunctions/Gamma/Beta.lean` | `Complex.norm_betaIntegral_le`、`Complex.betaIntegral_eq_integral_Ioi`、`Complex.betaIntegral_eq_integral_Ioi_scaled` | **已完成最小精确 import**；去掉多余的 `0 < u.re / v.re` 假设与项目包装，直接针对 `Complex.betaIntegral` 陈述 |
 | 4 | `04_MellinIntegrationByParts.lean` | `Mathlib/Analysis/MellinTransform.lean` | `mellin_eq_interval_of_support_subset`、`mellin_eq_neg_div_mul_mellin_deriv`、`mellin_eq_mul_mellin_iteratedDeriv`、`norm_mellin_le_of_iteratedDeriv_bound` | 去掉写死的窗口 `(1/3, 2/3)` 与阶数 `6`，泛化为任意正区间 `(a, b) ⊂ (0, ∞)` 与任意阶 `k : ℕ`，改用 Mathlib 标准的 `iteratedDeriv` |
 
 ### 次选

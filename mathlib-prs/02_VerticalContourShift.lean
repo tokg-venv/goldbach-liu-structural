@@ -1,4 +1,6 @@
-import Mathlib
+import Mathlib.Analysis.Complex.CauchyIntegral
+import Mathlib.Analysis.MellinTransform
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
 # Vertical contour shift via Cauchy's theorem on rectangles
