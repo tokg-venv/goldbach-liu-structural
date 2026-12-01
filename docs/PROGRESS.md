@@ -699,3 +699,27 @@ Euler 乘积恒等式 `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`，再代入 `contour
   依赖包 `grh-compact`/`grh`（不受本仓库 git 跟踪）约 290 条，不属于本仓库范围；
 - 验证：清理后 `lake build` 全量重建 EXIT=0，`audit_all.py` 仍 `AUDIT PASSED`。
 
+## Round 106（新目标 (7.5) 第 1 轮：D_N 主控级数与双重围道定义）
+
+新目标：完成 Lemma 7.2 的另一半 **(7.5)**（对角积分 D(N)），使 Lemma 7.2 (7.5)+(7.6) 完整闭环。
+
+本轮侦察结论：
+
+- 论文 §4.3 定义 `D_N(w) = Σ_{(n,N)=1} Λ(n)² n^{-1-w}`，**在 Re w > 0 绝对收敛**（无需解析延拓；
+  与 S_N 不同），所以 (7.5) 中 s+z 的实部 2σ>0 时 D_N 直接可用；
+- 仓库已有 `Operator.DN N w`（正是该级数，DNNat/DNHol），(7.1) 六阶衰减 `norm_mellin_decay_six`、
+  Mellin 反演 `mellinInversion_of_window` 均可用；`PhiSix_of_ContDiff` 把论文假设转为衰减数据；
+- 论文 (7.5) 证明：由 |D_N(s+z)| ≤ D_N(2σ) 得绝对收敛，逐项积分 + 两次 Mellin 反演得
+  Σ Λ²/n·Φ(n/N)² = N^{-1}Σ Λ²φ(n/N)² = D(N)（用 φ(n/N)²=(N/n)Φ(n/N)²）。
+
+新模块 `H0Seven12Diag.lean`（已入 lakefile roots）：
+
+- `DNmajorant N σ := Σ_n (n,N)=1 ? Λ(n)² · n^{-1-σ}`（实数主控级数）；
+- `vonMangoldt_sq_le_rpow`：Λ(n)² ≤ (4/ε²)n^ε（由 `norm_vonMangoldt_sq_le`）；
+- `summable_DNmajorant`：σ>0 时主控级数收敛（与 n^{-1-σ/2} 比较）；
+- `norm_DN_term` / **`norm_DN_le`**：Re w=2σ 时 ‖DN N w‖ ≤ DNmajorant N (2σ)；
+- **`doubleContourDN N Φ σ`**：(7.5) 双重围道积分的定义（含 N^{s+z} 因子）。
+
+下一轮：用 (7.1) 衰减 + D_N 界证明被积函数在 ℝ² 上可积，Fubini/逐项求和交换，再用
+`mellinInversion_of_window` 做两次反演得到 D(N)，最后构造 RHS（D(N) 的有限和形式）并终装。
+
