@@ -132,14 +132,6 @@ theorem norm_DN_le {N : ℕ} {σ : ℝ} (hσ : 0 < σ) {w : ℂ} (hw : w.re = 2 
         tsum_congr (fun n => norm_DN_term hσ hw n)
     _ = DNmajorant N (2 * σ) := rfl
 
-/-- **The double contour integral of (7.5).** -/
-noncomputable def doubleContourDN (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) : ℂ :=
-  (1 / (2 * (Real.pi : ℂ))) ^ 2 *
-    ∫ t : ℝ, ∫ u : ℝ,
-      mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I) *
-      mellin Φ ((σ : ℂ) + (u : ℂ) * Complex.I) *
-      ((N : ℂ) ^ (((σ : ℂ) + (t : ℂ) * Complex.I) + ((σ : ℂ) + (u : ℂ) * Complex.I))) *
-      DN N (((σ : ℂ) + (t : ℂ) * Complex.I) + ((σ : ℂ) + (u : ℂ) * Complex.I))
 
 /-- **(7.5) inversion data**: for a `C^7` window function supported with a margin, all
 hypotheses of `MellinInversion1.mellinInversion_of_window` are available.  We package them
@@ -258,6 +250,17 @@ noncomputable def diagIntegrand (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) (p : ℝ
   let s : ℂ := (σ : ℂ) + (p.1 : ℂ) * Complex.I
   let z : ℂ := (σ : ℂ) + (p.2 : ℂ) * Complex.I
   mellin Φ s * mellin Φ z * (N : ℂ) ^ (s + z) * DN N (s + z)
+/-- **The double contour integral of (7.5)**, as an integral over the product space
+`ℝ × ℝ` (the iterated form of the paper is the same integral by Fubini). -/
+noncomputable def doubleContourDN (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) : ℂ :=
+  (1 / (2 * (Real.pi : ℂ))) ^ 2 * ∫ p : ℝ × ℝ, diagIntegrand N Φ σ p
+
+/-- **The `n`-th term of the expanded (7.5) integrand.** -/
+noncomputable def diagTerm (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) (n : ℕ) (p : ℝ × ℝ) : ℂ :=
+  let s : ℂ := (σ : ℂ) + (p.1 : ℂ) * Complex.I
+  let z : ℂ := (σ : ℂ) + (p.2 : ℂ) * Complex.I
+  (if Nat.Coprime n N then ((vonMangoldt n : ℂ)) ^ 2 else 0) *
+    (mellin Φ s * mellin Φ z * ((N : ℂ) ^ (s + z) * (n : ℂ) ^ (-(1 + (s + z)))))
 
 /-- `DNmajorant` is nonnegative. -/
 theorem DNmajorant_nonneg (N : ℕ) (σ : ℝ) : 0 ≤ DNmajorant N σ := by
@@ -388,5 +391,78 @@ theorem integrable_diagIntegrand {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ} {r σ
           (((1 + |p.1|) ^ 6)⁻¹ * ((1 + |p.2|) ^ 6)⁻¹) := by
         rw [div_eq_mul_inv, div_eq_mul_inv]
         ring
+
+/-- The zeroth term of the expansion vanishes. -/
+theorem diagTerm_zero (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) : diagTerm N Φ σ 0 = 0 := by
+  funext p
+  unfold diagTerm
+  have hΛ : (vonMangoldt 0 : ℂ) = 0 := by
+    rw [show (vonMangoldt 0 : ℂ) = ((vonMangoldt 0 : ℝ) : ℂ) by norm_num]
+    simp
+  simp
+
+/-- **Continuity of each expanded term.** -/
+theorem continuous_diagTerm {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ} {σ MΦ : ℝ} (hσ : 0 < σ)
+    (hcont : Continuous Φ) (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3))
+    (hM : ∀ x : ℝ, ‖Φ x‖ ≤ MΦ) (n : ℕ) : Continuous (diagTerm N Φ σ n) := by
+  have hline : Continuous fun t : ℝ => mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I) :=
+    continuous_mellin_vertical (c := σ) (M := MΦ) hσ hsupp hcont hM le_rfl
+  have h1 : Continuous fun p : ℝ × ℝ => mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I) :=
+    hline.comp (by fun_prop)
+  have h2 : Continuous fun p : ℝ × ℝ => mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I) :=
+    hline.comp (by fun_prop)
+  have hexp : Continuous fun p : ℝ × ℝ =>
+      ((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I) := by fun_prop
+  have hNne : (N : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by exact_mod_cast hN.ne')
+  have hcpN : Continuous fun p : ℝ × ℝ =>
+      (N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I)) :=
+    hexp.const_cpow (Or.inl hNne)
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst hn
+    rw [diagTerm_zero]
+    exact continuous_const
+  · have hnne : (n : ℂ) ≠ 0 := by
+      have : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+      exact_mod_cast this.ne'
+    have hexp2 : Continuous fun p : ℝ × ℝ =>
+        -(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I))) :=
+      by fun_prop
+    have hcpn : Continuous fun p : ℝ × ℝ =>
+        (n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+          ((σ : ℂ) + (p.2 : ℂ) * Complex.I)))) :=
+      hexp2.const_cpow (Or.inl hnne)
+    have hprod : Continuous fun p : ℝ × ℝ =>
+        mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I) *
+        mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I) *
+        ((N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I)) *
+          (n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+            ((σ : ℂ) + (p.2 : ℂ) * Complex.I))))) := by
+      fun_prop
+    by_cases hcop : Nat.Coprime n N
+    · rw [show diagTerm N Φ σ n = fun p : ℝ × ℝ =>
+          ((vonMangoldt n : ℂ)) ^ 2 *
+            (mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I) *
+            mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I) *
+            ((N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I)) *
+              (n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+                ((σ : ℂ) + (p.2 : ℂ) * Complex.I)))))) by
+        funext p
+        simp [diagTerm, hcop]]
+      exact continuous_const.mul hprod
+    · rw [show diagTerm N Φ σ n = 0 by
+          funext p
+          simp [diagTerm, hcop]]
+      exact continuous_const
+
+/-- **Pointwise expansion of the (7.5) integrand into its `n`-th terms.** -/
+theorem diagIntegrand_eq_tsum {N : ℕ} {Φ : ℝ → ℂ} {σ : ℝ} (p : ℝ × ℝ) :
+    diagIntegrand N Φ σ p = ∑' n : ℕ, diagTerm N Φ σ n p := by
+  unfold diagIntegrand
+  dsimp only
+  rw [DN_eq_tsum_nat]
+  rw [← tsum_mul_left]
+  refine tsum_congr (fun n => ?_)
+  unfold diagTerm
+  ring
 
 end BandCollapse

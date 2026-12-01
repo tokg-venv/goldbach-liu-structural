@@ -758,3 +758,20 @@ DNNat），用 `integral_tsum`/Fubini 交换求和与积分；每项用 `Phi_eq_
 `Φ(n/N)²`；定义 `Ddiag N Φ := Σ_{(n,N)=1} Λ(n)²/n·Φ(n/N)²` 并证 `doubleContourDN N Φ σ = Ddiag N Φ`；
 再与论文 `D(N)=N^{-1}Σ Λ(n)²φ(n/N)²` 对接（用 `φ(n/N)²=(N/n)Φ(n/N)²`）。
 
+## Round 109（目标 (7.5) 第 4 轮：逐项展开与每项连续性）
+
+`H0Seven12Diag.lean` 本轮：
+
+- `doubleContourDN` 改为乘积空间形式 `(1/2π)² ∫_{ℝ×ℝ} diagIntegrand`（与论文的迭代积分由 Fubini 等价）；
+- 新增 **`diagTerm N Φ σ n p`**：把 `DN N(s+z)` 展开后的第 n 项
+  `(if (n,N)=1 then Λ(n)² else 0)·(Φ̃(s)Φ̃(z)·N^{s+z}·n^{-(1+s+z)})`；
+- **`diagIntegrand_eq_tsum`**：点态恒等式 `diagIntegrand N Φ σ p = Σ'_n diagTerm N Φ σ n p`
+  （由 `DN_eq_tsum_nat` + `tsum_mul_left`，无需可和性假设）；
+- `diagTerm_zero`（n=0 项为 0，Λ(0)=0）、**`continuous_diagTerm`**（每项连续：Mellin 竖线连续 +
+  `Continuous.const_cpow` 对 N>0、n>0 的底）。
+
+下一轮（(7.5) 第 5 轮）：证明 `Σ_n ∫⁻‖diagTerm n‖ < ∞`（用 (7.1) 衰减 + `summable_DNmajorant`），
+对 `diagIntegrand` 用 `integral_tsum` 交换求和与积分；每项用 `integral_prod_mul` 与两次
+`Phi_eq_contour_of_ContDiff` 反演得 `(2π Φ(n/N))²`；定义 `Ddiag N Φ` 并终装 `doubleContourDN = Ddiag`；
+再用 `H0Weight` 桥证明与论文 `D(N)=N^{-1}Σ Λ²φ(n/N)²` 一致。
+
