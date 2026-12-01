@@ -625,6 +625,29 @@ Euler 乘积恒等式 `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`，再代入 `contour
    平移到 `Re w = 3/2`，接上 Round 101 的 `contour_SN_Htilde0_three_halves_PhiSix` 得到 `= -c_φ · 𝔖(N)`；
 3. 最后完成 (a) 步（双重围道 → 单围道，复用 `MellinBundle` 的 (7.8)）并组装 (7.12)/(7.6)。
 
+## Round 103（目标 (7.12) 第 11 轮）：(d) 步围道平移完整闭合
+
+新模块 `H0Seven12Shift.lean`（已入 lakefile roots），完成 (7.12) 的 (d) 步（围道平移 + `w = 1` 可去奇点）：
+
+- `Htilde0_one_eq_zero_of_continuous_support` / `Htilde0_one_eq_zero_PhiSix`：
+  无条件版 `(7.10)`（`H̃₀(1) = 0`，由紧支撑核 Fubini 兑现 `H0Seven12.Htilde0_one_eq_zero` 的四条可积性假设）；
+- **`vertical_contour_shift`**：通用竖线围道平移定理——对右半平面 `Re w > 0` 上全纯、且在竖带
+  `[a, b] × {|t| ≥ 1}` 上满足 `O((1+|t|)^{-2})` 一致衰减的任意函数 `g`，对矩形 `[a, b] × [-T, T]`
+  应用 `Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn`，令 `T → ∞`
+  得 `∫_t g(a+it) = ∫_t g(b+it)`；
+- **`differentiableOn_integrandSNExt`**：`w = 1` 可去奇点延拓——结合 `riemannZeta_residue_one`、
+  `H̃₀(1) = 0` 与 `hasDerivAt_iff_tendsto_slope`，经 `Complex.differentiableOn_compl_singleton_and_continuousAt_iff`
+  证明 `(𝔖(N)·ζ·P_N)·H̃₀` 在 `w = 1` 补定义极限值后在整个 `Re w > 0` 上全纯；
+- **`contour_SN_Htilde0_shift_PhiSix`**：**(d) + (e) 步合龙**——对任意 `N > 0`、对称 `C⁶` 权重 `φ`、
+  任意 `a ∈ (0, 1)`（特取 `a = 2σ`），
+  `(1/(2π)) • ∫_t (𝔖(N)·ζ(a+it)·P_N(a+it))·H̃₀(a+it) dt = -c_φ · 𝔖(N)`。
+
+下一步（Round 104，最后一步：(a) 步 + (7.12)/(7.6) 终装）：
+对接 `MellinBundle.Htilde0_eq_contourRHS_model`（(7.8)），将 `Re s = σ`、`Re z = σ` 上的双重围道积分
+经变量代换 `w = s + z`（即 `v = t_1 + t_2`）与 Fubini 化为 `Re w = 2σ` 上的单围道积分，再代入
+`contour_SN_Htilde0_shift_PhiSix` 完成整个 **(7.12) 与 (7.6) `I_N(Φ) = -c_φ · 𝔖(N)`**。
+
+
 
 
 
