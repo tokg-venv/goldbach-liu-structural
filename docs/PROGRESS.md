@@ -723,3 +723,19 @@ Euler 乘积恒等式 `S_N(w) = 𝔖(N) · ζ(w) · P_N(w)`，再代入 `contour
 下一轮：用 (7.1) 衰减 + D_N 界证明被积函数在 ℝ² 上可积，Fubini/逐项求和交换，再用
 `mellinInversion_of_window` 做两次反演得到 D(N)，最后构造 RHS（D(N) 的有限和形式）并终装。
 
+## Round 107（目标 (7.5) 第 2 轮：Φ 围道反演封装 + 幂权可积性）
+
+`H0Seven12Diag.lean` 新增：
+
+- **`Phi_eq_contour_of_ContDiff`**：对 `C⁷` 边距窗口函数 Φ 与任意 σ>0、u>0，
+  `Φ(u) = (1/(2π))∫_t u^{-(σ+it)}·mellin Φ(σ+it) dt`——由 `MellinInversion1.mellinInversion_of_window`
+  与 `MellinModelC5.phi_eq_contour` 组合；全部假设（MΦ、M₂、导数支撑、可微性）由
+  `PhiSix_of_ContDiff` 的六阶数据自动供给（不再需要逐条手填）；
+- `integrable_one_add_abs_rpow_neg_six`：`(1+|t|)^{-6}` 在 ℝ 上可积（与 `(1+t²)^{-1}` 比较）；
+- `diagIntegrand N Φ σ (t,u)`：(7.5) 被积函数在乘积空间上的定义。
+
+下一轮（(7.5) 第 3 轮）：证明 `Integrable (diagIntegrand N Φ σ)`——用 (7.1) 六阶衰减
+（`norm_mellin_decay_six`，由 PhiSix 供给）、`norm_DN_le` 与 `Complex.norm_cpow_eq_rpow_re_of_pos`
+得点态控制 `C²N^{2σ}·DNmajorant N(2σ)·(1+|t|)^{-6}(1+|u|)^{-6}`，再用 `Integrable.mul_prod` 完成；
+随后逐项求和交换与两次反演得 `Ddiag N Φ`，最后终装定理。
+

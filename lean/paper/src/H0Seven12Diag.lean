@@ -141,4 +141,122 @@ noncomputable def doubleContourDN (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) : ℂ 
       ((N : ℂ) ^ (((σ : ℂ) + (t : ℂ) * Complex.I) + ((σ : ℂ) + (u : ℂ) * Complex.I))) *
       DN N (((σ : ℂ) + (t : ℂ) * Complex.I) + ((σ : ℂ) + (u : ℂ) * Complex.I))
 
+/-- **(7.5) inversion data**: for a `C^7` window function supported with a margin, all
+hypotheses of `MellinInversion1.mellinInversion_of_window` are available.  We package them
+as the contour formula for `Φ` itself. -/
+theorem Phi_eq_contour_of_ContDiff {Φ : ℝ → ℂ} {r σ : ℝ} (hr : 0 < r) (hr2 : r < 1 / 6)
+    (hΦ : ContDiff ℝ 7 Φ)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 + r) (2 / 3 - r))
+    (hσ : 0 < σ) {u : ℝ} (hu : 0 < u) :
+    Φ u = (1 / (2 * (Real.pi : ℂ))) * ∫ t : ℝ,
+      (u : ℂ) ^ (-((σ : ℂ) + (t : ℂ) * Complex.I)) *
+        mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I) := by
+  obtain ⟨M₆, hPS⟩ := PhiSix_of_ContDiff hr hr2 hΦ hsupp
+  have hcont : Continuous Φ := hPS.hcont 0 (by norm_num)
+  have hMΦ : ∃ M : ℝ, ∀ x : ℝ, ‖Φ x‖ ≤ M := by
+    refine exists_bound_of_continuous_of_support_subset (a := 1 / 3 + r) (b := 2 / 3 - r)
+      hcont ?_
+    intro x hx
+    exact hsupp x hx
+  obtain ⟨MΦ, hMΦ⟩ := hMΦ
+  have hM₂ : ∃ M : ℝ, ∀ x : ℝ, ‖deriv (deriv Φ) x‖ ≤ M := by
+    have hcont2 : Continuous (fun x : ℝ => (deriv^[2]) Φ x) := hPS.hcont 2 (by norm_num)
+    have hcont2' : Continuous (fun x : ℝ => deriv (deriv Φ) x) := by
+      simpa [Function.iterate_succ_apply', Function.iterate_one] using hcont2
+    refine exists_bound_of_continuous_of_support_subset (a := 1 / 3) (b := 2 / 3) hcont2' ?_
+    intro x hx
+    have hx' : (deriv^[2]) Φ x ≠ 0 := by
+      simpa [Function.iterate_succ_apply', Function.iterate_one] using hx
+    exact hPS.hsupp 2 (by norm_num) x hx'
+  obtain ⟨M₂, hM₂⟩ := hM₂
+  have hsupp₂ : ∀ x : ℝ, deriv (deriv Φ) x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) := by
+    intro x hx
+    have hx' : (deriv^[2]) Φ x ≠ 0 := by
+      simpa [Function.iterate_succ_apply', Function.iterate_one] using hx
+    exact hPS.hsupp 2 (by norm_num) x hx'
+  have hsupp' : ∀ x : ℝ, deriv Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) := by
+    intro x hx
+    have hx' : (deriv^[1]) Φ x ≠ 0 := by
+      simpa [Function.iterate_one] using hx
+    exact hPS.hsupp 1 (by norm_num) x hx'
+  have hdiff : ∀ x : ℝ, HasDerivAt Φ (deriv Φ x) x := hPS.hder 0 (by norm_num)
+  have hcd : Continuous (deriv Φ) := by
+    have h := hPS.hcont 1 (by norm_num)
+    simpa [Function.iterate_one] using h
+  have hdiff' : ∀ x : ℝ, HasDerivAt (deriv Φ) (deriv (deriv Φ) x) x := hPS.hder 1 (by norm_num)
+  have hcd' : Continuous (deriv (deriv Φ)) := by
+    have h := hPS.hcont 2 (by norm_num)
+    simpa [Function.iterate_succ_apply', Function.iterate_one] using h
+  have hsupp0 : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) :=
+    hPS.hsupp 0 (by norm_num)
+  have hφ := phi_eq_contour (Φ := Φ) (M₂ := M₂) (MΦ := MΦ) (σ := σ) hu hσ hMΦ hcont hM₂
+    hsupp₂ hsupp0 hsupp' hdiff hcd hdiff' hcd'
+  have hsqrt : ((Real.sqrt u : ℝ) : ℂ) = (u : ℂ) ^ ((1 / 2 : ℝ) : ℂ) := by
+    rw [Real.sqrt_eq_rpow]
+    exact Complex.ofReal_cpow hu.le (1 / 2)
+  have hne : ((Real.sqrt u : ℝ) : ℂ) ≠ 0 := by
+    have hpos : (0 : ℝ) < Real.sqrt u := Real.sqrt_pos.mpr hu
+    exact_mod_cast hpos.ne'
+  have hu0 : (u : ℂ) ≠ 0 := by exact_mod_cast hu.ne'
+  calc Φ u = ((Real.sqrt u : ℝ) : ℂ) * ((((Real.sqrt u : ℝ) : ℂ)⁻¹) * Φ u) := by
+        field_simp
+    _ = ((Real.sqrt u : ℝ) : ℂ) * ((1 / (2 * (Real.pi : ℂ))) * ∫ t : ℝ,
+          (u : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I)) *
+            mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)) := by rw [hφ]
+    _ = (1 / (2 * (Real.pi : ℂ))) * ∫ t : ℝ,
+          (u : ℂ) ^ (-((σ : ℂ) + (t : ℂ) * Complex.I)) *
+            mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I) := by
+        rw [show ((Real.sqrt u : ℝ) : ℂ) *
+            ((1 / (2 * (Real.pi : ℂ))) * ∫ t : ℝ,
+              (u : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I)) *
+                mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I))
+            = (1 / (2 * (Real.pi : ℂ))) * (((Real.sqrt u : ℝ) : ℂ) *
+              ∫ t : ℝ, (u : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I)) *
+                mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)) by ring]
+        rw [← MeasureTheory.integral_const_mul]
+        congr 1
+        refine MeasureTheory.integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+        show ((Real.sqrt u : ℝ) : ℂ) * ((u : ℂ) ^ (-(1 / 2) - ((σ : ℂ) + (t : ℂ) * Complex.I)) *
+            mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I))
+          = (u : ℂ) ^ (-((σ : ℂ) + (t : ℂ) * Complex.I)) *
+            mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)
+        rw [hsqrt, ← mul_assoc, ← Complex.cpow_add _ _ hu0]
+        congr 2
+        push_cast
+        ring
+
+/-- `(1 + |t|)^{-6}` is integrable on `ℝ`. -/
+theorem integrable_one_add_abs_rpow_neg_six :
+    Integrable (fun t : ℝ => (1 + |t|) ^ (-(6 : ℝ))) := by
+  have hcont : Continuous fun t : ℝ => (1 + |t|) ^ (-(6 : ℝ)) := by
+    have hbase : Continuous fun t : ℝ => ((1 + |t|) ^ 6)⁻¹ :=
+      Continuous.inv₀ (by fun_prop : Continuous fun t : ℝ => (1 + |t|) ^ 6)
+        (fun t => by positivity)
+    refine hbase.congr (fun t => ?_)
+    rw [Real.rpow_neg (by positivity : (0 : ℝ) ≤ 1 + |t|)]
+    norm_num
+  refine Integrable.mono' integrable_inv_one_add_sq hcont.aestronglyMeasurable ?_
+  filter_upwards with t
+  rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (by positivity) _)]
+  have h1 : (1 + |t|) ^ (-(6 : ℝ)) = ((1 + |t|) ^ 6)⁻¹ := by
+    rw [Real.rpow_neg (by positivity : (0 : ℝ) ≤ 1 + |t|)]
+    norm_num
+  rw [h1]
+  have h2 : (1 : ℝ) + t ^ 2 ≤ (1 + |t|) ^ 6 := by
+    have hsq : (1 + |t|) ^ 2 = 1 + 2 * |t| + t ^ 2 := by
+      rw [show (1 + |t|) ^ 2 = 1 + 2 * |t| + |t| ^ 2 by ring, sq_abs t]
+    have hle : 1 + t ^ 2 ≤ (1 + |t|) ^ 2 := by
+      rw [hsq]
+      nlinarith [abs_nonneg t]
+    exact le_trans hle (pow_le_pow_right₀ (show (1 : ℝ) ≤ 1 + |t| by linarith [abs_nonneg t])
+      (by norm_num : (2 : ℕ) ≤ 6))
+  rw [inv_eq_one_div, inv_eq_one_div]
+  exact one_div_le_one_div_of_le (by positivity) h2
+
+/-- The integrand of (7.5), as a function on the product space. -/
+noncomputable def diagIntegrand (N : ℕ) (Φ : ℝ → ℂ) (σ : ℝ) (p : ℝ × ℝ) : ℂ :=
+  let s : ℂ := (σ : ℂ) + (p.1 : ℂ) * Complex.I
+  let z : ℂ := (σ : ℂ) + (p.2 : ℂ) * Complex.I
+  mellin Φ s * mellin Φ z * (N : ℂ) ^ (s + z) * DN N (s + z)
+
 end BandCollapse
