@@ -1098,3 +1098,30 @@ logDeriv Λ (1/2+s) − logDeriv Λ 2 = Zchi γ s
 
 下一轮（R5）：`logDeriv_completedPrimitiveL`（乘积/链式法则 + cpow/Γ 的对数导数）与 (3.8) 恒等式。
 
+## Round 124（目标 Lemma 3.4 第 5 轮：(3.8) 恒等式完成）
+
+新增 `lean/paper/src/Lemma34Identity.lean`（约 250 行），并入 lakefile roots；
+`lake build Lemma34Identity` 成功（9852 jobs），0 error / 0 warning。
+
+内容：
+
+- `logDeriv_const_cpow_affine`：`logDeriv (u ↦ c^((u+1)/2)) u = ½ log c`（`c≠0`）；
+- `logDeriv_gamma_affine`：`logDeriv (u ↦ Γ((u+1)/2)) u = ½ Γ′/Γ((u+1)/2)`（`Re u>1/2`）；
+- `logDeriv_completedPrimitiveL_apply`：
+  `Λ′/Λ(u) = ½log(d/π) + ½Γ′/Γ((u+1)/2) + (L*′/L*)(u)`；
+- `logDeriv_completedPrimitiveL_sub`：两次相减时 `½log(d/π)` 抵消；
+- **`gchi_eq_lemma34`（即 (3.8)）**：
+  `g_χ(s) = Z_χ(s) + (L′/L)(2,χ) − ½[Γ′/Γ(3/4+s/2) − Γ′/Γ(3/2)] + e_χ(1/2+s) − e_χ(2)`，
+  由 `Zchi_eq_logDeriv`（R4）+ `logDeriv_completedPrimitiveL_sub` + Euler 因子关系推出。
+
+剩余显式假设（全部在定理签名中）：
+1. `Lemma33Data`：论文引用的 Lemma 3.3 的 (3.4)（零点展开）与 (3.5)（单位条带计数），
+   以及标准 Stirling 的 `Γ′/Γ` 条带界；
+2. `heuler : (L′/L)(·,χ) = (L*′/L*)(·) + e_χ(·)`（`Re>1/2`）——论文的初等 Euler 乘积关系，
+   尚未形式化，作为显式假设逐条记录；
+3. `hχodd : χ.Odd`（论文的 χ ∈ X_N^-）、`N>0`、`0<Re s`。
+
+GRH 在此处通过 `GRHAvailable` 的右半平面非零定理进入（用于 `logDeriv` 乘积中 `L*≠0`）。
+
+下一轮（R6）：(3.9) 的 log²N 增长界（`zeroCountUpTo_le` 二进分组 + 条带计数 + `gamma_stirling`）。
+
