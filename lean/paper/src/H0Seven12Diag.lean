@@ -23,7 +23,7 @@ next round on top of the definitions here.
 namespace BandCollapse
 
 open MeasureTheory Filter ArithmeticFunction
-open scoped Topology BigOperators
+open scoped Topology BigOperators ENNReal
 
 /-- The real majorant of the density series on the vertical line `Re w = σ`:
 `Σ_{(n,N)=1} Λ(n)² n^{-1-σ}`. -/
@@ -578,5 +578,151 @@ theorem norm_diagTerm_le {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ} {σ C : ℝ} 
       _ = diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) * (C * C * (N : ℝ) ^ (2 * σ)) *
             (((1 + |p.1|) ^ 6)⁻¹ * ((1 + |p.2|) ^ 6)⁻¹) := by
           ring
+
+/-- `∫⁻ (1+|t|)^{-6}` is finite on `ℝ`. -/
+theorem lintegral_inv_pow_six_lt_top :
+    ∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹ < ∞ := by
+  rw [← ofReal_integral_eq_lintegral_ofReal integrable_inv_pow_six
+    (Filter.Eventually.of_forall (fun t => by positivity))]
+  exact ENNReal.ofReal_lt_top
+
+/-- `∫⁻ ‖diagTerm n‖` is bounded by the coefficient times the vertical factors. -/
+theorem lintegral_norm_diagTerm_le {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ} {σ C : ℝ}
+    {hC : 0 ≤ C}
+    (hdec : ∀ t : ℝ, ‖mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C / (1 + |t|) ^ 6)
+    (n : ℕ) :
+    ∫⁻ p : ℝ × ℝ, ENNReal.ofReal ‖diagTerm N Φ σ n p‖
+      ≤ ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+          (C * C * (N : ℝ) ^ (2 * σ))) *
+        ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+         (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹)) := by
+  have hcontI : Continuous fun t : ℝ => ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹ :=
+    ENNReal.continuous_ofReal.comp
+      (Continuous.inv₀ (by fun_prop : Continuous fun t : ℝ => (1 + |t|) ^ 6)
+        (fun t => by positivity))
+  have hA : 0 ≤ diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+      (C * C * (N : ℝ) ^ (2 * σ)) :=
+    mul_nonneg (mul_nonneg (diagCoeff_nonneg N n)
+      (Real.rpow_nonneg (by positivity) _)) (by positivity)
+  have hpoint : ∀ p : ℝ × ℝ,
+      ENNReal.ofReal ‖diagTerm N Φ σ n p‖ ≤
+        ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+            (C * C * (N : ℝ) ^ (2 * σ))) *
+          (ENNReal.ofReal ((1 + |p.1|) ^ 6)⁻¹ * ENNReal.ofReal ((1 + |p.2|) ^ 6)⁻¹) := by
+    intro p
+    have hb := norm_diagTerm_le (hC := hC) hN hdec n p
+    have hi1 : (0 : ℝ) ≤ ((1 + |p.1|) ^ 6)⁻¹ := by positivity
+    have hi2 : (0 : ℝ) ≤ ((1 + |p.2|) ^ 6)⁻¹ := by positivity
+    calc ENNReal.ofReal ‖diagTerm N Φ σ n p‖
+        ≤ ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+            (C * C * (N : ℝ) ^ (2 * σ)) *
+            (((1 + |p.1|) ^ 6)⁻¹ * ((1 + |p.2|) ^ 6)⁻¹)) :=
+          ENNReal.ofReal_le_ofReal hb
+      _ = ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+            (C * C * (N : ℝ) ^ (2 * σ))) *
+          (ENNReal.ofReal ((1 + |p.1|) ^ 6)⁻¹ * ENNReal.ofReal ((1 + |p.2|) ^ 6)⁻¹) := by
+          rw [← ENNReal.ofReal_mul hi1, ← ENNReal.ofReal_mul hA]
+  have hconst : ∫⁻ p : ℝ × ℝ, (ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+          (C * C * (N : ℝ) ^ (2 * σ))) *
+        (ENNReal.ofReal ((1 + |p.1|) ^ 6)⁻¹ * ENNReal.ofReal ((1 + |p.2|) ^ 6)⁻¹))
+      = ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+          (C * C * (N : ℝ) ^ (2 * σ))) *
+        ∫⁻ p : ℝ × ℝ,
+          (ENNReal.ofReal ((1 + |p.1|) ^ 6)⁻¹ * ENNReal.ofReal ((1 + |p.2|) ^ 6)⁻¹) :=
+    lintegral_const_mul _ (by fun_prop)
+  have hprod : ∫⁻ p : ℝ × ℝ,
+        (ENNReal.ofReal ((1 + |p.1|) ^ 6)⁻¹ * ENNReal.ofReal ((1 + |p.2|) ^ 6)⁻¹)
+      = (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+        (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) :=
+    lintegral_prod_mul hcontI.aemeasurable hcontI.aemeasurable
+  calc ∫⁻ p : ℝ × ℝ, ENNReal.ofReal ‖diagTerm N Φ σ n p‖
+      ≤ ∫⁻ p : ℝ × ℝ, (ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+            (C * C * (N : ℝ) ^ (2 * σ))) *
+          (ENNReal.ofReal ((1 + |p.1|) ^ 6)⁻¹ * ENNReal.ofReal ((1 + |p.2|) ^ 6)⁻¹)) :=
+        lintegral_mono hpoint
+    _ = ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+            (C * C * (N : ℝ) ^ (2 * σ))) *
+          ∫⁻ p : ℝ × ℝ,
+            (ENNReal.ofReal ((1 + |p.1|) ^ 6)⁻¹ * ENNReal.ofReal ((1 + |p.2|) ^ 6)⁻¹) :=
+        hconst
+    _ = ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+            (C * C * (N : ℝ) ^ (2 * σ))) *
+          ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+           (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹)) :=
+        by rw [hprod]
+
+/-- Summability of the `∫⁻`-norms of the expanded terms. -/
+theorem tsum_lintegral_norm_diagTerm_ne_top {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ}
+    {σ C : ℝ} {hC : 0 ≤ C}
+    (hdec : ∀ t : ℝ, ‖mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C / (1 + |t|) ^ 6)
+    (hσ : 0 < σ) :
+    ∑' n : ℕ, ∫⁻ p : ℝ × ℝ, ENNReal.ofReal ‖diagTerm N Φ σ n p‖ ≠ ∞ := by
+  have hI := lintegral_inv_pow_six_lt_top
+  have hK : ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) < ∞ := ENNReal.ofReal_lt_top
+  have hsumm : Summable (fun n : ℕ => diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ))) :=
+    summable_DNmajorant (N := N) (σ := 2 * σ) (by linarith)
+  have hterm : ∀ n : ℕ,
+      ∫⁻ p : ℝ × ℝ, ENNReal.ofReal ‖diagTerm N Φ σ n p‖
+        ≤ ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ))) *
+          (ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) *
+           ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+            (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹))) := by
+    intro n
+    have h := lintegral_norm_diagTerm_le (hC := hC) hN hdec n
+    have hA : 0 ≤ diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+        (C * C * (N : ℝ) ^ (2 * σ)) :=
+      mul_nonneg (mul_nonneg (diagCoeff_nonneg N n)
+        (Real.rpow_nonneg (by positivity) _)) (by positivity)
+    calc ∫⁻ p : ℝ × ℝ, ENNReal.ofReal ‖diagTerm N Φ σ n p‖
+        ≤ ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)) *
+            (C * C * (N : ℝ) ^ (2 * σ))) *
+          ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+           (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹)) := h
+      _ = ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ))) *
+          (ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) *
+           ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+            (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹))) := by
+          rw [ENNReal.ofReal_mul (mul_nonneg (diagCoeff_nonneg N n)
+            (Real.rpow_nonneg (by positivity) _))]
+          rw [mul_assoc]
+  have hle : (∑' n : ℕ, ∫⁻ p : ℝ × ℝ, ENNReal.ofReal ‖diagTerm N Φ σ n p‖)
+      ≤ ENNReal.ofReal (DNmajorant N (2 * σ)) *
+          (ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) *
+           ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+            (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹))) := by
+    calc ∑' n : ℕ, ∫⁻ p : ℝ × ℝ, ENNReal.ofReal ‖diagTerm N Φ σ n p‖
+        ≤ ∑' n : ℕ, ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ))) *
+            (ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) *
+             ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+              (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹))) := ENNReal.tsum_le_tsum hterm
+      _ = (∑' n : ℕ, ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ)))) *
+            (ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) *
+             ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+              (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹))) := by
+          rw [show (∑' n : ℕ, ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ))) *
+                (ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) *
+                 ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+                  (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹))))
+              = ∑' n : ℕ, (ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) *
+                 ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+                  (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹))) *
+                ENNReal.ofReal (diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ))) from
+              tsum_congr (fun n => mul_comm _ _)]
+          rw [ENNReal.tsum_mul_left]
+          rw [mul_comm]
+      _ = ENNReal.ofReal (∑' n : ℕ, diagCoeff N n * (n : ℝ) ^ (-(1 + 2 * σ))) *
+            (ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) *
+             ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+              (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹))) := by
+          rw [← ENNReal.ofReal_tsum_of_nonneg
+            (fun n => mul_nonneg (diagCoeff_nonneg N n)
+              (Real.rpow_nonneg (by positivity) _)) hsumm]
+      _ = ENNReal.ofReal (DNmajorant N (2 * σ)) *
+            (ENNReal.ofReal (C * C * (N : ℝ) ^ (2 * σ)) *
+             ((∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹) *
+              (∫⁻ t : ℝ, ENNReal.ofReal ((1 + |t|) ^ 6)⁻¹))) := rfl
+  refine ne_of_lt (lt_of_le_of_lt hle ?_)
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
+    (ENNReal.mul_lt_top hK (ENNReal.mul_lt_top hI hI))
 
 end BandCollapse

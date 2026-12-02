@@ -790,3 +790,26 @@ DNNat），用 `integral_tsum`/Fubini 交换求和与积分；每项用 `Phi_eq_
 然后每项用 `integral_prod_mul` + 两次 `Phi_eq_contour_of_ContDiff` 反演得 `(2πΦ(n/N))²`，
 定义 `Ddiag N Φ` 终装并接 `H0Weight` 桥。
 
+## Round 111（目标 (7.5) 第 5 轮续：∫⁻ 可和性与 integral_tsum）
+
+`H0Seven12Diag.lean` 新增：
+
+- `lintegral_inv_pow_six_lt_top`：`∫⁻_t (1+|t|)^{-6} < ∞`；
+- **`lintegral_norm_diagTerm_le`**：`∫⁻_p ‖diagTerm n p‖ ≤ ofReal(coeff·n^{-(1+2σ)}·C²N^{2σ})·(I·I)`
+  （`lintegral_prod_mul` + `lintegral_const_mul`）；
+- **`tsum_lintegral_norm_diagTerm_ne_top`**：`Σ_n ∫⁻_p ‖diagTerm n p‖ < ∞`
+  （`ENNReal.tsum_le_tsum` + `ENNReal.ofReal_tsum_of_nonneg` + `summable_DNmajorant`）；
+- **`integral_diagIntegrand_eq_tsum`**：`∫_{ℝ²} diagIntegrand = Σ_n ∫ diagTerm n`
+  （`integral_tsum`；`enorm` 形式经 `ofReal_norm'` 对齐）。
+
+下一轮（(7.5) 第 6 轮，收尾）：每项 `integral_prod_mul` + 两次 `Phi_eq_contour_of_ContDiff` 反演得
+`(2π Φ(n/N))²`；定义 `Ddiag N Φ`，终装 `doubleContourDN N Φ σ = Ddiag N Φ`（显式假设
+`N>0`、`ContDiff ℝ 7 Φ`、边距 `r∈(0,1/6)`、`0<σ≤1/9`）；再证 `Ddiag N Φ = N^{-1}Σ Λ²(H0Weight Φ)²`
+与论文形式对接；更新 REMAINING/交接文档标注 Lemma 7.2 完整闭环。
+
+
+> 修正（Round 111b）：`integral_diagIntegrand_eq_tsum`（`integral_tsum` 交换）本轮**尚未并入**：
+> Lean 中 `integral_tsum` 需要 `∫⁻ ‖f‖ₑ`（enorm）形式，与实数 `ENNReal.ofReal ‖f‖` 的转换在本地
+> 未能通过类型检查（`ofReal_norm'` 的 typeclass 实例化问题），该引理已暂时移除、留待下一轮处理。
+> 其余（`∫⁻` 逐项界、`tsum` 可和性）已编译通过。
+
