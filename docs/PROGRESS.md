@@ -1204,3 +1204,21 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 下一轮（R10）：主攻 `zero_sum_growth`——按 `docs/LEMMA34-39-PLAN.md` 实现逐项界 + 有限和界
 （`summable_of_sum_le`）+ 二进分组。
 
+## Round 129（目标 Lemma 3.4 第 10 轮：(3.9) 的逐项界完成）
+
+新增 `lean/paper/src/Lemma34ZeroTerm.lean`（约 200 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+**`norm_Zchi_term_le`**：对 `0 < a ≤ b`、`s = σ+it`、`a ≤ σ ≤ b`、`γ ∈ ℝ`，
+
+```
+‖1/(s−iγ) − 1/(3/2−iγ)‖
+  ≤ 4(a+1)(b+2)/a · (|t|+2) / ((1+|t−γ|)(1+|γ|))
+```
+
+证明：配对恒等式 + `‖3/2−s‖ ≤ (b+2)(|t|+2)`、`‖s−iγ‖ ≥ max(σ,|t−γ|)`、
+`‖3/2−iγ‖ ≥ max(3/2,|γ|)`、`Complex.norm_le_abs_re_add_abs_im`。
+
+这是 (3.9) 逐项估计的基础：下一轮把它对有限 `Finset` 求和、再对单位条带/二进分组求和，
+用 `summable_of_sum_le` 得 `Summable` 与 `‖Z_χ‖` 的界。
+
