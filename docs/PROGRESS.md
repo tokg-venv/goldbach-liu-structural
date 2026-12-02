@@ -1222,3 +1222,22 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 这是 (3.9) 逐项估计的基础：下一轮把它对有限 `Finset` 求和、再对单位条带/二进分组求和，
 用 `summable_of_sum_le` 得 `Summable` 与 `‖Z_χ‖` 的界。
 
+## Round 130（目标 Lemma 3.4 第 11 轮：条带求和的代数骨架）
+
+新增 `lean/paper/src/Lemma34StripSum.lean`（约 110 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+内容（(3.9) 近区求和的代数基础）：
+
+- `sum_range_inv_mul`：部分分式恒等式
+  `Σ_{j=0}^{n} 1/((1+j)(1+n−j)) = 2·(Σ_{j=0}^{n} 1/(1+j))/(n+2)`；
+  （用 `1/(ab) = (1/a+1/b)/(a+b)` 与 `Finset.sum_range_reflect` 重指标）
+- `sum_range_inv_succ_le`：`Σ_{j=0}^{n} 1/(1+j) ≤ 1 + log(n+1)`（归纳 +
+  `log((n+1)/(n+2)) ≤ −1/(n+2)`）。
+
+这两个引理把“近区单位条带求和”化到 `log/T` 量级：对实数 `t`、整数 `j∈[0,⌊t⌋]`，
+`Σ 1/((1+j)(1+t−j)) ≤ Σ 1/((1+j)(1+⌊t⌋−j)) ≤ 2(1+log(t+2))/(t+1)`。
+
+下一轮（R12）：把该估计用于真实条带区间（正/负 j、j>t 的分段）与远区二进分组，
+组装一致有限和界。
+
