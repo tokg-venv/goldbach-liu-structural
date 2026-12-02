@@ -1395,3 +1395,23 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 下一轮（R21）：三区汇总 → 有限和一致界 → `summable_of_sum_le` + `Real.tsum_le_of_sum_le`，
 消去 `Lemma34Residual.zero_sum_growth`，使 (3.9) 无残余假设。
 
+## Round 139（目标 Lemma 3.4 第 21 轮：三区点态因子与 dyadic 对数界）
+
+新增 `lean/paper/src/Lemma34Region.lean`（约 160 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+内容（`zero_sum_growth` 三区估计的初等因子，独立成引理便于组装）：
+
+- `small_factor`：`|γ| < (|t|+2)/2 ⇒ |t|+2 ≤ 4(1+|t−γ|)`；
+- `mid_factor`：`(|t|+2)/2 ≤ |γ| ⇒ |t|+2 ≤ 2(1+|γ|)`；
+- `far_factor`：`γ≠0`、`2(|t|+2) ≤ |γ| ⇒
+  (|t|+2)/((1+|t−γ|)(1+|γ|)) ≤ 2(|t|+2)/γ²`；
+- `pow_dyadicIndex_le`：`x≥1 ⇒ 2^{dyadicIndex x} ≤ 2x`；
+- `dyadicIndex_le_log`：`x≥1 ⇒ dyadicIndex x + 1 ≤ 16(1+log(x+2))`。
+
+这些引理把 Z_χ 零点级数的三个区域（近/中/远）化为 `1/(1+|t−γ|)`、`1/(1+|γ|)`、
+`T/γ²` 三种可和形式，并给出 dyadicIndex 只贡献 `O(1+log)` 的对数代价。
+
+下一轮（R22）：用本模块 + 已有的 `sum_inv_one_add_abs_sub_le`/`sum_far_le`/`norm_Zchi_term_le`
+组装 `zero_sum_growth_holds`，再经 `summable_of_sum_le` 与 `Real.tsum_le_of_sum_le` 完成终装。
+
