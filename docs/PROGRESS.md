@@ -1367,3 +1367,31 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 
 下一轮（R20）：实现远区 `T/γ²` 壳层求和并组装 `zero_sum_growth`。
 
+## Round 138（目标 Lemma 3.4 第 20 轮：远区零点加权和 `Σ T/γ²`）
+
+新增 `lean/paper/src/Lemma34FarSum.lean`（约 400 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+**`sum_far_le`**：对有限零点集 `S`，
+
+```
+Σ_{n∈S, |γ_n|≥2T} T/γ_n² ≤ C·(1+log(|t|+4))·(1+log(d_χ·(|t|+4))),  T=|t|+2
+```
+
+证明结构：
+1. 令 `R=2T`、`J0=dyadicIndex R`、`kfun n = dyadicIndex |γ_n|`，远区零点的壳层 `kfun n ≥ J0`；
+2. 逐点界 `T/γ² ≤ 4T·4^{-kfun n}`（由 `2^{k-1} ≤ |γ|` 得 `γ² ≥ 4^{k}/4`）；
+3. `Finset.sum_fiberwise_of_maps_to` 按壳层分解；
+4. 每壳层计数用 `zeroCount_interval_le`（区间 `[−2^j, 2^j]`），对数统一放大；
+5. 每壳层 `≲ T·4^{-j}·2^{j}·(1+log d)(j+3) = T(1+log d)(j+3)2^{-j}`；
+6. 尾和用 `Lemma34GeomWeighted` 的两条几何引理求和；
+7. `T·2^{-J0} ≤ 1/2`（因 `2·T < 2^{J0}`），`J0+3` 用 `2^{J0−1} ≤ 2T` 取对数控制为 `O(1+log T)`。
+
+至此 `zero_sum_growth` 所需的三个区域估计已全部就位：
+- 近区 `|γ|<T/2`：可复用 `sum_inv_one_add_abs_sub_le`（t=0）；
+- 中区 `T/2≤|γ|<2T`：复用 `sum_inv_one_add_abs_sub_le`（K=dyadicIndex(3T)）；
+- 远区 `|γ|≥2T`：本轮 `sum_far_le`。
+
+下一轮（R21）：三区汇总 → 有限和一致界 → `summable_of_sum_le` + `Real.tsum_le_of_sum_le`，
+消去 `Lemma34Residual.zero_sum_growth`，使 (3.9) 无残余假设。
+
