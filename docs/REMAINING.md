@@ -8,6 +8,8 @@
 > Lean 侧的详细交接（设计、坑、估算依据）见 `lean/HANDOFF.md`；下表中的轮数是估计，
 > 只有标"已证"的条目有构建与审计作为依据。
 
+> **2026-12-02 更新**：Lemma 7.2 的 (7.5)（对角积分 D(N)）也已完成，与 (7.12)/(7.6) 一起使 Lemma 7.2 完整闭环。终装定理 H0Seven12Diag.seven5_double_contour_eq：doubleContourDN N Φ σ = Ddiag N Φ（Ddiag N Φ = Σ_(n,N)=1 Λ(n)²/n·Φ(n/N)²，即论文 D(N)=N^{-1}Σ Λ²φ(n/N)²），假设 N>0、ContDiff ℝ 7 Φ、边距 r∈(0,1/6)、0<σ≤1/9。
+
 > **2026-12-01 更新**：Li–Liu Lemma 7.2 的 **(7.12)/(7.6)** `I_N(Φ) = −c_φ·𝔖(N)` 已完成（Rounds 99–104：`H0Seven12Inv/SN/Zeta/Shift/Full.lean`；全量构建 + 公理审计通过，终装定理 `H0Seven12Full.seven12_double_contour_eq` 仅依赖标准公理）。Lemma 4.3 的Euler 乘积恒等式 `SN_eq_eulerProduct`、`(4.6)` 竖带增长界、`w=1` 极点可去、矩形围道平移与 (a) 双重→单围道 Fubini 均已并入仓库。**Lemma 7.2 的 (7.5)（对角积分 `D(N)`）与(4.5)/(4.7) 仍未做**；下文表格已按此更新状态。
 
 ## 一、已完成（可核查）
@@ -56,7 +58,7 @@ Lemma 3.4（GRH 之下）：
 | 步 | 目标 | 精确前置 | 估计轮数 |
 |---|---|---|---|
 | 1 ✅ | **(7.9)**：$\tilde H_0(\sigma+it)\ll_I(1+\lvert t\rvert)^{-6}$，对任意紧区间 $I\subset(0,\infty)$ 一致 | **不需要 Lemma 3.4**，也不需要 (3.9)（论文的证明只对 $H_0$ 分部积分）。需要在 $x=\log y$ 变量里对 $H_0(e^x)e^{\sigma x}$ 做六次分部积分，以及 $H_0\in C^6$；见 `lean/BLOCKERS.md` 末尾"(7.9): what is actually needed" | 8–12 |
-| 2 | **(7.5)**：$\frac1{(2\pi i)^2}\iint \tilde\Phi(s)\overline{\tilde\Phi(z)}D_N(s+z)\,ds\,dz=D(N)$ | (7.1) 已有；Mathlib 的 `mellinInv_mellin_eq` 与 `MellinInversion1.mellinInversion_of_window`；逐项反演 + 求和交换 | 4–8 |
+| 2 ✅ | **(7.5)**：$\frac1{(2\pi i)^2}\iint \tilde\Phi(s)\overline{\tilde\Phi(z)}D_N(s+z)\,ds\,dz=D(N)$ | (7.1) 已有；Mathlib 的 `mellinInv_mellin_eq` 与 `MellinInversion1.mellinInversion_of_window`；逐项反演 + 求和交换 | 4–8 |
 | 3b ✅ | **Lemma 4.3 的 Euler 乘积恒等式**：$S_N(w)=\mathfrak S(N)\,\zeta(w)\,P_N(w)$，$\Re w>1$ | 定义 $S_N(w)=\sum_k\mathfrak S(kN)k^{-w}$；$\mathfrak S(kN)/\mathfrak S(N)$ 在 $k$ 上乘性；Mathlib 有 `riemannZeta_eulerProduct_tprod`、`DirichletCharacter.LSeries_eulerProduct`、`EulerProduct.*`。（数值已核对：$N=194,30030,90014$。）| 6–10 |
 | 3c ✅ | **(4.6)**：$S_N(w)$ 在带内的增长 $\ll_{\sigma_-,\sigma_+}\frac{N}{\varphi(N)}(1+|t|)$ | Mathlib **没有** $\zeta$ 的模长界，也**没有** $\Gamma$ 的 Stirling 型界（`Analysis/SpecialFunctions/Stirling.lean` 是定义实 $\Gamma$ 用的序列，不是界）。需用分部求和/Euler–Maclaurin 自建；(7.12) 只需 $|S_N(w)|\ll(1+|t|)^A$、$A<5$ | 5–10 |
 | 3d | (4.5) 留数 $=\frac{N}{\varphi(N)}=\mathfrak S(N)P_N(1)$；(4.7) 对 $\mathfrak S(N)$ 的界 | 纯 Euler 乘积计算；(7.12) 不需要留数值 | 2–4 |

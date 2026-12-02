@@ -762,4 +762,135 @@ theorem integral_diagIntegrand_eq_tsum {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ}
       = fun p : ℝ × ℝ => ∑' n : ℕ, diagTerm N Φ σ n p from funext (diagIntegrand_eq_tsum)]
   exact h
 
+theorem cpow_ratio_eq (n N : ℕ) (hN : 0 < N) (hn : 0 < n) (w : ℂ) :
+    (N : ℂ) ^ w * (n : ℂ) ^ (-w) = (((n : ℝ) / N : ℝ) : ℂ) ^ (-w) := by
+  have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
+  have hnpos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hNne : (N : ℂ) ≠ 0 := by exact_mod_cast hN.ne'
+  have hnne : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+  rw [show (N : ℂ) = ((N : ℝ) : ℂ) from by push_cast; ring,
+      show (n : ℂ) = ((n : ℝ) : ℂ) from by push_cast; ring, Complex.cpow_neg]
+  rw [show ((N : ℝ) : ℂ) ^ w * (((n : ℝ) : ℂ) ^ w)⁻¹
+      = ((N : ℝ) : ℂ) ^ w / ((n : ℝ) : ℂ) ^ w from (div_eq_mul_inv ..).symm]
+  rw [← Complex.div_cpow_ofReal_nonneg hNpos.le hnpos.le w]
+  have hratio : (((N : ℝ) : ℂ) / ((n : ℝ) : ℂ)) = (((n : ℝ) / N : ℝ) : ℂ)⁻¹ := by
+    push_cast
+    field_simp
+  rw [hratio, Complex.inv_cpow]
+  · rw [Complex.cpow_neg]
+  · rw [Complex.arg_ofReal_of_nonneg (by positivity)]
+    exact fun h => by linarith [Real.pi_pos, h]
+
+theorem integral_diagTerm {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ} {r σ : ℝ}
+    (hr : 0 < r) (hr2 : r < 1 / 6) (hΦ : ContDiff ℝ 7 Φ)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 + r) (2 / 3 - r))
+    (hσ : 0 < σ) (n : ℕ) :
+    ∫ p : ℝ × ℝ, diagTerm N Φ σ n p =
+      (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ * ((2 * (Real.pi : ℂ)) * Φ ((n : ℝ) / N)) ^ 2 := by
+  rcases Nat.eq_zero_or_pos n with hn | hn
+  · subst hn
+    have hz : diagCoeff N 0 = 0 := by
+      unfold diagCoeff
+      have h0 : (vonMangoldt 0 : ℝ) = 0 := by simp
+      simp [h0]
+    rw [diagTerm_zero, hz]
+    simp
+  · have hNne : (N : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by exact_mod_cast hN.ne')
+    have hnne : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+    let g : ℝ → ℂ := fun t =>
+      (((n : ℝ) / N : ℝ) : ℂ) ^ (-((σ : ℂ) + (t : ℂ) * Complex.I)) *
+        mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)
+    have hIntg : (∫ t : ℝ, g t) = (2 * (Real.pi : ℂ)) * Φ ((n : ℝ) / N) := by
+      have h := Phi_eq_contour_of_ContDiff (Φ := Φ) (r := r) (σ := σ) hr hr2 hΦ hsupp hσ
+        (u := (n : ℝ) / N) (by positivity)
+      have h1 : (∫ t : ℝ, ((((n : ℝ) / N : ℝ) : ℂ)) ^
+            (-((σ : ℂ) + Complex.I * (t : ℂ))) *
+          mellin Φ ((σ : ℂ) + Complex.I * (t : ℂ))) = ∫ t : ℝ, g t := by
+        refine integral_congr_ae (Filter.Eventually.of_forall (fun t => ?_))
+        unfold g
+        dsimp only
+        rw [mul_comm Complex.I (t : ℂ)]
+      rw [← h1, h]
+      field_simp
+    have key : ∀ p : ℝ × ℝ,
+        (N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) + ((σ : ℂ) + (p.2 : ℂ) * Complex.I)) *
+          (n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+            ((σ : ℂ) + (p.2 : ℂ) * Complex.I)))) =
+        (n : ℂ)⁻¹ *
+          (((((n : ℝ) / N : ℝ) : ℂ) ^ (-((σ : ℂ) + (p.1 : ℂ) * Complex.I))) *
+           ((((n : ℝ) / N : ℝ) : ℂ) ^ (-((σ : ℂ) + (p.2 : ℂ) * Complex.I)))) := by
+      intro p
+      have h1 := cpow_ratio_eq n N hN hn ((σ : ℂ) + (p.1 : ℂ) * Complex.I)
+      have h2 := cpow_ratio_eq n N hN hn ((σ : ℂ) + (p.2 : ℂ) * Complex.I)
+      have hsplit : (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+          ((σ : ℂ) + (p.2 : ℂ) * Complex.I))) : ℂ) =
+          (-1) + (-((σ : ℂ) + (p.1 : ℂ) * Complex.I)) +
+            (-((σ : ℂ) + (p.2 : ℂ) * Complex.I)) := by ring
+      rw [Complex.cpow_add (x := (N : ℂ)) _ _ hNne, hsplit]
+      rw [Complex.cpow_add (x := (n : ℂ)) _ _ hnne]
+      rw [Complex.cpow_add (x := (n : ℂ)) _ _ hnne]
+      rw [Complex.cpow_neg_one]
+      conv_rhs => rw [← h1, ← h2]
+      ring
+    have hterm : ∀ p : ℝ × ℝ, diagTerm N Φ σ n p =
+        (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ * (g p.1 * g p.2) := by
+      intro p
+      rw [diagTerm_eq_coeff]
+      have hk := key p
+      calc (diagCoeff N n : ℂ) * (mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I) *
+            mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I) *
+            ((N : ℂ) ^ (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+              ((σ : ℂ) + (p.2 : ℂ) * Complex.I)) *
+             (n : ℂ) ^ (-(1 + (((σ : ℂ) + (p.1 : ℂ) * Complex.I) +
+               ((σ : ℂ) + (p.2 : ℂ) * Complex.I))))))
+          = (diagCoeff N n : ℂ) * (mellin Φ ((σ : ℂ) + (p.1 : ℂ) * Complex.I) *
+            mellin Φ ((σ : ℂ) + (p.2 : ℂ) * Complex.I) *
+            ((n : ℂ)⁻¹ *
+              ((((n : ℝ) / N : ℝ) : ℂ) ^ (-((σ : ℂ) + (p.1 : ℂ) * Complex.I)) *
+               (((n : ℝ) / N : ℝ) : ℂ) ^ (-((σ : ℂ) + (p.2 : ℂ) * Complex.I))))) := by
+              rw [hk]
+        _ = (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ * (g p.1 * g p.2) := by
+              unfold g
+              ring
+    have hprod : (∫ p : ℝ × ℝ, g p.1 * g p.2) =
+        (∫ t : ℝ, g t) * ∫ t : ℝ, g t := by
+      change (∫ p : ℝ × ℝ, g p.1 * g p.2 ∂((volume : Measure ℝ).prod volume)) =
+        (∫ t : ℝ, g t) * ∫ t : ℝ, g t
+      exact integral_prod_mul g g
+    calc ∫ p : ℝ × ℝ, diagTerm N Φ σ n p
+        = ∫ p : ℝ × ℝ, (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ * (g p.1 * g p.2) := by
+            simp_rw [hterm]
+      _ = (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ * (∫ p : ℝ × ℝ, g p.1 * g p.2) := by
+            exact integral_const_mul _ _
+      _ = (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ * ((∫ t : ℝ, g t) * ∫ t : ℝ, g t) := by
+            rw [hprod]
+      _ = (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ *
+            ((2 * (Real.pi : ℂ)) * Φ ((n : ℝ) / N)) ^ 2 := by
+            rw [hIntg]
+            ring
+
+noncomputable def Ddiag (N : ℕ) (Φ : ℝ → ℂ) : ℂ :=
+  ∑' n : ℕ, (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ * (Φ ((n : ℝ) / N)) ^ 2
+
+theorem seven5_double_contour_eq {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ} {r σ : ℝ}
+    (hr : 0 < r) (hr2 : r < 1 / 6) (hΦ : ContDiff ℝ 7 Φ)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 + r) (2 / 3 - r))
+    (hσ : 0 < σ) (_hσ9 : σ ≤ 1 / 9) :
+    doubleContourDN N Φ σ = Ddiag N Φ := by
+  rw [doubleContourDN, integral_diagIntegrand_eq_tsum hN hr hr2 hΦ hsupp hσ]
+  rw [show (∑' n : ℕ, ∫ p : ℝ × ℝ, diagTerm N Φ σ n p) =
+      ∑' n : ℕ, (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ *
+        ((2 * (Real.pi : ℂ)) * Φ ((n : ℝ) / N)) ^ 2 from
+      tsum_congr (fun n => integral_diagTerm hN hr hr2 hΦ hsupp hσ n)]
+  rw [show (1 / (2 * (Real.pi : ℂ))) ^ 2 *
+      (∑' n : ℕ, (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ *
+        ((2 * (Real.pi : ℂ)) * Φ ((n : ℝ) / N)) ^ 2) =
+      ∑' n : ℕ, (diagCoeff N n : ℂ) * (n : ℂ)⁻¹ * (Φ ((n : ℝ) / N)) ^ 2 from by
+    rw [← tsum_mul_left]
+    have hpi : (Real.pi : ℂ) ≠ 0 := by
+      exact_mod_cast Real.pi_ne_zero
+    refine tsum_congr (fun n => ?_)
+    field_simp]
+  rfl
+
 end BandCollapse

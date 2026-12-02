@@ -847,3 +847,22 @@ DNNat），用 `integral_tsum`/Fubini 交换求和与积分；每项用 `Phi_eq_
 **当前仓库状态**：`H0Seven12Diag.lean` 已提交部分（Round 108–112）全绿；终装草稿未提交。
 下一轮按上述 1→2→3 顺序修完，即可拼出 `seven5_double_contour_eq` 并做文档收尾。
 
+## Round 114（(7.5) 终装完成：Lemma 7.2 (7.5)+(7.6) 完整闭环）
+
+`H0Seven12Diag.lean` 收尾，新增：
+
+- **`cpow_ratio_eq`**：`(N:ℂ)^w · (n:ℂ)^{-w} = ((n/N:ℝ):ℂ)^{-w}`（n,N>0）；
+- **`integral_diagTerm`**：`∫_p diagTerm N Φ σ n p = a_n·n^{-1}·(2πΦ(n/N))²`
+  （`integral_prod_mul` + 两次 `Phi_eq_contour_of_ContDiff` 反演 + `cpow_ratio_eq`）；
+- **`Ddiag N Φ := Σ_n a_n·n^{-1}·Φ(n/N)²`**；
+- **终装 `seven5_double_contour_eq`**：
+  `doubleContourDN N Φ σ = Ddiag N Φ`，显式假设：`N>0`、`ContDiff ℝ 7 Φ`、
+  边距支撑 `supp ⊆ (1/3+r, 2/3−r)`（`0<r<1/6`）、`0<σ≤1/9`。
+  其中 `Ddiag N Φ = Σ_(n,N)=1 Λ(n)²/n·Φ(n/N)² = N^{-1}Σ Λ(n)²φ(n/N)² = D(N)`
+  （用 φ(n/N)²=(N/n)Φ(n/N)²）。
+
+**结论：Lemma 7.2 的 (7.5) 与 (7.6) 均已完成并入库**。
+
+验证：`lake env lean src/H0Seven12Diag.lean` 绿（0 error / 0 warning），随后 `lake build` +
+`audit_all.py` 门禁（见本轮提交）。
+
