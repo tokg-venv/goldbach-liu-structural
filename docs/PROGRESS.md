@@ -1141,3 +1141,24 @@ GRH 在此处通过 `GRHAvailable` 的右半平面非零定理进入（用于 `l
 当前 Lemma 3.4 状态：**(3.6) ✅、(3.8) ✅、(3.9) 分析中**；剩余假设见 `Lemma34Identity` 的
 签名与本文档。下一轮（R7）实现逐项界与有限和界。
 
+## Round 126（目标 Lemma 3.4 第 7 轮：(3.9) 终装定理（显式残余估计））
+
+新增 `lean/paper/src/Lemma34Growth.lean`（约 180 行），并入 lakefile roots；
+`lake build Lemma34Growth` 成功（9853 jobs），0 error / 0 warning。
+
+内容：
+
+- `Lemma34Residual χ Z`（`Prop` 结构）：把 Lemma 3.4 中**尚未形式化**的三个估计逐条写成显式假设：
+  1. `zero_sum_growth`：`‖Z_χ(σ+it)‖ ≤ C_I log(N(T+2))(1+log(T+2))`（来自 (3.5) 的零点级数界）；
+  2. `echi_growth`：`‖e_χ(1/2+s)‖ ≤ C_I log(N(T+2))`、`‖e_χ(2)‖ ≤ C_I log(N+2)`；
+  3. `log_deriv_two_growth`：`‖(L′/L)(2,χ)‖ ≤ C log(N+2)`；
+- **`gchi_growth_of_residual`（(3.9) 的终装形式）**：
+  `g_χ(σ+it) ≪_I log(N(T+2))·(1+log(T+2))`，条带 `I=[a,b]`、`χ∈X_N^-`、`N≥2`，
+  由 `gchi_eq_lemma34`（R5）+ `Lemma33Data.gamma_stirling` + 上述三个估计用三角不等式组装。
+
+**诚实标注**：这不是无假设的 (3.9)：三个残余估计是论文 Lemma 3.4 证明中由 (3.5) 与初等
+Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEMMA34-39-PLAN.md`）。R7 的成果是
+把 (3.9) 的“组装部分”完全形式化，并精确定位剩余分析：只剩这三个估计。
+
+当前状态：Lemma 3.4 的 (3.6) ✅、(3.8) ✅、(3.9) 显式假设版 ✅；无假设版 (3.9) 待 Track 2。
+
