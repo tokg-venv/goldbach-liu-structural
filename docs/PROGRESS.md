@@ -1308,3 +1308,21 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 这是 (3.9) 近区求和的最后一块：下一轮把 `#{d<2^j}` 用 `zeroCount_interval_le`
 （区间 `[t−2^j, t+2^j]`）替换，得到 `Σ 1/(1+|t−γ|) ≪ log(NT)·log T`。
 
+## Round 135（目标 Lemma 3.4 第 16–17 轮：近区零点加权和估计）
+
+新增 `lean/paper/src/Lemma34NearSum.lean`（约 170 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+**`sum_inv_one_add_abs_sub_le`**：对有限零点集 `S`、`|t−γ_n| < 2^K`，
+
+```
+Σ_{n∈S} 1/(1+|t−γ_n|) ≤ 32·C·(K+1)·log(d_χ·(|t|+2^K+2))
+```
+
+证明：`sum_inv_one_add_le_shell` 壳层分解 → 每个壳层 `{|t−γ|<2^j}` 用
+`zeroCount_interval_le`（区间 `[t−2^j, t+2^j]`，宽 `2^{j+1}+2`）计数 → 统一放缩
+`log(d(max+2)) ≤ L` → 逐壳层 `≤32·C·L` → 共 `K+1` 层。
+
+这是 (3.9) 近区（`|γ|≥T/2` 时 `term ≤ 2K/(1+d)`；`|γ|<T/2` 时用 `1/(1+|γ|)` 同法）
+求和的关键；剩余：远区 `T/γ²`（用初始段计数 `zeroCountUpTo_le` + 几何级数）与最终组装。
+
