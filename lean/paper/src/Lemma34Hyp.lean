@@ -77,11 +77,12 @@ structure ZeroEnumeration {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N) w
   zero_complete : ∀ s : ℂ, 0 < s.re → s.re < 1 →
     DirichletCharacter.LFunction χ.primitiveCharacter s = 0 →
       ∃ n : ℤ, s = 1 / 2 + (γ n : ℂ) * Complex.I
-  /-- (3.5): the number of zeros with imaginary part in `[t, t+1)` is
-  `O(log (d_χ (|t|+2)))`. -/
-  count_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ,
-    (Set.ncard {n : ℤ | t ≤ γ n ∧ γ n < t + 1} : ℝ) ≤
-      C * Real.log ((χ.conductor : ℝ) * (|t| + 2))
+  /-- (3.5): each unit strip `[t, t+1)` is finite and its cardinal is
+  `O(log (d_χ (|t|+2)))`.  (Stating finiteness explicitly matters: `Set.ncard` is `0`
+  for infinite sets, so a bare `ncard` bound would be vacuous for a bad enumeration.) -/
+  strip_card_bound : ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, ∃ s : Finset ℤ,
+    (∀ n : ℤ, n ∈ s ↔ t ≤ γ n ∧ γ n < t + 1) ∧
+      (s.card : ℝ) ≤ C * Real.log ((χ.conductor : ℝ) * (|t| + 2))
 
 /-- The two analytic inputs of Lemma 3.3 (cited to [7] in the paper), plus the standard
 Stirling bound for `Γ'/Γ`.  This is the *only* remaining assumption of Lemma 3.4. -/

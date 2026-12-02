@@ -1056,3 +1056,24 @@ Mathlib 的 module-system 提示，属于仓库既有跳过类别）。
 下一轮（R3）：从 `ZeroEnumeration.count_bound` 推零点计数推论（里程碑 (b) 的 N(T) 形式），
 并证 `Zchi` 的局部绝对一致收敛。
 
+## Round 122（目标 Lemma 3.4 第 3 轮：里程碑 (b) 零点计数 `N(T)` 完成）
+
+新增 `lean/paper/src/Lemma34ZeroCount.lean`（约 190 行），并入 lakefile roots；
+`lake build Lemma34ZeroCount` 成功（9048 jobs），0 error / 0 warning。
+
+内容：
+
+- `unitStripCount γ t = # {n | t ≤ γ n < t+1}`、`zeroCountUpTo γ T = # {n | |γ n| ≤ T}`；
+- **`zeroCountUpTo_le`**：对任意 `ZeroEnumeration χ`，存在 `C' ≥ 0` 使
+  `∀ T ≥ 0, #{n : |γ n| ≤ T} ≤ C'·(T+2)·log(d_χ·(T+2))`，即论文 (3.5) ⇒ 全局零点计数
+  `N(T) ≪ log N · T log T`。
+
+证明结构：用 `K = ⌊T⌋₊+2`，把 `[-T,T]` 覆盖为 `2K+1` 个单位条带 `[j,j+1)`（`Int.floor` 定 j，
+`-K ≤ j ≤ K`）；由 (3.5) 每条带 cardinal ≤ `C·log(d(|j|+2))` 求和；再证 `log(d(K+2)) ≤ 2log(d(T+2))`
+与 `2K+1 ≤ 3(T+2)` 得常数 `C' = 6C`。
+
+注：为使 (3.5) 的有限性真实（`Set.ncard` 对无限集为 0），`ZeroEnumeration` 的计数字段已改为
+`strip_card_bound`：每个单位条带给出显式有限 `Finset` 与 cardinal 界（`Lemma34Hyp.lean` 同步更新）。
+
+下一轮（R4）：证 `Zchi` 的局部绝对一致收敛（配对项 O(1/(1+γ²)) + 二进分组），并开始 (3.8) 恒等式。
+
