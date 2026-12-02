@@ -1077,3 +1077,24 @@ Mathlib 的 module-system 提示，属于仓库既有跳过类别）。
 
 下一轮（R4）：证 `Zchi` 的局部绝对一致收敛（配对项 O(1/(1+γ²)) + 二进分组），并开始 (3.8) 恒等式。
 
+## Round 123（目标 Lemma 3.4 第 4 轮：(3.6) 的零点级数恒等式完成）
+
+新增 `lean/paper/src/Lemma34Zchi.lean`（约 60 行），并入 lakefile roots；
+`lake build Lemma34Zchi` 成功（9048 jobs），0 error / 0 warning。
+
+**终装定理 `Zchi_eq_logDeriv`**：对任意 `ZeroEnumeration χ` 与 `Lemma33Data χ Z`，
+`0 < s.re` 时
+
+```
+logDeriv Λ (1/2+s) − logDeriv Λ 2 = Zchi γ s
+```
+
+其中 `Λ = completedPrimitiveL χ`，`Zchi γ s = Σ' n, ((s−iγ_n)⁻¹−(3/2−iγ_n)⁻¹)`。
+证明直接把 (3.4)（`Lemma33Data.mittag_leffler`）用 `u=1/2+s, u₀=2` 实例化；
+“不在零点上”的两个前提由实部给出（`re(1/2+iγ)=1/2 < 1/2+re s`），无需 GRH 或非零性输入。
+
+这就把 (3.6) 与 (3.8) 接了起来：下一步只需展开 `Λ′/Λ` 中三项（幂权、Γ、L*）的对数导数，
+并用 `L′/L = L*′/L* + e_χ` 得到 (3.8) 的最终形式。
+
+下一轮（R5）：`logDeriv_completedPrimitiveL`（乘积/链式法则 + cpow/Γ 的对数导数）与 (3.8) 恒等式。
+
