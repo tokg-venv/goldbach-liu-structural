@@ -1345,3 +1345,25 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 下一轮（R19）：实现远区壳层求和（初始段计数 `zeroCountUpTo_le` + 本轮的几何估计），
 然后组装 `zero_sum_growth`。
 
+## Round 137（目标 Lemma 3.4 第 19 轮：加权几何尾和）
+
+新增 `lean/paper/src/Lemma34GeomWeighted.lean`（约 160 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+内容（远区壳层 `(j+1)2^{-j}` 型尾和）：
+
+- `geom_range_mul_le_four`：`Σ_{m<N} m·(1/2)^m ≤ 4`（加强归纳）；
+- `sum_mul_pow_halves_le_four`：任意有限 `M⊆ℕ` 同界 4；
+- `sum_shift_eq`：`Σ_{j∈J} g(j−J0) = Σ_{m∈image} g m`（`Finset.sum_image`）；
+- `sum_pow_halves_tail_le`：`J⊆[J0,∞)` 时 `Σ_{j∈J}(1/2)^j ≤ 2·(1/2)^{J0}`；
+- **`sum_succ_mul_pow_halves_tail_le`**：
+  `Σ_{j∈J}((j:ℝ)+1)·(1/2)^j ≤ 2·((J0:ℝ)+3)·(1/2)^{J0}`。
+
+证明：令 `m=j−J0`，`(j+1)2^{-j} = (J0+1)2^{-J0}2^{-m} + 2^{-J0}·m2^{-m}`，
+再用 `sum_pow_halves_le_two` 与 4 界。
+
+这两条尾和引理正是远区壳层求和所需：每层贡献 `≲ (log d + j+1)2^{-j}`，
+对 `j≥J0` 求和后 `≲ (J0+3)2^{-J0}(log d + J0)`，乘 `T·2^{-J0}≤1/2` 即 `≪ log(N(T+2))`。
+
+下一轮（R20）：实现远区 `T/γ²` 壳层求和并组装 `zero_sum_growth`。
+
