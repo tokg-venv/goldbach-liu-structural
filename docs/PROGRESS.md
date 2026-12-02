@@ -1273,3 +1273,20 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 下一轮（R14）：用该引理做壳层求和，证明有限 `Finset` 上
 `Σ T/((1+|t−γ|)(1+|γ|)) ≪ log(NT)(1+logT)`。
 
+## Round 133（目标 Lemma 3.4 第 14 轮：二进壳层逐点引理）
+
+新增 `lean/paper/src/Lemma34Shell.lean`（约 70 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+内容（(3.9) 二进分组求和的逐点部分）：
+
+- `exists_pow_two_gt`：任意实数的某个 `2^k` 上界（`pow_unbounded_of_one_lt`）；
+- `dyadicIndex x = Nat.find (exists_pow_two_gt x)`：最小壳层指标；
+- `dyadicIndex_spec`：`x < 2^{dyadicIndex x}`；
+- `dyadicIndex_min`：`k < dyadicIndex x → 2^k ≤ x`；
+- **`inv_one_add_le_dyadic`**：`x ≥ 0 ⇒ 1/(1+x) ≤ 2·(1/2)^{dyadicIndex x}`。
+
+这两个性质正是壳层求和需要的：同壳层的 `d = |t−γ|` 满足 `d < 2^k`（可用局部计数
+引理控制个数），且每项被 `2·2^{-k}` 控制。下一轮把壳层指标拉回 `Finset` 求和，
+得到 `Σ_{n∈S} 1/(1+d_n) ≪ log(NT)·log T`。
+
