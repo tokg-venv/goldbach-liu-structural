@@ -823,3 +823,27 @@ DNNat），用 `integral_tsum`/Fubini 交换求和与积分；每项用 `Phi_eq_
   按纪律**未提交草稿**，下一步继续：先证 `cpow_ratio_eq n N hN hn w : N^w·n^{-w} = (n/N)^{-w}`，
   再逐项反演与终装。
 
+## Round 113（(7.5) 第 6 轮：终装探针进展与剩余问题清单）
+
+本轮用 `/tmp/probe_final.lean`（import `H0Seven12Diag`，编译约 2 分钟）迭代终装草稿：
+
+**已单独验证通过（可直接粘贴进模块）**：
+- `cpow_ratio_eq n N hN hn w : (N:ℂ)^w · (n:ℂ)^{-w} = ((n/N:ℝ):ℂ)^{-w}`
+  （`Complex.cpow_add`/`cpow_neg`/`div_cpow_ofReal_nonneg`/`inv_cpow`；`arg=0` 用
+  `arg_ofReal_of_nonneg` + `linarith [Real.pi_pos]`）；
+- `integral_diagTerm` 的 n=0 分支（`diagTerm_zero` + `diagCoeff N 0 = 0`）；
+- 逐项反演主计算框架（`g t = (n/N)^{-(σ+tI)}·Φ̃(σ+tI)`，`∫g = 2πΦ(n/N)`，
+  `∫_p diagTerm n = a_n n^{-1}(2πΦ(n/N))²`）的逻辑已理顺。
+
+**剩余 3 个形式化阻塞点**（下一轮重点）：
+1. `Phi_eq_contour_of_ContDiff` 的积分里指数写作 `σ + Complex.I * ↑t`，而 `diagTerm` 用
+   `σ + ↑t * Complex.I`；`unfold g` 后需先 `dsimp only` 再 `rw [mul_comm Complex.I ↑t]`；
+2. `∫_p (g p.1 * g p.2)` 的默认测度与 `integral_prod_mul` 要求的 `volume.prod volume` 不统一：
+   试 `have h := integral_prod_mul (μ := volume) (ν := volume) g g; simpa using h` 仍不匹配，
+   需查 `volume_prod` 的精确形式或改用显式 `Measure.prod`；
+3. 终装中 `(1/2π)²·(2π)²=1`：`ring_nf` 不够，需先 `have hpi : (Real.pi:ℂ) ≠ 0` 再
+   `field_simp`（`Real.pi_ne_zero`）。
+
+**当前仓库状态**：`H0Seven12Diag.lean` 已提交部分（Round 108–112）全绿；终装草稿未提交。
+下一轮按上述 1→2→3 顺序修完，即可拼出 `seven5_double_contour_eq` 并做文档收尾。
+
