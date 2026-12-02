@@ -1162,3 +1162,22 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 
 当前状态：Lemma 3.4 的 (3.6) ✅、(3.8) ✅、(3.9) 显式假设版 ✅；无假设版 (3.9) 待 Track 2。
 
+## Round 127（目标 Lemma 3.4 第 8 轮：消去 `echi_growth` 残余估计）
+
+新增 `lean/paper/src/Lemma34EchiBound.lean`（约 150 行），并入 lakefile roots；
+`lake build` 两个模块成功，0 error / 0 warning。
+
+内容：
+
+- `sum_log_primeFactors_le`：`Σ_{p|N} log p ≤ log N`（用 `Nat.prod_primeFactors_dvd` + `log_prod`）；
+- `norm_cpow_sub_char_ge`：`‖p^u − χ*(p)‖ ≥ √2 − 1`（用 `DirichletCharacter.norm_le_one`、
+  `Complex.norm_cpow_eq_rpow_re_of_pos` 与 `p ≥ 2`、`Re u > 1/2`）；
+- **`norm_echi_le`**：`Re u > 1/2` 时 `‖e_χ(u)‖ ≤ log N / (√2 − 1)`。
+
+**集成**：从 `Lemma34Growth.Lemma34Residual` 中删除了 `echi_growth` 字段，
+(3.9) 的组装定理改用已证的 `norm_echi_le`；残余估计从 3 个减为 **2 个**：
+`zero_sum_growth`（零点级数）与 `log_deriv_two_growth`（`(L′/L)(2,χ)` 的界）。
+
+下一轮（R9）：证 `log_deriv_two_growth`（用 `gchi_eq_neg_tsum` 在 `w=3/2` 处 +
+`vonMangoldt_le_log` + P-级数收敛），把残余减到 1 个。
+

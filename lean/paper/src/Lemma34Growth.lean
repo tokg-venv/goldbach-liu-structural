@@ -1,4 +1,5 @@
 import Lemma34Identity
+import Lemma34EchiBound
 
 /-!
 # The growth bound (3.9), assembled from explicit residual estimates
@@ -18,10 +19,6 @@ structure Lemma34Residual {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     ∀ σ ∈ Set.Icc a b, ∀ t : ℝ,
       ‖Zchi Z.γ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C_I * Real.log ((N : ℝ) * (|t| + 2)) *
         (1 + Real.log (|t| + 2))
-  echi_growth : ∃ C : ℝ, 0 ≤ C ∧ ∀ a b : ℝ, 0 < a → a ≤ b → ∃ C_I : ℝ, 0 ≤ C_I ∧
-    (∀ σ ∈ Set.Icc a b, ∀ t : ℝ,
-      ‖echi χ (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I))‖ ≤ C_I * Real.log ((N : ℝ) * (|t| + 2))) ∧
-    ‖echi χ 2‖ ≤ C_I * Real.log ((N : ℝ) + 2)
   log_deriv_two_growth : ∃ C : ℝ, 0 ≤ C ∧
     ‖logDeriv (fun x => DirichletCharacter.LFunction χ x) 2‖ ≤ C * Real.log ((N : ℝ) + 2)
 
@@ -37,14 +34,19 @@ theorem gchi_growth_of_residual {N : ℕ} [NeZero N] {χ : DirichletCharacter �
         ‖gchi N χ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤
           C_I * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) := by
   obtain ⟨Cz, hCz0, hZ⟩ := R.zero_sum_growth
-  obtain ⟨Ce, hCe0, hE⟩ := R.echi_growth
   obtain ⟨L2, hL20, hL2⟩ := R.log_deriv_two_growth
-  refine ⟨Cz + Ce + Ce + L2 + 1, by positivity, ?_⟩
+  have hsqrt : (1 : ℝ) < Real.sqrt 2 := by
+    have := Real.sqrt_lt_sqrt (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (1 : ℝ) < 2)
+    simpa using this
+  set cI : ℝ := 1 / (Real.sqrt 2 - 1) with hcI
+  have hcIpos : 0 < cI := by
+    rw [hcI]
+    exact one_div_pos.mpr (by linarith)
+  refine ⟨Cz + cI + cI + L2 + 1, by positivity, ?_⟩
   intro a b ha hab
   obtain ⟨CzI, hCzI0, hZI⟩ := hZ a b ha hab
-  obtain ⟨CeI, hCeI0, hEI, hE2⟩ := hE a b ha hab
   obtain ⟨Cg, hCg0, hg⟩ := H.gamma_stirling a b ha hab
-  refine ⟨CzI + CeI + CeI + L2 + Cg, by positivity, ?_⟩
+  refine ⟨CzI + cI + cI + L2 + Cg, by positivity, ?_⟩
   intro σ hσ t
   have hsre : ((σ : ℂ) + (t : ℂ) * Complex.I).re = σ := by simp
   have hs : 0 < ((σ : ℂ) + (t : ℂ) * Complex.I).re := by
@@ -52,9 +54,27 @@ theorem gchi_growth_of_residual {N : ℕ} [NeZero N] {χ : DirichletCharacter �
   have hu : (1 / 2 : ℝ) < (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I)).re := by
     have hre : (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I)).re = 1 / 2 + σ := by simp
     rw [hre]; linarith [hσ.1]
+  have hlogle : Real.log ((N : ℝ)) ≤ Real.log ((N : ℝ) * (|t| + 2)) := by
+    have hN1 : (1 : ℝ) ≤ (N : ℝ) :=
+      by exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
+    refine Real.log_le_log (by positivity) ?_
+    nlinarith [abs_nonneg t, hN1]
+  have hEb : ‖echi χ (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I))‖
+      ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) := by
+    have h1 := norm_echi_le (χ := χ) hu
+    calc ‖echi χ (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I))‖
+        ≤ Real.log ((N : ℝ)) / (Real.sqrt 2 - 1) := h1
+      _ = cI * Real.log ((N : ℝ)) := by rw [hcI]; ring
+      _ ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) :=
+          mul_le_mul_of_nonneg_left hlogle hcIpos.le
+  have hE2b : ‖echi χ 2‖ ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) := by
+    have h1 := norm_echi_le (χ := χ) (u := 2) (by norm_num : (1 / 2 : ℝ) < (2 : ℂ).re)
+    calc ‖echi χ 2‖ ≤ Real.log ((N : ℝ)) / (Real.sqrt 2 - 1) := h1
+      _ = cI * Real.log ((N : ℝ)) := by rw [hcI]; ring
+      _ ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) :=
+          mul_le_mul_of_nonneg_left hlogle hcIpos.le
   have hid := gchi_eq_lemma34 H hχodd heuler hs
   have hZb := hZI σ hσ t
-  have hEb := hEI σ hσ t
   have hΓb := hg σ hσ t
   have hN1 : (1 : ℝ) ≤ (N : ℝ) := by
     exact_mod_cast Nat.one_le_iff_ne_zero.mpr (NeZero.ne N)
@@ -155,24 +175,19 @@ theorem gchi_growth_of_residual {N : ℕ} [NeZero N] {χ : DirichletCharacter �
       _ ≤ Cg * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) :=
           mul_le_mul_of_nonneg_left hfac hprod
   have hb4 : ‖echi χ (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I))‖
-      ≤ CeI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) := by
+      ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) := by
     refine le_trans hEb ?_
-    have hprod : 0 ≤ CeI * Real.log ((N : ℝ) * (|t| + 2)) := by positivity
-    calc CeI * Real.log ((N : ℝ) * (|t| + 2))
-        = CeI * Real.log ((N : ℝ) * (|t| + 2)) * 1 := by ring
-      _ ≤ CeI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) :=
+    have hprod : 0 ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) := by positivity
+    calc cI * Real.log ((N : ℝ) * (|t| + 2))
+        = cI * Real.log ((N : ℝ) * (|t| + 2)) * 1 := by ring
+      _ ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) :=
           mul_le_mul_of_nonneg_left hfac hprod
-  have hb5 : ‖echi χ 2‖ ≤ CeI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) := by
-    refine le_trans hE2 ?_
-    have hlogN : Real.log ((N : ℝ) + 2) ≤ Real.log ((N : ℝ) * (|t| + 2)) := by
-      refine Real.log_le_log (by positivity) hN2le
-    have h1 : CeI * Real.log ((N : ℝ) + 2) ≤ CeI * Real.log ((N : ℝ) * (|t| + 2)) :=
-      mul_le_mul_of_nonneg_left hlogN hCeI0
-    have hprod : 0 ≤ CeI * Real.log ((N : ℝ) * (|t| + 2)) := by positivity
-    refine le_trans h1 ?_
-    calc CeI * Real.log ((N : ℝ) * (|t| + 2))
-        = CeI * Real.log ((N : ℝ) * (|t| + 2)) * 1 := by ring
-      _ ≤ CeI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) :=
+  have hb5 : ‖echi χ 2‖ ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) := by
+    refine le_trans hE2b ?_
+    have hprod : 0 ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) := by positivity
+    calc cI * Real.log ((N : ℝ) * (|t| + 2))
+        = cI * Real.log ((N : ℝ) * (|t| + 2)) * 1 := by ring
+      _ ≤ cI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) :=
           mul_le_mul_of_nonneg_left hfac hprod
   calc ‖gchi N χ ((σ : ℂ) + (t : ℂ) * Complex.I)‖
       ≤ ‖Zchi Z.γ ((σ : ℂ) + (t : ℂ) * Complex.I)‖
@@ -180,7 +195,7 @@ theorem gchi_growth_of_residual {N : ℕ} [NeZero N] {χ : DirichletCharacter �
         + (1 / 2) * ‖GammaLogDeriv (3 / 4 + ((σ : ℂ) + (t : ℂ) * Complex.I) / 2)
             - GammaLogDeriv (3 / 2)‖
         + ‖echi χ (1 / 2 + ((σ : ℂ) + (t : ℂ) * Complex.I))‖ + ‖echi χ 2‖ := htri
-    _ ≤ (CzI + CeI + CeI + L2 + Cg) * Real.log ((N : ℝ) * (|t| + 2))
+    _ ≤ (CzI + cI + cI + L2 + Cg) * Real.log ((N : ℝ) * (|t| + 2))
           * (1 + Real.log (|t| + 2)) := by
         have hs5 : ‖Zchi Z.γ ((σ : ℂ) + (t : ℂ) * Complex.I)‖
               + ‖logDeriv (fun x => DirichletCharacter.LFunction χ x) 2‖
@@ -190,15 +205,15 @@ theorem gchi_growth_of_residual {N : ℕ} [NeZero N] {χ : DirichletCharacter �
             ≤ CzI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
               + L2 * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
               + Cg * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
-              + CeI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
-              + CeI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) := by
-          linarith [hb1, hb2, hb3, hb4, hb5]
+              + cI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
+              + cI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) := by
+          nlinarith [hb1, hb2, hb3, hb4, hb5]
         have hEq : CzI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
               + L2 * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
               + Cg * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
-              + CeI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
-              + CeI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
-            = (CzI + CeI + CeI + L2 + Cg) * Real.log ((N : ℝ) * (|t| + 2))
+              + cI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
+              + cI * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2))
+            = (CzI + cI + cI + L2 + Cg) * Real.log ((N : ℝ) * (|t| + 2))
                 * (1 + Real.log (|t| + 2)) := by ring
         refine le_trans hs5 ?_
         rw [hEq]
