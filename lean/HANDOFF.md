@@ -12,10 +12,15 @@
 - **仓库状态（实测，见 §2）**：构建绿色、审计通过、工作树干净。
 - **本轮并入**：Lemma 7.1 的衰减估计 (7.1)；$k$ 重 Mellin 分部积分；Euler 乘积 $P_N$ 在 $\Re w>0$ 上收敛且全纯。
   `KN212_differentiableAt` 与 `EN_differentiableAt_KN212` 不再带 `1<\Re(s+z)$ 这个额外假设。
-- **主定理仍未形式化**，距离不是几轮的事。能推进、且不依赖 Lemma 3.4 的下一批是：
-  **(7.9) → (7.5) → Lemma 4.3 的 Euler 乘积恒等式与增长界 → (7.12)**，见 §5。
 - **一处必须知道的更正**：`VERIFICATION.md` 里"P_N diverges for Re w < 1"那条"更正"是**错的**，
   它曾导致一条定理陈述多带了一个假设。已在本轮修正并记录，见 §4。
+- **2026-12-02 并入（都不依赖 Lemma 3.4，已全部完成）**：
+  `LogDerivEuler.lean`（`LogDerivEulerExpansion` 已证）、
+  `DeltaN.lean`（$\delta_N$ 定义 + 三个上界 + 三个 `certified_*_deltaN`）、
+  `EulerFactor43.lean` + `Lemma43Residue.lean`（(4.5) 完整闭合，含留数形式）、
+  `Lemma43Bounds.lean`（(4.7) 上下界，**不经 Mertens**）、
+  `BandVanishing.lean`（无权重 $H(n)=0$）、
+  `BandVanishingWeighted.lean`（带权 $H(n)=0$，Laplace + Fubini）。详见 §3 与 §5。
 - **总瓶颈仍是 Lemma 3.4**（$L$ 函数零点的枚举与计数）。(7.2)、(7.3)、Prop 7.4 的算子侧、
   笔记 Thm 3.1/3.2/6.1 的围道平移都卡在它上面。不要指望先做它。
 
@@ -53,9 +58,9 @@ lean/commit.sh <提交信息文件>                 # 依次做：lake build →
 
 | 项 | 值 |
 |---|---|
-| `lake build` | 9996 jobs，`EXIT=0`（2026-11-30 实测，含本轮 `MellinDecaySix`）|
-| `audit_all.py` | `AUDIT PASSED`：467 报告 / 465 声明，越权公理 0 |
-| 源文件 / 行数 / 定理与引理 | 154 / 13,534 / 465 |
+| `lake build` | 10014 jobs，`EXIT=0`（2026-12-02 实测，含本轮四个新模块）|
+| `audit_all.py` | `AUDIT PASSED`：656 报告 / 654 声明，越权公理 0 |
+| 源文件 / 行数 | 172 / 19,425（`src/*.lean`）|
 | Lean 版本 | 4.35.0 |
 | Mathlib | `56a005855ea17e0b0958f73ec801ae140b0a1679`，位于 `lean/grh-lean/grh/.lake/packages/mathlib` |
 
@@ -123,6 +128,24 @@ $p^{-(2+\sigma)}$ 吸收进优函数，所以不需要拆分乘积。
 **没有变的东西**：`KN212` 仍然只是 (2.12) 的右端，不是论文由 (2.2) 定义的 $K_N$；恒等式 (2.12) 本身未形式化；
 `EN_differentiableAt_KN212` 仍以 `g_chi` 的全纯性 `hP` 为假设。
 
+### 3.4 2026-12-02：四个不依赖 Lemma 3.4 的模块
+
+| 模块 | 内容 |
+|---|---|
+| `LogDerivEuler.lean` | 证 `LogDerivEulerExpansion`：$\mathrm{Re}\,s>1$ 时 $\frac{L'}L(s,\chi)=-\sum_n\Lambda(n)\chi(n)n^{-s}$。走 Mathlib 的 `DirichletCharacter.LSeries_eq_exp_LSeries` + `LSeries_twist_vonMangoldt_eq`，只差把 `LFunction` 换成 `LSeries`、把 $\chi(n)\Lambda(n)$ 换序。另给 $1/2+w$ 形式 `gchi_eq_neg_tsum` 与绝对可和性 `summable_vonMangoldt_mul_chi` |
+| `DeltaN.lean` | 定义 `deltaN N = √(𝔖(N)/N)(log N)^{3/2}`；证 `deltaN 90014 < 0.16`、`90026 < 0.16`、`40022 < 0.19879`；由此给出 `certified_*_deltaN`，把 Theorem 7.1 的数值假设从两个减为一个。两个数值输入都在 Lean 内证：`log` 界用 `exp_one_gt_d9` + 四项 Taylor；`C₂ ≤ 0.6628` 用 $\exp(\sum\log)$ + 只算 $p\le47$ 的有限乘积 |
+| `BandVanishing.lean` | `lineFourier`、`FourierSupported`、`HlineUnweighted`、`Hweighted`；证无权重 $H(n)=0$（$e^\Xi<n$），带权版以 `FourierSupported Ξ (fun t => g t/(1+σ+it))` 为假设 |
+| `EulerFactor43.lean` | (4.5) 的局部代数：$(1-(p-1)^{-2})(1+1/(p(p-2)))=1$、$(p-1)/(p-2)=\frac{p}{p-1}(1+1/(p(p-2)))$、有限集乘积形式 |
+| `Lemma43Residue.lean` | **(4.5) 已完成**：奇素因子 finset `D`、`singularSeries` 改写、`PNprod N 1` 到补集实乘积的桥接、`b=a⁻¹`、偶数 $N$ 的 $N/\varphi(N)=2∏_D p/(p-1)$；终装 `singularSeries_mul_PNprod_one`（$S(N)P_N(1)=N/\varphi(N)$，偶数 N）与留数形式 `SN_residue`（沿 $\Re w>1$，$(w-1)S_N(w)\to N/\varphi(N)$） |
+| `Lemma43Bounds.lean` | **(4.7) 上下界**：$C_2N/\varphi(N)\le\mathfrak S(N)\le 2N/\varphi(N)$，偶数 $N$ 时为 $\le N/\varphi(N)$；**不经 Mertens**。另证论文原文形式 $\mathfrak S(N)\le(N/\varphi)\log\log N$（当 $\log\log N\ge2$） |
+| `BandVanishingWeighted.lean` | **带权 $H(n)=0$ 完整推导**：`laplace_integral`（$\int_0^\infty e^{-ru}du=1/r$，$\Re r>0$）、`inv_one_add_eq_laplace`、`Hweighted_eq_zero_of_integrable`（$g\in L^1$、`FourierSupported Ξ g`、$\sigma>-1$、$n>e^\Xi$）；Fubini 用 `integral_integral_swap`，主导函数 $e^{-(1+\sigma)u}\|g(t)\|$ |
+
+**必须知道的边界**：
+- `BandVanishingWeighted` 已把带权 $H(n)=0$ 做完；`BandLimitedContour` 再把它的两条前提**导出**：取 Schwartz 密度 $\Psi$ 支撑在 $[-\Xi/(2\pi),\Xi/(2\pi)]$（Mathlib 的 $e^{-2\pi ist}$ 约定），令 $g=\mathcal F^{-1}\Psi$，则 $g\in L^1$ 且 `FourierSupported Ξ g` 自动成立；并给出论文 $\Gamma_N$ 的**双线**形式 `HcontourWeighted`（两线求和）及其消失。桥接引理 `lineFourier_eq_fourier`：$\mathrm{lineFourier}\,f\,\xi=\mathcal F f(\xi/2\pi)$。旧的无权重接口是
+  $1/(1+s)=\int_0^\infty e^{-u(1+s)}du$ 加 Fubini，$u\ge0$ 的平移保持正向频率消失；这一步未形式化。
+- (4.5) **已闭合**。实现上的关键教训：`Multipliable.prod_mul_tprod_subtype_compl` 要求 `CommGroup`，$\mathbb R$ 乘法不是群（0 无逆），直接拆乘积会在实例搜索里 `whnf` 死循环。正确做法是走加法群 $\mathbb R$ 的 log/`tsum` 拆分（`Summable.sum_add_tsum_compl`），再用 `Real.rexp_tsum_eq_tprod` 取指数。另一个坑：`Real.rexp_tsum_eq_tprod` 的隐式 `f` 在子类型 coercion 上推断会超时，需显式写 `@Real.rexp_tsum_eq_tprod ι f ...`；`sum_add_tsum_compl` 的补集类型是 `↥(Dᶜ)`，与 `{p // p ∉ D}` 只是定义等价，统一用前者可避免 `rw` 失配；
+- (4.7) **不需要 Mertens**：真实量级是 $\mathfrak S(N)\asymp N/\varphi(N)$，论文的 $\log\log N$ 来自其证明路线。实现上要注意，本快照的 Mathlib **没有** `IsOrderedMonoid ℝ` / `MulLeftMono ℝ` 实例，`Finset.prod_le_prod`、`tprod_le_one` 对实值乘积不可用；乘积比较要手写（`prod_le_prod_real_odd`，`MellinDecaySix` 里已有 ℕ 版 `prod_le_prod_real`，注意重名），无限乘积比较走加法群（`sum_add_tsum_compl` + `Real.exp_le_exp`）。
+
 ---
 
 ## 4. 仓库文档里的错误与过期条目
@@ -150,20 +173,24 @@ $p^{-(2+\sigma)}$ 吸收进优函数，所以不需要拆分乘积。
 
 ---
 
-## 5. 剩余路线图（不依赖 Lemma 3.4 的部分，按此顺序）
+## 5. 剩余路线图（不依赖 Lemma 3.4 的部分）
 
 轮数是估计；只有"已并入"的条目有构建和审计作为依据。
 
-| 步 | 目标 | 缺什么 | 估计 |
-|---|---|---|---|
-| 1 | **(7.9)** $\tilde H_0(\sigma+it)\ll_I(1+|t|)^{-6}$，紧区间 $I\subset(0,\infty)$ | 在 $x=\log y$ 变量里对 $H_0$ 分部积分；$H_0\in C^6$ | 8–12 |
-| 2 | **(7.5)** 对角积分 $=D(N)$ | (7.1) 已有；Mellin 反演；逐项求和 | 4–8 |
-| 3b | **Lemma 4.3**：$S_N(w)=\mathfrak S(N)\zeta(w)P_N(w)$，$\Re w>1$ | $S_N$ 尚不是 Lean 对象；乘性级数的 Euler 乘积 | 6–10 |
-| 3c | **(4.6)** $S_N$ 在带内的增长 | Mathlib 没有 $\zeta$ 的模长界，要自建 | 5–10 |
-| 4 | **(7.12)**，从而 (7.6) | 1、3b、3c；竖线围道平移设施 | 14–26 |
-| 5 | $(R)$ 的 `deltaN` 定义与上界 | 初等数值界 | 4–8 |
+| 步 | 目标 | 状态 |
+|---|---|---|
+| 1 | **(7.9)** $\tilde H_0(\sigma+it)\ll_I(1+|t|)^{-6}$ | ✅ `H0DecayNine`（Rounds 前段）|
+| 2 | **(7.5)** 对角积分 $=D(N)$ | ✅ `H0Seven12Diag.seven5_double_contour_eq` |
+| 3b | **Lemma 4.3**：$S_N(w)=\mathfrak S(N)\zeta(w)P_N(w)$ | ✅ `H0Seven12SN.SN_eq_eulerProduct` |
+| 3c | **(4.6)** $S_N$ 带内增长 | ✅ `H0Seven12Zeta.norm_SN_mul_Htilde0_strip_le` |
+| 4 | **(7.12)**，从而 (7.6) | ✅ `H0Seven12Full.seven12_double_contour_eq` |
+| 5 | $(R)$ 的 `deltaN` 定义与上界 | ✅ `DeltaN.lean`：三个上界 + `certified_*_deltaN` |
+| 6 | (4.5) 无穷乘积装配 $\mathfrak S(N)P_N(1)=N/\varphi(N)$ | ✅ `Lemma43Residue.singularSeries_mul_PNprod_one` / `SN_residue` |
+| 7 | (4.7) 界 | ✅ `Lemma43Bounds`：$C_2N/\varphi\le\mathfrak S\le2N/\varphi$（偶数 $N$：$\le N/\varphi$），不经 Mertens |
+| 8 | Thm 3.1 带权 $H(n)=0$ 的完整推导 | ✅ `BandVanishingWeighted.Hweighted_eq_zero_of_integrable` |
 
-走完 1–4 约需 37–66 轮，届时 Lemma 7.2 完整。详细设计见 §6。
+Lemma 7.2 已完整（1–4 全绿），6–8 也已完成。剩余缺口只在 Lemma 3.4 一侧。
+详细设计见 §6。
 
 ---
 
@@ -228,7 +255,7 @@ $Q$ 的严格包络需要对 $L'/L$ 的值做区间算术，不建议在 Lean �
 
 | 定理 | Lean 里已有的 | 缺口 |
 |---|---|---|
-| Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse` | 围道平移以 `PNQuadFormIdentity` 为假设（需 Lemma 3.4）；`LogDerivEulerExpansion` 只是陈述；带限推出 $H(n)=0$ 未证 |
+| Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse`；`LogDerivEulerExpansion` 已证（`LogDerivEuler`）；无权重 $H(n)=0$ 已证（`BandVanishing`）| 围道平移以 `PNQuadFormIdentity` 为假设（需 Lemma 3.4）；带权 $H(n)=0$ 已证（`BandVanishingWeighted`，前提 $g\in L^1$）|
 | Thm 3.2（$K_N$ 消失）| 只有假设 `Operator.KNVanishes` | 全部 |
 | Cor 3.3（$T_N$ 坍缩）| `Operator.T_quadForm_vanishes` | 四个假设：上两条，加 $D$ 块一致、二次型可加性 |
 | Thm 6.1（矩阵元恒等式）| 算术侧 `Identity.lambdaSum`、`Hexagon.modelSum` | `MatrixElementIdentity` 是带抽象 `pairing` 的陈述模板，不含算子；依赖 3.1 与 3.2 |

@@ -866,3 +866,154 @@ DNNat），用 `integral_tsum`/Fubini 交换求和与积分；每项用 `Phi_eq_
 验证：`lake env lean src/H0Seven12Diag.lean` 绿（0 error / 0 warning），随后 `lake build` +
 `audit_all.py` 门禁（见本轮提交）。
 
+
+## Round 115（不依赖 Lemma 3.4 的三项收尾：L'/L 展开、δ_N 证书、带限消失）
+
+新增四个模块，全部并入 `lakefile.toml`，全量 `lake build`（10014 jobs）+ `audit_all.py`
+（656 报告 / 654 声明，越权公理 0）通过。
+
+### `LogDerivEuler.lean`（92 行）
+证 `LogDerivEulerExpansion`：`Re s > 1` 时 `logDeriv (LFunction χ) s = -Σ Λ(n)χ(n)n^{-s}`。
+用 Mathlib 的 `DirichletCharacter.LSeries_eq_exp_LSeries` 与
+`LSeries_twist_vonMangoldt_eq`，只做 `LFunction → LSeries` 与乘法换序的桥接。
+另给 `gchi_eq_neg_tsum`（`1/2+w` 形式）与 `summable_vonMangoldt_mul_chi`。
+
+### `DeltaN.lean`（372 行）
+- 定义 `deltaN N = √(𝔖(N)/N)·(log N)^{3/2}`；
+- 证 `deltaN 90014 < 0.16`、`deltaN 90026 < 0.16`、`deltaN 40022 < 0.19879`；
+- 新增 `certified_*_deltaN`：Theorem 7.1 的三个实例从"两个数值假设"减为"一个"。
+- 数值输入**全部在 Lean 内证**：
+  * `log 90014/90026 < 11.41`、`log 40022 < 10.6`：`exp_one_gt_d9` + 四项 Taylor；
+  * `C₂ ≤ 0.6628`：`C₂ = exp(Σ_p log(1-(p-1)⁻²))`，对数项非正，取 `p ≤ 47` 的有限乘积
+    （0.662782…）。
+- 说明：三个上界比论文印刷区间粗（90014 用 0.16 而非 0.147566…），以避开 log 的
+  1e−9 级计算；仍与 ‖T_N‖ 下界不相交。
+
+### `BandVanishing.lean`（143 行）
+`lineFourier`、`FourierSupported`、`HlineUnweighted`、`Hweighted`；
+证无权重 `H(n)=0`（`e^Ξ<n`），带权版以加权函数的 Fourier 支撑为假设。
+**未做**：从"h 带限"推出"加权函数带限"（`1/(1+s)=∫₀^∞ e^{-u(1+s)}du` + Fubini）。
+
+### `EulerFactor43.lean`（59 行）
+(4.5) 的局部代数：`(1-(p-1)⁻²)(1+1/(p(p-2)))=1`、
+`(p-1)/(p-2)=p/(p-1)·(1+1/(p(p-2)))`、有限集乘积形式。
+
+### 仍未做（诚实边界）
+- (4.5) 的无穷乘积装配：`tprod` 按 `p ∣ N` 拆分、与 `C₂` 相消；Mathlib 无现成拆分接口。
+- (4.7) 上界 `O(log log N)`：需 Mertens 乘积定理，Mathlib 没有（`grep Mertens Mathlib`
+  只命中无关文件）。这不是"小项"。
+- (4.7) 下界 `C₂ N/φ(N) ≤ 𝔖(N)`：可做，未做。
+
+## Round 116（(4.5) 无穷乘积装配：除最后一步外全部完成，卡点定位）
+
+新增 `Lemma43Residue.lean`（约 330 行），全量 `lake build`（10015 jobs）+ 审计
+（667 报告 / 665 声明，越权公理 0）通过。
+
+### 已证
+- `oddPrimeDivisors N`：奇素因子作为 `Finset OddPrime`，成员等价于 `p ∣ N`；
+- `singularSeries_eq_prod_oddPrimeDivisors`：`S(N) = 2C₂ ∏_{D}(p-1)/(p-2)`；
+- `a_mul_b`、`b_eq_inv_a`、`ratio_mul_a`：三条局部恒等式；
+- `totient_ratio`、`totient_ratio_even`：`N/φ(N) = ∏_{p|N} p/(p-1) = 2∏_D p/(p-1)`（偶数 N）；
+- `summable_PN_bFactor_term`、`multipliable_PN_bFactor`：PN 项在 `PNindex` 上可和/可乘；
+- `PNprod_one_eq_coe`：`PNprod N 1 = ↑(∏'_{PNindex} b_p)`；
+- `PNprod_one_eq_compl`：搬到 `OddPrime` 补集 `∏'_{p∤N} b_p`。
+
+### 卡点（本轮最重要的发现）
+最后一步是把 `C₂ = ∏_{OddPrime} a_p` 拆成 `D` 与补集之积。`Multipliable.prod_mul_tprod_subtype_compl`
+要求 `CommGroup`，而 **ℝ 在乘法下不是群**（0 无逆），`whnf` 在 `CommGroup ℝ` 的实例搜索里
+deterministic timeout（最小复现已确认：单独一行 `multipliable_twinProduct.subtype _` 即超时）。
+
+### 下一步（明确）
+不要在 ℝ 上做乘积拆分。走**加法群 ℝ**：
+`hlog.sum_add_tsum_compl (s := D)` 拆 `∑ log a_p`，再用 `b_p = a_p⁻¹` 得
+`∑_{p∤N} log b_p = ∑_{p|N} log a_p - log C₂`，最后 `Real.rexp_tsum_eq_tprod` 取指数
+得到 `P_N(1) = A/C₂`。这条路避开了 `CommGroup`，`DeltaN` 里已经用过同样的 `sum_add_tsum_compl`。
+
+## Round 117（(4.5) 完整闭合：主恒等式 + 留数形式）
+
+`Lemma43Residue.lean` 收尾。全量 `lake build`（10015 jobs）+ 审计
+（677 报告 / 675 声明，越权公理 0）通过。
+
+### 新增
+- `totient_ratio` / `totient_ratio_even`：`N/φ(N)=∏_{p|N}p/(p-1)=2∏_{p odd|N}p/(p-1)`（偶数 N）；
+- `bFactor_pos`、`a_pos`、`log_bFactor_eq`、`log_summable_odd`；
+- `real_key_gen`：对抽象 `D` 的实数恒等式
+  `(2C₂∏_D (p-1)/(p-2)) · ∏'_{p∉D} b_p = N/φ(N)`；
+- `real_key`：`D = oddPrimeDivisors N` 的实例；
+- **`singularSeries_mul_PNprod_one`**：`S(N)·P_N(1) = N/φ(N)`（偶数 N，复数形式）；
+- **`SN_residue`**：`Tendsto (fun w => (w-1)·S_N(w)) (𝓝[≠]1 ⊓ 𝓟{Re w>1}) (𝓝 (N/φ))`
+  —— 字面意义的留数。
+
+### 关键实现教训（可复用）
+1. **ℝ 乘法不是群**：`Multipliable.prod_mul_tprod_subtype_compl` 需要 `CommGroup`，
+   直接对 ℝ 用会在 `CommGroup ℝ` 实例搜索里 `whnf` 死循环（最小复现：一行 `subtype` 即超时）。
+   正确路线：在加法群 ℝ 上拆 `tsum`（`sum_add_tsum_compl`），再 `Real.rexp_tsum_eq_tprod` 取指数。
+2. **隐式 `f` 推断超时**：`Real.rexp_tsum_eq_tprod` 在子类型 coercion 上推断 `f` 会超时，
+   必须写 `@Real.rexp_tsum_eq_tprod ι f hpos hsum`。
+3. **补集类型**：`sum_add_tsum_compl` 给出 `↥(Dᶜ)`，与 `{p // p ∉ D}` 只是定义等价；
+   全部统一成 `↥(Dᶜ)`，否则 `rw` 找不到模式。
+4. **泛型 `D`**：把证明写成对任意 `D : Finset OddPrime` 的 `real_key_gen`，
+   最后用 `rfl` 代回 `oddPrimeDivisors N`，避免在每一步展开 `Finset.map/attach`。
+
+## Round 118（(4.7) 上下界 + 带权 H(n)=0：非 Lemma 3.4 项收尾）
+
+新增两个模块，全量 `lake build`（10017 jobs）+ 审计（701 报告 / 699 声明，越权公理 0）通过。
+
+### `Lemma43Bounds.lean`（约 330 行）：(4.7) 的两侧，且**不需要 Mertens**
+
+论文的上界 `S(N) ≪ (N/φ) log log N` 走 Mertens 乘积定理，Mathlib 没有；但这条路线既不必要也不锐。
+
+- 记 `a_p = 1 - (p-1)⁻²`、`b_p = 1 + 1/(p(p-2)) = a_p⁻¹`，由 `(p-1)/(p-2) = p/(p-1)·b_p` 得
+  `S(N) = 2C₂ (∏_D p/(p-1)) / ∏_D a_p`（`D` = `N` 的奇素因子）；
+- `C₂ = (∏_D a_p)·(∏_{p∉D} a_p)`，补集因子都 `≤1` ⇒ `∏_D a_p ≥ C₂`（走加法群：
+  `sum_add_tsum_compl` + `tsum_nonpos` + `Real.exp_le_exp`）；
+- 于是 `S(N) ≤ 2 ∏_D p/(p-1) ≤ 2N/φ(N)`；偶数 `N` 时 `N/φ = 2∏_D p/(p-1)`，得 `S(N) ≤ N/φ(N)`；
+- 下界 `C₂ N/φ(N) ≤ S(N)` 由 `(p-1)/(p-2) ≥ p/(p-1)` 与 `N/φ ≤ 2∏_D p/(p-1)` 得到。
+
+结论：`S(N) ≍ N/φ(N)`。论文的 `log log N` 是证明路线的产物，不是真实量级。论文原文形式作为推论保留
+（`singularSeries_le_loglog`，条件 `2 ≤ log log N`）。
+
+**实现坑**：这个 Mathlib 快照**没有** `IsOrderedMonoid ℝ` / `MulLeftMono ℝ`，`Finset.prod_le_prod`、
+`prod_le_prod_of_subset_of_one_le`、`tprod_le_one` 对实值乘积都不可用（`whnf` 直接报实例缺失）。
+乘积比较改为手写归纳 `prod_le_prod_real_odd`（注意 `MellinDecaySix` 已有 ℕ 版的 `prod_le_prod_real`，
+重名会让 `audit_all.lean` 的 `import` 失败）。
+
+### `BandVanishingWeighted.lean`（约 230 行）：带权 `H(n)=0`
+
+旧版 `BandVanishing.Hweighted_eq_zero` 以"加权函数 `t ↦ g(t)/(1+σ+it)` 带限"为假设——这对带限 `g`
+其实是**假的**（乘 `1/(1+σ+it)` 会抹开频率）。本模块把论文的论证真正做出来：
+
+- `laplace_integral`：`∫_0^∞ e^{-ru} du = 1/r`（`Re r > 0`）。用
+  `integral_Ioi_of_hasDerivAt_of_tendsto'`，原函数 `-r⁻¹e^{-ru}`，极限用 `‖e^{-ru}‖ = e^{-Re(r)u} → 0`；
+- `inv_one_add_eq_laplace`：`1/(1+σ+it) = ∫_0^∞ e^{-u(1+σ+it)}du`；
+- `Hweighted_eq_zero_of_integrable`：`g ∈ L¹`、`FourierSupported Ξ g`、`σ > -1`、`n > e^Ξ` ⇒ `H(n)=0`。
+  Fubini 用 `integral_integral_swap`（`(volume.restrict (Ioi 0)).prod volume`），主导函数
+  `e^{-(1+σ)u}‖g(t)‖` 由 `Integrable.mul_prod` 给出；内层积分在 `ξ+u > Ξ` 处为 0
+  （`u>0` 只把频率往**正**方向推，这正是权重不破坏消失的原因）。
+
+**仍未做（诚实边界）**：没有从"`h` 是 Schwartz 带限函数"自动导出 `g = \overline{h(σ+·)} ∈ L¹` 与
+`FourierSupported Ξ g`（需要 `h` 的衰减与支撑假设）；论文的 `Γ_N` 是两条竖线，本模块只处理单条。
+
+## Round 119（Γ_N 双线与带限前提的导出）
+
+新增 `BandLimitedContour.lean`（约 150 行），全量 `lake build`（10018 jobs）+ 审计
+（707 报告 / 705 声明，越权公理 0）通过。
+
+### 桥接
+`lineFourier_eq_fourier`：`lineFourier f ξ = 𝓕 f (ξ/(2π))`。`lineFourier` 用 `e^{-iξt}`，
+Mathlib 的 `𝓕` 用 `e^{-2πiξt}`；因子集中在 `bandRadius Ξ = Ξ/(2π)`。
+
+### 导出 L¹ 与 FourierSupported
+取 Schwartz 密度 `Ψ`，`tsupport Ψ ⊆ [-bandRadius Ξ, bandRadius Ξ]`，令 `g = 𝓕⁻ Ψ`：
+- `integrable_fourierInv`：Schwartz ⇒ 可积；
+- `fourierSupported_fourierInv`：`lineFourier g ξ = Ψ(ξ/(2π))`（反演），`Ξ < |ξ|` ⇒
+  `ξ/(2π) ∉ [-Ξ/2π, Ξ/2π]` ⇒ `Ψ(ξ/2π) = 0`。
+
+### 论文的 Γ_N（两条竖线）
+`HcontourWeighted α β gα gβ n = Hweighted α gα n + Hweighted β gβ n`；
+`HcontourWeighted_eq_zero`（两线同一带宽 ⇒ 和为零）；
+`HcontourWeighted_eq_zero_of_schwartz`（端到端：两个 Schwartz 带限密度 + `n > e^Ξ`）。
+
+### 说明
+`bandRadius` 上的 `2π` 不是笔误：它只是把 Mathlib 的傅立叶约定换成 `lineFourier` 的约定，
+使最终阈值仍是论文的 `n > e^Ξ`。反演用 Schwartz 空间的 `𝓕 (𝓕⁻ Ψ) = Ψ`（`simp` 可解）。

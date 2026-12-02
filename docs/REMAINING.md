@@ -8,6 +8,23 @@
 > Lean 侧的详细交接（设计、坑、估算依据）见 `lean/HANDOFF.md`；下表中的轮数是估计，
 > 只有标"已证"的条目有构建与审计作为依据。
 
+> **2026-12-02 更新（非 Lemma 3.4 项，已全部完成）**：新增七个模块并全部并入构建。
+> `LogDerivEuler.lean` 证完 `LogDerivEulerExpansion`（命题 `g_chi = -Σ Λ(n)χ(n)n^{-s}`，$\mathrm{Re}\,s>1$，含绝对可和性）；
+> `DeltaN.lean` 定义 $\delta_N$ 并证出三个上界与对应的 `certified_*_deltaN`（证书只剩 $\|T_N\|$ 下界）；
+> `EulerFactor43.lean` + `Lemma43Residue.lean` 使 **(4.5) 完整闭合**（主恒等式与留数形式）；
+> `Lemma43Bounds.lean` 证 **(4.7) 的上下界，且不需要 Mertens**；
+> `BandVanishing.lean` + `BandVanishingWeighted.lean` 使 **带权 $H(n)=0$ 完整推导**（Laplace 展开 + Fubini）。
+>
+> **(4.7) 的实质修正**：论文的上界走 Mertens 乘积定理；这条路线既不必要也不锐。用已证的局部恒等式
+> $(1-(p-1)^{-2})(1+1/(p(p-2)))=1$，记 $a_p=1-(p-1)^{-2}$、$b_p=a_p^{-1}$，则
+> $$\mathfrak S(N)=2C_2\prod_{p\mid N,\,p>2}\frac{p-1}{p-2}
+>  =2C_2\Big(\prod_{p\mid N,\,p>2}\frac{p}{p-1}\Big)\Big(\prod_{p\mid N,\,p>2}a_p\Big)^{-1},$$
+> 而 $C_2=\prod_{p>2}a_p\le\prod_{p\mid N,\,p>2}a_p$（补集上的因子都 $\le1$）。于是
+> $$\mathfrak S(N)\le 2\prod_{p\mid N,\,p>2}\frac{p}{p-1}\le\frac{2N}{\varphi(N)},\qquad
+>  \mathfrak S(N)\le\frac{N}{\varphi(N)}\quad(2\mid N),$$
+> 并有下界 $C_2N/\varphi(N)\le\mathfrak S(N)$。也就是说 $\mathfrak S(N)\asymp N/\varphi(N)$，
+> 论文里的 $\log\log N$ 是其证明路线（Mertens）的产物，不是真实量级。
+
 > **2026-12-02 更新**：Lemma 7.2 的 (7.5)（对角积分 D(N)）也已完成，与 (7.12)/(7.6) 一起使 Lemma 7.2 完整闭环。终装定理 H0Seven12Diag.seven5_double_contour_eq：doubleContourDN N Φ σ = Ddiag N Φ（Ddiag N Φ = Σ_(n,N)=1 Λ(n)²/n·Φ(n/N)²，即论文 D(N)=N^{-1}Σ Λ²φ(n/N)²），假设 N>0、ContDiff ℝ 7 Φ、边距 r∈(0,1/6)、0<σ≤1/9。
 
 > **2026-12-01 更新**：Li–Liu Lemma 7.2 的 **(7.12)/(7.6)** `I_N(Φ) = −c_φ·𝔖(N)` 已完成（Rounds 99–104：`H0Seven12Inv/SN/Zeta/Shift/Full.lean`；全量构建 + 公理审计通过，终装定理 `H0Seven12Full.seven12_double_contour_eq` 仅依赖标准公理）。Lemma 4.3 的Euler 乘积恒等式 `SN_eq_eulerProduct`、`(4.6)` 竖带增长界、`w=1` 极点可去、矩形围道平移与 (a) 双重→单围道 Fubini 均已并入仓库。**Lemma 7.2 的 (7.5)（对角积分 `D(N)`）与(4.5)/(4.7) 仍未做**；下文表格已按此更新状态。
@@ -61,7 +78,7 @@ Lemma 3.4（GRH 之下）：
 | 2 ✅ | **(7.5)**：$\frac1{(2\pi i)^2}\iint \tilde\Phi(s)\overline{\tilde\Phi(z)}D_N(s+z)\,ds\,dz=D(N)$ | (7.1) 已有；Mathlib 的 `mellinInv_mellin_eq` 与 `MellinInversion1.mellinInversion_of_window`；逐项反演 + 求和交换 | 4–8 |
 | 3b ✅ | **Lemma 4.3 的 Euler 乘积恒等式**：$S_N(w)=\mathfrak S(N)\,\zeta(w)\,P_N(w)$，$\Re w>1$ | 定义 $S_N(w)=\sum_k\mathfrak S(kN)k^{-w}$；$\mathfrak S(kN)/\mathfrak S(N)$ 在 $k$ 上乘性；Mathlib 有 `riemannZeta_eulerProduct_tprod`、`DirichletCharacter.LSeries_eulerProduct`、`EulerProduct.*`。（数值已核对：$N=194,30030,90014$。）| 6–10 |
 | 3c ✅ | **(4.6)**：$S_N(w)$ 在带内的增长 $\ll_{\sigma_-,\sigma_+}\frac{N}{\varphi(N)}(1+|t|)$ | Mathlib **没有** $\zeta$ 的模长界，也**没有** $\Gamma$ 的 Stirling 型界（`Analysis/SpecialFunctions/Stirling.lean` 是定义实 $\Gamma$ 用的序列，不是界）。需用分部求和/Euler–Maclaurin 自建；(7.12) 只需 $|S_N(w)|\ll(1+|t|)^A$、$A<5$ | 5–10 |
-| 3d | (4.5) 留数 $=\frac{N}{\varphi(N)}=\mathfrak S(N)P_N(1)$；(4.7) 对 $\mathfrak S(N)$ 的界 | 纯 Euler 乘积计算；(7.12) 不需要留数值 | 2–4 |
+| 3d ✅ | (4.5) 留数 $=\frac{N}{\varphi(N)}=\mathfrak S(N)P_N(1)$（偶数 $N$）；(4.7) 对 $\mathfrak S(N)$ 的界 | **(4.5)(4.7) 均已完成**：`EulerFactor43` + `Lemma43Residue` 证局部恒等式、$S(N)P_N(1)=N/\varphi(N)$、留数形式 $(w-1)S_N(w)\to N/\varphi(N)$（沿 $\Re w>1$）。`Lemma43Bounds` 证 $C_2N/\varphi\le\mathfrak S\le 2N/\varphi$（偶数 $N$ 为 $\le N/\varphi$），**不经 Mertens**；论文原文形式 $\ll(N/\varphi)\log\log N$（当 $\log\log N\ge2$）作为推论。关键坑：$\mathbb R$ 乘法不是群，`tprod` 拆分走不通，改走 log/`tsum` |
 | 4 ✅ | **(7.12)**：围道平移到 $\Re w=3/2$，从而得到 (7.6) $I_N(\Phi)=-c_\phi\mathfrak S(N)$ | (7.8) ✓、(7.9)、3b、3c；竖线围道平移设施（Mathlib 有矩形 Cauchy 定理 `Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn`，要自己接到竖线积分与水平边极限上）；$w=1$ 处极点可去（`riemannZeta_residue_one` + (7.10) 的 $\tilde H_0(1)=0$）；$\tilde H_0$ 的全纯性（Mathlib `mellin_differentiableAt_of_isBigO_rpow`）；$\Re w=3/2$ 处逐项 Mellin 反演 | 14–26 |
 
 **(2.12) 恒等式本身**（$K_N$ 等于 (2.12) 右端）单独列出：Mathlib 有 `riemannZeta_one_sub`（zeta 函数方程）与
@@ -72,20 +89,29 @@ Lemma 3.4（GRH 之下）：
 
 | 定理 | Lean 里已有的 | 缺口 |
 |---|---|---|
-| Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse` | 围道平移以 `PNQuadFormIdentity` 为假设；`LogDerivEulerExpansion` 只是陈述（Mathlib 有 Dirichlet 特征的 Euler 乘积，可做）；带限推出 $H(n)=0$（$n>e^\Xi$）未证 |
+| Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse`；**`LogDerivEuler.lean` 已证 `LogDerivEulerExpansion`**（含 $\mathrm{Re}\,s>1$ 的绝对可和性）；**`BandVanishing.lean` 已证无权重版 $H(n)=0$（$e^\Xi<n$）** | 围道平移以 `PNQuadFormIdentity` 为假设；**带权版 $H(n)=0$ 已在 `BandVanishingWeighted.lean` 完成**：$1/(1+\sigma+it)=\int_0^\infty e^{-u(1+\sigma+it)}du$ + Fubini（`integral_integral_swap`，主导函数 $e^{-(1+\sigma)u}\|g(t)\|$），前提是 $g\in L^1$ 且 `FourierSupported Ξ g`、$n>e^\Xi$；这两条前提已由 `BandLimitedContour.lean` 从「Schwartz 密度带限」导出，且 $\Gamma_N$ 的双线形式（两线求和）也在那里 |
 | Thm 3.2（$K_N$ 消失）| 只有假设 `Operator.KNVanishes` | 全部：$S_N$ 的级数形式（3b/3c）、分步恒等式、Beta 积分 |
 | Cor 3.3（$T_N$ 坍缩）| `Operator.T_quadForm_vanishes` | 四个假设：上两条，加 $D$ 块一致、二次型可加性 |
 | Thm 6.1（矩阵元恒等式）| 算术侧 `Identity.lambdaSum`、`Hexagon.modelSum` | `Hexagon.MatrixElementIdentity` 是带抽象 `pairing` 的陈述模板，不含算子；三块的证明依赖 3.1 与 3.2 |
 | Thm 7.1（$(R)$ 的认证反例）| `Certified`、`Quant.not_IsR_of_certificate`、`QuadBound.variational_lower_bound`（抽象）| `deltaN` 的定义与严格上界；$Q$ 的严格包络；$\|T_N\|$ 作为算子范数；把 6.1 推广到分段线性测试函数 |
 
-其中两块不依赖 Lemma 3.4，可独立做：`LogDerivEulerExpansion`（5–10 轮）与带限消失（4–8 轮）。
+这两块不依赖 Lemma 3.4，现已都完成：`LogDerivEulerExpansion`（`LogDerivEuler.lean`）与带限消失（`BandVanishing.lean` 无权重、`BandVanishingWeighted.lean` 带权）。
 
-## 五、$(R)$ 的 $\delta_N$ 包络（独立的小项）
+## 五、$(R)$ 的 $\delta_N$ 包络（**已完成**）
 
-`Certified.lean` 的 `normT`、`delta` 是任意实变量；Lean 里没有 $\delta_N=\sqrt{\mathfrak S(N)/N}(\log N)^{3/2}$ 的定义。
-定义 `deltaN` 并证 `deltaN 90014 < 0.195586911273` 等三个不等式即可把证书从"两个数值假设"减为一个。
-余量分别是 32.54%、13.92%、0.329%，所以前两个只需粗界，第三个需要 $\mathfrak S$ 到约 $10^{-3}$ 的相对精度。
-$Q$ 的严格包络需要对 $L'/L$ 的值做区间算术，不建议在 Lean 里做。
+`Certified.lean` 的 `normT`、`delta` 是任意实变量；原先 Lean 里没有
+$\delta_N=\sqrt{\mathfrak S(N)/N}(\log N)^{3/2}$ 的定义。**现在已定义并证出三个上界**（`DeltaN.lean`）：
+
+- `deltaN N = √(𝔖(N)/N) · (log N)^{3/2}`；
+- `deltaN 90014 < 0.16`、`deltaN 90026 < 0.16`、`deltaN 40022 < 0.19879`；
+- 对应的 `certified_*_deltaN` 把证书从"两个数值假设"减为"一个"（只剩 $\|T_N\|$ 的下界）。
+
+这两个数值输入都是**在 Lean 里证出来的**，没有外部假设：
+
+1. `log 90014 < 11.41`、`log 40022 < 10.6`：由 `Real.exp_one_gt_d9` 与 `exp` 的四项 Taylor 下界；
+2. `C₂ ≤ 0.6628`：由 $C_2=\exp(\sum_p\log(1-(p-1)^{-2}))$、对数项非正、只需算到 $p\le 47$ 的有限乘积（`norm_num` 得 0.66278…）。
+
+注意这三个上界比论文的印刷区间**粗**（例如 90014 用 0.16 而非 0.147566…），这是为了绕开对 $\log$ 的 $10^{-9}$ 级高精度计算；它们仍与 $\|T_N\|$ 的下界不相交。$Q$ 的严格包络（对 $L'/L$ 的区间算术）仍未在 Lean 里做。
 
 ## 六、仍然关闭的路线
 
