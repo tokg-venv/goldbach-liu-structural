@@ -1241,3 +1241,14 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 下一轮（R12）：把该估计用于真实条带区间（正/负 j、j>t 的分段）与远区二进分组，
 组装一致有限和界。
 
+## Round 131（目标 Lemma 3.4 第 12 轮：阶段验收文档）
+
+新增 `docs/LEMMA34-STATUS.md`：逐条列出已完成的 9 个模块与终装定理、剩余假设
+（`Lemma33Data`、`heuler`、`zero_sum_growth`、以及 Thm 3.1/3.2 围道平移的未形式化部分），
+并给出剩余 Lean 工作的精确步骤。
+
+本轮无 Lean 代码改动；目的是把目标验收口径固定下来，避免后续轮次重复/遗漏。
+
+下一轮（R13）：继续 `zero_sum_growth`——把 `norm_Zchi_term_le` 的有限和界按单位条带
+与二进分组实现，先用 `summable_of_sum_le` 打通可和性与 `tsum` 界。
+
