@@ -1033,3 +1033,26 @@ Mathlib 的 `𝓕` 用 `e^{-2πiξt}`；因子集中在 `bandRadius Ξ = Ξ/(2π
 
 下一轮（R2）：建立 `Lemma34Hyp.lean` 假设 API 与 `Zchi`/`gchi` 定义骨架，入 lakefile roots 并编译。
 
+## Round 121（目标 Lemma 3.4 第 2 轮：`Lemma34Hyp.lean` 骨架入库）
+
+新增 `lean/paper/src/Lemma34Hyp.lean`（约 140 行），并入 `lakefile.toml` roots；
+`lake build Lemma34Hyp` 成功（9047 jobs），`lake env lean` 0 error / 0 warning（唯一 warning 是
+Mathlib 的 module-system 提示，属于仓库既有跳过类别）。
+
+内容（全部为定义与假设结构，不含任何未证定理）：
+
+- `GammaLogDeriv s = logDeriv Complex.Gamma s`（Γ′/Γ）；
+- `primChar χ = χ.primitiveCharacter`，及 `instNeZeroConductor`（conductor 非零实例）；
+- `completedPrimitiveL χ u = (d_χ/π)^((u+1)/2) Γ((u+1)/2) L(u,χ*)`（论文 Lemma 3.3 前的 completed 原特征 L）；
+- `echi χ u`：(3.7) 的 Euler 因子修正（对 p|N、p∤d_χ 的有限和）；
+- `Zchi γ s`：(3.6) 的对角零点求和（由枚举 γ 定义，收敛性留待 R3 证明）；
+- `ZeroEnumeration χ`：零点虚部枚举（单调、两端趋于 ±∞、零点对应与完备性、(3.5) 计数界）；
+- `Lemma33Data χ Z`：论文引用 [7] 的 (3.4) Mittag-Leffler 零点展开 + 标准 Stirling 的
+  `Γ′/Γ(3/4+s/2) − Γ′/Γ(3/2) = O_I(log(|t|+2))` 假设束。这是 Lemma 3.4 唯一的剩余假设来源。
+
+关键公式已用 PDF 渲染图（pdftoppm + 视觉核对）确认：`(3.8)` 中 `(2,χ)` 是 `(L′/L)(2,χ)`，
+且 (3.4) 是对 completed 原特征 L 的零点展开（这一符号/结构在 OCR txt 中丢失）。
+
+下一轮（R3）：从 `ZeroEnumeration.count_bound` 推零点计数推论（里程碑 (b) 的 N(T) 形式），
+并证 `Zchi` 的局部绝对一致收敛。
+
