@@ -292,3 +292,16 @@ Thm 3.1 里有两块不依赖 Lemma 3.4，可独立做：`LogDerivEulerExpansion
 - §4 第 12 条（Nevanlinna 理论能否帮助 Lemma 3.4）没有验证。
 - §6 的设计没有在 Lean 里试过，只核对了所需 Mathlib 引理的存在性与签名。
 - 主定理（Li–Liu 的 Goldbach 条件证明）、Lemma 3.4、Prop 7.4、Hexagon Thm 6.1 的算子侧均未形式化。
+
+---
+
+## 10. Lemma 3.4 可行性研究（2026-12-02）
+
+详细报告见 `docs/LEMMA34-FEASIBILITY.md`。要点：
+
+1. 论文 Lemma 3.4 依赖 Lemma 3.3 的 (3.4) L'/L 零点展开与 (3.5) 零点计数，而 Lemma 3.3 是引用 [7] 的标准结果；
+2. Mathlib 已有：Dirichlet L 解析延拓/泛函方程（DirichletContinuation）、Nevanlinna 值分布（logCounting/FirstMainTheorem）；
+3. Mathlib 缺：L 函数条带零点计数、Hadamard/Weierstrass 因子分解、复Gamma的 Stirling 界。
+4. 路线：Track 1 条件化形式化 (3.6)/(3.8)/(3.9) 并接入 Thm 3.1/3.2（剩余假设 = 论文引用的 [7] + Stirling）；Track 2 研究探针尝试消去。
+
+验收标准：每步 lake build + audit + commit.sh；不得把 Track 1 表述为无假设完成。

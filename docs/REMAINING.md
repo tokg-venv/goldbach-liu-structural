@@ -51,6 +51,10 @@
 
 ## 二、Lemma 3.4：卡在零点计数（仍是总瓶颈）
 
+> **2026-12-02 更新（Lemma 3.4 目标启动）**：可行性研究完成，见 `docs/LEMMA34-FEASIBILITY.md`。结论：论文 Lemma 3.4 建立在 **Lemma 3.3** 的 (3.4)(3.5) 上，而 Lemma 3.3 在论文中是引用 [7] 的外部标准结果；因此采用双轨：(Track 1) 把 (3.4)/(3.5)/复 Stirling 作为显式参数化假设，形式化 (3.6)/(3.8)/(3.9) 并接入 Thm 3.1/3.2，剩余假设逐条记录；(Track 2) 用 Mathlib Nevanlinna + L 函数泛函方程尝试消去这些假设。GRH 本身已由 grh-compact 以定理形式导出（`GRHAvailable.lean`）。
+
+
+
 Lemma 3.4（GRH 之下）：
 
 - (3.6) $Z_\chi(s)=\sum_\gamma\left(\frac1{s-i\gamma_\chi}-\frac1{3/2-i\gamma_\chi}\right)$

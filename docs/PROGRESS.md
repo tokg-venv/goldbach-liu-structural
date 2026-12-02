@@ -1017,3 +1017,19 @@ Mathlib 的 `𝓕` 用 `e^{-2πiξt}`；因子集中在 `bandRadius Ξ = Ξ/(2π
 ### 说明
 `bandRadius` 上的 `2π` 不是笔误：它只是把 Mathlib 的傅立叶约定换成 `lineFourier` 的约定，
 使最终阈值仍是论文的 `n > e^Ξ`。反演用 Schwartz 空间的 `𝓕 (𝓕⁻ Ψ) = Ψ`（`simp` 可解）。
+## Round 120（目标 Lemma 3.4 第 1 轮：可行性研究与双轨方案）
+
+本轮为只读研究与文档落盘（无 Lean 代码改动）：
+
+- 核对论文 §3.3：**Lemma 3.4 依赖 Lemma 3.3 的 (3.4) L'/L 零点展开与 (3.5) 单位条带零点计数**；
+  Lemma 3.3 在论文中明确写 “For the following results, see [7]”——是外引标准结果，论文自身未证；
+- Mathlib/grh-compact/仓库盘点（证据见下文文件）：可用 GRH 定理（`GRHAvailable`）、Dirichlet L 的
+  解析延拓与泛函方程（`DirichletContinuation`）、Nevanlinna 值分布（`ValueDistribution`，含
+  `logCounting`/`FirstMainTheorem`）；缺：L 函数条带零点计数、Hadamard/Weierstrass 因子分解、
+  复 Gamma 的 Stirling 界；
+- 路线判定：Track 1（主路线）把 (3.4)/(3.5)/复 Stirling 参数化为显式假设，形式化 (3.6)/(3.8)/(3.9)
+  并接入 Thm 3.1/3.2，剩余假设逐条记录；Track 2 研究探针用 Nevanlinna + 泛函方程尝试消去；
+- 文档：新增 `docs/LEMMA34-FEASIBILITY.md`；`docs/REMAINING.md` §二 与 `lean/HANDOFF.md` §10 同步。
+
+下一轮（R2）：建立 `Lemma34Hyp.lean` 假设 API 与 `Zchi`/`gchi` 定义骨架，入 lakefile roots 并编译。
+
