@@ -1252,3 +1252,24 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 下一轮（R13）：继续 `zero_sum_growth`——把 `norm_Zchi_term_le` 的有限和界按单位条带
 与二进分组实现，先用 `summable_of_sum_le` 打通可和性与 `tsum` 界。
 
+## Round 132（目标 Lemma 3.4 第 13 轮：局部区间零点计数）
+
+新增 `lean/paper/src/Lemma34LocalCount.lean`（约 150 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+**`zeroCount_interval_le`**：由 (3.5) 的逐单位条带计数推出任意区间的计数——
+
+```
+#{n ∈ S : A ≤ γ_n ≤ B} ≤ 2C·(B−A+2)·log(d_χ·(max|A|,|B|+2))
+```
+
+证明：把区间按 `⌊A⌋ … ⌊B⌋` 的单位条带覆盖，`Finset.card_biUnion_le` 归约到各条带；
+每条带计数用 `strip_card_bound`；再对 `k ∈ [⌊A⌋,⌊B⌋]` 统一放缩
+`log(d·(|k|+2)) ≤ 2log(d·(M+2))`，条带数 ≤ `B−A+2`。
+
+这是 (3.9) 里二进分组（按 `|t−γ|`/`|γ|` 分组）所需的局部计数工具：
+壳层 `|γ|∈[2^k,2^{k+1})` 或 `|t−γ|∈[2^k,2^{k+1})` 的零点数现在都有显式上界。
+
+下一轮（R14）：用该引理做壳层求和，证明有限 `Finset` 上
+`Σ T/((1+|t−γ|)(1+|γ|)) ≪ log(NT)(1+logT)`。
+
