@@ -1181,3 +1181,26 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 下一轮（R9）：证 `log_deriv_two_growth`（用 `gchi_eq_neg_tsum` 在 `w=3/2` 处 +
 `vonMangoldt_le_log` + P-级数收敛），把残余减到 1 个。
 
+## Round 128（目标 Lemma 3.4 第 9 轮：消去 `log_deriv_two_growth`，残余只剩零点级数）
+
+新增 `lean/paper/src/Lemma34LDerivTwo.lean`（约 160 行），并入 lakefile roots；
+`lake build` 两个模块成功，0 error / 0 warning。
+
+内容：
+
+- `vonMangoldt_le_two_sqrt`：`Λ(n) ≤ 2√n`（`Λ ≤ log n = 2log√n ≤ 2(√n−1)`）；
+- `vonMangoldt_div_sq_le`：`Λ(n)/n² ≤ 2 n^{-3/2}`；
+- `summable_vonMangoldt_div_sq`：`Σ Λ(n)/n²` 收敛（与 `2n^{-3/2}` 比较，
+  `Real.summable_nat_rpow`）；
+- `logDeriv_two_bound`：`‖(L′/L)(2,χ)‖ ≤ Σ Λ(n)/n²`（用 `gchi_eq_neg_tsum` 在 `w=3/2`、
+  `norm_tsum_le_tsum_norm`、`Summable.tsum_le_tsum`，`‖χ(n)‖ ≤ 1`）；
+- **`log_deriv_two_growth_holds`**：存在（与 χ 无关的）常数 `B` 使
+  `‖(L′/L)(2,χ)‖ ≤ B ≤ B·log(N+2)`；该字段从 `Lemma34Residual` 中删除。
+
+**当前 `Lemma34Residual` 只剩一个字段**：`zero_sum_growth`（零点级数 `Z_χ` 的条带界），
+即 (3.9) 的最后一块分析。其余全部已证或已显式假设于 `Lemma33Data`（论文引用的 (3.4)/(3.5) +
+标准 Stirling）。
+
+下一轮（R10）：主攻 `zero_sum_growth`——按 `docs/LEMMA34-39-PLAN.md` 实现逐项界 + 有限和界
+（`summable_of_sum_le`）+ 二进分组。
+

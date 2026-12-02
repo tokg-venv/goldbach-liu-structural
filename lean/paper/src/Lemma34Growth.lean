@@ -1,5 +1,6 @@
 import Lemma34Identity
 import Lemma34EchiBound
+import Lemma34LDerivTwo
 
 /-!
 # The growth bound (3.9), assembled from explicit residual estimates
@@ -19,8 +20,6 @@ structure Lemma34Residual {N : ℕ} [NeZero N] (χ : DirichletCharacter ℂ N)
     ∀ σ ∈ Set.Icc a b, ∀ t : ℝ,
       ‖Zchi Z.γ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C_I * Real.log ((N : ℝ) * (|t| + 2)) *
         (1 + Real.log (|t| + 2))
-  log_deriv_two_growth : ∃ C : ℝ, 0 ≤ C ∧
-    ‖logDeriv (fun x => DirichletCharacter.LFunction χ x) 2‖ ≤ C * Real.log ((N : ℝ) + 2)
 
 theorem gchi_growth_of_residual {N : ℕ} [NeZero N] {χ : DirichletCharacter ℂ N}
     {Z : ZeroEnumeration χ} (H : Lemma33Data χ Z) (hχodd : χ.Odd)
@@ -34,7 +33,7 @@ theorem gchi_growth_of_residual {N : ℕ} [NeZero N] {χ : DirichletCharacter �
         ‖gchi N χ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤
           C_I * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)) := by
   obtain ⟨Cz, hCz0, hZ⟩ := R.zero_sum_growth
-  obtain ⟨L2, hL20, hL2⟩ := R.log_deriv_two_growth
+  obtain ⟨L2, hL20, hL2₀⟩ := log_deriv_two_growth_holds (N := N) χ
   have hsqrt : (1 : ℝ) < Real.sqrt 2 := by
     have := Real.sqrt_lt_sqrt (by norm_num : (0 : ℝ) ≤ 1) (by norm_num : (1 : ℝ) < 2)
     simpa using this
@@ -98,7 +97,7 @@ theorem gchi_growth_of_residual {N : ℕ} [NeZero N] {χ : DirichletCharacter �
     simpa using h
   have hL2b : ‖logDeriv (fun x => DirichletCharacter.LFunction χ x) 2‖
       ≤ L2 * Real.log ((N : ℝ) * (|t| + 2)) := by
-    refine le_trans hL2 ?_
+    refine le_trans hL2₀ ?_
     refine mul_le_mul_of_nonneg_left ?_ hL20
     exact Real.log_le_log (by positivity) hN2le
   have hΓb' : ‖GammaLogDeriv (3 / 4 + ((σ : ℂ) + (t : ℂ) * Complex.I) / 2)
