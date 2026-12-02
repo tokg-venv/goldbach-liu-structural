@@ -1125,3 +1125,19 @@ GRH 在此处通过 `GRHAvailable` 的右半平面非零定理进入（用于 `l
 
 下一轮（R6）：(3.9) 的 log²N 增长界（`zeroCountUpTo_le` 二进分组 + 条带计数 + `gamma_stirling`）。
 
+## Round 125（目标 Lemma 3.4 第 6 轮：(3.9) 技术方案落盘，尚未完成）
+
+本轮**没有**新增 Lean 定理，产出一份精确的 (3.9) 技术方案
+`docs/LEMMA34-39-PLAN.md`（诚实标注：工作未完成）：
+
+- 识别出关键工具：Mathlib `summable_of_sum_le`（非负实函数若所有有限和一致有界则 `Summable`），
+  因此 (3.9) 的核心是证明零点级数的一致有限和界，无需先构造可和优级数；
+- 给出论文证明的精确三段估计：近区单位条带（用 (3.5)）、远区二进分组（用
+  `Lemma34ZeroCount.zeroCountUpTo_le`）、Γ 差项（用 `Lemma33Data.gamma_stirling`）与 e_χ 项
+  （有限素因子和，`Σ log p ≤ log N`）；
+- 记录了 Lean 落点（逐项界 → 有限和界 → `Summable` → `norm_tsum_le_tsum_norm` → 组装 (3.9)）
+  与退路（多项式界，对下游围道平移足够但不得冒充 (3.9)）。
+
+当前 Lemma 3.4 状态：**(3.6) ✅、(3.8) ✅、(3.9) 分析中**；剩余假设见 `Lemma34Identity` 的
+签名与本文档。下一轮（R7）实现逐项界与有限和界。
+
