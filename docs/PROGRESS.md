@@ -1326,3 +1326,22 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 这是 (3.9) 近区（`|γ|≥T/2` 时 `term ≤ 2K/(1+d)`；`|γ|<T/2` 时用 `1/(1+|γ|)` 同法）
 求和的关键；剩余：远区 `T/γ²`（用初始段计数 `zeroCountUpTo_le` + 几何级数）与最终组装。
 
+## Round 136（目标 Lemma 3.4 第 18 轮：远区几何级数工具）
+
+新增 `lean/paper/src/Lemma34Geom.lean`（约 110 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+内容（(3.9) 远区 `T/γ²` 求和所需的初等估计）：
+
+- `geom_range_le_two`：`Σ_{m<N} (1/2)^m ≤ 2`（加强归纳 `≤ 2−2·2^{-N}`）；
+- `sum_pow_halves_le_two`：任意有限 `M ⊆ ℕ`，`Σ_{m∈M} (1/2)^m ≤ 2`（`M ⊆ range(sup+1)`）；
+- `sum_pow_halves_shift_le`：`Σ_{m∈M} (1/2)^{J0+m} ≤ 2·(1/2)^{J0}`；
+- `succ_add_cast_le_mul_pow_two`：`J0+1+m ≤ (J0+1)·2^m`；
+- `succ_cast_mul_pow_halves_le`：`(J0+1+m)·(1/2)^{J0+m} ≤ (J0+1)·(1/2)^{J0}`。
+
+这些引理用于远区壳层求和：贡献 `≲ (log d + j)·2^{-j}`，用 `(j+1) ≲ (J0+1)2^{j−J0}`
+把尾和化为纯几何级数，得到 `Σ_{|γ|≥2T} T/γ² ≪ log(d(T+2))`。
+
+下一轮（R19）：实现远区壳层求和（初始段计数 `zeroCountUpTo_le` + 本轮的几何估计），
+然后组装 `zero_sum_growth`。
+
