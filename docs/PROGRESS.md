@@ -1290,3 +1290,21 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 引理控制个数），且每项被 `2·2^{-k}` 控制。下一轮把壳层指标拉回 `Finset` 求和，
 得到 `Σ_{n∈S} 1/(1+d_n) ≪ log(NT)·log T`。
 
+## Round 134（目标 Lemma 3.4 第 15 轮：壳层求和引理）
+
+新增 `lean/paper/src/Lemma34ShellSum.lean`（约 90 行），并入 lakefile roots；
+`lake build` 成功，0 error / 0 warning。
+
+**`sum_inv_one_add_le_shell`**：对有限 `S`、`d : ι → ℝ`、`0 ≤ d i < 2^K`，
+
+```
+Σ_{i∈S} 1/(1+d i) ≤ Σ_{j<K+1} 2·(1/2)^j · #{i∈S : d i < 2^j}
+```
+
+证明：用 `dyadicIndex` 把每个指标分到壳层（`Nat.find` 最小性保证 `d<2^k` 且
+`1/(1+d) ≤ 2·2^{-k}`），`Finset.sum_fiberwise_of_maps_to` 做纤维分解，
+`Finset.card_le_card` 把 `{k_i=j}` 嵌入 `{d_i<2^j}` 后逐壳层放缩。
+
+这是 (3.9) 近区求和的最后一块：下一轮把 `#{d<2^j}` 用 `zeroCount_interval_le`
+（区间 `[t−2^j, t+2^j]`）替换，得到 `Σ 1/(1+|t−γ|) ≪ log(NT)·log T`。
+
