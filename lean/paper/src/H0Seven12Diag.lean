@@ -725,4 +725,41 @@ theorem tsum_lintegral_norm_diagTerm_ne_top {N : ℕ} (hN : 0 < N) {Φ : ℝ →
   exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top
     (ENNReal.mul_lt_top hK (ENNReal.mul_lt_top hI hI))
 
+/-- **Termwise integration of the (7.5) integrand** (`integral_tsum`). -/
+theorem integral_diagIntegrand_eq_tsum {N : ℕ} (hN : 0 < N) {Φ : ℝ → ℂ} {r σ : ℝ}
+    (hr : 0 < r) (hr2 : r < 1 / 6) (hΦ : ContDiff ℝ 7 Φ)
+    (hsupp : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 + r) (2 / 3 - r))
+    (hσ : 0 < σ) :
+    ∫ p : ℝ × ℝ, diagIntegrand N Φ σ p =
+      ∑' n : ℕ, ∫ p : ℝ × ℝ, diagTerm N Φ σ n p := by
+  obtain ⟨M₆, hPS⟩ := PhiSix_of_ContDiff hr hr2 hΦ hsupp
+  obtain ⟨C, hC⟩ := norm_mellin_decay_six (Φ := Φ) (M₆ := M₆) (a := σ) (b := σ)
+    hσ hPS.hder (fun n hn => hPS.hcont (n + 1) (by omega))
+    (fun n hn x hx => hPS.hsupp n (by omega) x hx) hPS.hM
+  have hdec : ∀ t : ℝ, ‖mellin Φ ((σ : ℂ) + (t : ℂ) * Complex.I)‖ ≤ C / (1 + |t|) ^ 6 :=
+    fun t => hC σ ⟨le_rfl, le_rfl⟩ t
+  have hC0 : 0 ≤ C := by
+    have h := hdec 0
+    have h2 : (0 : ℝ) ≤ C / (1 + |(0 : ℝ)|) ^ 6 := le_trans (norm_nonneg _) h
+    simpa using h2
+  have hsupp0 : ∀ x : ℝ, Φ x ≠ 0 → x ∈ Set.Ioo (1 / 3 : ℝ) (2 / 3) :=
+    hPS.hsupp 0 (by norm_num)
+  have hcont0 : Continuous Φ := hPS.hcont 0 (by norm_num)
+  obtain ⟨MΦ, hMΦ⟩ := exists_bound_of_continuous_of_support_subset (a := 1 / 3) (b := 2 / 3)
+    hcont0 hsupp0
+  have hmeas : ∀ n : ℕ, AEStronglyMeasurable (diagTerm N Φ σ n) volume := fun n =>
+    (continuous_diagTerm hN hσ hcont0 hsupp0 hMΦ n).aestronglyMeasurable
+  have hfin := tsum_lintegral_norm_diagTerm_ne_top (hC := hC0) hN hdec hσ
+  have hfin' : ∑' (n : ℕ), ∫⁻ (a : ℝ × ℝ), ‖diagTerm N Φ σ n a‖ₑ ≠ ∞ := by
+    have hEq : (∑' (n : ℕ), ∫⁻ (p : ℝ × ℝ), ENNReal.ofReal ‖diagTerm N Φ σ n p‖) =
+        (∑' (n : ℕ), ∫⁻ (a : ℝ × ℝ), ‖diagTerm N Φ σ n a‖ₑ) := by
+      congr 1
+      funext n
+      exact lintegral_congr (fun a => ofReal_norm (diagTerm N Φ σ n a))
+    rwa [hEq] at hfin
+  have h := integral_tsum hmeas hfin'
+  rw [show (fun p : ℝ × ℝ => diagIntegrand N Φ σ p)
+      = fun p : ℝ × ℝ => ∑' n : ℕ, diagTerm N Φ σ n p from funext (diagIntegrand_eq_tsum)]
+  exact h
+
 end BandCollapse

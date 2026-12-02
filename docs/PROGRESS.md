@@ -813,3 +813,13 @@ DNNat），用 `integral_tsum`/Fubini 交换求和与积分；每项用 `Phi_eq_
 > 未能通过类型检查（`ofReal_norm'` 的 typeclass 实例化问题），该引理已暂时移除、留待下一轮处理。
 > 其余（`∫⁻` 逐项界、`tsum` 可和性）已编译通过。
 
+
+## Round 112（(7.5) 第 5 轮收尾：`integral_tsum` 交换并入仓库）
+
+- **`integral_diagIntegrand_eq_tsum` 已并入**：`∫_{ℝ²} diagIntegrand = Σ_n ∫ diagTerm n`，
+  enorm 对齐用 `ofReal_norm` + `lintegral_congr` 解决（此前失败点）；
+- 最终组装（per-term 反演 `integral_diagTerm`、`Ddiag`、终装 `seven5_double_contour_eq`）本轮草稿
+  未通过类型检查（`cpow` 比值恒等式、`integral_prod_mul` 的方向/形式、`field_simp` 残留目标等 5 处），
+  按纪律**未提交草稿**，下一步继续：先证 `cpow_ratio_eq n N hN hn w : N^w·n^{-w} = (n/N)^{-w}`，
+  再逐项反演与终装。
+
