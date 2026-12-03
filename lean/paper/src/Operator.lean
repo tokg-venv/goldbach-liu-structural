@@ -142,12 +142,22 @@ shifted contour clear of zeros.  Stated as a hypothesis, the rest of the
 theorem is machine-checked. -/
 
 /-- **The contour-shift identity.**  The quadratic form of the `P_N` block
-equals the arithmetic double sum over the two congruence classes.  This is
-the conclusion of the Euler-product computation of Theorem 3.1; it is stated
-as a hypothesis because the contour shift needs `GRH(N)`. -/
+equals the arithmetic double sum over the two congruence classes.  This is the
+conclusion of the Euler-product computation of Theorem 3.1; it is stated
+as a hypothesis because the contour shift needs `GRH(N)`.
+
+**The function `H` must depend on `h`.**  The line functional
+`H(n) = ∫_Γ n^{-s} h(s)/(1+s) |ds|` depends on the test function `h`, and the
+`P_N` quadratic form is expressed through it: the block is
+`∑_{m,n} Λ(m)Λ(n)/√(mn) H(m) conj H(n) charFactor(m,n)`.  An earlier version of
+this definition had `H : ℕ → ℂ` independent of `h`, which makes the right-hand
+side constant in `h` while the left-hand side is quadratic in `h`; the identity
+would then be false for every non-degenerate contour functional.  The correct
+shape is `ContourFun → ℕ → ℂ`, and it is what `ContourQuadForm.P_block_eq_quadForm`
+produces. -/
 def PNQuadFormIdentity (N M : ℕ) [NeZero N]
-    (quad : ContourFun → ℂ) (H : ℕ → ℂ) : Prop :=
-  ∀ h : ContourFun, quad h = quadForm M H (charFactorNat N)
+    (quad : ContourFun → ℂ) (H : ContourFun → ℕ → ℂ) : Prop :=
+  ∀ h : ContourFun, quad h = quadForm M (H h) (charFactorNat N)
 
 /-- **Theorem 3.1, conditionally.**  Assume the contour-shift identity and
 the band limit `2M < N`.  Then the quadratic form of `P_N` is the diagonal
@@ -157,13 +167,13 @@ The remaining ingredient of the paper's proof -- that `H(n)` vanishes for
 `n > e^Xi` -- is what makes the sum finite; here it is built into the
 statement by summing over `[1, M]`. -/
 theorem PN_collapse {N M : ℕ} [NeZero N] (hN : 0 < N) (hM : 2 * M < N)
-    (quad : ContourFun → ℂ) (H : ℕ → ℂ) (hshift : PNQuadFormIdentity N M quad H)
-    (h : ContourFun) :
+    (quad : ContourFun → ℂ) (H : ContourFun → ℕ → ℂ)
+    (hshift : PNQuadFormIdentity N M quad H) (h : ContourFun) :
     quad h
       = ∑ m ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
-          (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) * H m * (starRingEnd ℂ) (H m) := by
+          (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) * H h m * (starRingEnd ℂ) (H h m) := by
   rw [hshift h]
-  exact quadForm_diagonal hN hM H
+  exact quadForm_diagonal hN hM (H h)
 
 /-- **The vanishing of the `K_N` block** (Theorem 3.2), as a hypothesis:
 below `e^Xi < N^2/2` the model term contributes nothing to the quadratic
@@ -180,11 +190,11 @@ the same diagonal sum; the additivity of the quadratic form in the kernel is
 taken as a hypothesis because it needs the integrability that Li--Liu
 Proposition 5.3 supplies. -/
 theorem T_quadForm_vanishes {N M : ℕ} [NeZero N] (hN : 0 < N) (hM : 2 * M < N)
-    (quadP quadD quadK quadT : ContourFun → ℂ) (H : ℕ → ℂ)
+    (quadP quadD quadK quadT : ContourFun → ℂ) (H : ContourFun → ℕ → ℂ)
     (hshift : PNQuadFormIdentity N M quadP H)
     (hD : ∀ h : ContourFun, quadD h
       = ∑ m ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
-          (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) * H m * (starRingEnd ℂ) (H m))
+          (vonMangoldt m : ℂ) ^ 2 / (m : ℂ) * H h m * (starRingEnd ℂ) (H h m))
     (hK : KNVanishes quadK)
     (hadd : ∀ h : ContourFun, quadT h = quadP h - quadD h - quadK h)
     (h : ContourFun) :

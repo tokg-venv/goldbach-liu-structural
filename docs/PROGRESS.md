@@ -1579,3 +1579,35 @@ Euler 因子关系 `heuler`，二者均已在 `docs/LEMMA34-STATUS.md` 逐条记
 
 **仍未做**：`H` 的带限截断（`n > e^Ξ ⇒ HlineOf h α n = 0`）、`Γ_N` 两线组合、
 `PNQuadFormIdentity` 的量词修正（见 `docs/LEMMA34-STATUS.md` §三.D.5）。
+
+## Round 149（(d) 收尾：带限截断、两线组合、`PNQuadFormIdentity` 量词）
+
+新增 `ContourTruncation.lean`，并修改 `Operator.lean` 的签名。
+
+### 带限截断
+- `HlineOf_eq_Hweighted`：`HlineOf h σ n = Hweighted σ (t ↦ h(σ+it)) n`（`rfl`）；
+- **`HlineOf_eq_zero_of_band`**：`t ↦ h(σ+it)` 可积 + `FourierSupported Ξ`、`σ > -1`、
+  `e^Ξ < n` ⇒ `HlineOf h σ n = 0`。直接调用 `Hweighted_eq_zero_of_integrable`，
+  即论文用 `1/(1+s) = ∫_0^∞ e^{-u(1+s)}du` 把权重吸收进 Laplace 变量、再用 `u ≥ 0`
+  把频率往正方向推的那一步；
+- `tsum_eq_sum_Icc_of_zero`：支撑有限 ⇒ `∑' = ∑_{n=1}^M`，**不需要可和性**；
+- `gchi_single_slot_finite`：单线公式截断到 `M`。
+
+### 两线组合
+- `HcontourOf h α β n = HlineOf h α n + HlineOf h β n`；
+- `HcontourOf_eq_zero`：两线同带宽 ⇒ 整条 `Γ_N` 上消失；
+- **`gchi_contour_finite`**：`∫_α + ∫_β = -∑_{n≤M} Λ(n)χ(n)n^{-1/2} HcontourOf h α β n`。
+  两线共用 `min α β ≤ Re s ≤ c` 上的一条 (3.9)（用 `min_le_left/right` 缩到各支），
+  避免重复假设；
+- `cpow_neg_half_eq_inv_sqrt` + `P_block_contour_eq_quadForm`：端到端
+  「两线积分 → 字符平均 → `quadForm M (HcontourOf h α β) (charFactorNat N)`」。
+
+### `PNQuadFormIdentity` 量词
+改为 `H : ContourFun → ℕ → ℂ`，即 `∀ h, quad h = quadForm M (H h) (charFactorNat N)`。
+旧版 `H : ℕ → ℂ` 使右端与 `h` 无关而左端是 `h` 的二次型，命题对任何非退化轮廓功能为假。
+`PN_collapse`、`T_quadForm_vanishes` 同步改为 `H h m`；仓库内无其它使用者。
+
+### 坑
+`n^{-1/2} = (√n)⁻¹` 在 Lean 里不能直接 `rw`：`norm_num`/`push_cast` 会把
+`↑(-(1/2))` 正规化成 `-(↑(1/2))`，与 `Complex.ofReal_cpow` 的模式不匹配。
+必须显式写 `Complex.ofReal (-(1/2:ℝ))` 并先 `rw [Complex.ofReal_neg]`。

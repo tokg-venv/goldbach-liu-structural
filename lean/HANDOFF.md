@@ -143,6 +143,8 @@ $p^{-(2+\sigma)}$ 吸收进优函数，所以不需要拆分乘积。
 | `ContourShiftEuler.lean` | **(d) Euler 展开**：`summable_vonMangoldt_rpow`（`ΣΛ(n)n^{-σ}`）、`norm_eulerTerm_le`、`integrable_eulerTerm`、`summable_integral_norm_eulerTerm`、**`gchi_line_expansion`** |
 | `ContourSingleSlot.lean` | **(d) 单槽功能封口**：`gchi_single_slot`（`Λ_χ(h) = -Σ Λ(n)χ(n)n^{-1/2}H(n)`） |
 | `ContourQuadForm.lean` | **(d) 正交性桥与二次型装配**：`charFactorNat_eq_charAverage`、`charSum_sq_eq_doubleSum`、`charSum_sq_eq_quadForm`、`P_block_eq_quadForm`；`Γ×Γ` Fubini 不再需要 |
+| `ContourTruncation.lean` | **(d) 收尾**：`HlineOf_eq_zero_of_band`（带限截断）、`HcontourOf`（两线）、`gchi_contour_finite`、`P_block_contour_eq_quadForm` |
+| `Operator.lean` | `PNQuadFormIdentity` 量词已改为 `H : ContourFun → ℕ → ℂ`（旧版右端与 `h` 无关，命题为假）；`PN_collapse`/`T_quadForm_vanishes` 同步 |
 | `BandVanishingWeighted.lean` | **带权 $H(n)=0$ 完整推导**：`laplace_integral`（$\int_0^\infty e^{-ru}du=1/r$，$\Re r>0$）、`inv_one_add_eq_laplace`、`Hweighted_eq_zero_of_integrable`（$g\in L^1$、`FourierSupported Ξ g`、$\sigma>-1$、$n>e^\Xi$）；Fubini 用 `integral_integral_swap`，主导函数 $e^{-(1+\sigma)u}\|g(t)\|$ |
 
 **必须知道的边界**：

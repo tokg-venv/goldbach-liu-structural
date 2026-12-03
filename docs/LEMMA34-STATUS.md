@@ -147,16 +147,46 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
 每条竖线上的围道积分精确求成离散级数，于是 `⟨P_N v,v⟩` 的「双围道二次型」是一个
 **有限双和**，只需 `Finset.sum_comm`，不需要任何测度论换序。这是先做封口再装配的直接收益。
 
-#### D.5 仍未做（精确剩余）
+#### D.5 已完成（Round 149）：带限截断 + 两线组合
 
-1. **截断到 `M`**：`gchi_single_slot` 给出的是无穷级数；论文的 `M` 截断由带限
-   `H(n)=0 (n>e^Ξ)` 提供。把 `HlineOf` 的消失条件（`BandLimitedContour.Hweighted_eq_zero_of_schwartz`）
-   接到 `gchi_single_slot` 上是下一步：需要 `n > e^Ξ ⇒ HlineOf h α n = 0`。
-2. **两条竖线的组合**：`gchi_single_slot` 处理单条 `Re s = α`；论文的 `Γ_N` 是
-   `α` 与 `β` 两条线之和。两线各自套用再相加即可，但 `β` 那一支需要对应的 (3.9)。
-3. **`PNQuadFormIdentity` 的量词**：仍是 `∀ h, quad h = quadForm M H ...`，右端不依赖 `h`；
-   P 块通过 `H(n)` 依赖 `h`。正确形式是 `H : ContourFun → ℕ → ℂ`。**未改**（改它会动
-   `PN_collapse` / `T_quadForm_vanishes` 的签名），需要口径确认。
+`ContourTruncation.lean`：
+
+| 声明 | 内容 |
+|---|---|
+| `HlineOf_eq_Hweighted` | `HlineOf h σ n = Hweighted σ (t ↦ h(σ+it)) n`（`rfl`） |
+| **`HlineOf_eq_zero_of_band`** | **截断**：`Integrable (t ↦ h(σ+it))`、`FourierSupported Ξ (t ↦ h(σ+it))`、`-1<σ`、`e^Ξ<n` ⇒ `HlineOf h σ n = 0` |
+| `HcontourOf` | 两线功能 `HlineOf h α n + HlineOf h β n` |
+| `HcontourOf_eq_zero` | 两线都带限 ⇒ 整条 `Γ_N` 上消失 |
+| `tsum_eq_sum_Icc_of_zero` | 支撑有限 ⇒ `∑' = ∑_{n=1}^M`（不需要可和性） |
+| **`gchi_single_slot_finite`** | 单线公式截断到 `M` |
+| **`gchi_contour_finite`** | **两线**：`∫_α + ∫_β = -∑_{n≤M} Λ(n)χ(n)n^{-1/2} HcontourOf h α β n`，两线共用 `min α β ≤ Re s ≤ c` 上的 (3.9) |
+| `cpow_neg_half_eq_inv_sqrt` | `n^{-1/2} = (√n)⁻¹`（接 `slotCoeff`） |
+| **`P_block_contour_eq_quadForm`** | 端到端：P 块的字符平均 `= quadForm M (HcontourOf h α β) (charFactorNat N)` |
+
+#### D.6 已完成（Round 149）：`PNQuadFormIdentity` 的量词
+
+`Operator.lean` 的签名已改为
+
+```lean
+def PNQuadFormIdentity (N M : ℕ) [NeZero N]
+    (quad : ContourFun → ℂ) (H : ContourFun → ℕ → ℂ) : Prop :=
+  ∀ h : ContourFun, quad h = quadForm M (H h) (charFactorNat N)
+```
+
+理由：`H(n) = ∫_Γ n^{-s}h(s)/(1+s)|ds|` 依赖 `h`，P 块是 `h` 的二次型；旧版 `H : ℕ → ℂ`
+使右端与 `h` 无关，而左端是二次的，命题对任何非退化的轮廓功能都为假。
+`PN_collapse` 与 `T_quadForm_vanishes` 随之改为 `H : ContourFun → ℕ → ℂ`、`H h m`。
+仓库内无其它使用者（只有 `audit_all.lean` 按名字打印公理），改动无外溢。
+
+#### D.7 仍未做（精确剩余）
+
+1. **`h` 的带限前提要从 Schwartz 密度导出**：`HlineOf_eq_zero_of_band` 取
+   `Integrable (t ↦ h(α+it))` 与 `FourierSupported Ξ (t ↦ h(α+it))` 为假设。
+   `BandLimitedContour` 已能从「支撑在带内的 Schwartz 密度」导出这两条，但那是给
+   单变量函数 `g` 的；要把它接到 `t ↦ h(α+it)` 上，需要说明 `h` 沿竖线的限制属于该类
+   （即 `h` 是某个二维带限函数的解析延拓）。这是 Thm 3.1 最后一项解析输入。
+2. **`D_N` 侧**：`T_quadForm_vanishes` 仍以 `hD` 为假设（`D_N` 的二次型等于同一对角和）。
+3. **`K_N` 侧**：`KNVanishes` 仍是假设。
 
 ## 四、验收对照
 
@@ -165,5 +195,5 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
 | 新模块入 lakefile roots | ✅（21 个 Lemma34* 模块） |
 | audit PASSED | ✅（755/753，越权公理 0） |
 | (3.6)/(3.8)/(3.9) 终装定理、显式假设列出 | ✅ (3.6)/(3.8) 无残余；(3.9) 无残余（仅 §三.A/B 论文引用假设） |
-| Thm 3.1/3.2 的围道平移 | ◐ **单槽功能已闭**（`gchi_single_slot`，Round 147）；**正交性桥与二次型装配已证**（`ContourQuadForm`，Round 148），`Γ×Γ` Fubini 不再需要。剩余：`M` 截断与两线组合，见 §三.D.5 |
+| Thm 3.1/3.2 的围道平移 | ✅ **P 块侧已闭**：单槽封口（Round 147）+ 正交性桥与二次型装配（Round 148）+ 带限截断与两线组合（Round 149）。`Γ×Γ` Fubini 不需要。`PNQuadFormIdentity` 量词已修正。剩余为 `h` 沿竖线的带限导出、`D_N`/`K_N` 假设，见 §三.D.7 |
 | 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/交接 |
