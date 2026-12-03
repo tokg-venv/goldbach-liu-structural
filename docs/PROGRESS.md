@@ -1432,3 +1432,33 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 是组装 `zero_sum_growth` 的最后一块积木。主定理（三区求和 + 可和性 + tsum 界）
 将在下一轮写在本模块中（当前文件只含已完成并验证的对数引理，无 sorry）。
 
+## Round 141（目标 Lemma 3.4 第 23 轮：`zero_sum_growth` 完成，(3.9) 无残余假设）
+
+`lean/paper/src/Lemma34ZeroGrowth.lean` 补全并通过编译（0 error / 0 warning）：
+
+- **`zero_sum_growth_holds`**：对任意零点枚举 `Z`，
+  `∃ C ≥ 0, ∀ a b (0<a≤b), ∃ C_I ≥ 0, ∀ σ∈[a,b], ∀ t,
+  ‖Z_χ(σ+it)‖ ≤ C_I·log(N(|t|+2))·(1+log(|t|+2))`——即 `Lemma34Residual.zero_sum_growth`
+  字段的完整证明；
+- **`lemma34_residual_holds`**：`Lemma34Residual χ Z` 的**无假设构造**（结构中唯一字段已证）；
+- **`gchi_growth`**：**(3.9) 的无残余假设终装定理**——
+  输入仅 `Lemma33Data χ Z`、`χ.Odd`、Euler 因子关系 `heuler`、`2≤N`，输出
+  `‖g_χ(σ+it)‖ ≤ C_I·log(N(|t|+2))·(1+log(|t|+2))`。
+
+证明结构：
+1. 逐项 `norm_Zchi_term_le`；
+2. 零点按 `|γ|<T/2`、`T/2≤|γ|<2T`、`|γ|≥2T` 三区分解（点态因子取自
+   `Lemma34Region`，中/近区用 `sum_inv_one_add_abs_sub_le`，远区用 `sum_far_le`）；
+3. 三区统一为 `L = log(NT)(1+logT)`（用本轮及上轮 3 条对数引理），有限和界
+   `Σ_n ‖term_n‖ ≤ 1024·K·(C1+C2)·L` 对任意有限 `S` 一致；
+4. `summable_of_sum_le` 得可和性，`norm_tsum_le_tsum_norm` + `Real.tsum_le_of_sum_le`
+   得 `‖Z_χ‖` 界；
+5. `gchi_growth_of_residual` 直接套用，得到无残余的 (3.9)。
+
+**这意味着 Lemma 3.4 的三部分 (3.6)/(3.8)/(3.9) 全部完成**：
+剩余假设只有论文引用的标准结果 `Lemma33Data`（(3.4) Mittag-Leffler + Stirling）与
+Euler 因子关系 `heuler`，二者均已在 `docs/LEMMA34-STATUS.md` 逐条记录。
+
+下一轮：更新 `docs/LEMMA34-STATUS.md` 验收表、`docs/REMAINING.md`、`lean/HANDOFF.md`，
+把 (3.9) 状态改为「完成（条件于论文引用标准结果）」，并记录 (d) 围道平移的剩余部分。
+
