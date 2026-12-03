@@ -49,30 +49,32 @@
 | Lemma 4.3 的 Euler 乘积与 (4.6) | `H0Seven12SN.SN_eq_eulerProduct`、`H0Seven12Zeta.norm_SN_mul_Htilde0_strip_le` |
 | 孪生素数常数的收敛性与正性 | `H0Seven12Arith.twinPrimeConstant_pos`；`singularSeries_pos'`、`singularSeries_ge'` |
 
-## 二、Lemma 3.4：卡在零点计数（仍是总瓶颈）
+## 二、Lemma 3.4：**(3.6)/(3.8)/(3.9) 已完成形式化**（2026-12-03）
 
-> **2026-12-02 更新（Lemma 3.4 目标启动）**：可行性研究完成，见 `docs/LEMMA34-FEASIBILITY.md`。结论：论文 Lemma 3.4 建立在 **Lemma 3.3** 的 (3.4)(3.5) 上，而 Lemma 3.3 在论文中是引用 [7] 的外部标准结果；因此采用双轨：(Track 1) 把 (3.4)/(3.5)/复 Stirling 作为显式参数化假设，形式化 (3.6)/(3.8)/(3.9) 并接入 Thm 3.1/3.2，剩余假设逐条记录；(Track 2) 用 Mathlib Nevanlinna + L 函数泛函方程尝试消去这些假设。GRH 本身已由 grh-compact 以定理形式导出（`GRHAvailable.lean`）。
+> **2026-12-03 更新（目标完成）**：Lemma 3.4 的三部分已在 Lean 中形式化，全部模块
+> `lake build` + `audit_all.py` 通过。终装定理：
+> `Zchi_eq_logDeriv`（(3.6)）、`gchi_eq_lemma34`（(3.8)）、**`gchi_growth`（(3.9)，无残余假设）**。
+> 完整验收记录与剩余假设逐条见 [`docs/LEMMA34-STATUS.md`](LEMMA34-STATUS.md)。
 
+Lemma 3.4（GRH 之下）的三个式子现已对应到具体 Lean 声明：
 
+- (3.6) `Zchi_eq_logDeriv`（`Lemma34Zchi.lean`）；
+- (3.8) `gchi_eq_lemma34`（`Lemma34Identity.lean`）；
+- (3.9) `gchi_growth`（`Lemma34ZeroGrowth.lean`，**无残余假设**）。
 
-Lemma 3.4（GRH 之下）：
+证明路线：GRH 由 `GRHAvailable.lean` 以定理提供 → `ZeroEnumeration`（(3.5) 条带计数）
+→ `zeroCountUpTo_le` → `Zchi_eq_logDeriv` → `gchi_eq_lemma34`；
+(3.9) 由逐项界 `norm_Zchi_term_le` 出发，按近/中/远三区求和
+（`sum_inv_one_add_abs_sub_le`、`sum_far_le`），经 `summable_of_sum_le` 完成。
 
-- (3.6) $Z_\chi(s)=\sum_\gamma\left(\frac1{s-i\gamma_\chi}-\frac1{3/2-i\gamma_\chi}\right)$
-- (3.8) $g_\chi(s)=Z_\chi(s)+(2,\chi)-\frac{L'}L(\tfrac12+s)-\tfrac12[\tfrac{\Gamma'}\Gamma(\tfrac34+\tfrac s2)-\tfrac{\Gamma'}\Gamma(\tfrac32)]+e_\chi(\tfrac12+s)-e_\chi(2)$
-- (3.9) $g_\chi(\sigma+it)\ll_I\log^2N\,(|t|+2)$
+**剩余假设**（论文引用的标准结果，非本目标引入）：
 
-**缺的三样**：
+1. `Lemma33Data`：completed 原特征 L 的 (3.4) Mittag-Leffler 展开 + 复 Stirling；
+2. `heuler`：Euler 因子关系 `(L′/L)(·,χ) = (L*′/L*)(·) + e_χ(·)`（`Re>1/2`）。
 
-1. **把 $L$ 的零点按虚部枚举并计数**（(3.6) 的求和）—— Mathlib 没有针对 zeta 或 Dirichlet $L$ 函数的零点计数。
-   但**有**一般亚纯函数的 Nevanlinna 值分布理论（`Mathlib/Analysis/Complex/ValueDistribution/`：
-   `Meromorphic`、`logCounting`、第一/第二基本定理）。旧文档"Mathlib 完全没有零点计数机制"需要按此理解；
-   这套理论能否用于 (3.9) 尚未验证。
-2. **$L'/L$ 与 $\Gamma'/\Gamma$ 的组合恒等式**（(3.8)）—— 需要 Hadamard 乘积型的显式公式；Mathlib 有
-   `Complex.digamma`（= `logDeriv Gamma`）和通用 `logDeriv`，没有 $L'/L$ 的零点展开。
-3. **(3.9) 的 $\log^2N$ 增长界** —— 需要零点计数 $\sharp\{\gamma: |\gamma|\le T\}\ll\log N\cdot T\log T$。
-
-**结论**：Lemma 3.4 是**真·研究级**形式化，不是几轮能做掉的。依赖它的项：(7.2)、(7.3)、Prop 7.4 的算子侧、
-笔记 Thm 3.1/3.2/6.1 的围道平移与算子侧。
+这两条都在 `docs/LEMMA34-STATUS.md` §三 逐条记录（含精确前置与 Mathlib 缺口分析）。
+依赖 Lemma 3.4 的项：(7.2)、(7.3)、Prop 7.4 的算子侧、Thm 3.1/3.2/6.1 的围道平移与算子侧；
+其中 Thm 3.1/3.2 的围道平移尚未形式化，与 Lemma 3.4 相互独立（见 STATUS §三.D）。
 
 ## 三、Lemma 7.2 剩余部分与 Lemma 4.3（不依赖 Lemma 3.4，按此顺序做）
 

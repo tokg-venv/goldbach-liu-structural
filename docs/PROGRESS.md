@@ -1462,3 +1462,20 @@ Euler 因子关系 `heuler`，二者均已在 `docs/LEMMA34-STATUS.md` 逐条记
 下一轮：更新 `docs/LEMMA34-STATUS.md` 验收表、`docs/REMAINING.md`、`lean/HANDOFF.md`，
 把 (3.9) 状态改为「完成（条件于论文引用标准结果）」，并记录 (d) 围道平移的剩余部分。
 
+## Round 142（目标 Lemma 3.4 第 24 轮：文档同步，(e) 完成）
+
+按验收要求同步全部文档：
+
+- `docs/LEMMA34-STATUS.md` 重写：结论先行（(3.6)/(3.8)/(3.9) 全部完成）、21 个模块清单、
+  三条终装定理的显式假设、`zero_sum_growth` 由「唯一残余」改为「已证（R138–R141）」、
+  (d) 围道平移的精确前置逐条记录、验收对照表更新（audit 755/753）；
+- `docs/REMAINING.md` §二：Lemma 3.4 由「卡在零点计数」改为「已完成形式化」，
+  列出终装定理名与证明路线，剩余假设只保留 `Lemma33Data`/`heuler`；
+- `docs/SUMMARY.md`、`docs/FORMALIZATION.md`：状态表中 Lemma 3.4 由「未开始/未形式化」
+  改为已完成，并从「Mathlib 缺失对象」清单中移除；
+- `lean/HANDOFF.md` 新增 §11：Lemma 3.4 完成记录、终装定理、剩余假设、仍未做的 (d)；
+- `sprint/交接-给下一个研究者.md`：更新 §6.3 的未做清单、新增 §6.8 完成记录，
+  并更正「Lemma 3.4 仍是总瓶颈」的表述。
+
+全部为文档改动，不动 Lean 源码；沿用上一次全量构建与审计结果（755/753，PASSED）。
+

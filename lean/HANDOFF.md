@@ -305,3 +305,30 @@ Thm 3.1 里有两块不依赖 Lemma 3.4，可独立做：`LogDerivEulerExpansion
 4. 路线：Track 1 条件化形式化 (3.6)/(3.8)/(3.9) 并接入 Thm 3.1/3.2（剩余假设 = 论文引用的 [7] + Stirling）；Track 2 研究探针尝试消去。
 
 验收标准：每步 lake build + audit + commit.sh；不得把 Track 1 表述为无假设完成。
+
+## 11. Lemma 3.4 完成（2026-12-03，Rounds 120–142）
+
+**结论：Lemma 3.4 的 (3.6)/(3.8)/(3.9) 已在 Lean 中全部形式化**，验收记录见
+`docs/LEMMA34-STATUS.md`。
+
+终装定理：
+
+- (3.6) `Zchi_eq_logDeriv`（`Lemma34Zchi.lean`）；
+- (3.8) `gchi_eq_lemma34`（`Lemma34Identity.lean`）；
+- (3.9) `gchi_growth`（`Lemma34ZeroGrowth.lean`）：**无残余假设**的
+  `‖g_χ(σ+it)‖ ≤ C_I·log(N(|t|+2))·(1+log(|t|+2))`。
+
+证明链：`ZeroEnumeration`(3.5) → `zeroCountUpTo_le` → `Zchi_eq_logDeriv` →
+`gchi_eq_lemma34`；(3.9) 由 `norm_Zchi_term_le` 逐项界 + 三区求和
+（`sum_inv_one_add_abs_sub_le`、`sum_far_le`，点态因子 `Lemma34Region`）+
+`summable_of_sum_le`/`Real.tsum_le_of_sum_le` 完成（`Lemma34ZeroGrowth.lean`，
+其中 `zero_sum_growth_holds`、`lemma34_residual_holds`、`gchi_growth`）。
+
+剩余假设（论文引用的标准结果，非本目标引入）：
+
+1. `Lemma33Data`：(3.4) Mittag-Leffler 展开 + 复 Stirling（论文引用 [7]）；
+2. `heuler`：Euler 因子关系 `(L′/L)(·,χ) = (L*′/L*)(·) + e_χ(·)`（`Re>1/2`）。
+
+仍未做：Thm 3.1/3.2 的围道平移本身（`PNQuadFormIdentity`/`KNVanishes` 仍是抽象假设；
+(3.9) 只是其增长输入之一，另需 Mellin/围道积分层），以及 Prop 7.4 与 Hexagon 算子侧。
+audit 现状：755 reports / 753 declarations，AUDIT PASSED，越权公理 0。

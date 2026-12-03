@@ -64,7 +64,7 @@ cd lean && python3 audit_all.py
 | 命题 4.5（$E_N$ 组装） | `ENConcrete.lean` | 完整（以 (2.12) 右端为定义）|
 | 命题 4.4 的右端全纯性 | `PNHol.lean` 等 | 完整 |
 | (2.12) 恒等式本身 | — | **未形式化** |
-| Lemma 3.4（零点计数） | — | **未形式化** |
+| Lemma 3.4（零点计数） | `Lemma34Hyp/Zchi/Identity/ZeroGrowth` 等 21 模块 | **已完成 (3.6)/(3.8)/(3.9)**（2026-12-03；余论文引用 `Lemma33Data`/`heuler`，见 `docs/LEMMA34-STATUS.md`） |
 | Lemma 7.2 的 (7.8)（H̃0 的单轮廓表示） | `Htilde0_eq_contourRHS_complete`（MellinPow35）、`Htilde0_eq_contourRHS_model`（MellinBundle） | **完整**（仅论文模型假设）|
 | Lemma 7.2 的 (7.9)(7.12) 与 Lemma 7.1 | — | **未形式化** |
 | 命题 7.4（精确平方范数） | — | **未形式化** |
@@ -94,7 +94,7 @@ cd lean && python3 audit_all.py
 
 这不是遗漏，是边界。每一条都记在 `lean/VERIFICATION.md` 与 `lean/BLOCKERS.md`。
 
-1. **Li–Liu 主定理** —— 需要 (2.12)、Lemma 4.3 的延拓、Lemma 3.4 的零点计数、§5–6 的轮廓积分、§7 的 Hardy 空间理论，Mathlib 里都没有
+1. **Li–Liu 主定理** —— 需要 (2.12)、Lemma 4.3 的延拓、§5–6 的轮廓积分、§7 的 Hardy 空间理论（Mathlib 里都没有）；Lemma 3.4 已于 2026-12-03 完成形式化，见 `docs/LEMMA34-STATUS.md`
 2. **Hexagon 的定理 6.1** —— `quadMatrix` 只到算术侧；把它与算子二次型等同是未形式化的部分
 3. **无条件化** —— 会把条件性证明变成哥德巴赫猜想的证明；这是数学事实，不是努力问题
 
