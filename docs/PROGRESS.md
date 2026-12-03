@@ -1415,3 +1415,20 @@ Euler 因子界推出的部分，尚未形式化（Track 2，路线见 `docs/LEM
 下一轮（R22）：用本模块 + 已有的 `sum_inv_one_add_abs_sub_le`/`sum_far_le`/`norm_Zchi_term_le`
 组装 `zero_sum_growth_holds`，再经 `summable_of_sum_le` 与 `Real.tsum_le_of_sum_le` 完成终装。
 
+## Round 140（目标 Lemma 3.4 第 22 轮：零点级数的对数估计）
+
+新增 `lean/paper/src/Lemma34ZeroGrowth.lean`（本轮部分：3 条对数引理），并入 roots；
+`lake build` 成功，0 error / 0 warning。
+
+内容：
+
+- `zeroGrowth_log_small_arg`：`log(d·(2^{dyadicIndex(T/2)}+2)) ≤ 2 log(NT)`
+  （`d≤N`、`T≥2`；用 `2^{dyadicIndex(T/2)}≤T`）；
+- `zeroGrowth_log_mid_arg`：`log(d·(|t|+2^{dyadicIndex(3T)}+2)) ≤ 4 log(NT)`
+  （用 `2^{dyadicIndex(3T)}≤6T`、`|t|≤T`）；
+- `zeroGrowth_log_far`：`(1+log(|t|+4))·(1+log(d(|t|+4))) ≤ 18·(log(NT)(1+logT))`。
+
+这三条把三区求和中的 dyadic/对数因子统一到 `L = log(NT)·(1+logT)`，
+是组装 `zero_sum_growth` 的最后一块积木。主定理（三区求和 + 可和性 + tsum 界）
+将在下一轮写在本模块中（当前文件只含已完成并验证的对数引理，无 sorry）。
+
