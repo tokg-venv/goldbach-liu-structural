@@ -1769,3 +1769,53 @@ DquadForm = -Σ_n Λ(n)²/n · conj(H(n)) · conj(H′(n)),   H′ = H(conj ∘ 
 已知坑：`Summable.tsum_add` 是这个 mathlib 快照里的实际名字（`tsum_add` 只有
 `ENNReal.tsum_add`）；用 `← hα.tsum_add hβ` 时需要 summand 完全一致，所以先证
 逐项等式 `hterm` 再用 `Summable.congr` 搬运可和性。
+
+## Round 153（D 侧第 2 层收尾：外层共轭做完；`RealContour` 被证伪）
+
+全量 `lake build` + 审计通过（836 报告 / 834 声明，越权公理 0）。
+
+### ① 外层共轭：完成，无条件
+
+`ContourDMirror.lean` 追加：
+
+- `dSummand`、`Dapply_eq_tsum_summand`；
+- `dOuterTerm` + `norm_dOuterTerm_le` + `continuous_dOuterTerm` + `integrable_dOuterTerm`
+  + `summable_integral_norm_dOuterTerm` + `summable_integral_dOuterTerm`；
+- **`integral_conj_cpow_eq`**：`∫ conj(n^{-(1+σ+iτ)})g/conj(1+σ+iτ) = n⁻¹·conj(H_σ(conj∘g))`
+  （关键：`conj(n^{-(1+s)}) = n⁻¹conj(n^{-s})`，`n⁻¹` 是实的）；
+- `integral_dOuterTerm_eq`、**`DquadForm_eq_tsum`**：
+
+  `DquadForm N α β h = -∑' n, Λ(n)²/n · conj(H(n)) · conj(H'(n))`
+
+  （`H = HcontourAt`，`H' = HconjAt = H(conj∘h)`）；以及
+- **`Dblock_eq_diagSum`**：在 `RealContour`（`conj H' = H`）下
+  `-DquadForm = ∑' n Λ(n)²/n · H(n) · conj(H(n))`——正是 `hD` 的右端。
+
+### ② `RealContour` 在自然窗口类上是**假**的（不是「没做完」）
+
+取论文数据 `g_σ(t) = (1+σ+it)N^{σ+it}mellinΦ(σ+it)`、`Φ` 实：
+
+```
+H_σ(g)(n)            = 2πΦ(n/N)                                       （Mellin 反演，实）
+conj(H_σ(conj∘g))(n) = ∫_t n^{-σ+it}N^{σ+it}mellinΦ(σ+it)·(1+σ+it)/(1+σ-it) dt
+```
+
+第二式比第一式多一个相位 `(1+σ+it)/(1+σ-it) = e^{2i·arctan(t/(1+σ))}`，只在 `t=0` 为 1。
+所以 `conj(H') ≠ H`，`RealContour` 不成立。
+
+根因是约定：论文的二次型是 `∫∫ K(s,z)h(s)conj(h(z))`（第二槽取 `h` 的共轭），
+而 `TquadForm` 等于它的**共轭**；两者只在 `h` 实时一致。于是 D 块的真实值是
+`-∑Λ²/n·(conj H)²`，不是 `-∑Λ²/n·|H|²`。
+
+修法二选一（都需要拍板，因为都动定义）：
+1. 第二槽改成 `conj h` 且权取 `1/(1+conj z)`；
+2. `hD` 右端改成 `∑Λ²/n·conj(H)conj(H')`，P 块同步改。
+
+在拍板前 `RealContour` 只是一个显式类（不假设非空），`hD` 仍为假设。
+
+### 本轮踩的坑
+
+- `RCLike.norm_conj`（不是 `Complex.norm_conj` / `norm_conj`）；
+- `simp only [hpt]`（`hpt : ∀ τ, f τ = g τ`）能改写积分内部的逐点表达式，但目标里的
+  被积函数若是**折叠**的 `dOuterTerm … a`，要先 `unfold dOuterTerm`；
+- `funext hpt` 得到的是函数等式，`rw` 无法匹配 `∫ τ, f τ`，要用 `integral_congr_ae`。
