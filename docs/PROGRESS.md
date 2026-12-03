@@ -1548,3 +1548,34 @@ Euler 因子关系 `heuler`，二者均已在 `docs/LEMMA34-STATUS.md` 逐条记
 `lake build` 才报错。之后一律用 `lake build` 验证。
 
 全量 `lake build`（10039 jobs）+ 审计（773 报告 / 771 声明，越权公理 0）通过。
+
+## Round 147（(d) 封口：单槽功能 `Λ_χ(h)`）
+
+新增 `ContourSingleSlot.lean`，全量 `lake build`（10041 jobs）+ 审计（788 报告 / 786 声明，越权公理 0）通过。
+
+- `cpow_inv_half_add`：`(n^{1/2+s})⁻¹ = n^{-1/2}·n^{-s}`（`n ≥ 1`）；
+- **`gchi_single_slot`**：
+  `0 < α ≤ c`、`c > 1/2`、`g_χ` 在 `Re s>0` 全纯且满足 (3.9)、`h` 全纯 +
+  四次衰减（打 `log(NT)(1+logT)`）+ 二次衰减 ⇒
+  `∫_t g_χ(α+it)h(α+it)/(1+α+it) = -Σ_n Λ(n)χ(n)n^{-1/2}H(n)`，其中 `H(n)=HlineOf h α n`。
+
+拼法三步：`gchi_mellin_shift`（`n=1`，α→c）+ `gchi_line_expansion`（c 上展开）+ `HlineOf_shift`（每个 `n^{-s}` 从 c 回 α）。
+
+## Round 148（(d) 第 3 步：正交性桥 + 二次型装配；`Γ×Γ` Fubini 被消掉）
+
+新增 `ContourQuadForm.lean`，接入 lakefile 并通过全量构建与审计。
+
+- `chi_eq_zero_of_not_isUnit`、`chi_conj_eq_inv`、`odd_indicator_eq_projector`；
+- `charFactorNat_eq_ite`：`charFactorNat` = 两个 `ZMod` 指示函数之差（`n` 为单位时；
+  非单位时两侧同为 0，需单独处理，否则 `[n=m]` 会误判）；
+- **`charFactorNat_eq_charAverage`**：`charFactorNat N m n = (2/φ)Σ_{χ odd} χ(m)conj χ(n)`，
+  由 `odd_orthogonality` 搬运（`conj χ(n) = χ(n⁻¹)` 在单位上成立）；
+- `charSum_sq_eq_doubleSum`：平方模展开 + 有限换序 + 字符平均，得
+  `(2/φ)Σ_{χ odd}‖Σ a_n χ(n)‖² = Σ_{m,n} a_m conj(a_n) charFactorNat N m n`；
+- `slotCoeff_mul_conj`（用 `Real.sqrt_mul`）、`charSum_sq_eq_quadForm`、`P_block_eq_quadForm`。
+
+**方法论要点**：原计划的「`Γ×Γ` 4 个线对的 Fubini」不需要做——单槽封口已把围道积分求成
+离散级数，双围道二次型退化为有限双和，只需 `Finset.sum_comm`。先封口再装配省掉了整层测度论。
+
+**仍未做**：`H` 的带限截断（`n > e^Ξ ⇒ HlineOf h α n = 0`）、`Γ_N` 两线组合、
+`PNQuadFormIdentity` 的量词修正（见 `docs/LEMMA34-STATUS.md` §三.D.5）。

@@ -113,18 +113,50 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
 
 这就是 §三.D 第 2 条要求的「竖线积分与平移」层。
 
-#### D.2 仍未做（精确剩余）
+#### D.2 已完成（Round 147）：单槽功能封口
 
-1. **Euler 展开**：`∫_{(c)} g_χ h/(1+s) = -Σ_n Λ(n)χ(n) ∫_{(c)} n^{-(1/2+s)}h/(1+s)`（`c > 1/2`）。
-   需要 `integral_tsum` + `summable_vonMangoldt_mul_chi` 的范数可和性（同一个 χ，无需无扭曲级数）。
-2. **二次型装配**：`TquadForm = (2/φ)Σ_χ |Λ_χ(h)|²`。点态恒等式
-   `conj(PN s z) = (2/φ)Σ_χ conj(g_χ(s))g_χ(z)` 是有限和代数；还需 `Γ×Γ`（4 个线对）上的 Fubini。
-2. **正交性桥**：`charFactorNat N m n = (2/φ)Σ_{χ odd} χ(m)conj χ(n)`，要把
-   `odd_orthogonality`（`ZMod N` 语言）翻成 `Nat.ModEq`/`Nat.Coprime` 语言。
+`ContourSingleSlot.lean` 把前两层拼成一条定理：
 
-**一处陈述问题**：`PNQuadFormIdentity N M quad H` 的形状是 `∀ h, quad h = quadForm M H (charFactorNat N)`，
-右端不依赖 `h`；但 P 块的二次型通过 `H(n)` 依赖 `h`。正确形式应是 `H : ContourFun → ℕ → ℂ`。
-在改这个量词之前，把它当定理证没有意义。
+| 声明 | 内容 |
+|---|---|
+| `cpow_inv_half_add` | `(n^{1/2+s})⁻¹ = n^{-1/2}·n^{-s}` |
+| **`gchi_single_slot`** | `0<α≤c`、`c>1/2`、`g_χ` 全纯 + (3.9)、`h` 的四次/二次衰减 ⇒ `∫_t g_χ(α+it)h(α+it)/(1+α+it) = -Σ_n Λ(n)χ(n)n^{-1/2}H(n)`，`H(n)=HlineOf h α n` |
+
+拼法：`gchi_mellin_shift`（α→c，取 `n=1`）+ `gchi_line_expansion`（c 上展开）+
+`HlineOf_shift`（把每个 `n^{-s}` 从 c 推回 α）。这就是论文的「单槽功能」`Λ_χ(h)`。
+
+#### D.3 已完成（Round 148）：正交性桥 + 二次型装配
+
+`ContourQuadForm.lean`：
+
+| 声明 | 内容 |
+|---|---|
+| `chi_eq_zero_of_not_isUnit` / `chi_conj_eq_inv` | 非单位上 `χ=0`；单位上 `conj χ(n)=χ(n⁻¹)` |
+| `odd_indicator_eq_projector` | `[χ odd] = (1-χ(-1))/2` |
+| `charFactorNat_eq_ite` | `charFactorNat` = 两个 `ZMod` 指示函数之差（`n` 为单位时） |
+| **`charFactorNat_eq_charAverage`** | **正交性桥**：`charFactorNat N m n = (2/φ)Σ_χ [odd] χ(m)conj χ(n)`，由 `odd_orthogonality` 搬运 |
+| `sum_odd_chi_mul_conj` | `Σ_χ [odd] χ(m)conj χ(n) = (φ/2)·charFactorNat N m n` |
+| **`charSum_sq_eq_doubleSum`** | `(2/φ)Σ_χ [odd] ‖Σ_{n∈s} a_n χ(n)‖² = Σ_{m,n∈s} a_m conj(a_n) charFactorNat N m n` |
+| `slotCoeff_mul_conj` | `slotCoeff m · conj(slotCoeff n) = lambdaWeight m n · H m · conj(H n)` |
+| **`charSum_sq_eq_quadForm`** | `(2/φ)Σ_χ [odd] ‖Σ_{n≤M} slotCoeff n χ(n)‖² = quadForm M H (charFactorNat N)` |
+| **`P_block_eq_quadForm`** | 若每个 `Λ_χ` 等于截断单槽和，则 P 块 `= quadForm M H (charFactorNat N)` |
+
+#### D.4 `Γ×Γ` Fubini：**不再需要**
+
+原计划里的「`Γ×Γ`（4 个线对）上的 Fubini」被 D.2 消掉了：`gchi_single_slot` 已把
+每条竖线上的围道积分精确求成离散级数，于是 `⟨P_N v,v⟩` 的「双围道二次型」是一个
+**有限双和**，只需 `Finset.sum_comm`，不需要任何测度论换序。这是先做封口再装配的直接收益。
+
+#### D.5 仍未做（精确剩余）
+
+1. **截断到 `M`**：`gchi_single_slot` 给出的是无穷级数；论文的 `M` 截断由带限
+   `H(n)=0 (n>e^Ξ)` 提供。把 `HlineOf` 的消失条件（`BandLimitedContour.Hweighted_eq_zero_of_schwartz`）
+   接到 `gchi_single_slot` 上是下一步：需要 `n > e^Ξ ⇒ HlineOf h α n = 0`。
+2. **两条竖线的组合**：`gchi_single_slot` 处理单条 `Re s = α`；论文的 `Γ_N` 是
+   `α` 与 `β` 两条线之和。两线各自套用再相加即可，但 `β` 那一支需要对应的 (3.9)。
+3. **`PNQuadFormIdentity` 的量词**：仍是 `∀ h, quad h = quadForm M H ...`，右端不依赖 `h`；
+   P 块通过 `H(n)` 依赖 `h`。正确形式是 `H : ContourFun → ℕ → ℂ`。**未改**（改它会动
+   `PN_collapse` / `T_quadForm_vanishes` 的签名），需要口径确认。
 
 ## 四、验收对照
 
@@ -133,5 +165,5 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
 | 新模块入 lakefile roots | ✅（21 个 Lemma34* 模块） |
 | audit PASSED | ✅（755/753，越权公理 0） |
 | (3.6)/(3.8)/(3.9) 终装定理、显式假设列出 | ✅ (3.6)/(3.8) 无残余；(3.9) 无残余（仅 §三.A/B 论文引用假设） |
-| Thm 3.1/3.2 的围道平移 | ◐ **Mellin 平移层已证**（`ContourShiftMellin` / `ContourShiftGchi`，Round 144）；Euler 展开、`Γ×Γ` Fubini、正交性桥未做，见 §三.D.2 |
+| Thm 3.1/3.2 的围道平移 | ◐ **单槽功能已闭**（`gchi_single_slot`，Round 147）；**正交性桥与二次型装配已证**（`ContourQuadForm`，Round 148），`Γ×Γ` Fubini 不再需要。剩余：`M` 截断与两线组合，见 §三.D.5 |
 | 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/交接 |
