@@ -1492,3 +1492,28 @@ Euler 因子关系 `heuler`，二者均已在 `docs/LEMMA34-STATUS.md` 逐条记
 - 未形式化：Thm 3.1/3.2 围道平移（`PNQuadFormIdentity`/`KNVanishes` 仍为假设，
   精确前置见 STATUS §D）、Thm 6.1、Prop 7.4、无条件化、Prop 3.5 渐近形式、Thm 5.1。
 
+
+## Round 144（(d) 围道平移：Mellin 平移层）
+
+新增 `ContourShiftMellin.lean`、`ContourShiftGchi.lean`，全量 `lake build`（10038 jobs）+ 审计
+（761 报告 / 759 声明，越权公理 0）通过。
+
+### 已完成
+- `mellinKernel_differentiableOn`：`s ↦ n^{-s}h(s)/(1+s)` 在 `Re s > 0` 全纯（`n ≥ 1`）；
+- `norm_mellin_pow_le`：`‖n^{-(σ+it)}‖ ≤ 1`（`n ≥ 1`, `σ > 0`）；
+- **`mellin_vertical_shift`**：`0 < a ≤ b`，`h` 全纯于 `Re s > 0` 且在带内 `‖h(σ+it)‖ ≤ C/(1+|t|)²`
+  ⇒ `∫ n^{-(a+it)}h(a+it)/(1+a+it) = ∫ n^{-(b+it)}h(b+it)/(1+b+it)`；
+- **`HlineOf` + `HlineOf_shift`**：论文的 `H(n)` 及其线无关性；
+- `integrable_kernel_line`：`σ ≥ 0`、`‖h‖ ≤ C/(1+|t|)²` ⇒ `h(σ+it)/(1+σ+it)` 可积。
+
+复用 `H0Seven12Shift.vertical_contour_shift`。细节与剩余项见 `docs/LEMMA34-STATUS.md` §三.D。
+
+### 未做（精确前置）
+1. `g_χ` 的平移：需 (3.9)+`h` 的 `(1+|t|)^{-4}` 衰减拼出 `(1+|t|)^{-2}`；
+2. Euler 展开：`integral_tsum` + `summable_vonMangoldt_mul_chi` 范数可和性；
+3. 二次型装配：`conj(PN s z)` 点态分解 + `Γ×Γ` Fubini；
+4. 正交性桥：`odd_orthogonality`（`ZMod`）→ `charFactorNat`（`Nat.ModEq`/`Coprime`）。
+
+### 陈述问题（必须先修）
+`PNQuadFormIdentity` 现在是 `∀ h, quad h = quadForm M H …`，右端不依赖 `h`，而 P 块的 H 依赖 `h`；
+正确量词是 `H : ContourFun → ℕ → ℂ`。不改它，把该命题当定理证没有意义。

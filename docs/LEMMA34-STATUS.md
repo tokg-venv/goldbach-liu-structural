@@ -92,10 +92,38 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
    Mellin 反演/围道平移的现成设施，需要自建复分析积分层；
 3. 字符正交性与 `φ(N)` 平均。
 
-当前仓库只在 `PN_collapse`、`T_quadForm_vanishes` 中以假设形式使用它们；
-**诚实结论**：Thm 3.1/3.2 的围道平移本身尚未形式化，(3.9) 只是它所需的增长输入之一。
-下一步若要推进 (d)，前置为：先形式化竖线积分 `∫ L′/L` 的收敛与平移（需要 (3.9) 控制
-远端衰减），再建立 Euler 乘积到双和的展开。
+当前仓库只在 `PN_collapse`、`T_quadForm_vanishes` 中以假设形式使用它们。
+
+#### D.1 已完成（Round 144）：Mellin 围道平移层
+
+新增 `ContourShiftMellin.lean` 与 `ContourShiftGchi.lean`，复用 `H0Seven12Shift.vertical_contour_shift`
+（(7.12) 的矩形围道平移）：
+
+| 声明 | 内容 |
+|---|---|
+| `mellinKernel_differentiableOn` | `s ↦ n^{-s} h(s)/(1+s)` 在 `Re s > 0` 全纯（`n ≥ 1`） |
+| `norm_mellin_pow_le` | `‖n^{-(σ+it)}‖ ≤ 1`（`n ≥ 1`, `σ > 0`） |
+| **`mellin_vertical_shift`** | `0 < a ≤ b`、`h` 在 `Re s>0` 全纯且 `‖h(σ+it)‖ ≤ C(1+|t|)^{-2}` ⇒ `∫ n^{-(a+it)}h(a+it)/(1+a+it) = ∫ n^{-(b+it)}h(b+it)/(1+b+it)` |
+| **`HlineOf`, `HlineOf_shift`** | 论文的 `H(n)` 及其**线无关性**（与哪条竖线无关） |
+| `integrable_kernel_line` | `‖h‖ ≤ C(1+|t|)^{-2}`、`σ ≥ 0` ⇒ `h(σ+it)/(1+σ+it)` 可积 |
+
+这就是 §三.D 第 2 条要求的「竖线积分与平移」层。
+
+#### D.2 仍未做（精确剩余）
+
+1. **`g_χ` 的平移**：把 `mellin_vertical_shift` 用到 `g_χ h` 上。需要 (3.9)（`gchi_growth`）给
+   `‖g_χ(σ+it)‖ ≤ C_I log(N(|t|+2))(1+log(|t|+2))`，再乘 `h` 的 `(1+|t|)^{-4}` 衰减得到
+   `(1+|t|)^{-2}`。纯估计（`log x ≤ x` 两次），未做。
+2. **Euler 展开**：`∫_{(c)} g_χ h/(1+s) = -Σ_n Λ(n)χ(n) ∫_{(c)} n^{-(1/2+s)}h/(1+s)`（`c > 1/2`）。
+   需要 `integral_tsum` + `summable_vonMangoldt_mul_chi` 的范数可和性（同一个 χ，无需无扭曲级数）。
+3. **二次型装配**：`TquadForm = (2/φ)Σ_χ |Λ_χ(h)|²`。点态恒等式
+   `conj(PN s z) = (2/φ)Σ_χ conj(g_χ(s))g_χ(z)` 是有限和代数；还需 `Γ×Γ`（4 个线对）上的 Fubini。
+4. **正交性桥**：`charFactorNat N m n = (2/φ)Σ_{χ odd} χ(m)conj χ(n)`，要把
+   `odd_orthogonality`（`ZMod N` 语言）翻成 `Nat.ModEq`/`Nat.Coprime` 语言。
+
+**一处陈述问题**：`PNQuadFormIdentity N M quad H` 的形状是 `∀ h, quad h = quadForm M H (charFactorNat N)`，
+右端不依赖 `h`；但 P 块的二次型通过 `H(n)` 依赖 `h`。正确形式应是 `H : ContourFun → ℕ → ℂ`。
+在改这个量词之前，把它当定理证没有意义。
 
 ## 四、验收对照
 
@@ -104,5 +132,5 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
 | 新模块入 lakefile roots | ✅（21 个 Lemma34* 模块） |
 | audit PASSED | ✅（755/753，越权公理 0） |
 | (3.6)/(3.8)/(3.9) 终装定理、显式假设列出 | ✅ (3.6)/(3.8) 无残余；(3.9) 无残余（仅 §三.A/B 论文引用假设） |
-| Thm 3.1/3.2 的围道平移从假设改为定理 | ⬜ 未完成，剩余前置见 §三.D（与 Lemma 3.4 相互独立） |
+| Thm 3.1/3.2 的围道平移 | ◐ **Mellin 平移层已证**（`ContourShiftMellin` / `ContourShiftGchi`，Round 144）；Euler 展开、`Γ×Γ` Fubini、正交性桥未做，见 §三.D.2 |
 | 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/交接 |

@@ -138,6 +138,8 @@ $p^{-(2+\sigma)}$ 吸收进优函数，所以不需要拆分乘积。
 | `EulerFactor43.lean` | (4.5) 的局部代数：$(1-(p-1)^{-2})(1+1/(p(p-2)))=1$、$(p-1)/(p-2)=\frac{p}{p-1}(1+1/(p(p-2)))$、有限集乘积形式 |
 | `Lemma43Residue.lean` | **(4.5) 已完成**：奇素因子 finset `D`、`singularSeries` 改写、`PNprod N 1` 到补集实乘积的桥接、`b=a⁻¹`、偶数 $N$ 的 $N/\varphi(N)=2∏_D p/(p-1)$；终装 `singularSeries_mul_PNprod_one`（$S(N)P_N(1)=N/\varphi(N)$，偶数 N）与留数形式 `SN_residue`（沿 $\Re w>1$，$(w-1)S_N(w)\to N/\varphi(N)$） |
 | `Lemma43Bounds.lean` | **(4.7) 上下界**：$C_2N/\varphi(N)\le\mathfrak S(N)\le 2N/\varphi(N)$，偶数 $N$ 时为 $\le N/\varphi(N)$；**不经 Mertens**。另证论文原文形式 $\mathfrak S(N)\le(N/\varphi)\log\log N$（当 $\log\log N\ge2$） |
+| `ContourShiftMellin.lean` | **(d) Mellin 围道平移层**：`mellinKernel_differentiableOn`、`norm_mellin_pow_le`、**`mellin_vertical_shift`**、`HlineOf`/`HlineOf_shift`（H(n) 的线无关性） |
+| `ContourShiftGchi.lean` | `integrable_kernel_line`（衰减核可积）；Euler 展开与 `Γ×Γ` Fubini 未做，见 `docs/LEMMA34-STATUS.md` §三.D |
 | `BandVanishingWeighted.lean` | **带权 $H(n)=0$ 完整推导**：`laplace_integral`（$\int_0^\infty e^{-ru}du=1/r$，$\Re r>0$）、`inv_one_add_eq_laplace`、`Hweighted_eq_zero_of_integrable`（$g\in L^1$、`FourierSupported Ξ g`、$\sigma>-1$、$n>e^\Xi$）；Fubini 用 `integral_integral_swap`，主导函数 $e^{-(1+\sigma)u}\|g(t)\|$ |
 
 **必须知道的边界**：
