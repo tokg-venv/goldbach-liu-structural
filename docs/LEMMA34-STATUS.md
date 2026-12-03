@@ -178,15 +178,61 @@ def PNQuadFormIdentity (N M : ℕ) [NeZero N]
 `PN_collapse` 与 `T_quadForm_vanishes` 随之改为 `H : ContourFun → ℕ → ℂ`、`H h m`。
 仓库内无其它使用者（只有 `audit_all.lean` 按名字打印公理），改动无外溢。
 
-#### D.7 仍未做（精确剩余）
+#### D.7 已完成（Round 150）：带限测试函数类
 
-1. **`h` 的带限前提要从 Schwartz 密度导出**：`HlineOf_eq_zero_of_band` 取
-   `Integrable (t ↦ h(α+it))` 与 `FourierSupported Ξ (t ↦ h(α+it))` 为假设。
-   `BandLimitedContour` 已能从「支撑在带内的 Schwartz 密度」导出这两条，但那是给
-   单变量函数 `g` 的；要把它接到 `t ↦ h(α+it)` 上，需要说明 `h` 沿竖线的限制属于该类
-   （即 `h` 是某个二维带限函数的解析延拓）。这是 Thm 3.1 最后一项解析输入。
-2. **`D_N` 侧**：`T_quadForm_vanishes` 仍以 `hD` 为假设（`D_N` 的二次型等于同一对角和）。
-3. **`K_N` 侧**：`KNVanishes` 仍是假设。
+`BandTest.lean`。`ContourTruncation.HlineOf_eq_zero_of_band` 取「`t ↦ h(σ+it)` 可积」
+与「`FourierSupported Ξ`」为假设；本模块给出一个**具体的全纯类**并证明这两条：
+
+取 `Ψ` 光滑、紧支、支撑在 `bandRadius Ξ = Ξ/(2π)` 内，令
+
+```lean
+noncomputable def holBand (Ψ : ℝ → ℂ) (s : ℂ) : ℂ :=
+  ∫ ξ, Ψ ξ * Complex.exp (2 * Real.pi * (ξ : ℂ) * s)
+```
+
+| 声明 | 内容 |
+|---|---|
+| `holBand_line_eq_fourierInv` | 竖线限制 `holBand Ψ (σ+it)` 等于 `𝓕⁻ (ξ ↦ Ψ ξ e^{2πξσ})` |
+| `holBand_integrable_line` | 该限制可积（Schwartz 密度的反演变换） |
+| `holBand_fourierSupported_line` | 该限制的频率支撑在 `[-Ξ, Ξ]` |
+| **`holBand_differentiableAt` / `holBand_differentiableOn`** | **`holBand Ψ` 整函数**（参数积分求导，主导函数 `2π|ξ|‖Ψ ξ‖e^{2π|ξ|(‖s₀‖+1)}`） |
+| **`holBand_HlineOf_eq_zero`** | 收口：`e^Ξ < n ⇒ HlineOf (holBand Ψ) α n = 0` |
+
+第二条证明里有一个必须注意的约定：`lineFourier` 用 `e^{-iηt}`，Mathlib 的 `𝓕` 用
+`e^{-2πiηt}`，所以密度要支撑在 `bandRadius Ξ` 内才能给出 `FourierSupported Ξ`。这一点
+与 `BandLimitedContour.bandRadius` 一致。
+
+#### D.8 D 侧与 K 侧的精确状态
+
+**D 侧：论文层面的恒等式已证，缺的是接口。** `H0Seven12Diag.seven5_double_contour_eq`
+（Lemma 7.2）证明
+
+```
+doubleContourDN N Φ σ = Ddiag N Φ = ∑'_n diagCoeff N n · n⁻¹ · Φ(n/N)²
+```
+
+即在窗口函数 `Φ` 的类上，D 块的双围道积分等于对角和——这正是论文的 D 块结论，且不依赖
+任何未证假设。`T_quadForm_vanishes` 的 `hD` 是**另一套接口**：它要求 `TquadForm`
+（`ContourFun` 上的二次型，带 `conj`、两条线、任意 `H`）的 D 部分等于对角和。
+把两者对齐需要：共轭约定（`conj ∘ DN`）、两线相加、以及把 `H(n)` 识别为 `mellin Φ`。
+这是**接口重构**，不是缺失的定理；在重构之前 `hD` 只能作为假设。
+
+**K 侧：对象已定义，定理 3.2 未证。** 本轮补上 `KModel.lean`：
+
+```lean
+noncomputable def KN (N : ℕ) (s z : ℂ) : ℂ :=
+  (N : ℂ) ^ (-(s + z)) * SN N (s + z) * Kminus s z      -- 论文 (2.11)
+
+noncomputable def KquadForm (N : ℕ) [NeZero N] (α β : ℝ) (h : ContourFun) : ℂ :=
+  TquadForm N (fun s z => KN N s z) α β h
+```
+
+于是 `KNVanishes` 不再是关于任意泛函的断言，而是关于具体 `KquadForm` 的断言
+（`KquadForm_vanishes_iff`）。已有的输入：`Kminus`（(2.9)）、`Kminus_comm`、
+**Lemma 4.1 `KBlock.signed_sum_eq_Kminus`**（三条 Beta 恒等式
+`beta_identity_first/second/third` 的合成）。仍缺：定理 3.2 的围道计算——把
+`K_N` 沿 `Γ_N` 的双围道积分化为三条 Beta 积分之和并证明其为零（需要 Prop 4.4/4.5 的
+模型延拓）。这是论文的 K 块黑箱，未被形式化。
 
 ## 四、验收对照
 
@@ -195,5 +241,5 @@ def PNQuadFormIdentity (N M : ℕ) [NeZero N]
 | 新模块入 lakefile roots | ✅（21 个 Lemma34* 模块） |
 | audit PASSED | ✅（755/753，越权公理 0） |
 | (3.6)/(3.8)/(3.9) 终装定理、显式假设列出 | ✅ (3.6)/(3.8) 无残余；(3.9) 无残余（仅 §三.A/B 论文引用假设） |
-| Thm 3.1/3.2 的围道平移 | ✅ **P 块侧已闭**：单槽封口（Round 147）+ 正交性桥与二次型装配（Round 148）+ 带限截断与两线组合（Round 149）。`Γ×Γ` Fubini 不需要。`PNQuadFormIdentity` 量词已修正。剩余为 `h` 沿竖线的带限导出、`D_N`/`K_N` 假设，见 §三.D.7 |
+| Thm 3.1/3.2 的围道平移 | ✅ **P 块侧已闭**（Round 147–150）：单槽封口 + 正交性桥 + 二次型装配 + 带限截断 + 两线组合 + 带限测试函数类（`holBand`，整函数且竖线限制可积、带限）。`Γ×Γ` Fubini 不需要，`PNQuadFormIdentity` 量词已修正。D 块在论文层面已证（Lemma 7.2），缺 `ContourFun` 接口；K 块的 `K_N`/`KquadForm` 已定义、Lemma 4.1 已证，定理 3.2 未证，见 §三.D.8 |
 | 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/交接 |

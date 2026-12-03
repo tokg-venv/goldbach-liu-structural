@@ -1611,3 +1611,57 @@ Euler 因子关系 `heuler`，二者均已在 `docs/LEMMA34-STATUS.md` 逐条记
 `n^{-1/2} = (√n)⁻¹` 在 Lean 里不能直接 `rw`：`norm_num`/`push_cast` 会把
 `↑(-(1/2))` 正规化成 `-(↑(1/2))`，与 `Complex.ofReal_cpow` 的模式不匹配。
 必须显式写 `Complex.ofReal (-(1/2:ℝ))` 并先 `rw [Complex.ofReal_neg]`。
+
+## Round 150（带限测试函数类、K 块对象、D 块的接口边界）
+
+两项交付、一项边界说明。全量 `lake build`（10044 jobs）+ 审计（806 报告 / 804 声明，越权公理 0）通过。
+
+### `BandTest.lean`：带限的全纯测试函数类
+
+取 `Ψ` 光滑紧支、支撑在 `bandRadius Ξ = Ξ/(2π)` 内，令
+
+```lean
+noncomputable def holBand (Ψ : ℝ → ℂ) (s : ℂ) : ℂ :=
+  ∫ ξ, Ψ ξ * Complex.exp (2 * Real.pi * (ξ : ℂ) * s)
+```
+
+- `holBand_line_eq_fourierInv`：竖线限制 `holBand Ψ (σ+it)` 是 `𝓕⁻ (ξ ↦ Ψ ξ e^{2πξσ})`；
+- `holBand_integrable_line`：该限制可积（`HasCompactSupport.toSchwartzMap` + `integrable_fourierInv`）；
+- `holBand_fourierSupported_line`：频率支撑在 `[-Ξ, Ξ]`（`fourierSupported_fourierInv`）；
+- **`holBand_differentiableAt`**：`holBand Ψ` 整函数。用
+  `hasDerivAt_integral_of_dominated_loc_of_deriv_le`，主导函数
+  `2π|ξ|‖Ψ ξ‖exp(2π|ξ|(‖s₀‖+1))`（连续紧支 ⇒ 可积）；
+- **`holBand_HlineOf_eq_zero`**：`e^Ξ < n ⇒ HlineOf (holBand Ψ) α n = 0`。
+
+这样 `ContourTruncation.HlineOf_eq_zero_of_band` 的两条假设（可积、带限）对具体全纯类**被证明**，
+不再是假设。
+
+**约定坑**：`lineFourier` 用 `e^{-iηt}`，Mathlib 的 `𝓕` 用 `e^{-2πiηt}`，所以密度必须支撑在
+`bandRadius Ξ = Ξ/(2π)` 内。若按 `Ξ` 写会得到**错误方向**的不等式（`|η| > Ξ ⇏ |η/(2π)| > Ξ`），
+这一点在草稿里踩过一次。
+
+### `KModel.lean`：K 块的具体对象
+
+```lean
+noncomputable def KN (N : ℕ) (s z : ℂ) : ℂ :=
+  (N : ℂ) ^ (-(s + z)) * SN N (s + z) * Kminus s z      -- 论文 (2.11)
+noncomputable def KquadForm (N) [NeZero N] (α β : ℝ) (h : ContourFun) : ℂ :=
+  TquadForm N (fun s z => KN N s z) α β h
+```
+
+`KN_comm`（对称性）、`KquadForm_vanishes_iff`。于是 `Operator.KNVanishes` 从「关于任意泛函的
+断言」变成「关于具体 `KquadForm` 的断言」。已有输入：`Kminus`、`Kminus_comm`、Lemma 4.1
+`KBlock.signed_sum_eq_Kminus`（由 `beta_identity_first/second/third` 合成）。
+
+### D 侧：论文层面已证，缺接口（未改代码）
+
+`H0Seven12Diag.seven5_double_contour_eq` 已证 `doubleContourDN N Φ σ = Ddiag N Φ`
+（论文 Lemma 7.2，窗口类，无未证假设）。`T_quadForm_vanishes` 的 `hD` 是 `ContourFun`
+接口（带 `conj`、两线、任意 `H`），把两者对齐需要共轭约定 + 两线相加 + `H(n)` 与
+`mellin Φ` 的识别，属接口重构；重构前 `hD` 只能留作假设。
+
+### K 侧：定理 3.2 未证
+
+`K_N` 现在有定义，但「K 块在带限数据上消失」（论文 Theorem 3.2）需要把 `K_N` 沿 `Γ_N`
+的双围道积分化为三条 Beta 积分之和并证其为零，依赖 Prop 4.4/4.5 的模型延拓。这是论文的
+K 块黑箱，未形式化。
