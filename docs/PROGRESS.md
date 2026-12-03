@@ -1716,3 +1716,56 @@ noncomputable def Dbilinear (N) (σ : ℝ) (g₁ g₂ : ℝ → ℂ) : ℂ := ..
 已知坑：`Complex.cpow_add` 的签名是 `(y z : ℂ) → x ≠ 0 → x^(y+z) = x^y x^z`（`x` 隐式），
 写成 `Complex.cpow_add hNc` 会报 type mismatch；且 `rw` 会连带重写 `N^(σ+it)` 这种内层和，
 所以本轮改成先 `have key : <具体形状> := Complex.cpow_add _ _ hNc` 再 `rw [key]`。
+
+## Round 152（D 侧第 2 层第 1 步 + 一个解析 bug 的修正）
+
+全量 `lake build` + 审计通过。
+
+### 先修 bug：`∫ f + ∫ g` 不是两个积分
+
+```lean
+  ∫ t : ℝ, kernel … * h.1 t
+    + ∫ t : ℝ, kernel … * h.2 t
+```
+
+Lean 把它解析成 `∫ t, (kernel … * h.1 t + ∫ t', …)`——`∫` 的 body 向右贪婪，所以是
+**一个积分**，被加的第二项在 `t` 上是常数。`Operator.Tapply`/`TquadForm`/`Papply` 三处
+（以及 Round 151 新写的 `Dapply`/`DquadForm`）都中招，即此前「两线围道」其实不是两线之和。
+
+为什么一直没暴露：这些对象只出现在假设里（`hD`、`hadd`、`KNVanishes`），没有任何已证定理
+依赖它们的取值。已全部加显式括号修正，并在 `ContourDMirror` 里用
+`example … : TquadForm N K α β h = (∫ …) + (∫ …) := rfl` 钉住。
+
+注意这**不是**等价变形：`∫ t, (f t + c)` 与 `∫ f + c` 在无穷测度上不能随便换
+（`integral_add` 要求两个函数都可积，常数函数在 `volume` 上不可积）。
+
+### `ContourDMirror.lean`：`D` 作用的 Dirichlet 展开
+
+- `HlineAt`（`H_σ(n)`）、`HcontourAt`（两线之和）、`HlineAt_eq_HlineOf`（`rfl`）；
+- `MirrorContour`：论文 `Γ_N` 的配对 `h.2 = conj ∘ h.1`；
+- `RealContour`：线泛函取实值的测试类；
+- `Dkernel_mul_eq_tsum_gen`：`D_N(s+z)=Σ_n Λ²n^{-1-s-z}`，拆成 `n^{-(1+s)}·n^{-z}`
+  （`n=0` 时系数为零，单独消掉）；
+- `norm_dLineTerm_le`：`≤ (C/‖1+s‖)·Λ(n)²n^{-1-Re s}·(1+|t|)^{-2}`，用 `n^{-σ}≤1`（需 `σ≥0`）；
+- `integrable_dLineTerm` / `summable_integral_norm_dLineTerm` / `summable_integral_dLineTerm`；
+- **`Dapply_line_eq_tsum`**：`∫_t D_N(s,σ+it)g(t)dt = -Σ_n Λ(n)²[n⊥N]n^{-(1+s)}/(1+s)·H_σ(n)`；
+- **`Dapply_eq_tsum`**：两线合并，`H = HcontourAt h α β`。
+
+全部无条件：换序用 `integral_tsum_of_summable_integral_norm`，主导项来自数据二次衰减 +
+`Σ Λ(n)²n^{-1-σ}` 收敛（`summable_DNmajorant`）。
+
+### 剩余（第 2 层最后一步）
+
+外层 `conj` 的换序。展开后得到
+
+```
+DquadForm = -Σ_n Λ(n)²/n · conj(H(n)) · conj(H′(n)),   H′ = H(conj ∘ h)
+```
+
+要把 `conj(H′)` 收成 `conj(H)`（从而得到 `hD` 的右端 `Σ Λ²/n·H·conj H`）需要
+`RealContour`。**推导确认：镜像配对本身不蕴含实值性**——它只决定第二线取共轭数据，
+不决定线泛函实。这是下一轮唯一要做的事。
+
+已知坑：`Summable.tsum_add` 是这个 mathlib 快照里的实际名字（`tsum_add` 只有
+`ENNReal.tsum_add`）；用 `← hα.tsum_add hβ` 时需要 summand 完全一致，所以先证
+逐项等式 `hterm` 再用 `Summable.congr` 搬运可和性。

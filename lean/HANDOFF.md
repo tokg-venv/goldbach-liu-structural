@@ -365,3 +365,24 @@ D 侧剩余一步：`DquadForm`（外层共轭）与 `Dbilinear`（无共轭）�
 
 K 侧：`KModel.KN`/`KquadForm` 已定义，Lemma 4.1（`KBlock.signed_sum_eq_Kminus`）已证，
 Theorem 3.2（K 块在带限数据上为零）未证。
+
+### 12.1 一个必须知道的解析坑（Round 152 修正）
+
+```lean
+  ∫ t : ℝ, f t
+    + ∫ t : ℝ, g t
+```
+
+**不是**两个积分相加。`∫` 的 body 向右贪婪，实际解析为 `∫ t, (f t + ∫ t, g t)`——
+一个积分，第二项是常数。`Operator.Tapply` / `TquadForm` / `Papply` 和
+`ContourDBlock.Dapply` / `DquadForm` 都踩过这个坑（Round 151 写的也踩了），
+Round 152 已全部加显式括号修正，并在 `ContourDMirror` 里用 `example … := rfl` 钉住。
+**以后写两线围道一律加括号。** 注意这不是等价变形：`∫ t, (f t + c)` 与 `∫ f + c` 在
+无穷测度上不能随意互换（`integral_add` 要求常数函数也可积，而它在 `volume` 上不可积）。
+
+Round 152 另交付 `ContourDMirror.lean`：`HlineAt`/`HcontourAt`/`MirrorContour`/
+`RealContour`，核的 Dirichlet 展开与主导（`Dkernel_mul_eq_tsum`、`norm_dLineTerm_le`、
+`summable_integral_norm_dLineTerm`），以及 `Dapply_line_eq_tsum`、`Dapply_eq_tsum`。
+剩余：外层 `conj` 的换序；结论形状是
+`DquadForm = -Σ Λ²/n·conj(H)·conj(H′)`，`H′=H(conj∘h)`，再用 `RealContour` 收成
+`Σ Λ²/n·H·conj H`（即 `hD` 的右端）。镜像配对本身不给出实值性。

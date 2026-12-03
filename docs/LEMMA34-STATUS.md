@@ -249,6 +249,59 @@ B 案（把 `T_quadForm_vanishes` 改写成 `doubleContourDN`/`Ddiag` 表述）�
 在形式陈述里是一条真假设）。这一步（第 2 层）连同 `H(n)` 的一般识别，是把 `hD` 从假设
 变成定理所剩的全部；其余（Dirichlet 展开、权吸收、与 Lemma 7.2 的对接）已无条件闭合。
 
+#### D.10 本轮完成（Round 152）：向量化前的关键修正 + `D` 作用的 Dirichlet 展开
+
+**首先是一个必须单独记的正确性修正。** `Operator.lean` 里的
+
+```lean
+  ∫ t : ℝ, kernel … * h.1 t
+    + ∫ t : ℝ, kernel … * h.2 t
+```
+
+在 Lean 里**不是**两个积分相加：`∫` 的 body 向右贪婪，它被解析成
+`∫ t, (kernel … * h.1 t + ∫ t', …)`，即**一个积分**，而被加的第二项是常数。
+所以 `Tapply`/`TquadForm`/`Papply`（以及本轮 Round 151 新写的 `Dapply`/`DquadForm`）
+此前都不是「两线之和」。这些对象此前只出现在假设里（`hD`/`hadd`/`KNVanishes`），
+没有任何已证定理依赖其取值，故一直没暴露。现已全部加上显式括号修正为两线之和，
+并用 `rfl` 断言钉住（`ContourDMirror` 的回归检查）：
+
+```lean
+example … : TquadForm N K α β h
+    = (∫ t, …) + (∫ t, …) := rfl
+```
+
+这是语义修正，不是等价变形：`∫ t, (f t + c)` 与 `∫ f + c` 在无穷测度上不能随意互换
+（`integral_add` 要求两个被积函数都可积，而常数函数在 `volume` 上不可积）。
+
+**其次是第 2 层的第一步：`D` 作用展开成 Dirichlet 级数。** 新模块 `ContourDMirror.lean`：
+
+| 声明 | 内容 |
+|---|---|
+| `HlineAt` / `HcontourAt` | 线泛函 `H_σ(n)=∫_t n^{-(σ+it)}g(t)/(1+σ+it)dt` 与两线之和；`HlineAt_eq_HlineOf` 说明它与 `ContourShiftMellin.HlineOf` 一致（`rfl`） |
+| `MirrorContour` | 论文 `Γ_N` 上的配对 `h.2 = conj ∘ h.1` |
+| `RealContour` | 轮廓泛函为实的测试类（论文里 `H(n)=2πΦ(n/N)` 是真的，由 Mellin 反演给出） |
+| `Dkernel_mul_eq_tsum_gen` / `Dkernel_mul_eq_tsum` | 核的逐点展开 `D_N(s+z)=Σ_n Λ²n^{-1-s-z}`（拆 `n^{-(1+s)}·n^{-z}`） |
+| `norm_dLineTerm_le` | 逐项界 `≤ (C/‖1+s‖)·Λ(n)²n^{-1-Re s}·(1+\|t\|)^{-2}`（用 `n^{-σ}≤1`，需 `σ≥0`） |
+| `integrable_dLineTerm` / `summable_integral_norm_dLineTerm` / `summable_integral_dLineTerm` | 可积性 + 主导函数可和（归约到 `summable_DNmajorant`） |
+| **`Dapply_line_eq_tsum`** | 单线：`∫_t D_N(s,σ+it)g(t)dt = -Σ_n Λ(n)²[n⊥N]n^{-(1+s)}/(1+s)·H_σ(n)` |
+| **`Dapply_eq_tsum`** | 两线：`Dapply N α β s h = Σ_n -(Λ²n^{-(1+s)}/(1+s))·H(n)`，`H=HcontourAt h α β` |
+
+全部无条件：两次换序都是 `integral_tsum_of_summable_integral_norm`，主导项由数据二次衰减
+与 `Σ Λ(n)²n^{-1-σ}` 的收敛给出。
+
+**第 2 层剩余一步**：外层 `conj` 的换序。按定义
+`DquadForm = ∫_τ conj(Dapply(α+iτ))h.1τ + ∫_τ conj(Dapply(β+iτ))h.2τ`，
+把它展开后得到的是
+
+```
+DquadForm = -Σ_n Λ(n)²/n · conj(H(n)) · conj(H'(n)),
+```
+
+其中 `H'` 是「共轭数据」线泛函 `H_σ(conj ∘ h_σ)`。要把 `conj(H')` 变成 `conj(H)`
+（从而得到 `hD` 要求的 `Σ Λ²/n·H·conj H`）需要 `RealContour`；**镜像配对本身不蕴含
+这一点**，这一点在推导里是明确的（`MirrorContour` 只决定第二线取共轭数据，不决定
+线泛函取实值）。这也是下一轮唯一要做的事。
+
 **K 侧：对象已定义，定理 3.2 未证。** 本轮补上 `KModel.lean`：
 
 ```lean

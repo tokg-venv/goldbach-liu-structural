@@ -90,15 +90,15 @@ theorem Dkernel_eq_tsum (N : ℕ) (s z : ℂ) :
 /-- **The action of the `D` block** at the point `s` of the contour: the same
 shape as `Operator.Tapply`, with the `D` kernel in place of the full one. -/
 noncomputable def Dapply (N : ℕ) (alpha beta : ℝ) (s : ℂ) (h : ContourFun) : ℂ :=
-  ∫ t : ℝ, Dkernel N s (onLine alpha t) * h.1 t
-    + ∫ t : ℝ, Dkernel N s (onLine beta t) * h.2 t
+  (∫ t : ℝ, Dkernel N s (onLine alpha t) * h.1 t)
+    + (∫ t : ℝ, Dkernel N s (onLine beta t) * h.2 t)
 
 /-- **The quadratic form of the `D` block**: the same shape as
 `Operator.TquadForm`, so that `DquadForm N α β` is a legitimate instance for the
 `quadD` slot of `Operator.T_quadForm_vanishes`. -/
 noncomputable def DquadForm (N : ℕ) (alpha beta : ℝ) (h : ContourFun) : ℂ :=
-  ∫ t : ℝ, (starRingEnd ℂ) (Dapply N alpha beta (onLine alpha t) h) * h.1 t
-    + ∫ t : ℝ, (starRingEnd ℂ) (Dapply N alpha beta (onLine beta t) h) * h.2 t
+  (∫ t : ℝ, (starRingEnd ℂ) (Dapply N alpha beta (onLine alpha t) h) * h.1 t)
+    + (∫ t : ℝ, (starRingEnd ℂ) (Dapply N alpha beta (onLine beta t) h) * h.2 t)
 
 /-- **The conjugation-free core of `DquadForm`** on a single line `σ + iℝ`:
 bilinear in the two slots, no outer conjugation.  This is the object that the

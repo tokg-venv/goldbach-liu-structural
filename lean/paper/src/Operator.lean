@@ -88,15 +88,15 @@ contour, against the contour element `h`.  The model term `K` is a parameter,
 since Li--Liu only give it as a sum of three Beta integrals. -/
 noncomputable def Tapply (N : ℕ) [NeZero N] (K : ℂ → ℂ → ℂ) (alpha beta : ℝ)
     (s : ℂ) (h : ContourFun) : ℂ :=
-  ∫ t : ℝ, kernel N K s (onLine alpha t) * h.1 t
-    + ∫ t : ℝ, kernel N K s (onLine beta t) * h.2 t
+  (∫ t : ℝ, kernel N K s (onLine alpha t) * h.1 t)
+    + (∫ t : ℝ, kernel N K s (onLine beta t) * h.2 t)
 
 /-- **The quadratic form of `T_N`** on the contour: the pairing of the
 operator's action with the element itself, summed over the two lines. -/
 noncomputable def TquadForm (N : ℕ) [NeZero N] (K : ℂ → ℂ → ℂ)
     (alpha beta : ℝ) (h : ContourFun) : ℂ :=
-  ∫ t : ℝ, (starRingEnd ℂ) (Tapply N K alpha beta (onLine alpha t) h) * h.1 t
-    + ∫ t : ℝ, (starRingEnd ℂ) (Tapply N K alpha beta (onLine beta t) h) * h.2 t
+  (∫ t : ℝ, (starRingEnd ℂ) (Tapply N K alpha beta (onLine alpha t) h) * h.1 t)
+    + (∫ t : ℝ, (starRingEnd ℂ) (Tapply N K alpha beta (onLine beta t) h) * h.2 t)
 
 /-- The `P_N` part of the same action, which is what Theorem 3.1 is about. -/
 noncomputable def Papply (N : ℕ) [NeZero N] (alpha beta : ℝ)
