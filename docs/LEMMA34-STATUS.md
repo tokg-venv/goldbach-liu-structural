@@ -302,6 +302,47 @@ DquadForm = -Σ_n Λ(n)²/n · conj(H(n)) · conj(H'(n)),
 这一点**，这一点在推导里是明确的（`MirrorContour` 只决定第二线取共轭数据，不决定
 线泛函取实值）。这也是下一轮唯一要做的事。
 
+#### D.11 本轮（Round 153）：外层共轭已证；`RealContour` 在自然窗口类上**不成立**
+
+**① 已完成（无条件）**：`ContourDMirror.lean` 新增
+
+| 声明 | 内容 |
+|---|---|
+| `dSummand` / `Dapply_eq_tsum_summand` | 把 `Dapply` 写成 `∑' n, -(Λ²n^{-(1+s)}/(1+s))·H(n)` |
+| `dOuterTerm` / `norm_dOuterTerm_le` / `continuous_dOuterTerm` / `integrable_dOuterTerm` / `summable_integral_norm_dOuterTerm` / `summable_integral_dOuterTerm` | 外层被积项的界、连续、可积、可和 |
+| `integral_conj_cpow_eq` | `∫ conj(n^{-(1+σ+iτ)})g/(conj(1+σ+iτ)) = n⁻¹·conj(H_σ(conj∘g)(n))` |
+| `integral_dOuterTerm_eq` | 逐项求值 |
+| **`DquadForm_eq_tsum`** | **`DquadForm = -∑' n, Λ(n)²/n · conj(H(n)) · conj(H'(n))`**，`H = HcontourAt`、`H' = HconjAt` |
+| **`Dblock_eq_diagSum`** | 在 `RealContour`（即 `conj(H') = H`）下，`-DquadForm = ∑' n Λ(n)²/n · H(n) · conj(H(n))`——正是 `hD` 的右端 |
+
+**② 未能完成，而且不是「还没做」，是这个命题在自然窗口类上是假的。**
+
+`RealContour` 要求 `conj(H') = H`。取论文的自然数据
+`g_σ(t) = (1+σ+it)N^{σ+it}mellinΦ(σ+it)`（`Φ` 实），则
+
+```
+H_σ(g)(n)  = 2π Φ(n/N)                                  （Mellin 反演，实）
+conj(H_σ(conj∘g))(n) = ∫_t n^{-σ+it} N^{σ+it} mellinΦ(σ+it) · (1+σ+it)/(1+σ-it) dt
+```
+
+第二个积分比第一个多了一个**相位因子** `(1+σ+it)/(1+σ-it) = e^{2i·arctan(t/(1+σ))}`，
+它只在 `t=0` 处等于 1。于是 `conj(H') ≠ H`，除非 `Φ` 的数据恰好让这个相位积分消失
+（一般不会）。也就是说：**在这个 `TquadForm` 约定下（核取共轭、`h` 不取共轭），
+D 块的值是 `-Σ Λ²/n·(conj H)²`，而不是 `-Σ Λ²/n·|H|²`。**
+
+根子在约定：论文的二次型是 `∫∫ K(s,z) h(s) conj(h(z))`（第二槽取 `h` 的共轭），
+而 `TquadForm` 是 `Σ_L ∫ conj((Th)(s_L)) h(s_L)`，等于论文那个量的**共轭**。两者在
+`h` 非实时给出不同的 D 块值。要修只有两条路，且都要动定义/约定，属于需要拍板的决定：
+
+1. **改第二槽的约定**：把 `h.2` 定义成 `conj ∘ h`（`MirrorContour` 已经是这个），
+   并让 `Dapply` 的第二槽用 `1/(1+conj z)`（即权也取共轭）。这样 `conj(H')=H` 自动成立，
+   `hD` 可直接由 `Dblock_eq_diagSum` 得到。
+2. **改 `hD` 的右端**：承认 D 块就是 `Σ Λ²/n·conj(H)conj(H')`，把 `T_quadForm_vanishes`
+   的 `hD` 换成这个形状（此时 `PN_collapse` 那边也要相应换成 `conj H` 的平方，P 块与
+   D 块的对比才一致）。
+
+在拍板之前，`RealContour` 保持为一个**显式的类**（不假设它非空），`hD` 仍作为假设使用。
+
 **K 侧：对象已定义，定理 3.2 未证。** 本轮补上 `KModel.lean`：
 
 ```lean

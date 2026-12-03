@@ -386,3 +386,17 @@ Round 152 另交付 `ContourDMirror.lean`：`HlineAt`/`HcontourAt`/`MirrorContou
 剩余：外层 `conj` 的换序；结论形状是
 `DquadForm = -Σ Λ²/n·conj(H)·conj(H′)`，`H′=H(conj∘h)`，再用 `RealContour` 收成
 `Σ Λ²/n·H·conj H`（即 `hD` 的右端）。镜像配对本身不给出实值性。
+
+### 12.2 外层共轭与一个约定层面的阻塞（Round 153）
+
+`ContourDMirror.lean` 现在有 `DquadForm_eq_tsum`：
+`DquadForm = -∑ Λ(n)²/n · conj(H) · conj(H')`（`H=HcontourAt`、`H'=HconjAt`，无条件），
+以及 `Dblock_eq_diagSum`：在 `RealContour`（`conj(H')=H`）下等于 `∑ Λ²/n·H·conj H`，即 `hD`。
+
+**阻塞**：`RealContour` 在论文的自然数据上是**假**的。取 `g_σ=(1+σ+it)N^{σ+it}mellinΦ`
+（`Φ` 实），`H_σ(g)=2πΦ(n/N)` 为实，但
+`conj(H_σ(conj∘g)) = ∫ n^{-σ+it}N^{σ+it}mellinΦ·(1+σ+it)/(1+σ-it)dt`
+多一个相位 `e^{2i arctan(t/(1+σ))}`，不等于 `H`。根子是约定：论文的二次型在第二槽取
+`conj(h)`，而 `TquadForm` 等价于它的共轭，两者只在 `h` 实时一致。
+修法二选一（需拍板）：改第二槽为 `conj h`（并让权取 `1/(1+conj z)`）；或把 `hD` 的右端
+改成 `∑ Λ²/n·conj(H)conj(H')`（P 块那边同步换）。
