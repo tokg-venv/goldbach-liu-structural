@@ -1479,3 +1479,16 @@ Euler 因子关系 `heuler`，二者均已在 `docs/LEMMA34-STATUS.md` 逐条记
 
 全部为文档改动，不动 Lean 源码；沿用上一次全量构建与审计结果（755/753，PASSED）。
 
+## Round 143（目标 Lemma 3.4 第 24 轮续：`lean/paper/README.md` 诚实化重写）
+
+`lean/paper/README.md` 原为早期版本（声称「22 条声明、不使用 GRH/L 函数/围道积分」），
+与现状严重不符。本轮重写为真实状态：
+
+- 规模：全量 build 通过、audit 755/753、越权公理 0、无 sorry；
+- 已形式化：初等层、Lemma 7.2 链、**Lemma 3.4 链（21 模块，(3.6)/(3.8)/(3.9) 完成）**、
+  GRH 以定理形式可用（`GRHAvailable.lean` + `grh-compact`）；
+- 剩余假设：`Lemma33Data`（(3.4) Mittag-Leffler + Stirling，论文引用 [7]）与
+  `heuler`（Euler 因子关系），指向 `docs/LEMMA34-STATUS.md`；
+- 未形式化：Thm 3.1/3.2 围道平移（`PNQuadFormIdentity`/`KNVanishes` 仍为假设，
+  精确前置见 STATUS §D）、Thm 6.1、Prop 7.4、无条件化、Prop 3.5 渐近形式、Thm 5.1。
+
