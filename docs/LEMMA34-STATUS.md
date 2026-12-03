@@ -106,19 +106,18 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
 | **`mellin_vertical_shift`** | `0 < a ≤ b`、`h` 在 `Re s>0` 全纯且 `‖h(σ+it)‖ ≤ C(1+|t|)^{-2}` ⇒ `∫ n^{-(a+it)}h(a+it)/(1+a+it) = ∫ n^{-(b+it)}h(b+it)/(1+b+it)` |
 | **`HlineOf`, `HlineOf_shift`** | 论文的 `H(n)` 及其**线无关性**（与哪条竖线无关） |
 | `integrable_kernel_line` | `‖h‖ ≤ C(1+|t|)^{-2}`、`σ ≥ 0` ⇒ `h(σ+it)/(1+σ+it)` 可积 |
+| `log_growth_le_quad` | `log(N(|t|+2))·(1+log(|t|+2)) ≤ 6N(1+|t|)²` |
+| **`gchi_mellin_shift`** | **`g_χ` 的平移**（Round 145）：`0<a≤b`、`g_χ` 在 `Re s>0` 全纯、(3.9) 的增长、`h` 的四次衰减 ⇒ `∫_t n^{-(a+it)}g_χh/(1+a+it) = ∫_t n^{-(b+it)}g_χh/(1+b+it)` |
 
 这就是 §三.D 第 2 条要求的「竖线积分与平移」层。
 
 #### D.2 仍未做（精确剩余）
 
-1. **`g_χ` 的平移**：把 `mellin_vertical_shift` 用到 `g_χ h` 上。需要 (3.9)（`gchi_growth`）给
-   `‖g_χ(σ+it)‖ ≤ C_I log(N(|t|+2))(1+log(|t|+2))`，再乘 `h` 的 `(1+|t|)^{-4}` 衰减得到
-   `(1+|t|)^{-2}`。纯估计（`log x ≤ x` 两次），未做。
-2. **Euler 展开**：`∫_{(c)} g_χ h/(1+s) = -Σ_n Λ(n)χ(n) ∫_{(c)} n^{-(1/2+s)}h/(1+s)`（`c > 1/2`）。
+1. **Euler 展开**：`∫_{(c)} g_χ h/(1+s) = -Σ_n Λ(n)χ(n) ∫_{(c)} n^{-(1/2+s)}h/(1+s)`（`c > 1/2`）。
    需要 `integral_tsum` + `summable_vonMangoldt_mul_chi` 的范数可和性（同一个 χ，无需无扭曲级数）。
-3. **二次型装配**：`TquadForm = (2/φ)Σ_χ |Λ_χ(h)|²`。点态恒等式
+2. **二次型装配**：`TquadForm = (2/φ)Σ_χ |Λ_χ(h)|²`。点态恒等式
    `conj(PN s z) = (2/φ)Σ_χ conj(g_χ(s))g_χ(z)` 是有限和代数；还需 `Γ×Γ`（4 个线对）上的 Fubini。
-4. **正交性桥**：`charFactorNat N m n = (2/φ)Σ_{χ odd} χ(m)conj χ(n)`，要把
+3. **正交性桥**：`charFactorNat N m n = (2/φ)Σ_{χ odd} χ(m)conj χ(n)`，要把
    `odd_orthogonality`（`ZMod N` 语言）翻成 `Nat.ModEq`/`Nat.Coprime` 语言。
 
 **一处陈述问题**：`PNQuadFormIdentity N M quad H` 的形状是 `∀ h, quad h = quadForm M H (charFactorNat N)`，

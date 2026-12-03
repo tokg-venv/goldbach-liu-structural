@@ -1517,3 +1517,15 @@ Euler 因子关系 `heuler`，二者均已在 `docs/LEMMA34-STATUS.md` 逐条记
 ### 陈述问题（必须先修）
 `PNQuadFormIdentity` 现在是 `∀ h, quad h = quadForm M H …`，右端不依赖 `h`，而 P 块的 H 依赖 `h`；
 正确量词是 `H : ContourFun → ℕ → ℂ`。不改它，把该命题当定理证没有意义。
+
+## Round 145（(d) 第 1 步：`g_χ` 的围道平移）
+
+`ContourShiftGchi.lean` 新增：
+- `log_growth_le_quad`：`log(N(|t|+2))·(1+log(|t|+2)) ≤ 6N(1+|t|)²`（两次 `Real.log_le_self`）；
+- **`gchi_mellin_shift`**：`0 < a ≤ b`、`g_χ` 在 `Re s > 0` 全纯、(3.9) 的增长界、`h` 的四次衰减
+  `‖h(σ+it)‖ ≤ C_h(1+|t|)^{-4}` ⇒ `∫_t n^{-(a+it)}g_χh/(1+a+it) = ∫_t n^{-(b+it)}g_χh/(1+b+it)`。
+
+证明就是把 (3.9) 的 `log(NT)(1+logT)` 与四次衰减相乘挤出 `(1+|t|)^{-2}`，再调用
+`mellin_vertical_shift`。GRH 只出现在 `hgchi_hol` 这一个假设里。
+
+全量 `lake build`（10038 jobs）+ 审计（764 报告 / 762 声明，越权公理 0）通过。
