@@ -341,3 +341,27 @@ Thm 3.1 里有两块不依赖 Lemma 3.4，可独立做：`LogDerivEulerExpansion
 仍未做：Thm 3.1/3.2 的围道平移本身（`PNQuadFormIdentity`/`KNVanishes` 仍是抽象假设；
 (3.9) 只是其增长输入之一，另需 Mellin/围道积分层），以及 Prop 7.4 与 Hexagon 算子侧。
 audit 现状：755 reports / 753 declarations，AUDIT PASSED，越权公理 0。
+
+## 12. Thm 3.1/3.2 的围道平移（2026-12-03，Rounds 143–151）
+
+P 块侧已闭合，D 块接口已落地，K 块仍是黑箱。逐条见 `docs/LEMMA34-STATUS.md` §三.D。
+
+| 层 | 模块 | 关键声明 |
+|---|---|---|
+| Mellin 竖线平移 | `ContourShiftMellin` / `ContourShiftGchi` | `mellin_vertical_shift`、`gchi_mellin_shift`、`HlineOf` |
+| Euler 展开 | `ContourShiftEuler` | `gchi_line_expansion` |
+| 单槽封口 | `ContourSingleSlot` | `gchi_single_slot` |
+| 正交性 + 二次型 | `ContourQuadForm` | `charFactorNat_eq_charAverage`、`P_block_eq_quadForm` |
+| 截断 + 两线 | `ContourTruncation` | `gchi_contour_finite`、`P_block_contour_eq_quadForm` |
+| 带限测试类 | `BandTest` | `holBand`、`holBand_HlineOf_eq_zero` |
+| D 块（A 案） | `ContourDBlock` | `DquadForm`、`Dbilinear_eq_diag`、`Dbilinear_eq_diagSum` |
+
+D 侧决策：**保留 `Operator.T_quadForm_vanishes` 的抽象形式**，另加 `ContourFun` 版 D 恒等式。
+不要把它改写成 `doubleContourDN`/`Ddiag` 表述——那会把 Corollary 3.3 绑死在紧支撑窗口类上，
+和 `BandTest.holBand`（整函数、只有 Fourier 支撑）冲突。
+
+D 侧剩余一步：`DquadForm`（外层共轭）与 `Dbilinear`（无共轭）的对齐，需要竖线对称性
+`conj ∫ n^{-s}h = ∫ n^{-conj s}h` 作为显式假设，外加 `H(n)` 的一般识别。
+
+K 侧：`KModel.KN`/`KquadForm` 已定义，Lemma 4.1（`KBlock.signed_sum_eq_Kminus`）已证，
+Theorem 3.2（K 块在带限数据上为零）未证。

@@ -215,7 +215,39 @@ doubleContourDN N Φ σ = Ddiag N Φ = ∑'_n diagCoeff N n · n⁻¹ · Φ(n/N)
 任何未证假设。`T_quadForm_vanishes` 的 `hD` 是**另一套接口**：它要求 `TquadForm`
 （`ContourFun` 上的二次型，带 `conj`、两条线、任意 `H`）的 D 部分等于对角和。
 把两者对齐需要：共轭约定（`conj ∘ DN`）、两线相加、以及把 `H(n)` 识别为 `mellin Φ`。
-这是**接口重构**，不是缺失的定理；在重构之前 `hD` 只能作为假设。
+这是**接口重构**，不是缺失的定理；重构之前 `hD` 只能作为假设。第 1 层已在 §三.D.9 落地。
+
+#### D.9 本轮完成（Round 151）：D 块的围道语言接口（A 案第 1 层）
+
+接口重构选了 **A 案**：保留 `T_quadForm_vanishes` 的抽象形式（它是 Corollary 3.3 的
+线性代数装配，`hD` 是它的假设槽），另加一条 `ContourFun` 版的 D 恒等式来供料。
+B 案（把 `T_quadForm_vanishes` 改写成 `doubleContourDN`/`Ddiag` 表述）被否，理由：
+
+1. `doubleContourDN` 要求 `Φ` 是 `C⁷` 且支撑在 `(1/3+r, 2/3-r)`，而带限类 `holBand` 是
+   整函数、无紧支撑（只有 Fourier 支撑）；绑上去会让终装定理对 `holBand` 失效。
+2. `TquadForm` 的核把 `P`/`D`/`K` 焊在一起，`quadD` 无法写成
+   `TquadForm N (fun s z => -DN N (s+z))`；拆开要 `hadd` 所依赖的可积性（Li–Liu Prop 5.3），
+   所以 B 不消桥，只把义务从「显式假设」挪到「定义层等式」。
+3. 归一化不同（`doubleContourDN` 无 Hardy 权、有 `N^{s+z}`）。
+
+新模块 `ContourDBlock.lean`：
+
+| 声明 | 内容 |
+|---|---|
+| `Dkernel` | `-D_N(s+z)/((1+s)(1+z))`，与 `Operator.kernel` 同归一化 |
+| `diagCoeff_cast` | `diagCoeff N n` 的 `ℂ` 形式 = `Λ(n)²[n 与 N 互素]` |
+| `Dkernel_eq_tsum` | 核的逐点 Dirichlet 展开（`DN_eq_tsum_nat` 提进 Hardy 权） |
+| **`Dapply` / `DquadForm`** | D 块的 `Tapply`/`TquadForm` 同形版本：两条线、同权、同外层共轭；`DquadForm N α β` 就是 `hD` 的 `quadD` 实例 |
+| `Dbilinear` | 单线、无外层共轭的双线性核（论文 Lemma 7.2 计算的对象） |
+| **`Dkernel_mul_window`** | 逐点吸收：取 `h(t)=(1+σ+it)N^{σ+it}mellinΦ(σ+it)`，则 D 核被积式 `= -diagIntegrand` |
+| **`Dbilinear_eq_neg_doubleContourDN`** | 于是 `Dbilinear = -(2π)² · doubleContourDN`（`(2πi)^{-2}` 的逆） |
+| **`Dbilinear_eq_diag`** | 接 `seven5_double_contour_eq`：`Dbilinear = -(2π)² Ddiag` |
+| **`Dbilinear_eq_diagSum`** | 对角形状：`= -∑_n Λ(n)²/n · (2πΦ(n/N))²`，即 `H(n)=2πΦ(n/N)` 时的 `hD` 右端 |
+
+**本轮只做第 1 层，D 侧仍差一步。** `DquadForm` 对外层积分取了共轭，`Dbilinear` 没有；
+把两者对齐需要竖线上的对称性 `conj ∫ n^{-s}h = ∫ n^{-conj s}h`（对实数据窗口成立，但
+在形式陈述里是一条真假设）。这一步（第 2 层）连同 `H(n)` 的一般识别，是把 `hD` 从假设
+变成定理所剩的全部；其余（Dirichlet 展开、权吸收、与 Lemma 7.2 的对接）已无条件闭合。
 
 **K 侧：对象已定义，定理 3.2 未证。** 本轮补上 `KModel.lean`：
 
@@ -241,5 +273,5 @@ noncomputable def KquadForm (N : ℕ) [NeZero N] (α β : ℝ) (h : ContourFun) 
 | 新模块入 lakefile roots | ✅（21 个 Lemma34* 模块） |
 | audit PASSED | ✅（755/753，越权公理 0） |
 | (3.6)/(3.8)/(3.9) 终装定理、显式假设列出 | ✅ (3.6)/(3.8) 无残余；(3.9) 无残余（仅 §三.A/B 论文引用假设） |
-| Thm 3.1/3.2 的围道平移 | ✅ **P 块侧已闭**（Round 147–150）：单槽封口 + 正交性桥 + 二次型装配 + 带限截断 + 两线组合 + 带限测试函数类（`holBand`，整函数且竖线限制可积、带限）。`Γ×Γ` Fubini 不需要，`PNQuadFormIdentity` 量词已修正。D 块在论文层面已证（Lemma 7.2），缺 `ContourFun` 接口；K 块的 `K_N`/`KquadForm` 已定义、Lemma 4.1 已证，定理 3.2 未证，见 §三.D.8 |
+| Thm 3.1/3.2 的围道平移 | ✅ **P 块侧已闭**（Round 147–150）：单槽封口 + 正交性桥 + 二次型装配 + 带限截断 + 两线组合 + 带限测试函数类（`holBand`，整函数且竖线限制可积、带限）。`Γ×Γ` Fubini 不需要，`PNQuadFormIdentity` 量词已修正。**D 块**（Round 151，A 案）：`ContourDBlock.lean` 给出 `DquadForm`（`hD` 的 `quadD` 实例）并把 `Dbilinear` 无条件对到 Lemma 7.2 的 `Ddiag`/对角和；剩一步是 Hermitian 形式与双线性核的共轭对称（§三.D.9）。K 块的 `K_N`/`KquadForm` 已定义、Lemma 4.1 已证，定理 3.2 未证，见 §三.D.8 |
 | 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/交接 |

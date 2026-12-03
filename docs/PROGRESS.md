@@ -1665,3 +1665,54 @@ noncomputable def KquadForm (N) [NeZero N] (α β : ℝ) (h : ContourFun) : ℂ 
 `K_N` 现在有定义，但「K 块在带限数据上消失」（论文 Theorem 3.2）需要把 `K_N` 沿 `Γ_N`
 的双围道积分化为三条 Beta 积分之和并证其为零，依赖 Prop 4.4/4.5 的模型延拓。这是论文的
 K 块黑箱，未形式化。
+
+## Round 151（D 侧接口重构 A 案第 1 层：`ContourDBlock.lean`）
+
+全量 `lake build`（9172 jobs，增量）+ 审计通过。
+
+### 决策：A 案，不选 B
+
+被问到「保留 `T_quadForm_vanishes` 抽象形式 + 新增 `ContourFun` 版 D 恒等式」还是
+「直接把 `T_quadForm_vanishes` 改成 `doubleContourDN`/`Ddiag` 表述」。选 A，理由：
+
+1. `doubleContourDN` 要求 `Φ` 是 `C⁷` 且紧支撑在 `(1/3+r, 2/3-r)`；带限类 `holBand`
+   是整函数、无紧支撑。B 会把 Corollary 3.3 锁死在紧支撑实窗口上，**打坏 Round 150**。
+2. `TquadForm` 的核把 `P`/`D`/`K` 焊在 `kernel` 里，`quadD` 写不成
+   `TquadForm N (fun s z => -DN N (s+z))`；拆开要 Prop 5.3 的可积性。B 消不掉这个桥，
+   只把义务从「显式假设」搬到「定义层等式」，审计干净度反而变差。
+3. 归一化不同：`doubleContourDN` 无 Hardy 权、带 `N^{s+z}`。
+
+补充事实：`T_quadForm_vanishes` / `PN_collapse` 在仓库里唯一的引用点是
+`audit_all.lean` 的 `#print axioms`，没有真实下游调用，所以这个选择完全按语义定。
+
+### `ContourDBlock.lean`：D 块的围道语言
+
+```lean
+noncomputable def Dkernel (N : ℕ) (s z : ℂ) : ℂ :=
+  -DN N (s + z) / ((1 + s) * (1 + z))            -- 与 Operator.kernel 同归一化
+
+noncomputable def Dapply (N) (α β : ℝ) (s : ℂ) (h : ContourFun) : ℂ := ...
+noncomputable def DquadForm (N) (α β : ℝ) (h : ContourFun) : ℂ := ...   -- hD 的 quadD 实例
+noncomputable def Dbilinear (N) (σ : ℝ) (g₁ g₂ : ℝ → ℂ) : ℂ := ...     -- 无外层共轭
+```
+
+- `diagCoeff_cast`：`diagCoeff N n` 的 `ℂ` 形式即 `Λ(n)²[n 与 N 互素]`；
+- `Dkernel_eq_tsum`：`DN_eq_tsum_nat` 提进 Hardy 权（`tsum_neg` + `tsum_mul_right`）；
+- **`Dkernel_mul_window`**：取 `h(t) = (1+σ+it)N^{σ+it}mellinΦ(σ+it)`，逐点吸收权与
+  `N^{s+z}`，D 核被积式 `= -diagIntegrand N Φ σ p`。证明用 `div_mul_eq_mul_div` ×2 +
+  `div_eq_iff` 显式消分母（`field_simp` 在这里会把 `I*p` 归一成 `p*I`，与假设形状不匹配，
+  踩过一次）；
+- **`Dbilinear_eq_neg_doubleContourDN`**：`Dbilinear = -(2π)²·doubleContourDN`；
+- **`Dbilinear_eq_diag`**：接 `seven5_double_contour_eq` ⇒ `= -(2π)² Ddiag`；
+- **`Dbilinear_eq_diagSum`**：`= -∑_n Λ(n)²/n·(2πΦ(n/N))²`，即 `H(n)=2πΦ(n/N)` 时的 `hD` 右端。
+
+### 还差什么（第 2 层）
+
+`DquadForm` 对外层积分取共轭，`Dbilinear` 不取。对齐需要竖线对称性
+`conj ∫ n^{-s}h = ∫ n^{-conj s}h`（实数据窗口成立，但形式上是真假设），外加 `H(n)` 的
+一般识别。这一步做完，`hD` 就从假设变成定理。Dirichlet 展开、权吸收、与 Lemma 7.2 的
+对接本轮已无条件闭合。
+
+已知坑：`Complex.cpow_add` 的签名是 `(y z : ℂ) → x ≠ 0 → x^(y+z) = x^y x^z`（`x` 隐式），
+写成 `Complex.cpow_add hNc` 会报 type mismatch；且 `rw` 会连带重写 `N^(σ+it)` 这种内层和，
+所以本轮改成先 `have key : <具体形状> := Complex.cpow_add _ _ hNc` 再 `rw [key]`。
