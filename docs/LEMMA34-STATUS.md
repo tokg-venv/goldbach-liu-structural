@@ -108,6 +108,8 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
 | `integrable_kernel_line` | `‖h‖ ≤ C(1+|t|)^{-2}`、`σ ≥ 0` ⇒ `h(σ+it)/(1+σ+it)` 可积 |
 | `log_growth_le_quad` | `log(N(|t|+2))·(1+log(|t|+2)) ≤ 6N(1+|t|)²` |
 | **`gchi_mellin_shift`** | **`g_χ` 的平移**（Round 145）：`0<a≤b`、`g_χ` 在 `Re s>0` 全纯、(3.9) 的增长、`h` 的四次衰减 ⇒ `∫_t n^{-(a+it)}g_χh/(1+a+it) = ∫_t n^{-(b+it)}g_χh/(1+b+it)` |
+| `summable_vonMangoldt_rpow` | `σ>1 ⇒ Σ_n Λ(n)n^{-σ} < ∞`（由 `Λ ≤ log n ≤ n^ε/ε`） |
+| **`gchi_line_expansion`** | **Euler 展开**（Round 146）：`c>1/2` ⇒ `∫_t g_χ(c+it)h(c+it)/(1+c+it) = -Σ_n Λ(n)χ(n)∫_t n^{-(1/2+c+it)}h(c+it)/(1+c+it)`；三块 = 逐点 Dirichlet 级数 + `integral_tsum_of_summable_integral_norm` + 提出常数 |
 
 这就是 §三.D 第 2 条要求的「竖线积分与平移」层。
 
@@ -117,7 +119,7 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
    需要 `integral_tsum` + `summable_vonMangoldt_mul_chi` 的范数可和性（同一个 χ，无需无扭曲级数）。
 2. **二次型装配**：`TquadForm = (2/φ)Σ_χ |Λ_χ(h)|²`。点态恒等式
    `conj(PN s z) = (2/φ)Σ_χ conj(g_χ(s))g_χ(z)` 是有限和代数；还需 `Γ×Γ`（4 个线对）上的 Fubini。
-3. **正交性桥**：`charFactorNat N m n = (2/φ)Σ_{χ odd} χ(m)conj χ(n)`，要把
+2. **正交性桥**：`charFactorNat N m n = (2/φ)Σ_{χ odd} χ(m)conj χ(n)`，要把
    `odd_orthogonality`（`ZMod N` 语言）翻成 `Nat.ModEq`/`Nat.Coprime` 语言。
 
 **一处陈述问题**：`PNQuadFormIdentity N M quad H` 的形状是 `∀ h, quad h = quadForm M H (charFactorNat N)`，

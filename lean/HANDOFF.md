@@ -140,6 +140,7 @@ $p^{-(2+\sigma)}$ 吸收进优函数，所以不需要拆分乘积。
 | `Lemma43Bounds.lean` | **(4.7) 上下界**：$C_2N/\varphi(N)\le\mathfrak S(N)\le 2N/\varphi(N)$，偶数 $N$ 时为 $\le N/\varphi(N)$；**不经 Mertens**。另证论文原文形式 $\mathfrak S(N)\le(N/\varphi)\log\log N$（当 $\log\log N\ge2$） |
 | `ContourShiftMellin.lean` | **(d) Mellin 围道平移层**：`mellinKernel_differentiableOn`、`norm_mellin_pow_le`、**`mellin_vertical_shift`**、`HlineOf`/`HlineOf_shift`（H(n) 的线无关性） |
 | `ContourShiftGchi.lean` | `integrable_kernel_line`（衰减核可积）；Euler 展开与 `Γ×Γ` Fubini 未做，见 `docs/LEMMA34-STATUS.md` §三.D |
+| `ContourShiftEuler.lean` | **(d) Euler 展开**：`summable_vonMangoldt_rpow`（`ΣΛ(n)n^{-σ}`）、`norm_eulerTerm_le`、`integrable_eulerTerm`、`summable_integral_norm_eulerTerm`、**`gchi_line_expansion`** |
 | `BandVanishingWeighted.lean` | **带权 $H(n)=0$ 完整推导**：`laplace_integral`（$\int_0^\infty e^{-ru}du=1/r$，$\Re r>0$）、`inv_one_add_eq_laplace`、`Hweighted_eq_zero_of_integrable`（$g\in L^1$、`FourierSupported Ξ g`、$\sigma>-1$、$n>e^\Xi$）；Fubini 用 `integral_integral_swap`，主导函数 $e^{-(1+\sigma)u}\|g(t)\|$ |
 
 **必须知道的边界**：

@@ -1529,3 +1529,22 @@ Euler 因子关系 `heuler`，二者均已在 `docs/LEMMA34-STATUS.md` 逐条记
 `mellin_vertical_shift`。GRH 只出现在 `hgchi_hol` 这一个假设里。
 
 全量 `lake build`（10038 jobs）+ 审计（764 报告 / 762 声明，越权公理 0）通过。
+
+## Round 146（(d) 第 2 步：Euler 展开）
+
+`ContourShiftEuler.lean` 新增，三块一次做完：
+- 逐点：`gchi_eq_neg_tsum` 给出 `g_χ(c+it) = -Σ_n Λ(n)χ(n)n^{-(1/2+c+it)}`（`c > 1/2`）；
+- 换序：`integral_tsum_of_summable_integral_norm`。两条输入：
+  `integrable_eulerTerm`（每项可积，来自 `h` 的二次衰减）与
+  `summable_integral_norm_eulerTerm`（`Σ_n ∫‖term‖ < ∞`，归约到 `Σ Λ(n)n^{-(1/2+c)}`，
+  由新引理 `summable_vonMangoldt_rpow`：`Λ ≤ log ≤ n^ε/ε`）；
+- 提出常数：`integral_const_mul`。
+
+终装 **`gchi_line_expansion`**：
+`∫_t g_χ(c+it)h(c+it)/(1+c+it) = -Σ_n Λ(n)χ(n) ∫_t n^{-(1/2+c+it)}h(c+it)/(1+c+it)`。
+
+坑：本项目的 `lake build` 用 `autoImplicit false`，而 `lake env lean file.lean` 用默认
+`autoImplicit true`——漏写 `{h : ℂ → ℂ}` 绑定在单文件检查里会被自动补成隐式变量而通过，
+`lake build` 才报错。之后一律用 `lake build` 验证。
+
+全量 `lake build`（10039 jobs）+ 审计（773 报告 / 771 声明，越权公理 0）通过。
