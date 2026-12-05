@@ -400,3 +400,18 @@ Round 152 另交付 `ContourDMirror.lean`：`HlineAt`/`HcontourAt`/`MirrorContou
 `conj(h)`，而 `TquadForm` 等价于它的共轭，两者只在 `h` 实时一致。
 修法二选一（需拍板）：改第二槽为 `conj h`（并让权取 `1/(1+conj z)`）；或把 `hD` 的右端
 改成 `∑ Λ²/n·conj(H)conj(H')`（P 块那边同步换）。
+
+### 12.3 约定改回论文的 `conj z`，`hD` 成为定理（Round 154）
+
+`Operator.kernel` 的第二槽现在是论文的 `z`，核里写 `E_N(s, conj z)/((1+s)(1+conj z))`：
+`PN N s (conj z)`、`DN N (s + conj z)`、`K s (conj z)`、权 `(1+s)(1+conj z)`。
+`ContourDBlock` 里 `Dkernel`（无共轭，Lemma 7.2 / `Dbilinear` 用）保留，
+新增 `DkernelC`（带 `conj z`）并让 `Dapply`/`DquadForm` 用它。
+
+`ContourDMirror.lean`（新约定版）给出
+`DquadForm = -∑'_n Λ(n)²/n · K(n)·conj(K(n))`（`K = KcontourAt`，**无实值假设**），
+以及带限截断后的 `hD_of_band` / `hD_holds`——后者就是
+`Operator.T_quadForm_vanishes` 的 `hD`，已从假设变成定理。
+
+`RealContour`（Round 153 证伪）已删除；`MirrorContour` 保留为注释性定义，
+新约定下不需要它：共轭由核的第二槽承担。

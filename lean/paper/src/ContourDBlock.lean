@@ -54,12 +54,19 @@ namespace BandCollapse
 
 /-! ## 1. The kernel of the `D` block -/
 
-/-- **The `D_N` summand of the kernel.**  Same normalization as
-`Operator.kernel` with `P_N` and `K_N` removed: the `D` block contributes
-`-D_N(s + conj z)/((1+s)(1+conj z))`.  (As in `Operator.kernel`, the second
-argument `z` is the paper's `conj z`.) -/
+/-- **The `D_N` summand of the bilinear kernel.**  This is the *conjugation-free*
+kernel: it is what `Dbilinear` integrates, and it is the object that the paper's
+(7.5) / Lemma 7.2 computes (`doubleContourDN`, which has `D_N(s + z)` and no
+conjugation anywhere).  The quadratic form does **not** use this one. -/
 noncomputable def Dkernel (N : ℕ) (s z : ℂ) : ℂ :=
   -DN N (s + z) / ((1 + s) * (1 + z))
+
+/-- **The `D_N` summand of the kernel of `T_N`** (Round 154): the second slot
+carries `conj z`, exactly as in `Operator.kernel`.  This is the kernel of the
+quadratic form `DquadForm`; the conjugation it puts in the second slot is what
+turns the `D` block into a modulus. -/
+noncomputable def DkernelC (N : ℕ) (s z : ℂ) : ℂ :=
+  -DN N (s + starRingEnd ℂ z) / ((1 + s) * (1 + starRingEnd ℂ z))
 
 /-- The real coefficient `diagCoeff` cast to `ℂ` is the arithmetic weight
 `Λ(n)²[n coprime N]` of `D_N`. -/
@@ -90,8 +97,8 @@ theorem Dkernel_eq_tsum (N : ℕ) (s z : ℂ) :
 /-- **The action of the `D` block** at the point `s` of the contour: the same
 shape as `Operator.Tapply`, with the `D` kernel in place of the full one. -/
 noncomputable def Dapply (N : ℕ) (alpha beta : ℝ) (s : ℂ) (h : ContourFun) : ℂ :=
-  (∫ t : ℝ, Dkernel N s (onLine alpha t) * h.1 t)
-    + (∫ t : ℝ, Dkernel N s (onLine beta t) * h.2 t)
+  (∫ t : ℝ, DkernelC N s (onLine alpha t) * h.1 t)
+    + (∫ t : ℝ, DkernelC N s (onLine beta t) * h.2 t)
 
 /-- **The quadratic form of the `D` block**: the same shape as
 `Operator.TquadForm`, so that `DquadForm N α β` is a legitimate instance for the

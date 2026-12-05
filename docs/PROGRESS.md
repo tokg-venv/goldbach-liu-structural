@@ -1819,3 +1819,38 @@ conj(H_σ(conj∘g))(n) = ∫_t n^{-σ+it}N^{σ+it}mellinΦ(σ+it)·(1+σ+it)/(1
 - `simp only [hpt]`（`hpt : ∀ τ, f τ = g τ`）能改写积分内部的逐点表达式，但目标里的
   被积函数若是**折叠**的 `dOuterTerm … a`，要先 `unfold dOuterTerm`；
 - `funext hpt` 得到的是函数等式，`rw` 无法匹配 `∫ τ, f τ`，要用 `integral_congr_ae`。
+
+## Round 154（约定改为 `conj z`；`hD` 成为定理）
+
+按 Round 153 的方案 1 执行。全量 `lake build`（10046 jobs）+ 审计（843 报告 / 841 声明，越权公理 0）通过。
+
+### 约定改动
+
+`Operator.kernel` 第二槽改为论文的 `z`，核写 `E_N(s, conj z)/((1+s)(1+conj z))`；
+`ContourDBlock` 新增 `DkernelC`，`Dapply`/`DquadForm` 改用它（`Dkernel` 保留给
+Lemma 7.2 / `Dbilinear`）。无已证定理依赖 `kernel`/`Tapply`/`TquadForm` 的取值，
+改动无外溢。
+
+### `ContourDMirror.lean`（重写为新约定）
+
+- `KAt` / `KcontourAt`：`K_σ(n) = conj(H_σ(conj∘g)(n))` 与两线之和；
+- **`integral_conj_line_eq`**：`∫ n^{-conj(σ+it)}g/(1+conj(σ+it)) = K_σ(n)`；
+- `Dapply_line_eq_tsum` / `Dapply_eq_tsum`：`Dapply = Σ_n -(Λ²n^{-(1+s)}/(1+s))·K(n)`；
+- **`DquadForm_eq_tsum`**：`DquadForm = -∑'_n Λ(n)²/n · K(n)·conj(K(n))`——**模方，无实值假设**；
+- `integrable_conj` / `FourierSupported_conj` / `KAt_eq_zero_of_band` / `KcontourAt_eq_zero_of_band`；
+- **`hD_of_band`**、**`hD_holds`**（形状即 `T_quadForm_vanishes` 的 `hD`）。
+
+`RealContour` 删除；`MirrorContour` 保留为注释性定义。
+
+### 本轮踩的坑
+
+- `Complex.conj_cpow` 的方向是 `conj x ^ n = conj (x ^ conj n)` 且带前提 `x.arg ≠ π`，
+  要用 `Complex.arg_ofReal_of_nonneg` 消前提；写成 `simp [Complex.conj_cpow]` 不会动；
+- `Complex.exp_conj : exp (conj x) = conj (exp x)`（反向）；
+- `Integrable.mono'` 这个快照里的版本是「实值控制函数」版（`g : α → ℝ`），
+  `integrable_conj` 要用 `hg.norm` 作控制函数，不是 `hg`；
+- `((−ξ) : ℂ)` 与 `−(ξ : ℂ)` **不** defeq（`Complex.ofReal_neg` 是定理），
+  `FourierSupported_conj` 里要么两边统一写法，要么 `simp only [Complex.ofReal_neg]`；
+- `integral_congr_ae (Eventually.of_forall (fun t => by …))` 的目标是被 beta 展开的
+  `(fun t => …) t`，要先 `simp only []`；
+- `map_zero` 与 `ArithmeticFunction.map_zero` 歧义，统一用 `simp`。

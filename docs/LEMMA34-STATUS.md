@@ -343,6 +343,44 @@ D 块的值是 `-Σ Λ²/n·(conj H)²`，而不是 `-Σ Λ²/n·|H|²`。**
 
 在拍板之前，`RealContour` 保持为一个**显式的类**（不假设它非空），`hD` 仍作为假设使用。
 
+#### D.12 本轮（Round 154）：约定改成 `conj z`，`hD` 成为定理
+
+Round 153 的结论是 `RealContour` 在自然数据上为假，根因在约定。本轮按方案 1 改了约定，
+并把 `hD` 证成定理。
+
+**约定的改动（`Operator.lean` / `ContourDBlock.lean`）。** `Operator.kernel` 的第二槽
+现在按论文写 `E_N(s, conj z)/((1+s)(1+conj z))`：
+
+```lean
+noncomputable def kernel (N : ℕ) [NeZero N] (K : ℂ → ℂ → ℂ) (s z : ℂ) : ℂ :=
+  (PN N s (starRingEnd ℂ z) - DN N (s + starRingEnd ℂ z) - K s (starRingEnd ℂ z))
+    / ((1 + s) * (1 + starRingEnd ℂ z))
+```
+
+`ContourDBlock` 里保留 `Dkernel`（无共轭，Lemma 7.2 / `Dbilinear` 用），新增
+`DkernelC`（第二槽带 `conj z`），`Dapply`/`DquadForm` 改用 `DkernelC`，与
+`Tapply`/`TquadForm` 保持同形。没有任何已证定理依赖 `kernel`/`Tapply`/`TquadForm`
+的取值（它们只出现在 `hD`/`hadd`/`KNVanishes` 这些假设里），所以改动无外溢。
+
+**结论（全部无条件）。** `ContourDMirror.lean` 重写为新约定下的版本：
+
+| 声明 | 内容 |
+|---|---|
+| `KAt` / `KcontourAt` | 共轭数据线泛函 `K_σ(n)=conj(H_σ(conj∘g)(n))` 与两线之和 |
+| `integral_conj_line_eq` | `∫ n^{-conj(σ+it)}g/(1+conj(σ+it)) = K_σ(n)`（第二槽的 `conj z` 的直接后果） |
+| `Dapply_line_eq_tsum` / `Dapply_eq_tsum` | `Dapply = Σ_n -(Λ²n^{-(1+s)}/(1+s))·K(n)` |
+| **`DquadForm_eq_tsum`** | **`DquadForm = -∑'_n Λ(n)²/n · K(n)·conj(K(n))`** —— 是模方，**无实值假设** |
+| `integrable_conj` / `FourierSupported_conj` / `KAt_eq_zero_of_band` / `KcontourAt_eq_zero_of_band` | 带限截断（`conj` 保持可积性与频率支撑） |
+| **`hD_of_band`** | `-DquadForm = ∑_{1≤m≤M,(m,N)=1} Λ(m)²/m·K(m)·conj(K(m))` |
+| **`hD_holds`** | `hD` 的 `∀ h` 版本，形状与 `Operator.T_quadForm_vanishes` 的 `hD` 完全一致（`quadD := fun h => -DquadForm N α β h`，`H := fun h m => KcontourAt h α β m`） |
+
+于是 `RealContour` 与 `MirrorContour` 都不再需要（前者被删，后者保留为注释性定义）：
+共轭已经由核的第二槽承担。
+
+**为什么这次是模方。** 外层 `conj` 作用在 `Dapply` 上，把 `n^{-(1+s)}` 变成
+`n^{-1}·n^{-conj s}`；而 `∫ n^{-conj s}g/(1+conj s) = conj(H_σ(conj∘g))`，
+所以两项配成 `conj(K)·K`。
+
 **K 侧：对象已定义，定理 3.2 未证。** 本轮补上 `KModel.lean`：
 
 ```lean

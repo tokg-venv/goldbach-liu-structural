@@ -49,17 +49,25 @@ noncomputable def DN (N : ℕ) (w : ℂ) : ℂ :=
 
 /-- The kernel of `T_N`, the object the operator integrates against.
 
-Convention: the second argument `z` here is the paper's `conj z`, i.e. the
-second slot of `E_N`.  Then `PN N s z` is `P_N (s, conj z)`, `DN N (s + z)` is
-`D_N (s + conj z)`, and the Hardy weight `(1 + s)(1 + conj z)` of the paper is
-`(1 + s)(1 + z)` here.  Getting this convention wrong is exactly the kind of
-slip the paper warns about in its conventions section, so it is recorded
-explicitly.
+**Convention (Round 154).**  The second argument `z` is the paper's own `z`, and
+the kernel is the paper's `E_N(s, conj z) / ((1 + s)(1 + conj z))` written out:
+every second slot carries `conj z`.  So `PN N s (conj z)` is `P_N(s, conj z)`,
+`DN N (s + conj z)` is `D_N(s + conj z)`, `K s (conj z)` is `K_N(s, conj z)`,
+and the weight is `(1 + s)(1 + conj z)`.
 
-An earlier version of this definition conjugated `z` a second time in the
-weight, which was inconsistent with the other two slots. -/
+Why this matters: with the previous convention (`z` *was* the paper's `conj z`,
+and the weight was `(1+s)(1+z)`), the `D` block of the quadratic form came out as
+`-sum_n Lambda(n)^2/n * (conj H(n))^2` -- a **square**, not a modulus -- because
+the outer conjugation of `TquadForm` then hit the kernel instead of the test
+function.  With `conj z` inside the kernel, the same computation gives
+`-sum_n Lambda(n)^2/n * K(n) * conj (K(n))`, i.e. the modulus, with no reality
+hypothesis.  See `ContourDMirror.DquadForm_eq_tsum` and `hD_of_band`.
+
+Getting this convention wrong is exactly the kind of slip the paper warns about
+in its conventions section, so it is recorded explicitly. -/
 noncomputable def kernel (N : ℕ) [NeZero N] (K : ℂ → ℂ → ℂ) (s z : ℂ) : ℂ :=
-  (PN N s z - DN N (s + z) - K s z) / ((1 + s) * (1 + z))
+  (PN N s (starRingEnd ℂ z) - DN N (s + starRingEnd ℂ z) - K s (starRingEnd ℂ z))
+    / ((1 + s) * (1 + starRingEnd ℂ z))
 
 /-! ## The operator itself
 
