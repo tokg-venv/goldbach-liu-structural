@@ -62,28 +62,29 @@ theorem norm_SN_term_ge {N : ℕ} {w : ℂ} (hw : w.re ≤ 1) {k : ℕ} (hk : 1 
     mul_le_mul_of_nonneg_left hmono hss0
   linarith
 
-/-- `SN` vanishes where the density series is not summable: `Re w ≤ 1`. -/
-theorem SN_eq_zero_of_re_le_one {N : ℕ} {w : ℂ} (hw : w.re ≤ 1) : SN N w = 0 := by
-  unfold SN
-  rw [tsum_eq_zero_of_not_summable]
+/-- The density series defining `SN` is not summable when `Re w ≤ 1`.
+This is the mathematical content behind the vacuity warning: `singularSeries (kN) ≥ 2C₂ > 0`,
+so the terms dominate `2C₂ / k` on `Re w ≤ 1`. -/
+theorem not_summable_SN_of_re_le_one {N : ℕ} {w : ℂ} (hw : w.re ≤ 1) :
+    ¬ Summable (fun k : ℕ =>
+      if k = 0 then (0 : ℂ) else (singularSeries (k * N) : ℂ) * ((k : ℂ) ^ (-w))) := by
   intro hsum
   have hnormsum : Summable (fun k : ℕ =>
       ‖(if k = 0 then (0 : ℂ) else (singularSeries (k * N) : ℂ) * ((k : ℂ) ^ (-w)))‖) :=
     hsum.norm
-  have hcomp : Summable (fun k : ℕ => (2 * twinPrimeConstant) * ((k : ℝ) ^ (-1 : ℝ))) :=
-    by
-      refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) hnormsum
-      · have hc : (0 : ℝ) < 2 * twinPrimeConstant := by
-          have := twinPrimeConstant_pos; linarith
-        exact mul_nonneg hc.le (Real.rpow_nonneg (Nat.cast_nonneg k) _)
-      · rcases Nat.eq_zero_or_pos k with hk0 | hk
-        · subst hk0
-          simp
-        · have hk1 : 1 ≤ k := hk
-          rw [show (if k = 0 then (0 : ℂ) else (singularSeries (k * N) : ℂ) * ((k : ℂ) ^ (-w)))
-              = (singularSeries (k * N) : ℂ) * ((k : ℂ) ^ (-w)) by
-            simp [show k ≠ 0 by omega]]
-          exact norm_SN_term_ge hw hk1
+  have hcomp : Summable (fun k : ℕ => (2 * twinPrimeConstant) * ((k : ℝ) ^ (-1 : ℝ))) := by
+    refine Summable.of_nonneg_of_le (fun k => ?_) (fun k => ?_) hnormsum
+    · have hc : (0 : ℝ) < 2 * twinPrimeConstant := by
+        have := twinPrimeConstant_pos; linarith
+      exact mul_nonneg hc.le (Real.rpow_nonneg (Nat.cast_nonneg k) _)
+    · rcases Nat.eq_zero_or_pos k with hk0 | hk
+      · subst hk0
+        simp
+      · have hk1 : 1 ≤ k := hk
+        rw [show (if k = 0 then (0 : ℂ) else (singularSeries (k * N) : ℂ) * ((k : ℂ) ^ (-w)))
+            = (singularSeries (k * N) : ℂ) * ((k : ℂ) ^ (-w)) by
+          simp [show k ≠ 0 by omega]]
+        exact norm_SN_term_ge hw hk1
   have hc : (0 : ℝ) < 2 * twinPrimeConstant := by
     have := twinPrimeConstant_pos; linarith
   have hbase : Summable (fun k : ℕ => ((k : ℝ) ^ (-1 : ℝ))) := by
@@ -95,6 +96,12 @@ theorem SN_eq_zero_of_re_le_one {N : ℕ} {w : ℂ} (hw : w.re ≤ 1) : SN N w =
       rw [Real.summable_nat_rpow]
       norm_num
   exact hnot hbase
+
+/-- `SN` vanishes where the density series is not summable: `Re w ≤ 1`. -/
+theorem SN_eq_zero_of_re_le_one {N : ℕ} {w : ℂ} (hw : w.re ≤ 1) : SN N w = 0 := by
+  unfold SN
+  rw [tsum_eq_zero_of_not_summable]
+  exact not_summable_SN_of_re_le_one hw
 
 /-- On the region `Re(s+z) ≤ 1` the current definition of `K_N` is zero. -/
 theorem KN_eq_zero_of_re_le_one {N : ℕ} {s z : ℂ} (h : (s + z).re ≤ 1) :

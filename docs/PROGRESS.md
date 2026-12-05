@@ -2050,3 +2050,15 @@ K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等�
 **结论**：任务 4（K 块）不能以形式化完成；论文定理 3.2 / 推论 3.3 需要数学修正或撤回。
 最终装配保持 `hKvan` 显式假设；He 保留的独立结果是定理 3.1（`P=D`）。
 
+## Round 168（目标 1-6 第 13 轮：K 块非可和性引理 + 论文勘误建议）
+
+- `KModelVacuity` 增加 **`not_summable_SN_of_re_le_one`**：`Re w ≤ 1` 时定义 `SN` 的密度
+  级数不可和（由 `singularSeries ≥ 2C₂` 与 p-级数比较），`SN_eq_zero_of_re_le_one` 改为其推论；
+  这为「论文在围道上误用 Dirichlet 级数」的批评提供了 Lean 侧的机器核查事实。
+- 新增 `docs/paper/K-block-erratum.md`：给论文作者的勘误建议（Thm 3.2 证明无效、
+  `N²/2` 阈值笔误、Remark 3.5 sharpness 撤回、Cor 3.3 受影响、Thm 3.1 独立保留），
+  并指向 `docs/archive/K-block-Thm32-analysis.md` 的 eta-尺度反例路线。
+- `docs/K-BLOCK-STATUS.md` 增补 §七 与新的 Lean 引理条目。
+
+阻塞条件（定理 3.2 数学上未证明/很可能为假）持续第 2 个目标轮次；下一轮如无新数学输入将按政策标记 blocked。
+

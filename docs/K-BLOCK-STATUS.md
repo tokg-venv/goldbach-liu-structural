@@ -40,7 +40,7 @@ Lean 中 K 块二次型是 `ContourKernelBlocks.KquadFormBlock N α β h`（`Tqu
 | **Prop 4.4：(2.11)=(2.12)** | **`KNc_eq_212`, `KNc_eq_KNc212`** | `KModelContinuation.lean` |
 | Beta 域与 Euler 域不相交（诚实障碍） | `betaRegion_disjoint` | `KModelContinuation.lean` |
 | 实数尺度带限加权消失 | `Hweighted_real_eq_zero`, `Hweighted_real_mul_eq_zero`, `HcontourWeightedReal_eq_zero` | `BandVanishingReal.lean` |
-| 当前 `KN` 在围道上的空洞性 | `SN_eq_zero_of_re_le_one`, `KN_eq_zero_of_re_le_one`, `Kkernel_eq_zero_on_contour` | `KModelVacuity.lean` |
+| 当前 `KN` 在围道上的空洞性 | `not_summable_SN_of_re_le_one`, `SN_eq_zero_of_re_le_one`, `KN_eq_zero_of_re_le_one`, `Kkernel_eq_zero_on_contour` | `KModelVacuity.lean` |
 
 ## 三、两个必须先说清楚的陷阱
 
@@ -116,3 +116,8 @@ Lean 中 K 块二次型是 `ContourKernelBlocks.KquadFormBlock N α β h`（`Tqu
 建议的后续（数学，而非 Lean）：按 `docs/archive/K-block-Thm32-analysis.md` §4.3 的 eta-尺度
 显式和做一维数值/严格反例，确认或否定定理 3.2，再决定论文如何修正（阈值、Remark 3.5、
 摘要表述均需复核）。
+## 七、勘误建议
+
+给论文作者的勘误清单见 `docs/paper/K-block-erratum.md`：Theorem 3.2 的证明无效、
+`N²/2` 阈值需改为（至多）`N/2` 的形式计数、Remark 3.5 的 sharpness 需撤回、
+Corollary 3.3 受 K 非零影响；Theorem 3.1（`P=D`）独立保留。
