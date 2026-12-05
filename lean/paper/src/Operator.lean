@@ -51,9 +51,9 @@ noncomputable def DN (N : ℕ) (w : ℂ) : ℂ :=
 
 **Convention (Round 154).**  The second argument `z` is the paper's own `z`, and
 the kernel is the paper's `E_N(s, conj z) / ((1 + s)(1 + conj z))` written out:
-every second slot carries `conj z`.  So `PN N s (conj z)` is `P_N(s, conj z)`,
-`DN N (s + conj z)` is `D_N(s + conj z)`, `K s (conj z)` is `K_N(s, conj z)`,
-and the weight is `(1 + s)(1 + conj z)`.
+The second slot is the paper's `z`.  `PN N s z` is `P_N(s, conj z)` (the conjugation
+of `g_chi(z)` is built into `PN`), `DN N (s + conj z)` is `D_N(s + conj z)`,
+`K s (conj z)` is `K_N(s, conj z)`, and the weight is `(1 + s)(1 + conj z)`.
 
 Why this matters: with the previous convention (`z` *was* the paper's `conj z`,
 and the weight was `(1+s)(1+z)`), the `D` block of the quadratic form came out as
@@ -66,7 +66,7 @@ hypothesis.  See `ContourDMirror.DquadForm_eq_tsum` and `hD_of_band`.
 Getting this convention wrong is exactly the kind of slip the paper warns about
 in its conventions section, so it is recorded explicitly. -/
 noncomputable def kernel (N : ℕ) [NeZero N] (K : ℂ → ℂ → ℂ) (s z : ℂ) : ℂ :=
-  (PN N s (starRingEnd ℂ z) - DN N (s + starRingEnd ℂ z) - K s (starRingEnd ℂ z))
+  (PN N s z - DN N (s + starRingEnd ℂ z) - K s (starRingEnd ℂ z))
     / ((1 + s) * (1 + starRingEnd ℂ z))
 
 /-! ## The operator itself

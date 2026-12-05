@@ -1910,3 +1910,22 @@ Lemma 7.2 / `Dbilinear`）。无已证定理依赖 `kernel`/`Tapply`/`TquadForm`
 （下一步：加 `TquadFormKernel_sub`；把 `T_N` 核拆成 P/D/K 三块并逐块给出
 `KernelIntegrable` 与块二次型识别，完成 `hadd`。）
 
+## Round 158（目标 1-6 第 4 轮：核三块分解与 `hadd` 定理，item 3 核心）
+
+**约定修正**：`Operator.kernel` 的 P 槽从 `PN N s (conj z)` 改为 `PN N s z`——
+按论文 `P_N(s, conj z) = (2/φ)Σ g_χ(s) conj(g_χ(z))`，`PN` 已把 `conj` 内置在第二变量，
+因此第二槽是论文的 `z` 时 P 槽应直接写 `PN N s z`（D 槽 `DN(s+conj z)`、K 槽
+`K s (conj z)` 不变）。无已证定理依赖 `kernel`/`Tapply`/`TquadForm` 的取值，改动无外溢。
+
+新增 `lean/paper/src/ContourKernelBlocks.lean`（编译 0 error / 0 warning）：
+
+- `Pkernel`、`Kkernel`（D 块已有 `DkernelC`），并证明**逐点拆分**
+  `kernel N KN = Pkernel + DkernelC + Kkernel`；
+- `KquadFormBlock := TquadFormKernel Kkernel`；
+- `KernelIntegrable.add`：可积性包对加法封闭；
+- **`hadd_holds`**：在三个块各自的 `KernelIntegrable`（Li–Liu Prop 5.3 输入）下，
+  `TquadForm N KN = TquadFormKernel Pkernel + DquadForm + KquadFormBlock`。
+
+即 `hadd` 的代数部分已完成；剩余的是三个块的 `KernelIntegrable` 的解析估计（Prop 5.3），
+以及 P 块 `TquadFormKernel Pkernel = PquadForm` 的 Fubini 识别。
+
