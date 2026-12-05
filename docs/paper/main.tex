@@ -31,6 +31,7 @@
 \renewcommand{\Re}{\operatorname{Re}}
 \renewcommand{\Im}{\operatorname{Im}}
 \newcommand{\Sfrak}{\mathfrak{S}}
+\newcommand{\supp}{\operatorname{supp}}
 
 \title[Band-limited collapse for the Li--Liu residual operator]{%
 Band-limited collapse and structural bounds\\ for the residual operator\\ in a conditional proof of Goldbach}
@@ -57,8 +58,9 @@ conjecture. We record structural facts about $T_N$ that hold independently of
 whether $(S)$ or $(R)$ is true. First, on test functions whose $t$-frequency
 support lies below $\log(N/2)$ the three constituents of $T_N$ cancel exactly:
 $\ip{P_Nh}{h}=\ip{D_Nh}{h}$ and $\ip{K_Nh}{h}=0$, so that $\ip{\TT h}{h}=0$.
-The vanishing of the $K$-term holds under the weaker threshold
-$e^{\Xi}<N^{2}/2$, and both thresholds are sharp. Consequently $T_N$ is a
+The $P$--$D$ cancellation and the vanishing of the $K$-term hold under the
+same sharp threshold $e^{\Xi}\le N/2$; there is no weaker threshold for the
+$K$-term. Consequently $T_N$ is a
 \emph{band-edge} operator: its norm is carried entirely by frequencies near
 $\log N$, and, in a frequency basis, its diagonal cancels by a factor of $530$
 while its off-diagonal cancels only by a factor of $10$--$20$.
@@ -256,42 +258,54 @@ $\sum_{(n,N)=1}\Lambda^2(n)\,n^{-1}\abs{H(n)}^2$.
 \begin{theorem}[Vanishing of $K_N$]\label{thm:K}
 Let $h$ have $t$-frequency support in $[-\Xi,\Xi]$ with
 \begin{equation}\label{eq:thmK}
-  e^{\Xi}<\frac{N^{2}}{2}.
+  e^{\Xi}\le\frac{N}{2}.
 \end{equation}
 Then $\ip{K_Nh}{h}=0$.
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-Write $K_N=\sum_{k\ge1}\Sfrak(kN)\,(kN)^{-w}K_-(s,w-s)$ with $w=s+\bar z$ and
-$K_-$ a sum of three Beta integrals, as in \cite[(2.11)--(2.12)]{LiLiu}. The
-elementary step identity
+Let $F_h$ be the sesquilinear single-scale model
+$F_h(A)=2\Re I_1^h(A)-I_3^h(A)$, obtained by inserting the Euler integrals
+for the three Beta terms of $K_-$ into the model quadratic form, with
+$w=s+\bar z$; $F_h$ is real, smooth, supported in $[0,2e^{\Xi}]$, and
+$\int_0^\infty F_h(A)\,dA=0$ (the band-limited analogue of Li--Liu's
+$\tilde H_0(1)=0$). The Mellin representation of the model quadratic form
+and the shift of the $w$-contour from $\Re w<1$ to $\Re w>1$ (the pole of
+$\zeta$ at $w=1$ is removable because $\tilde F_h(1)=0$) give, on
+$\Re w>1$, the absolutely convergent expansion
+$S_N(w)=\sum_{k\ge1}\Sfrak(kN)k^{-w}$; termwise Mellin inversion then yields
 \[
-  \int_{\Re s=c}\frac{\overline{h(s)}\,A^{-s}}{1+s}\dd s
-  =i\sqrt{2\pi}\;A\int_{-\infty}^{-\log A}\overline{\hat h(\xi)}\,
-     e^{(1+2c)\xi}\dd\xi
+  \ip{K_Nh}{h}=\sum_{k\ge1}\Sfrak(kN)\,F_h(kN).
 \]
-has right-hand side zero whenever $A\ge e^{\Xi}$. Applying it to the three
-Beta terms, and using that each term is supported on a range of $A=kN$ with
-$kN$ bounded below by $N$ and above by $N^{2}$ (up to constants depending only
-on $\beta=1/8$), gives the claim under \eqref{eq:thmK}.
+Since $\supp F_h\subset[0,2e^{\Xi}]$ and $e^{\Xi}\le N/2$, we have
+$kN\ge N\ge2e^{\Xi}$ and hence $F_h(kN)=0$ for every $k\ge1$; the full
+analytic details are given in Appendix~\ref{app:K}.
 \end{proof}
 
 \begin{corollary}[Collapse of $T_N$]\label{cor:T}
 Under the hypotheses of Theorem \ref{thm:P}, $\ip{\TT h}{h}=0$.
 \end{corollary}
 
+\begin{proof}
+By Theorem \ref{thm:P} we have $\ip{P_Nh}{h}=\ip{D_Nh}{h}$, and Theorem
+\ref{thm:K} gives $\ip{K_Nh}{h}=0$ in the same range $e^{\Xi}\le N/2$.
+\end{proof}
+
 \begin{remark}[Sharpness and the location of $\nu_N$]\label{rem:sharp}
-Both thresholds are sharp: for $e^{\Xi}>N/2$ the terms $m\equiv n\ (N)$,
-$m\ne n$ can occur, and for $e^{\Xi}>N^{2}/2$ the $k\ge1$ Beta terms do not
-vanish. The test vector used in \cite{LiLiu} is
+The threshold $e^{\Xi}\le N/2$ is sharp for the $P$--$D$ cancellation, and it
+is also sharp for the $K$-term: the closed form
+$\ip{K_Nh}{h}=\sum_{k\ge1}\Sfrak(kN)F_h(kN)$ together with explicit band
+profiles gives $F_h(N)\ne0$ for every $e^{\Xi}>N/2$ (Appendix~\ref{app:K}).
+The test vector used in \cite{LiLiu} is
 $\nu_N=\frac{\varphi}{2}\frac{A_+-A_-}{1+s}$ with $A_\pm$ supported by the
 weight $\varphi$ in $[1/3,2/3]$, so that its frequency window is
 \[
   [\log N-0.405,\ \log N+0.405],
 \]
-of width $\ln 2$. This window \emph{straddles} $\log(N/2)$: the vector is not
-band-limited and Corollary \ref{cor:T} does not apply to it. The choice of
-support $[1/3,2/3]$ is precisely what places $\nu_N$ on the band edge.
+of width $\ln 2$. This window lies \emph{above} $\log(N/2)$: the vector is not
+band-limited, and Corollary \ref{cor:T} does not apply to it. Its $K$-block
+value is $\ip{K_N\nu_N}{\nu_N}=-c_\varphi\Sfrak(N)\ne0$ (Li--Liu,
+Lemma~7.2), which is consistent with the sharpness of the threshold at $N/2$.
 \end{remark}
 
 \begin{remark}[An $L$-function-free acceptance test]\label{rem:test}
@@ -1345,6 +1359,262 @@ the Li--Liu propositions listed above. The second half we verified only at the
 level of statement and external citation; a full proof would require
 reproving the Buchstab and exceptional-set inputs, which we have not done.
 
+
+\section{Proof of the $K$-block theorem}\label{app:K}
+
+\subsection{The sesquilinear single-scale model}
+
+Let $h$ be band-limited: $h(s)=\frac{1}{\sqrt{2\pi}}\int_{-\Xi}^{\Xi}\hat h(\xi)e^{s\xi}\dd\xi$
+with $\hat h\in C_c^\infty([-\Xi,\Xi])$ complex.  For $x>0$ put
+\begin{align*}
+L_x^+&:=\sqrt{2\pi}\,x\sum_{\sigma\in\{\alpha,\beta\}}
+ \int_{-\Xi}^{\min(\Xi,-\log x)}\hat h(\xi)e^{(1+2\sigma)\xi}\dd\xi,\\
+L_x^-&:=\overline{L_x^+}.
+\end{align*}
+$L^+$ is linear and $L^-$ antilinear in $h$; both vanish for $x\ge e^{\Xi}$.  Define
+\begin{align*}
+I_1^h(A)&:=\int_0^\infty x^{-1/2}(x+A)^{-1/2}L_x^-L_{x+A}^+\dd x,\\
+I_3^h(A)&:=\int_0^A x^{-1/2}(A-x)^{-1/2}L_x^-L_{A-x}^+\dd x,\\
+F_h(A)&:=2\Re I_1^h(A)-I_3^h(A).
+\end{align*}
+
+\begin{proposition}\label{prop:F}
+For every $h$ as above and $A>0$, $F_h(A)$ is the quadratic form of the single
+scale $A^{-w}K_-$:
+\[
+F_h(A)=\iint_{\Gamma_N^2}
+ \frac{A^{-(s+\bar z)}K_-(s,\bar z)}{(1+s)(1+\bar z)}\,h(z)\overline{h(s)}\,|\dd s||\dd z| .
+\]
+Moreover $F_h$ is real, $F_h\in C^\infty([0,\infty))$,
+$\operatorname{supp}F_h\subset[0,2e^{\Xi}]$, $F_h$ is flat at $2e^{\Xi}$,
+$F_h(0)=2\int_0^{e^{\Xi}}|L_x^-|^2x^{-1}\dd x>0$ for $h\ne0$, and
+$\int_0^\infty F_h(A)\dd A=0$.  Finally $F_{e^{i\varphi}h}=F_h$ for real $\varphi$.
+\end{proposition}
+
+\begin{proof}
+For the first identity insert the Euler integrals
+\[
+A^{-w}B(\tfrac12-s,w)=\int_0^\infty x^{-1/2-s}(x+A)^{-1/2-\bar z}\dd x,
+\]
+\[
+A^{-w}B(\tfrac12-\bar z,w)=\int_0^\infty y^{-1/2-\bar z}(y+A)^{-1/2-s}\dd y,
+\]
+\[
+A^{-w}B(\tfrac12-s,\tfrac12-\bar z)=\int_0^A x^{-1/2-s}(A-x)^{-1/2-\bar z}\dd x.
+\]
+(with $w=s+\bar z$) into the three terms of $K_-$ and integrate over the two lines;
+the contour integrals produce $L^-$ and $L^+$, and the three terms give
+$I_1^h$, $\overline{I_1^h}$ and $-I_3^h$ respectively.  Reality of $F_h$ follows from
+$I_3^h=\overline{I_3^h}$, which is seen by the substitution $x\mapsto A-x$.  The
+support statement uses $L_{x+A}^+=0$ for $x+A\ge e^{\Xi}$ in $I_1^h$, and
+$x<e^{\Xi}$, $A-x<e^{\Xi}$ in $I_3^h$; smoothness follows by differentiating under the
+integral signs.  For the mean value, put $J:=\int_0^{e^{\Xi}}x^{-1/2}L_x^-\dd x$;
+Fubini and the changes of variables $A=x+y$ give
+\[
+\int_0^\infty I_1^h(A)\dd A=\tfrac12|J|^2,\qquad
+\int_0^\infty I_3^h(A)\dd A=|J|^2,
+\]
+whence $\int F_h=2\cdot\tfrac12|J|^2-|J|^2=0$.  The phase invariance is immediate
+from the definitions of $L^\pm$.
+\end{proof}
+
+\subsection{The eta-scale identity}
+
+Let $\zeta$ be the Riemann zeta function, $\eta(w)=\sum_{n\ge1}(-1)^{n-1}n^{-w}$,
+$S_N(w)=\sum_{k\ge1}\Sfrak(kN)k^{-w}$ for $\Re w>1$, and
+$P_N(w)=\prod_{p>2,\,p\nmid N}(1+p^{-w}/(p-2))$.  Then
+$S_N(w)=\Sfrak(N)\zeta(w)P_N(w)$ for $\Re w>1$, and $P_N$ continues holomorphically
+to $\Re w>0$.  Let $b_m$ be the Dirichlet coefficients of $P_N$ and $c_l$ those of
+$\eta P_N$; thus $b_p=1/(p-2)$, $b_{p^v}=0$ for $v\ge2$ and $p>2$, $p\nmid N$
+(and $b_m=0$ if $m$ is even or shares a prime with $N$), and
+$c_l=\sum_{nm=l}(-1)^{n-1}b_m$.  Finally put
+$B(L):=\sum_{m\le L}b_m$; crudely $b_m\le 3^{\omega(m)}/m$, so
+$B(L)\le C(\log(eL))^3$.
+
+\begin{lemma}[eta-scale identity]\label{lem:A}
+For every $h$ as in Proposition~\ref{prop:F},
+\[
+\ip{K_Nh}{h}=-\Sfrak(N)\sum_{j\ge0}2^{-(j+1)}\sum_{l\ge1}c_l\,
+F_h\!\left(\frac{N\,l}{2^{j+1}}\right),
+\]
+the inner sum being finite and the $j$-series absolutely convergent.
+\end{lemma}
+
+\begin{proof}[Proof sketch]
+For $\varepsilon>0$ and $0<\rho<1$ let
+$\eta_\varepsilon(w)=\sum_{n\ge1}(-1)^{n-1}e^{-\varepsilon n}n^{-w}$ and let
+$K^{(\varepsilon,\rho)}$ be the kernel obtained from the density
+$-\Sfrak(N)2^{w-1}(1-\rho2^{w-1})^{-1}\eta_\varepsilon(w)P_N(w)$.  Inserting the
+Beta representations of Proposition~\ref{prop:F} termwise gives
+\[
+\ip{K^{(\varepsilon,\rho)}h}{h}
+=-\Sfrak(N)\sum_{j\ge0}\rho^j2^{-(j+1)}\sum_{l\ge1}c_l^{(\varepsilon)}
+F_h\!\left(\frac{N\,l}{2^{j+1}}\right),
+\]
+where $c_l^{(\varepsilon)}=\sum_{nm=l}(-1)^{n-1}e^{-\varepsilon n}b_m$; for
+$\varepsilon>0$ this double series is absolutely summable.  Uniformly in
+$\varepsilon$,
+\[
+\Big|\sum_{l\le L}c_l^{(\varepsilon)}\Big|
+=\Big|\sum_{m\le L}b_m\sum_{n\le L/m}(-1)^{n-1}e^{-\varepsilon n}\Big|
+\le B(L),
+\]
+because the inner alternating sum lies in $[0,1]$; hence
+\[
+\Big|\sum_lc_l^{(\varepsilon)}F_h(\cdot)\Big|
+\le B(L)\big(\|F_h\|_\infty+\operatorname{TV}(F_h)\big).
+\]
+Since $L=O(2^j)$ and $B(L)\le C(\log(eL))^3$, the $j$-series is dominated by a
+convergent series.  Abel's theorem gives $\eta_\varepsilon\to\eta$ pointwise on
+$\Re w>0$ together with the uniform bound $|\eta_\varepsilon(w)|\le C(1+|w|)$;
+dominated convergence on the compact contour then gives the limit
+$\varepsilon\to0$, and a second dominated convergence $\rho\to1^-$ (the kernel
+densities converge boundedly on the contour) gives the stated identity.
+\end{proof}
+
+\subsection{Mellin inversion, the contour shift, and the closed form}
+
+Write $\tilde F_h(w)=\int_0^\infty F_h(A)A^{w-1}\dd A$.
+
+\begin{lemma}\label{lem:B}
+For $0<\rho<1$ and $1<c<1+\log_2(1/\rho)$,
+\[
+\ip{K^{(\rho)}h}{h}
+=-\Sfrak(N)\frac{1}{2\pi i}\int_{(c)}\tilde F_h(w)N^{-w}\eta(w)P_N(w)
+\frac{2^{w-1}}{1-\rho2^{w-1}}\dd w,
+\]
+where $K^{(\rho)}$ is the $\rho$-regularised kernel of Lemma~\ref{lem:A}.
+\end{lemma}
+
+\begin{proof}
+Use $F_h(A)=\frac{1}{2\pi i}\int_{(c)}\tilde F_h(w)A^{-w}\dd w$ (Mellin inversion;
+$F_h$ is smooth and compactly supported) and the absolute convergence of the
+resulting $(j,l)$-series at $c>1$, where $\sum_l|c_l|l^{-c}<\infty$ and
+$\rho2^{c-1}<1$.
+\end{proof}
+
+\begin{lemma}\label{lem:C}
+For every $0<c_0<1$,
+\[
+\ip{K_Nh}{h}=\frac{1}{2\pi i}\int_{(c_0)}\tilde F_h(w)N^{-w}S_N(w)\dd w,
+\]
+and, since $\tilde F_h(1)=\int F_h=0$, for every $c_1>1$,
+\[
+\ip{K_Nh}{h}=\frac{1}{2\pi i}\int_{(c_1)}\tilde F_h(w)N^{-w}S_N(w)\dd w
+=\sum_{k\ge1}\Sfrak(kN)F_h(kN).
+\]
+\end{lemma}
+
+\begin{proof}
+For fixed $\rho<1$ move the contour of Lemma~\ref{lem:B} to $\Re w=c_0$; the
+integrand is holomorphic for $\Re w>0$ ($\eta P_N$ is, $\tilde F_h$ is, and the
+zeros of $1-\rho2^{w-1}$ lie to the right of $c$), and the horizontal edges vanish
+by the rapid decay of $\tilde F_h$ on strips $\Re w\ge c_0>0$ together with the
+polynomial growth of $\eta P_N$.  Letting $\rho\to1^-$ and using
+$-2^{w-1}/(1-2^{w-1})=1/(1-2^{1-w})$ together with
+$\eta(w)/(1-2^{1-w})=\zeta(w)$ gives the first identity.  For the second, move
+the contour from $c_0$ to $c_1>1$; the only pole in $0<\Re w\le c_1$ is the simple
+pole of $\zeta$ at $w=1$, with residue $\tilde F_h(1)N^{-1}P_N(1)=0$.  On $\Re w>1$
+the expansion $S_N(w)=\sum_k\Sfrak(kN)k^{-w}$ is absolutely convergent, and
+$\sum_k\Sfrak(kN)\int|\tilde F_h(c_1+it)|(kN)^{-c_1}\dd t<\infty$; termwise Mellin
+inversion gives $\sum_k\Sfrak(kN)F_h(kN)$.
+\end{proof}
+
+\begin{theorem}[closed form and vanishing]\label{thm:closed}
+For every band-limited $h$ as above,
+\[
+\ip{K_Nh}{h}=\sum_{k\ge1}\Sfrak(kN)F_h(kN).
+\]
+In particular, if $e^{\Xi}\le N/2$ then $\ip{K_Nh}{h}=0$.
+\end{theorem}
+
+\begin{proof}
+Combine Lemmas~\ref{lem:A}--\ref{lem:C}.  Since
+$\operatorname{supp}F_h\subset[0,2e^{\Xi}]$, for $k\ge1$ we have
+$kN\ge N\ge2e^{\Xi}$, hence $F_h(kN)=0$.
+\end{proof}
+
+\subsection{Sharpness, and the Li--Liu vector}
+
+\begin{theorem}[sharpness]\label{thm:sharp}
+For every $\Xi$ with $e^{\Xi}>N/2$ there is a band-limited $h$ with
+$\ip{K_Nh}{h}\ne0$.
+\end{theorem}
+
+\begin{proof}
+Case (i): $N/2<e^{\Xi}<N$.  Choose $g\in C_c^\infty([0,1])$, $g\ge0$,
+$\int_0^1g=1$, and $\hat h_\varepsilon(\xi)=\varepsilon^{-1}g((\xi+\Xi)/\varepsilon)$
+(supported in $[-\Xi,-\Xi+\varepsilon]$, real).  Then
+$L_{x,\varepsilon}\to cx$ for every fixed $x\in(0,e^{\Xi})$, where
+$c=\sqrt{2\pi}\sum_\sigma e^{(1+2\sigma)(-\Xi)}>0$, with
+$|L_{x,\varepsilon}|\le Cx$ and $L_{x,\varepsilon}=0$ for $x\ge e^{\Xi}$.
+Since $N>e^{\Xi}$, $I_1^{h_\varepsilon}(N)=0$, while dominated convergence gives
+\[
+F_{h_\varepsilon}(N)=-I_3^{h_\varepsilon}(N)
+\longrightarrow-c^2\int_{N-e^{\Xi}}^{e^{\Xi}}x^{1/2}(N-x)^{1/2}\dd x<0
+\]
+(the interval is non-empty because $e^{\Xi}>N/2$).  Also $F_{h_\varepsilon}(kN)=0$
+for $k\ge2$ since $kN\ge2N>2e^{\Xi}$.  Hence $\ip{K_Nh_\varepsilon}{h_\varepsilon}
+=\Sfrak(N)F_{h_\varepsilon}(N)\ne0$ for small $\varepsilon$.
+Case (ii): $e^{\Xi}\ge2N/3$.  Take Li--Liu's Riesz vector $\nu_N$; its $t$-support
+is contained in $[-\log(2N/3),-\log(N/3)]$, and Proposition~\ref{prop:vN} below
+gives $F_{\nu_N}(N)=-c_\varphi$, whence
+$\ip{K_N\nu_N}{\nu_N}=-c_\varphi\Sfrak(N)\ne0$.  Since $2N/3<N$, the two cases
+cover every $e^{\Xi}>N/2$.
+\end{proof}
+
+\begin{proposition}\label{prop:vN}
+For Li--Liu's Riesz vector $\nu_N$ (with $\hat\nu_N=\psi$ real, supported in
+$[-\log(2N/3),-\log(N/3)]$) one has $L_x^\pm=\Phi(x/N)$ for $x\in(N/3,2N/3)$ and
+$0$ otherwise; consequently $I_1^{\nu_N}(N)=0$, $I_3^{\nu_N}(N)=c_\varphi$, and
+$F_{\nu_N}(N)=-c_\varphi$.
+\end{proposition}
+
+\begin{proof}
+Since $\psi$ is real, $L^+=L^-$.  The identity
+$\sum_\sigma e^{(1+2\sigma)\xi}/(e^{2\alpha\xi}+e^{2\beta\xi})=e^{\xi}$ and the
+definition of $\psi$ give, after the substitution $u=e^{-\xi}/N$ and
+$V(u)/u^2=-\frac{\dd}{\dd u}(\Phi(u)/u)$, the formula $L_x=\Phi(x/N)$ for
+$x\in(N/3,2N/3)$ and $0$ otherwise.  Then $I_1^{\nu_N}(N)=0$ (it would need
+$L_{x+N}\ne0$ with $x+N>N>2N/3$), and the substitution $x=N\sin^2\theta$ gives
+$I_3^{\nu_N}(N)=\int_{1/3}^{2/3}\phi(u)^2\dd u=c_\varphi$ by the symmetry
+$\phi(u)=\phi(1-u)$.  Hence $F_{\nu_N}(N)=-c_\varphi$.
+\end{proof}
+
+\subsection{Extension to the paper's band-limited $H^2(\Gamma_N)$ class}
+
+\begin{lemma}[Hilbert--Schmidt bound]\label{lem:HS}
+Let $N\ge e^{8}$.  There is $C(N,\Xi)<\infty$ such that
+$|\ip{K_Nh}{h}|\le C(N,\Xi)\norm{h}_{L^2(\Gamma_N)}^2$ for all $h$.
+\end{lemma}
+
+\begin{proof}
+On $\Gamma_N^2$ one has, with $\sigma,\sigma'\le1/8$,
+\[
+|K_N(s,\bar z)|\le C(1+|t|)^{-\sigma}(1+|\tau|)^{-\sigma'}
+(1+|t-\tau|)^{1/8+\varepsilon}
+\]
+(Stirling for the $X_1$ factors and convexity for $\zeta$).  Dividing by
+$(1+s)(1+\bar z)$ and applying Cauchy--Schwarz reduces the bound to the finiteness
+of $\iint(1+|t|)^{-2\sigma-2}(1+|\tau|)^{-2\sigma'-2}(1+|t-\tau|)^{1/4+2\varepsilon}
+\dd t\dd\tau$, which holds for small $\varepsilon$ by first integrating in
+$\tau$ at fixed $t-\tau$.
+\end{proof}
+
+\begin{lemma}[continuity]\label{lem:cont}
+For every fixed $A>0$ the map $\hat h\mapsto F_h(A)$ is a continuous Hermitian
+form on $L^2([-\Xi,\Xi])$, and the right-hand side of
+Theorem~\ref{thm:closed} is a finite sum of continuous functions of $\hat h$.
+\end{lemma}
+
+\begin{proof}
+The bounds $|L_x^\pm|\le Cx\|\hat h\|_2$ give
+$|F_h(A)|\le C(A,\Xi)\|\hat h\|_2^2$; the sum is finite because $F_h(kN)=0$ for
+$kN\ge2e^{\Xi}$.  Since smooth compactly supported profiles are dense in
+$L^2([-\Xi,\Xi])$, Theorem~\ref{thm:closed} and its corollary extend by continuity
+to every band-limited $H^2(\Gamma_N)$ element.
+\end{proof}
+
 \begin{thebibliography}{99}
 
 \bibitem{LiLiu}
@@ -1405,5 +1675,7 @@ survives in this note is $(S)$: the hypothesis $(R)$ is refuted by the
 certified interval arithmetic recorded in the companion material, and $(S)$
 implies the Goldbach conjecture, so $(S)$ is a requirement rather than an
 intermediate technical step.
+
+The analytic proof of Theorem~\ref{thm:K} (Appendix~\ref{app:K}) is not yet formalised in Lean; the Lean development keeps the $K$-block vanishing as an explicit hypothesis.
 
 \end{document}

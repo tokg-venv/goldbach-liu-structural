@@ -1,4 +1,4 @@
-# `main.tex` K 块相关段落的修改稿（可套用；正文尚未改动）
+# `main.tex` K 块相关段落的修改稿（**已于 2026-12-06 应用到 main.tex**；本文件保留作对照）
 
 > 2026-12-06，最终版。依据 `docs/paper/K-block-erratum.md` 与 `docs/archive/K-block-N2-attack-v2.md`。
 > 本文件给出可直接替换 `docs/paper/main.tex` 的 LaTeX 片段；需要作者确认后再应用。

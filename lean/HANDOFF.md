@@ -448,3 +448,14 @@ Round 152 另交付 `ContourDMirror.lean`：`HlineAt`/`HcontourAt`/`MirrorContou
 **仍缺**：定理 3.2（K 块消失）的围道计算；论文该证明是 sketch，第三 Beta 项有障碍
 （见 `docs/LEMMA34-STATUS.md` §D.14）。`ContourFinal` 的 `hKvan` 仍是显式假设，不得用
 `KModelVacuity` 的空洞为零关闭它。
+
+## 15. K 块数学证明完成（N/2）与 Lean 状态（2026-12-06）
+
+论文 Theorem 3.2 的 K 块问题已在数学上解决：
+
+- 正确阈值是 `e^Ξ≤N/2`（旧 `N²/2` 为假：Li–Liu 的 `v_N` 有 `e^Ξ=2N/3<N²/2` 而 K 值 `−c_φ𝔖(N)≠0`）；
+- 精确闭式 `⟨K_N h,h⟩ = Σ_{k≥1}𝔖(kN)F_h(kN)`，其中 `F_h=2Re I_1^h−I_3^h` 是半双线性单尺度 q-form（实值、`C^∞`、`supp⊂[0,2e^Ξ]`、`∫F_h=0`）；故 `e^Ξ≤N/2` 时每项为零；
+- 证明路线：eta-尺度恒等式（Abel 正则化）→ Mellin 表示 → 把和变量 `w=s+bar z` 的围道从 `Re w<1` 移到 `Re w>1`（`ζ` 在 `w=1` 的极点由 `∫F_h=0` 消去）→ 逐项 Mellin 反演；sharpness 由下带边集中与 `v_N` 给出；
+- 完整证明：`docs/archive/K-block-N2-attack-v2.md`；两轮 adversarial 核验：`docs/archive/K-block-referee-report.md`；论文 `main.tex` 已按 N/2 修订并编译通过。
+
+**Lean 状态**：`ContourFinal.hKvan` 的数学内容已解决，但上述分析证明尚未形式化；`T_N_quadForm_vanishes_on_band_PDI` 仍保留 `hIntK`、`hKvan` 显式假设，不能宣称无条件推论 3.3。形式化是后续独立的大工程。

@@ -78,8 +78,7 @@ Lemma 3.4（GRH 之下）的三个式子现已对应到具体 Lean 声明：
 P 块围道求值完成、类限制接口已证（`ContourPBlock.PquadForm_eq_quadForm`、
 `ContourAssembly.PNQuadFormIdentity_on_band`/`PN_collapse_on_band`）；D 块 `hD` 已是定理
 （`ContourDMirror.hD_of_band`/`ContourAssembly.hD_on_band`）；`hadd` 代数部分已证，但条件依赖
-三个块的 `KernelIntegrable`（Li–Liu Prop 5.3 型输入）；**K 块（定理 3.2，`KNVanishes` 仍是假设）
-与最终无条件装配仍未完成**。逐条见 [`docs/LEMMA34-STATUS.md`](LEMMA34-STATUS.md) §三.D。
+三个块的 `KernelIntegrable`（Li–Liu Prop 5.3 型输入）；**K 块（定理 3.2）的数学证明已于 2026-12-06 完成**：正确阈值 `e^Ξ≤N/2`（旧 `N²/2` 为假，`v_N` 反例），证明见 `docs/archive/K-block-N2-attack-v2.md`；论文已按 N/2 修订；Lean 仍保留 `hIntK`、`hKvan` 显式假设（形式化未做）。逐条见 [`docs/LEMMA34-STATUS.md`](LEMMA34-STATUS.md) §三.D。
 
 ## 三、Lemma 7.2 剩余部分与 Lemma 4.3（不依赖 Lemma 3.4，按此顺序做）
 
@@ -101,7 +100,7 @@ Mathlib 有 `riemannZeta_one_sub`、`Complex.Gamma_mul_Gamma_one_sub`（反射�
 | 定理 | Lean 里已有的 | 缺口 |
 |---|---|---|
 | Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse`；**`LogDerivEuler.lean` 已证 `LogDerivEulerExpansion`**（含 $\mathrm{Re}\,s>1$ 的绝对可和性）；**`BandVanishing.lean` 已证无权重版 $H(n)=0$（$e^\Xi<n$）** | 围道平移以 `PNQuadFormIdentity` 为假设；**带权版 $H(n)=0$ 已在 `BandVanishingWeighted.lean` 完成**：$1/(1+\sigma+it)=\int_0^\infty e^{-u(1+\sigma+it)}du$ + Fubini（`integral_integral_swap`，主导函数 $e^{-(1+\sigma)u}\|g(t)\|$），前提是 $g\in L^1$ 且 `FourierSupported Ξ g`、$n>e^\Xi$；这两条前提已由 `BandLimitedContour.lean` 从「Schwartz 密度带限」导出，且 $\Gamma_N$ 的双线形式（两线求和）也在那里 |
-| Thm 3.2（$K_N$ 消失）| `Operator.KNVanishes` 仍只是假设；但 K 模型层已大幅推进：`Kminus`/Lemma 4.1/三条 Beta 恒等式（KBlock/Beta5/BetaIdentity）、`SN_eq_eulerProduct`（Re w>1）、`KModelContinuation`（KminusG/SNc/KNc/KNc212、`SN_eq_SNc`、`KminusG_eq_Kminus`、(4.4)、`KNc_eq_212`）、实数尺度带限消失（`BandVanishingReal`）；`KModelVacuity` 记录当前 `KN` 在围道上空洞为零（不可用于证明） | 缺口：混合围道平移（Re(s+z)>1 与 Re s<1/2 的冲突）、三 Beta 项表示与范围、第三 Beta 项障碍；论文该证明本身是 sketch（见 `docs/LEMMA34-STATUS.md` §D.14） |
+| Thm 3.2（$K_N$ 消失）| **数学证明完成（2026-12-06）**：正确阈值 `e^Ξ≤N/2`，精确闭式 `⟨K_N h,h⟩=Σ_{k≥1}𝔖(kN)F_h(kN)`，详见 `docs/archive/K-block-N2-attack-v2.md`；旧 `N²/2` 版本为假（`v_N` 反例）。Lean 侧仍为 `hKvan` 假设（未形式化） | 论文已更新；Lean 形式化待做 |
 | Cor 3.3（$T_N$ 坍缩）| `Operator.T_quadForm_vanishes` | 四个假设：上两条，加 $D$ 块一致、二次型可加性 |
 | Thm 6.1（矩阵元恒等式）| 算术侧 `Identity.lambdaSum`、`Hexagon.modelSum` | `Hexagon.MatrixElementIdentity` 是带抽象 `pairing` 的陈述模板，不含算子；三块的证明依赖 3.1 与 3.2 |
 | Thm 7.1（$(R)$ 的认证反例）| `Certified`、`Quant.not_IsR_of_certificate`、`QuadBound.variational_lower_bound`（抽象）| `deltaN` 的定义与严格上界；$Q$ 的严格包络；$\|T_N\|$ 作为算子范数；把 6.1 推广到分段线性测试函数 |

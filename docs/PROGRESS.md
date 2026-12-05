@@ -2197,3 +2197,30 @@ R4 sharpness 严格证明（下带边集中 + `v_N` 覆盖）；R5 `H²` 延拓�
 Lean 侧：`hKvan` 的数学内容已解决，但把新证明形式化（eta-尺度恒等式 + Mellin 反演 +
 围道平移 + `F_h` 性质）是新的分析工程；在完成前 Lean 仍为条件版，不能宣称无条件推论 3.3。
 
+## Round 177（main.tex 应用 K 块 N/2 修正并编译通过；下游定理清查）
+
+**论文修改（用户确认“就这样写”）**：
+
+- 摘要：删 “weaker threshold N²/2” 句，改为 P–D 与 K 项同一 sharp 阈值 `e^Ξ≤N/2`；
+- Theorem 3.2：阈值改为 `e^Ξ≤N/2`，证明替换为 4 步 sketch（F_h、Mellin 表示、w-围道平移与
+  ζ 极点由 `∫F_h=0` 消去、`Re w>1` 展开得 `Σ𝔖(kN)F_h(kN)`、支撑给消失）；
+- Remark 3.5：sharpness 改在 N/2；`ν_N` 窗口整体在 `log(N/2)` 之上（非 straddle），其 K 值
+  `−c_φ𝔖(N)≠0` 是 sharpness 见证；
+- Corollary 3.3：加证明（Thm 3.1 + Thm 3.2），成为无条件推论；
+- 新增 Appendix `app:K`：完整证明（`F_h` 性质、eta-尺度恒等式与 Abel 正则化、Mellin 反演、
+  围道平移与留数 `F_h(1)=0`、闭式、sharpness 两情形、`v_N`、`H²` 延拓）；
+- `tectonic` 编译成功（`docs/paper/main.pdf`），无 undefined reference；仅有原有排版警告。
+
+**下游定理清查**：§4 HS 归约、§4 Poisson 局部性、§5 变分上确界、§6 矩阵元恒等式、§7 认证反例、
+§8 数值判定、§9 结构讨论均不依赖 K 块阈值；`thm:quant`（`e^Ξ<N²/2` 的 P−D 定量界）与 K 无关，
+保持原样；正文 `N^{2}/2` 仅剩该处。之前依赖 `N/2<e^Ξ<N²/2` 上 K=0 的表述仅存在于旧草稿/archive，
+已加更正说明或删除。
+
+**文档同步**：`docs/paper/投稿说明.md`（Thm 3.2 改“已证”+ 2.3 节）、`docs/LEMMA34-STATUS.md`
+（§D.15）、`docs/REMAINING.md`、`docs/SUMMARY.md`、`lean/HANDOFF.md` §15、`docs/K-BLOCK-STATUS.md`
+§十二、`docs/paper/K-block-main-tex-patch.md` 标记已应用、archive/`S轮深挖`/`numerical-verdict`
+加更正说明。
+
+**Lean 状态不变**：`hIntK`、`hKvan` 仍为 `ContourFinal.T_N_quadForm_vanishes_on_band_PDI` 的
+显式假设；K 块新证明未形式化。下一步若要 Lean 无条件版，需要形式化 eta-尺度恒等式、Mellin 反演、
+围道平移与 `F_h` 性质。

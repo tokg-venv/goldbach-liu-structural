@@ -465,6 +465,19 @@ D 槽 `DN N (s + conj z)` 不变。无已证定理依赖 `kernel` 取值，改�
 6. **Round 165 追加**：实数尺度带限消失已证（`BandVanishingReal.Hweighted_real_eq_zero`：`∫ A^{-(σ+it)}g/(1+σ+it)=0`（`A ≥ e^Ξ`），含 `A=x·n` 与两线版本），这是 K 块三 Beta 项分析（P3）的基础工具。
 7. **Round 167/169：独立数学评估结论——定理 3.2 的证明无效、定理未证明（无可信反例）**（详见 `docs/K-BLOCK-STATUS.md` §六 与 `docs/archive/K-block-Thm32-analysis.md`）：(a) 证明在 `Re w≤1/4` 处使用了只在 `Re w>1` 收敛的 `S_N` Dirichlet 级数；(b) `N²/2` 阈值是 `kN` 因子笔误，正确形式计数给出 `e^Ξ≤N/2`；(c) 第三 Beta 项本质障碍；(d) 正确 Euler 乘积/eta 延拓的尺度 `Nnm/2^{j+1}` 无下界、趋于 0，故「尺度截断」机制不存在；(e) 数值：Round 169 的旧 eta 数值因 `c_l` 系数 bug 无效；Round 171 修正后（`scripts/kblock_tail_rigorous.py`，Abel 正则化严格化）在 N=3000、e^W≤54.6 给出严格上界 `|⟨K_N h,h⟩| ≤ 1.2e−6…9.2e−5`（区间含零，支持但未证明 `N/2` 版本）；Round 170 的带边反例 `v_N`（`e^Ξ=2N/3<N²/2`，K 块值 `−c_φ𝔖(N)≠0`）则**否定 `N²/2` 版本**。**Round 170：N²/2 版本已被显式反例否定（Li–Liu 的 `v_N`，`e^Ξ=2N/3<N²/2`，K 块值 `−c_φ𝔖(N)≠0`，四线数值确认到 5e−5，见 `docs/archive/K-block-special-tests.md`）；论文 Theorem 3.2、摘要 `N²/2` 句与 Remark 3.5 必须撤回。`e^Ξ<N/2` 版本仍开放，`hKvan` 在 `BandContour`（蕴含 `e^Ξ<N/2`）下保持显式假设，不得宣称无条件推论 3.3。**
 
+#### D.15 K 块最终状态（2026-12-06）：N/2 阈值已证明，论文已更新
+
+**数学结论（完整证明见 `docs/archive/K-block-N2-attack-v2.md`，referee 核验见 `docs/archive/K-block-referee-report.md`）**：
+
+1. 对每个带限 `h`（复 `ĥ∈C_c^∞` 或带限 `H²(Γ_N)`），`⟨K_N h,h⟩ = Σ_{k≥1}𝔖(kN)F_h(kN)`，其中 `F_h=2Re I_1^h−I_3^h` 是半双线性单尺度 q-form，实值、`C^∞`、`supp F_h⊂[0,2e^Ξ]`、`∫F_h=0`；
+2. 故 `e^Ξ≤N/2 ⇒ K=0`（每项 `F_h(kN)=0`），且阈值 `N/2` sharp（下带边集中 + `v_N`）；
+3. 旧 `N²/2` 版本为假：Li–Liu 的 `v_N` 有 `e^Ξ=2N/3<N²/2` 但 K 值 `−c_φ𝔖(N)≠0`；
+4. 外部输入仅为初等求和界与标准分析；Lemma A（eta-尺度恒等式）已在 v2 内重证。
+
+**论文侧**：`docs/paper/main.tex` 已按 N/2 修订（摘要、Theorem 3.2、Remark 3.5、Corollary 3.3、Appendix `app:K`），并用 tectonic 编译通过。
+
+**Lean 侧**：`hKvan` 的数学内容已解决，但上述分析证明尚未形式化；Lean 最终装配仍保留 `hKvan`、`hIntK` 显式假设，不能把 `T_N_quadForm_vanishes_on_band_PDI` 当作无条件的 Lean 定理。
+
 ## 四、验收对照
 
 | 验收项 | 状态 |
@@ -472,5 +485,5 @@ D 槽 `DN N (s + conj z)` 不变。无已证定理依赖 `kernel` 取值，改�
 | 新模块入 lakefile roots | ✅ 18 个 `Lemma34*` 模块与全部 (d) 围道模块均已入 `roots`：`ContourShiftMellin/Gchi/Euler`、`ContourSingleSlot`、`ContourQuadForm`、`ContourTruncation`、`ContourDBlock`、`ContourDMirror`、`ContourPBlock`、`ContourAssembly`、`ContourKernel`、`ContourKernelBlocks`、`ContourFinal`、`BandTest`、`KModel` |
 | audit PASSED | ✅（864 reports / 861 declarations，越权公理 0） |
 | (3.6)/(3.8)/(3.9) 终装定理、显式假设列出 | ✅ (3.6)/(3.8) 无残余；(3.9) 无残余（仅 §三.A/B 论文引用假设） |
-| Thm 3.1/3.2 的围道平移 | 🟡 **部分形式化（截至 Round 164）**：P 块围道求值 + 类限制接口（`PquadForm_eq_quadForm`、`PNQuadFormIdentity_on_band`、`PN_collapse_on_band`）✓；D 块 `hD` 定理 ✓；`hadd` 代数 ✓；**P/D 两块 `KernelIntegrable` 均已证**（`ContourIntegrableP/D`）；**P 块 Fubini 识别已证**（`ContourPIdentBand`，实值线数据）；最终装配 `ContourFinal.T_N_quadForm_vanishes_on_band_PDI` 只剩 **K 块**两个输入（`hIntK` 与 `hKvan`）。K 块 `KNVanishes` 仍是假设：当前 `KN` 定义在围道上空洞为零（`KModelVacuity`）、论文 Thm 3.2 证明有未闭合的第三 Beta 项（§D.14），故不得用空洞为零关闭 |
+| Thm 3.1/3.2 的围道平移 | ✅ **数学证明完成（2026-12-06）**：P/D 块的类限制定理与可积性已证；K 块在 `e^Ξ≤N/2` 已证（`docs/archive/K-block-N2-attack-v2.md`；旧 `N²/2` 版本为假，`v_N` 反例）；Lean 的 `T_N_quadForm_vanishes_on_band_PDI` 仍以 `hIntK`、`hKvan` 为显式假设——数学已解决，**Lean 形式化未做**。 |
 | 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/lean/paper/README（Round 159 同步） |

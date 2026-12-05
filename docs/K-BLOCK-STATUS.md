@@ -333,3 +333,11 @@ referee 对 v2 的 bounded 二轮复核（`docs/archive/K-block-referee-report.m
 - **Lean 侧**：`ContourFinal.hKvan` 的数学内容已解决，但形式化（eta-尺度恒等式 + Mellin 反演 +
   围道平移 + `F_h` 性质）是新的、规模可观的分析工程；在完成前 Lean 仍保持条件版，不能把
   `T_N_quadForm_vanishes_on_band_PDI` 当作无条件的 Lean 定理。
+
+## 十二、Round 177：论文 main.tex 已按 N/2 修订并编译通过
+
+- `docs/paper/main.tex` 已修改：摘要、Theorem 3.2（阈值 N/2 + 新证明 sketch）、Remark 3.5、Corollary 3.3（加证明，成为无条件推论）、新增 Appendix `app:K`（完整证明）。
+- 用 `tectonic` 编译成功（`cd docs/paper && tectonic -X compile main.tex --outdir /tmp/texout`；产物 `docs/paper/main.pdf`，无 undefined reference）。
+- 全篇 `N^{2}/2` 仅保留在 `thm:quant`（P−D 定量界，与 K 无关）；正文已无旧表述。
+- **下游定理检查**：§4 HS 归约、§4 Poisson 局部性、§5 变分上确界、§6 矩阵元恒等式、§7 认证反例、§8 数值判定、§9 结构讨论均不依赖 K 块阈值，无需改动；`thm:quant` 保持原样。
+- 仓库其它文档已同步；**Lean 侧仍为条件版**（`hIntK`、`hKvan` 未消去）。
