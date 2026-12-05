@@ -2163,3 +2163,17 @@ K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等�
 已把修复任务发回 `kblock-n2-attack`：半双线性 `F_h`、Lemma A 一致 Abel 界、sharpness 严格证明、
 `C_c^∞→H²` 延拓，产出 `docs/archive/K-block-N2-attack-v2.md`。
 
+## Round 175（v2 修复完成，等待 referee 最终复核）
+
+`kblock-n2-attack` 交付 `docs/archive/K-block-N2-attack-v2.md`（670 行）与更新脚本，
+按 referee 6 项要求修复：R1 半双线性 `F_h`（复 `ĥ` 的 bug）；R2 Lemma A 的一致 Abel 界/
+正卷积界与控制收敛；R3 `F_h` 光滑性/支撑、`F̃_h` 在 `Re w>0` 的衰减、η/P_N 增长；
+R4 sharpness 严格证明（下带边集中 + `v_N` 覆盖）；R5 `H²` 延拓；R6 文档笔误。
+结论不变：N/2 定理（含复 `ĥ` 与带限 `H²` 类）、sharpness、`v_N` 精确值。
+
+数值检查已更新：复 `ĥ` 相位不变（v1 双线性表达式旋转）；下带边 sharpness 数值趋近
+证明的极限 −0.16029；`∫F_h=0`；闭式与 eta 部分和/v_N 一致。
+
+已把 v2 交回 `kblock-referee` 做最终 bounded 复核（只查 6 项修复与 §5/§6）；通过后
+即可把 N/2 记为已证，并更新论文修正草案/验收文档。
+

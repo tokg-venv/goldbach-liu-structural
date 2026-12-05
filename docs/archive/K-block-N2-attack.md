@@ -1,5 +1,12 @@
 # K-block at the correct threshold: exact evaluation and proof of `<K_N h,h> = 0` for `e^Xi <= N/2`
 
+> **SUPERSEDED (2026-12-05).** This v1 note is superseded by
+> `docs/archive/K-block-N2-attack-v2.md`, which repairs the points of
+> `docs/archive/K-block-referee-report.md`: the complex-`hhat` statement (sesquilinear
+> `F_h`), the Lemma A domination step, the rigorous sharpness theorem, the passage to
+> the band-limited `H^2(Gamma_N)` class, and the stale documentation notes.  The
+> conclusions of v1 are unchanged.
+
 **Status: research note (mathematics).** Date 2026-12-05.
 Scope: the model K-block quadratic form of `docs/paper/main.tex` Theorem 3.2,
 `docs/archive/K-block-special-tests.md` (the `v_N` counterexample to the `N^2/2` statement),
