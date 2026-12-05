@@ -539,7 +539,7 @@ def run_main(Wlist=(1.0, 2.0, 4.0), N=3000):
     print("=" * 78)
     alpha = 1.0 / math.log(N)
     beta = 0.125
-    print("  alpha=%.6f beta=%.6f   N^2/2=%.3e" % (alpha, beta, N * N / 2.0))
+    print("  alpha=%.6f beta=%.6f   N^2/2=%.3e   [legacy label: true K-threshold is N/2]" % (alpha, beta, N * N / 2.0))
     rows = []
     Jmap = {1.0: 26, 2.0: 26, 4.0: 24}
     for W in Wlist:

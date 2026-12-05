@@ -11,7 +11,7 @@
 ## §S1 定量坍缩定理（成功出定理）
 
 ### 定理
-对速率 $e^\Xi<N^2/2$ 的带限 $h$：
+对速率 $e^\Xi\le N/2$ 的带限 $h$（2026-12-06 更正：旧稿误作 $N^2/2$；$N^2/2$ 已被 $v_N$ 反例否定）：
 $$\big|\langle(P_N-D_N)h,h\rangle\big|\ \le\ C(N,\Xi)\,\|h\|^2$$
 $$C(N,\Xi)=2\pi\!\sum_{(m,n)\in\mathcal P}\!\Lambda(m)\Lambda(n)\sqrt{mn}\,\sqrt{B_mB_n},\qquad B_m=\sum_\sigma\frac{m^{-2-2\sigma}}{2(1+\sigma)}$$
 $\mathcal P=\{n\equiv\pm m\ (N),\ m\ne n,\ m,n\le e^{\Xi},\ (mn,N)=1\}$。推论 $C\le2\pi\kappa^2W_1$。
