@@ -1854,3 +1854,21 @@ Lemma 7.2 / `Dbilinear`）。无已证定理依赖 `kernel`/`Tapply`/`TquadForm`
 - `integral_congr_ae (Eventually.of_forall (fun t => by …))` 的目标是被 beta 展开的
   `(fun t => …) t`，要先 `simp only []`；
 - `map_zero` 与 `ArithmeticFunction.map_zero` 歧义，统一用 `simp`。
+## Round 155（目标 1-6 第 1 轮：P 块接口 `PquadForm`）
+
+新增 `lean/paper/src/ContourPBlock.lean`（已入 roots，编译 0 error / 0 warning）：
+
+- **`BandContour`**：带限围道类，打包频率剖面 `Ψ`（光滑、紧支撑、带内支撑）、
+  两条竖线是 `holBand Ψ` 的限制、条带上的 Schwartz 衰减、以及共轭线泛函 `KcontourAt` 的界；
+- `BandContour.continuous_line1/2`、`decay_line1/2`、`Kband`、`Hzero_alpha/beta`；
+- **`Pslot`**：`Λ_χ = ∫_α g_χ h/(1+s) + ∫_β g_χ h/(1+s)`（两线 `g_χ` 围道泛函）；
+- **`PquadForm`**：P 块二次型 `(2/φ) Σ_{χ odd} |Λ_χ|²`；
+- **`PquadForm_eq_quadForm`**：在 `BandContour` 上
+  `PquadForm N α β h = quadForm M (fun n => HcontourAt h α β n) (charFactorNat N)`。
+
+这是 D 块 `hD_holds` 的 P 块对应物；它把 `P_block_contour_eq_quadForm` 包装成可
+填入 `PN_collapse` 的 `quad`/`H` 槽的形式。
+
+（下一步：把 P 块结果与 `hD_holds` 一起写进类限制版装配骨架，并修正
+`PNQuadFormIdentity` 的 ∀h 量词接口；随后处理 `hadd`。）
+

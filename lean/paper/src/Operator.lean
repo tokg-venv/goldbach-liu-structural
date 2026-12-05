@@ -147,7 +147,7 @@ The one step of Theorem 3.1 that is not formalized is the contour shift:
 the passage from the Euler product to the arithmetic double sum, which
 moves each contour to `Re s > 1/2` and back and uses `GRH(N)` to keep the
 shifted contour clear of zeros.  Stated as a hypothesis, the rest of the
-theorem is machine-checked. -/
+statement is machine-checked. -/
 
 /-- **The contour-shift identity.**  The quadratic form of the `P_N` block
 equals the arithmetic double sum over the two congruence classes.  This is the
