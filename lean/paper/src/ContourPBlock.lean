@@ -53,6 +53,8 @@ structure BandContour (M : ℕ) (α β c C_h2 C_h4 K Ξ : ℝ) (Ψ : ℝ → ℂ
   lineβ : h.2 = fun t : ℝ => holBand Ψ ((β : ℂ) + (t : ℂ) * Complex.I)
   Kbound : ∀ n : ℕ, ‖KcontourAt h α β n‖ ≤ K
   Hreal : ∀ n : ℕ, HcontourAt h α β n = KcontourAt h α β n
+  /-- The contour data is real-valued on the two lines (the paper's real window case). -/
+  lineReal : ∀ t : ℝ, (starRingEnd ℂ (h.1 t) = h.1 t) ∧ (starRingEnd ℂ (h.2 t) = h.2 t)
 
 variable {M : ℕ} {α β c C_h2 C_h4 K Ξ : ℝ} {Ψ : ℝ → ℂ} {h : ContourFun}
 

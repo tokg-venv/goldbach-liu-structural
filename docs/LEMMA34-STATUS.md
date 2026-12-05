@@ -398,6 +398,73 @@ noncomputable def KquadForm (N : ℕ) [NeZero N] (α β : ℝ) (h : ContourFun) 
 `K_N` 沿 `Γ_N` 的双围道积分化为三条 Beta 积分之和并证明其为零（需要 Prop 4.4/4.5 的
 模型延拓）。这是论文的 K 块黑箱，未被形式化。
 
+
+#### D.13 本轮推进（Rounds 155–160）：类限制装配、`hadd` 与最终装配骨架
+
+在 Round 154 的 `hD` 定理之后，把 P 侧接口、量词修正、`hadd` 与最终装配全部接上：
+
+| 模块 | 关键声明 | 内容 |
+|---|---|---|
+| `ContourPBlock.lean` | `BandContour`、`Pslot`、`PquadForm`、`PquadForm_eq_quadForm` | 带限类；P 块二次型与 `quadForm M (HcontourAt h) (charFactorNat N)` 相等 |
+| `ContourAssembly.lean` | `PNQuadFormIdentity_on_band`、`PN_collapse_on_band`、`hD_on_band`、`T_quad_zero_on_band` | 类限制版 P 恒等式/定理 3.1/D 块恒等式/推论 3.3 骨架，修正 `Operator` 的 ∀h 量词问题 |
+| `ContourKernel.lean` | `TapplyKernel`、`TquadFormKernel`、`KernelIntegrable`、`TquadFormKernel_add` | 任意核两线作用/二次型、可积性包、二次型对核的可加性 |
+| `ContourKernelBlocks.lean` | `Pkernel`、`Kkernel`、`KquadFormBlock`、`hadd_holds` | 核三块逐点拆分 + `hadd`（条件为三块 `KernelIntegrable`） |
+| `ContourFinal.lean` | `T_N_quadForm_vanishes_on_band`、`_D`、`_PD`、`_PDI` | 最终装配：带限类上 `TquadForm N KN = 0`；`_D` 卸 D 块可积性，`_PD` 再卸 P 块 Fubini 识别（用 `lineReal`），`_PDI` 再卸 P 块可积性——只剩 K 块两个输入 |
+| `ContourIntegrableP.lean` | `kernelIntegrable_Pkernel`、`kernelIntegrable_Pkernel_forall` | **P 块 `KernelIntegrable` 已证**（用法同 D 块，仅需 (3.9) 增长界 + 二次衰减） |
+| `ContourIntegrableD.lean` | `kernelIntegrable_DkernelC`、`kernelIntegrable_DkernelC_forall` | **D 块 `KernelIntegrable` 已无条件证明**（Round 161） |
+| `KModelVacuity.lean` | `SN_eq_zero_of_re_le_one`、`KN_eq_zero_of_re_le_one`、`Kkernel_eq_zero_on_contour` | K 模型在围道上的空洞性证据（见 §D.14） |
+| `ContourPIdent.lean` / `ContourPIdentBand.lean` | `TquadFormKernel_Pkernel_eq_PquadForm_conj`、`_of_band`、`integrable_gchi_mul_conj_line_alpha/beta` | P 块双线积分 Fubini 识别：一般情形等于 `PquadForm (conjContour h)`；实值线数据（`BandContour.lineReal`）下等于 `PquadForm h`；以及 `gchi` 线积分的可积性 |
+
+**约定修正（重要）**：`Operator.kernel` 的 P 槽由 `PN N s (conj z)` 改为 `PN N s z`——
+因为 `PN` 已把共轭内置于第二变量（`PN N s z = P_N(s, \bar z)`），第二槽取论文的 `z`
+时 P 槽必须是 `PN N s z`。K 槽 `K s (conj z)`（模型 `KN` 的第二变量是未共轭的 z）与
+D 槽 `DN N (s + conj z)` 不变。无已证定理依赖 `kernel` 取值，改动无外溢。
+
+**剩余缺口（与 §三.D.8 一致，现已全部显式化）**：
+1. `KernelIntegrable`：**D 块已证**（`ContourIntegrableD.kernelIntegrable_DkernelC_forall`）、**P 块已证**（`ContourIntegrableP.kernelIntegrable_Pkernel_forall`），均仅需 (3.9) 增长界与二次衰减，无额外假设；K 块仍待；
+2. ~~P 块 Fubini 识别~~ **已证**（Round 162：一般情形 `= PquadForm (conjContour h)`；实值线数据下 `= PquadForm h`，即 `BandContour.lineReal` 情形）；
+3. 定理 3.2（K 块消失，`KquadFormBlock = 0`）；
+4. 把上述输入全部证掉后，`ContourFinal.T_N_quadForm_vanishes_on_band` 即给出无条件的
+   推论 3.3（带限类上 `T_N` 的二次型为零）。
+
+
+#### D.14 K 块（定理 3.2）的核验结论（Round 161，重要，防止伪装完成）
+
+对 K 块做了独立核查（读 Li–Liu 原文 (2.9)–(2.12) 与 Prop 4.4/4.5、仓库全部 K/Beta 模块），结论如下：
+
+1. **当前定义的 `KModel.KN` 在围道上是空洞的。** `SN` 是 `tsum_k singularSeries(kN)·k^{-w}`；
+   `singularSeries(kN) ≥ 2C₂ > 0`，故 `Re w ≤ 1` 时该级数**不可和**，Lean 的 `tsum` 取 `0`。
+   围道上 `Re(s+conj z) = σ+τ ≤ 1/4`，于是 `KN = 0`、`Kkernel = 0`、`KquadFormBlock = 0`
+   ——但这是**定义退化导致的空洞为零**，不是 Li–Liu 的定理 3.2。已形式化为
+   `KModelVacuity.SN_eq_zero_of_re_le_one` / `KN_eq_zero_of_re_le_one` /
+   `Kkernel_eq_zero_on_contour`。**禁止**用这些引理关闭 `hKvan`。
+2. **忠实形式化需要先补定义**：`K_-` 的 Γ-商延拓 `KminusG`（当前 `Beta` 是 (0,1) 积分，
+   在 Re≤0 处是 junk 值）、`S_N` 的 Euler 乘积延拓 `SNc = 𝔖(N)ζ(w)P_N(w)`、以及
+   `KNc`（(2.12) 的 RHS）。仓库已有 `SN_eq_eulerProduct`（仅 Re w>1）、`KN212` 与
+   `EN_differentiableAt_KN212` 等，可支撑 (2.11)=(2.12) 恒等式（Prop 4.4）的形式化。
+3. **论文自身的 Thm 3.2 证明是 sketch 且有未闭合处**：Li–Liu (2.11)–(2.12) 后按
+   `∑_k 𝔖(kN)(kN)^{-w}K_-` 展开并利用三个 Beta 积分的频率支撑；独立核查发现第三个 Beta 项
+   在同时满足 `Re(s+z)>1` 与 `Re s<1/2` 的混合围道上无法得到两个尺度都 `≥ e^Ξ` 的表示，
+   而论文声称的 `N²/2` 阈值推导（`A'=kN(x+kN)≥N²`）无法从 (2.9)–(4.2) 复现。
+   论文投稿说明也承认此为 sketch（`docs/paper/投稿说明.md:24`）。
+4. **结论**：`KNVanishes` 保持为**显式假设**（`ContourFinal.hKvan`），文档逐条记录；
+   近期可做的真实增量是：K 模型延拓 + Prop 4.4 的 (2.11)=(2.12) 恒等式（独立于消失定理，
+   是仓库中已知未闭合黑箱之一），以及把第一、二个 Beta 项的消失严格化。
+   不应把定理 3.2 记为已完成，也不应把它作为“无条件化”的前提来宣称。
+
+
+5. **Round 163：K 模型解析延拓与 Prop 4.4 已形式化。** 新增 `KModelContinuation.lean`：
+   `KminusG`（Γ-商延拓）、`SNc = 𝔖(N)ζ(w)P_N(w)`、`KNc`、`KNc212`；
+   `SN_eq_SNc`（`Re w>1`）、`KminusG_eq_Kminus`（Beta 收敛域 `Re s,Re z<1/2`）、
+   `KminusG_Gamma_factorization`（Li–Liu (4.4)）、**`KNc_eq_212`（Prop 4.4 的 (2.11)=(2.12) 恒等式）**、
+   `KNc_eq_KNc212`。
+   诚实说明：由于 Lean 的 `Beta`/`tsum` 在非收敛区是 junk 值（`0/0=0`、不可和取 0），
+   这些恒等式需排除 `s=1/2`、`z=1/2` 等点；且 `Kminus`（(0,1) 积分）只在 `Re s,Re z<1/2`
+   与 Γ-商一致，而 `SN` 的 Euler 乘积只在 `Re(s+z)>1` 收敛，两区域不相交
+   （`betaRegion_disjoint`）——因此忠实模型必须用 `KNc`/`KNc212`，不能直接用 `Kminus` 做围道平移。
+6. **仍未完成**：定理 3.2 本身（用 `KNc` 的围道平移 + 三 Beta 项分析；见上面第 3 条的数学障碍），
+   以及 P/K 块 `KernelIntegrable` 的完整化；`hKvan` 仍是显式假设。
+
 ## 四、验收对照
 
 | 验收项 | 状态 |
@@ -405,5 +472,5 @@ noncomputable def KquadForm (N : ℕ) [NeZero N] (α β : ℝ) (h : ContourFun) 
 | 新模块入 lakefile roots | ✅ 18 个 `Lemma34*` 模块与全部 (d) 围道模块均已入 `roots`：`ContourShiftMellin/Gchi/Euler`、`ContourSingleSlot`、`ContourQuadForm`、`ContourTruncation`、`ContourDBlock`、`ContourDMirror`、`ContourPBlock`、`ContourAssembly`、`ContourKernel`、`ContourKernelBlocks`、`ContourFinal`、`BandTest`、`KModel` |
 | audit PASSED | ✅（864 reports / 861 declarations，越权公理 0） |
 | (3.6)/(3.8)/(3.9) 终装定理、显式假设列出 | ✅ (3.6)/(3.8) 无残余；(3.9) 无残余（仅 §三.A/B 论文引用假设） |
-| Thm 3.1/3.2 的围道平移 | 🟡 **部分形式化（截至 Round 158）**：P 块围道求值完成（`ContourTruncation.P_block_contour_eq_quadForm`），类限制接口已证成定理（`ContourPBlock.PquadForm_eq_quadForm`、`ContourAssembly.PNQuadFormIdentity_on_band`、`PN_collapse_on_band`）；D 块 `hD` 已是定理（`ContourDMirror.hD_of_band` / `ContourAssembly.hD_on_band`，第二槽 `conj z` 约定下为模方、无实值假设）；`hadd` 的代数部分已证（`ContourKernelBlocks.hadd_holds`），但条件依赖三个块的 Li–Liu Prop 5.3 型 `KernelIntegrable` 假设；K 块 `KNVanishes` 仍是假设（`KModel.lean` 记录缺口，定理 3.2 未证）；最终装配的类限制骨架已完成（`ContourFinal.T_N_quadForm_vanishes_on_band`），条件为三个块的 Prop 5.3 可积性、P 块 Fubini 识别与定理 3.2 |
+| Thm 3.1/3.2 的围道平移 | 🟡 **部分形式化（截至 Round 164）**：P 块围道求值 + 类限制接口（`PquadForm_eq_quadForm`、`PNQuadFormIdentity_on_band`、`PN_collapse_on_band`）✓；D 块 `hD` 定理 ✓；`hadd` 代数 ✓；**P/D 两块 `KernelIntegrable` 均已证**（`ContourIntegrableP/D`）；**P 块 Fubini 识别已证**（`ContourPIdentBand`，实值线数据）；最终装配 `ContourFinal.T_N_quadForm_vanishes_on_band_PDI` 只剩 **K 块**两个输入（`hIntK` 与 `hKvan`）。K 块 `KNVanishes` 仍是假设：当前 `KN` 定义在围道上空洞为零（`KModelVacuity`）、论文 Thm 3.2 证明有未闭合的第三 Beta 项（§D.14），故不得用空洞为零关闭 |
 | 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/lean/paper/README（Round 159 同步） |

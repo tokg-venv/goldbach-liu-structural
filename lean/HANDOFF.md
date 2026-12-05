@@ -434,3 +434,17 @@ Round 152 另交付 `ContourDMirror.lean`：`HlineAt`/`HcontourAt`/`MirrorContou
 2. P 块 Fubini 识别 `TquadFormKernel (fun s z => Pkernel N s z) = PquadForm`（`PquadForm_eq_quadForm` 走的是 `P_block_contour_eq_quadForm`，尚未与核二次型对接）；
 3. K 块定理 3.2：`KNVanishes` 仍是假设；`KModel.lean` 记录了缺口（论文 Prop 4.4/4.5 的模型围道平移 + 三条 Beta 恒等式在平移围道上的求值）；
 4. 最终 Thm 3.1/3.2 的无条件装配。
+## 13. K 模型的解析延拓与 Prop 4.4（2026-12-05，Rounds 161–163）
+
+新增 `KModelContinuation.lean`：
+
+- `KminusG`：`K_-` 的 Γ-商延拓；`SNc N w = 𝔖(N)ζ(w)P_N(w)`；`KNc`、`KNc212`；
+- `SN_eq_SNc`（`Re w>1`）；`KminusG_eq_Kminus`（Beta 收敛域）；
+- `KminusG_Gamma_factorization`（Li–Liu (4.4)）；
+- **`KNc_eq_212`**：Prop 4.4 的 `(2.11)=(2.12)` 恒等式（`N>0`、`0<Re s,z<3/2`、`s,z≠1/2`、`s+z≠1`）；
+- `betaRegion_disjoint`：`Kminus` 的 Beta 收敛域与 `SN` 的 Euler 乘积收敛域不相交，
+  所以围道平移必须用 `KNc`/`KNc212`，不能直接用 `Kminus`。
+
+**仍缺**：定理 3.2（K 块消失）的围道计算；论文该证明是 sketch，第三 Beta 项有障碍
+（见 `docs/LEMMA34-STATUS.md` §D.14）。`ContourFinal` 的 `hKvan` 仍是显式假设，不得用
+`KModelVacuity` 的空洞为零关闭它。

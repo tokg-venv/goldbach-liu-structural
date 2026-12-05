@@ -1954,3 +1954,63 @@ Lemma 7.2 / `Dbilinear`）。无已证定理依赖 `kernel`/`Tapply`/`TquadForm`
 
 （下一步：item 4 K 块；以及 P 块 Fubini 识别/各块可积性的逐步补证。）
 
+## Round 161（目标 1-6 第 6 轮：D 块可积性证毕；K 模型空洞性核查）
+
+**已完成（新模块，0 error / 0 warning）**：
+
+- `lean/paper/src/ContourIntegrableD.lean`：**`KernelIntegrable (fun s z => DkernelC N s z) α β h`
+  的完整 6 组件证明**（`kernelIntegrable_DkernelC` / `kernelIntegrable_DkernelC_forall`），
+  即 D 块的 Li–Liu Prop 5.3 型可积性已无条件成立（用 `norm_DN_le`、`DNmajorant`、
+  `continuous_tsum`、`Dapply_eq_tsum` 与 `Integrable.mono'∏）；
+- `ContourFinal.T_N_quadForm_vanishes_on_band_D`：最终装配中 D 块可积性已换成定理，
+  只剩 P/K 可积性、P 块 Fubini 识别与定理 3.2 三个显式输入；
+- `lean/paper/src/KModelVacuity.lean`：**K 模型空洞性证据**——`SN` 在 `Re w ≤ 1` 不可和
+  （`singularSeries ≥ 2C₂`），故 `tsum` 取 0，`KN`/`Kkernel` 在围道上恒为 0；
+  `SN_eq_zero_of_re_le_one`、`KN_eq_zero_of_re_le_one`、`Kkernel_eq_zero_on_contour`。
+  这不是定理 3.2，禁止据此关闭 `hKvan`（详见 `docs/LEMMA34-STATUS.md` §D.14）。
+
+**K 块核查结论**（独立调查，已写入 STATUS §D.14）：论文 Thm 3.2 证明是 sketch，第三 Beta 项
+在混合围道上无法得到两个尺度都 ≥ e^Ξ 的表示，N²/2 阈值推导未复现；忠实形式化需先补
+K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等式。
+
+## Round 162（目标 1-6 第 7 轮：P 块 Fubini 识别证毕，最终装配再卸两个输入）
+
+- `ContourPIdent.lean`：**`TquadFormKernel Pkernel h = PquadForm (conjContour h)`**（一般 h，
+  仅需两线 `gchi·conj(h)/(1+s)` 可积）——正确的 Fubini 恒等式；
+- `ContourPIdentBand.lean`：从 `BandContour` + (3.9) 增长界**推出两个线可积性**
+  （`integrable_gchi_mul_conj_line_alpha/beta`），并证明实值线数据（`hreal`）下
+  `TquadFormKernel Pkernel h = PquadForm h`；
+- `BandContour` 增加 `lineReal` 字段（论文的实窗口情形）；
+- `ContourFinal.T_N_quadForm_vanishes_on_band_PD`：最终装配中 **D 块可积性**与
+  **P 块 Fubini 识别**都已换成定理，只剩 `hIntP`（P 块 `KernelIntegrable`）、
+  `hIntK`（K 块可积性）与 `hKvan`（定理 3.2）三个输入。
+
+下一步：P 块 `KernelIntegrable`（已有线可积性，补 PN 核的逐点界/外层可积性），然后 K 块。
+
+## Round 163（目标 1-6 第 8 轮：K 模型解析延拓 + Prop 4.4 形式化）
+
+新增 `lean/paper/src/KModelContinuation.lean`（0 error / 0 warning，已验证）：
+
+- 定义 `KminusG`（Γ-商延拓）、`SNc = 𝔖(N)ζ(w)P_N(w)`、`KNc`、`KNc212`；
+- `SN_eq_SNc`（`Re w>1`，即 `SN` 与 Euler 乘积一致）；
+- `KminusG_eq_Kminus`（Beta 收敛域 `Re s,Re z<1/2`）；
+- **`KminusG_Gamma_factorization`（Li–Liu (4.4)）**；
+- **`KNc_eq_212`（Prop 4.4 的 (2.11)=(2.12) 恒等式）**，及 `KNc_eq_KNc212`；
+- `betaRegion_disjoint`：Beta 收敛域与 Euler 乘积收敛域不相交的诚实障碍。
+
+这闭合了仓库中长期未做的 (2.12) 恒等式黑箱（docs/SUMMARY.md 相应行已更新），
+并为定理 3.2 的忠实形式化提供了正确对象 `KNc`（而非在围道上空洞为零的 `KN`）。
+
+定理 3.2 本身仍未证（论文证明有第三 Beta 项障碍），`hKvan` 保持显式假设。
+
+## Round 164（目标 1-6 第 9 轮：P 块 KernelIntegrable 证毕，最终装配只剩 K 块）
+
+- `lean/paper/src/ContourIntegrableP.lean`：**`kernelIntegrable_Pkernel` / `_forall`**——
+  P 块 `KernelIntegrable` 的完整 6 组件证明（用 (3.9) 增长界 + 二次衰减 + 有限 χ 和；
+  0 error / 0 warning；与 `ContourPIdentBand` 的同名辅助引理已改名避免冲突）；
+- `ContourFinal.T_N_quadForm_vanishes_on_band_PDI`：最终装配中 **D 块可积性、P 块可积性、
+  P 块 Fubini 识别**全部换成定理，仅剩 `hIntK`（K 块可积性）与 `hKvan`（定理 3.2）两个输入。
+
+至此任务 1、2、5 与任务 3 的 P/D 部分全部完成；任务 3 只剩 K 块可积性，任务 4（K 块消失）
+仍是数学上未闭合的开放问题（详见 STATUS §D.14 与 Round 163 的延拓工作）。
+

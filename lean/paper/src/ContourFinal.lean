@@ -1,4 +1,7 @@
 import ContourKernelBlocks
+import ContourIntegrableD
+import ContourPIdentBand
+import ContourIntegrableP
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000

@@ -39,7 +39,13 @@ noncomputable section
 
 namespace BandCollapse
 
-/-- **The model term `K_N` of (2.11).** -/
+/-- **The model term `K_N` of (2.11).**
+
+**Exactness warning.** `SN` is the density series `∑_k 𝔖(kN) k^{-w}`, which is *not*
+summable for `Re w ≤ 1` (`singularSeries (kN) ≥ 2 C₂ > 0`).  Lean's `tsum` is then `0`, so on
+the contour (`Re(s + conj z) ≤ 1/4`) this definition degenerates to `0`.  This is a vacuously
+zero definition there, not the analytic continuation of Li--Liu's model term; see
+`KModelVacuity.SN_eq_zero_of_re_le_one` and `docs/LEMMA34-STATUS.md` §D.14. -/
 noncomputable def KN (N : ℕ) (s z : ℂ) : ℂ :=
   (N : ℂ) ^ (-(s + z)) * SN N (s + z) * Kminus s z
 
@@ -49,7 +55,10 @@ theorem KN_comm (N : ℕ) (s z : ℂ) : KN N s z = KN N z s := by
   unfold KN
   rw [show s + z = z + s from by ring, Kminus_comm]
 
-/-- **The `K` block's quadratic form**: `TquadForm` at the kernel `K_N` alone. -/
+/-- **Naming warning.** This is `TquadForm` at model term `KN`, i.e. the quadratic form of the
+whole `T_N = P_N - D_N - K_N`, not of the `K` block alone (see `ContourKernelBlocks.hadd_holds`).
+The actual K-block functional is `ContourKernelBlocks.KquadFormBlock`.  Historically this
+definition was mislabelled; it is retained only for the restatement `KquadForm_vanishes_iff`. -/
 noncomputable def KquadForm (N : ℕ) [NeZero N] (α β : ℝ) (h : ContourFun) : ℂ :=
   TquadForm N (fun s z => KN N s z) α β h
 
