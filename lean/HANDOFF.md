@@ -340,11 +340,11 @@ Thm 3.1 里有两块不依赖 Lemma 3.4，可独立做：`LogDerivEulerExpansion
 
 仍未做：Thm 3.1/3.2 的围道平移本身（`PNQuadFormIdentity`/`KNVanishes` 仍是抽象假设；
 (3.9) 只是其增长输入之一，另需 Mellin/围道积分层），以及 Prop 7.4 与 Hexagon 算子侧。
-audit 现状：755 reports / 753 declarations，AUDIT PASSED，越权公理 0。
+audit（Rounds 120–142 完成时）：755 reports / 753 declarations，AUDIT PASSED，越权公理 0；当前数字见 §12.4。
 
-## 12. Thm 3.1/3.2 的围道平移（2026-12-03，Rounds 143–151）
+## 12. Thm 3.1/3.2 的围道平移（2026-12-03 至 12-05，Rounds 143–158）
 
-P 块侧已闭合，D 块接口已落地，K 块仍是黑箱。逐条见 `docs/LEMMA34-STATUS.md` §三.D。
+P 块侧已闭合，D 块 `hD` 已成为定理，K 块仍是黑箱；Rounds 155–158 补齐了 P 块接口、类限制装配与 `hadd` 的代数部分（见 §12.4）。逐条见 `docs/LEMMA34-STATUS.md` §三.D。
 
 | 层 | 模块 | 关键声明 |
 |---|---|---|
@@ -360,8 +360,9 @@ D 侧决策：**保留 `Operator.T_quadForm_vanishes` 的抽象形式**，另加
 不要把它改写成 `doubleContourDN`/`Ddiag` 表述——那会把 Corollary 3.3 绑死在紧支撑窗口类上，
 和 `BandTest.holBand`（整函数、只有 Fourier 支撑）冲突。
 
-D 侧剩余一步：`DquadForm`（外层共轭）与 `Dbilinear`（无共轭）的对齐，需要竖线对称性
-`conj ∫ n^{-s}h = ∫ n^{-conj s}h` 作为显式假设，外加 `H(n)` 的一般识别。
+D 侧剩余一步（Round 153 时的判断）：`DquadForm`（外层共轭）与 `Dbilinear`（无共轭）的对齐，
+需要竖线对称性 `conj ∫ n^{-s}h = ∫ n^{-conj s}h` 作为显式假设，外加 `H(n)` 的一般识别；
+这一阻塞在 Round 154 按方案 1 改约定后解除，`hD` 已成为定理（见 §12.3）。
 
 K 侧：`KModel.KN`/`KquadForm` 已定义，Lemma 4.1（`KBlock.signed_sum_eq_Kminus`）已证，
 Theorem 3.2（K 块在带限数据上为零）未证。
@@ -415,3 +416,21 @@ Round 152 另交付 `ContourDMirror.lean`：`HlineAt`/`HcontourAt`/`MirrorContou
 
 `RealContour`（Round 153 证伪）已删除；`MirrorContour` 保留为注释性定义，
 新约定下不需要它：共轭由核的第二槽承担。
+
+### 12.4 Rounds 155–158：P 块接口、类限制装配、`hadd`（2026-12-05）
+
+| 轮 | 模块 | 内容 |
+|---|---|---|
+| 155 | `ContourPBlock` | `BandContour`（带限围道类，含 `Hreal : HcontourAt = KcontourAt`）、`Pslot`（两线 `g_χ` 围道泛函）、`PquadForm`（P 块二次型）；**`PquadForm_eq_quadForm`**：`BandContour` 上 `PquadForm = quadForm M (fun n => HcontourAt h α β n) (charFactorNat N)` |
+| 156 | `ContourAssembly` | 类限制装配：**`PNQuadFormIdentity_on_band`**、**`PN_collapse_on_band`**（带限类上的 Thm 3.1）、**`hD_on_band`**（`hD` 假设作为定理）、`T_quad_zero_on_band`（带限类上的 Cor 3.3，K 块消失与 `hadd` 作为显式类限制假设） |
+| 157 | `ContourKernel` | `TapplyKernel`/`TquadFormKernel`（任意核的两线作用与二次型）、`KernelIntegrable`（Li–Liu Prop 5.3 输入打包）、`TapplyKernel_add`/`TapplyKernel_sub`、**`TquadFormKernel_add`**（二次型对核可加） |
+| 158 | `ContourKernelBlocks` | 逐点拆分 `kernel N KN = Pkernel + DkernelC + Kkernel`、`KernelIntegrable.add`；**`hadd_holds`**：在三个块的 `KernelIntegrable` 下 `TquadForm N KN = TquadFormKernel Pkernel + DquadForm + KquadFormBlock`。**约定修正**：`Operator.kernel` 的 P 槽由 `PN N s (conj z)` 改为 `PN N s z`（`PN` 已把第二变量的共轭内置；D 槽 `DN (s + conj z)`、K 槽 `K s (conj z)` 不变），§12.3 记录的是改动前的写法 |
+
+审计状态（Round 158 后）：864 reports / 861 declarations，越权公理 0（AUDIT PASSED）。
+
+**仍缺**（与 `docs/LEMMA34-STATUS.md` §三.D、§四一致）：
+
+1. 三个块的 `KernelIntegrable`（Li–Liu Prop 5.3 型解析估计），即 `hadd_holds` 的显式前提；
+2. P 块 Fubini 识别 `TquadFormKernel (fun s z => Pkernel N s z) = PquadForm`（`PquadForm_eq_quadForm` 走的是 `P_block_contour_eq_quadForm`，尚未与核二次型对接）；
+3. K 块定理 3.2：`KNVanishes` 仍是假设；`KModel.lean` 记录了缺口（论文 Prop 4.4/4.5 的模型围道平移 + 三条 Beta 恒等式在平移围道上的求值）；
+4. 最终 Thm 3.1/3.2 的无条件装配。

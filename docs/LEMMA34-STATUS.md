@@ -1,4 +1,4 @@
-# Lemma 3.4 当前状态与剩余假设（2026-12-03 更新）
+# Lemma 3.4 当前状态与剩余假设（2026-12-05 更新）
 
 > 本文件是「把 Li–Liu Lemma 3.4 形式化完成」目标的验收记录。
 > 每一条都对应仓库里可核查的 Lean 声明；未完成项明确标注，不冒充完成。
@@ -81,7 +81,7 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
 → `Lemma34ShellSum` → `Lemma34NearSum` → `Lemma34Geom` → `Lemma34GeomWeighted`
 → `Lemma34FarSum` → `Lemma34Region` → `Lemma34ZeroGrowth`。
 
-### D. (d) Thm 3.1/3.2 的围道平移（仍未形式化，与 Lemma 3.4 相互独立）
+### D. (d) Thm 3.1/3.2 的围道平移（部分形式化（截至 Round 158），与 Lemma 3.4 相互独立）
 
 `Operator.lean` 中 `PNQuadFormIdentity`（148 行）与 `KNVanishes`（172 行）是**抽象命题**：
 前者断言 `quad h = quadForm M H (charFactorNat N)`，即 Euler 乘积展开 + 围道平移后的
@@ -92,7 +92,7 @@ imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
    Mellin 反演/围道平移的现成设施，需要自建复分析积分层；
 3. 字符正交性与 `φ(N)` 平均。
 
-当前仓库只在 `PN_collapse`、`T_quadForm_vanishes` 中以假设形式使用它们。
+最早仓库只在 `PN_collapse`、`T_quadForm_vanishes` 中以假设形式使用它们；Round 154 后 `hD` 已是定理，Round 155–158 又把 P 块接口与类限制装配补成定理，剩余缺口见 §四验收表。
 
 #### D.1 已完成（Round 144）：Mellin 围道平移层
 
@@ -402,8 +402,8 @@ noncomputable def KquadForm (N : ℕ) [NeZero N] (α β : ℝ) (h : ContourFun) 
 
 | 验收项 | 状态 |
 |---|---|
-| 新模块入 lakefile roots | ✅（21 个 Lemma34* 模块） |
-| audit PASSED | ✅（755/753，越权公理 0） |
+| 新模块入 lakefile roots | ✅ 18 个 `Lemma34*` 模块与全部 (d) 围道模块均已入 `roots`：`ContourShiftMellin/Gchi/Euler`、`ContourSingleSlot`、`ContourQuadForm`、`ContourTruncation`、`ContourDBlock`、`ContourDMirror`、`ContourPBlock`、`ContourAssembly`、`ContourKernel`、`ContourKernelBlocks`、`ContourFinal`、`BandTest`、`KModel` |
+| audit PASSED | ✅（864 reports / 861 declarations，越权公理 0） |
 | (3.6)/(3.8)/(3.9) 终装定理、显式假设列出 | ✅ (3.6)/(3.8) 无残余；(3.9) 无残余（仅 §三.A/B 论文引用假设） |
-| Thm 3.1/3.2 的围道平移 | ✅ **P 块侧已闭**（Round 147–150）：单槽封口 + 正交性桥 + 二次型装配 + 带限截断 + 两线组合 + 带限测试函数类（`holBand`，整函数且竖线限制可积、带限）。`Γ×Γ` Fubini 不需要，`PNQuadFormIdentity` 量词已修正。**D 块**（Round 151，A 案）：`ContourDBlock.lean` 给出 `DquadForm`（`hD` 的 `quadD` 实例）并把 `Dbilinear` 无条件对到 Lemma 7.2 的 `Ddiag`/对角和；剩一步是 Hermitian 形式与双线性核的共轭对称（§三.D.9）。K 块的 `K_N`/`KquadForm` 已定义、Lemma 4.1 已证，定理 3.2 未证，见 §三.D.8 |
-| 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/交接 |
+| Thm 3.1/3.2 的围道平移 | 🟡 **部分形式化（截至 Round 158）**：P 块围道求值完成（`ContourTruncation.P_block_contour_eq_quadForm`），类限制接口已证成定理（`ContourPBlock.PquadForm_eq_quadForm`、`ContourAssembly.PNQuadFormIdentity_on_band`、`PN_collapse_on_band`）；D 块 `hD` 已是定理（`ContourDMirror.hD_of_band` / `ContourAssembly.hD_on_band`，第二槽 `conj z` 约定下为模方、无实值假设）；`hadd` 的代数部分已证（`ContourKernelBlocks.hadd_holds`），但条件依赖三个块的 Li–Liu Prop 5.3 型 `KernelIntegrable` 假设；K 块 `KNVanishes` 仍是假设（`KModel.lean` 记录缺口，定理 3.2 未证）；最终装配的类限制骨架已完成（`ContourFinal.T_N_quadForm_vanishes_on_band`），条件为三个块的 Prop 5.3 可积性、P 块 Fubini 识别与定理 3.2 |
+| 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/lean/paper/README（Round 159 同步） |

@@ -53,9 +53,10 @@ theorem TquadForm_eq_kernel {N : ℕ} [NeZero N] (K : ℂ → ℂ → ℂ) (α �
 component is inner integrability on both lines for every base point; the second is outer
 integrability of the pairing against the line data. -/
 def KernelIntegrable (K : ℂ → ℂ → ℂ) (α β : ℝ) (h : ContourFun) : Prop :=
-  (∀ s : ℂ,
-      Integrable (fun τ : ℝ => K s (onLine α τ) * h.1 τ)
-        ∧ Integrable (fun τ : ℝ => K s (onLine β τ) * h.2 τ))
+  (∀ t : ℝ, Integrable (fun τ : ℝ => K (onLine α t) (onLine α τ) * h.1 τ))
+    ∧ (∀ t : ℝ, Integrable (fun τ : ℝ => K (onLine α t) (onLine β τ) * h.2 τ))
+    ∧ (∀ t : ℝ, Integrable (fun τ : ℝ => K (onLine β t) (onLine α τ) * h.1 τ))
+    ∧ (∀ t : ℝ, Integrable (fun τ : ℝ => K (onLine β t) (onLine β τ) * h.2 τ))
     ∧ Integrable (fun t : ℝ =>
         (starRingEnd ℂ) (TapplyKernel K α β (onLine α t) h) * h.1 t)
     ∧ Integrable (fun t : ℝ =>
@@ -110,8 +111,8 @@ theorem TquadFormKernel_add {A B : ℂ → ℂ → ℂ} {α β : ℝ} {h : Conto
     (hA : KernelIntegrable A α β h) (hB : KernelIntegrable B α β h) :
     TquadFormKernel (fun s z => A s z + B s z) α β h
       = TquadFormKernel A α β h + TquadFormKernel B α β h := by
-  obtain ⟨hAin, hAout1, hAout2⟩ := hA
-  obtain ⟨hBin, hBout1, hBout2⟩ := hB
+  obtain ⟨hA1, hA2, hA3, hA4, hAout1, hAout2⟩ := hA
+  obtain ⟨hB1, hB2, hB3, hB4, hBout1, hBout2⟩ := hB
   unfold TquadFormKernel
   -- rewrite the inner actions on both lines
   have hα : ∀ t : ℝ,
@@ -119,16 +120,14 @@ theorem TquadFormKernel_add {A B : ℂ → ℂ → ℂ} {α β : ℝ} {h : Conto
         = (starRingEnd ℂ) (TapplyKernel A α β (onLine α t) h)
           + (starRingEnd ℂ) (TapplyKernel B α β (onLine α t) h) := by
     intro t
-    rw [TapplyKernel_add (hAin (onLine α t)).1 (hBin (onLine α t)).1
-      (hAin (onLine α t)).2 (hBin (onLine α t)).2]
+    rw [TapplyKernel_add (hA1 t) (hB1 t) (hA2 t) (hB2 t)]
     simp
   have hβ : ∀ t : ℝ,
       (starRingEnd ℂ) (TapplyKernel (fun s z => A s z + B s z) α β (onLine β t) h)
         = (starRingEnd ℂ) (TapplyKernel A α β (onLine β t) h)
           + (starRingEnd ℂ) (TapplyKernel B α β (onLine β t) h) := by
     intro t
-    rw [TapplyKernel_add (hAin (onLine β t)).1 (hBin (onLine β t)).1
-      (hAin (onLine β t)).2 (hBin (onLine β t)).2]
+    rw [TapplyKernel_add (hA3 t) (hB3 t) (hA4 t) (hB4 t)]
     simp
   have hα' : (∫ t : ℝ,
       (starRingEnd ℂ) (TapplyKernel (fun s z => A s z + B s z) α β (onLine α t) h)

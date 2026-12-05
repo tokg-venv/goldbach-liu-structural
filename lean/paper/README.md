@@ -7,7 +7,7 @@ in a conditional proof of Goldbach*.
 ## Current scale and what is checked
 
 - Full `lake build` of the project succeeds; `python3 audit_all.py` reports
-  **755 reports / 753 declarations, 0 unexpected axioms, AUDIT PASSED**.
+  **864 reports / 861 declarations, 0 unexpected axioms, AUDIT PASSED**.
 - Every committed module is `sorry`-free and uses only Lean's kernel axioms
   (`propext`, `Classical.choice`, `Quot.sound`).
 - Each green step is committed through `lean/commit.sh` (build + audit + push).
@@ -63,11 +63,18 @@ in `docs/LEMMA34-STATUS.md`.
 
 ## What is *not* formalized, and why
 
-- The contour shift of Theorems 3.1/3.2: in `src/Operator.lean` the identities
-  `PNQuadFormIdentity` and `KNVanishes` are still hypotheses.  The (3.9) bound is
-  one of their growth inputs, but the shift itself also needs vertical-line/rectangular
-  contour integration and Mellin inversion, which Mathlib does not provide; the
-  precise remaining prerequisites are recorded in `docs/LEMMA34-STATUS.md` section D.
+- The contour shift of Theorems 3.1/3.2 is only partially formalized (as of
+  Round 158).  On the band-limited class the P-block contour evaluation is proved
+  (`ContourPBlock.PquadForm_eq_quadForm`) and the class-restricted assembly exists
+  (`ContourAssembly.PNQuadFormIdentity_on_band`, `PN_collapse_on_band`,
+  `hD_on_band`); the D-block hypothesis `hD` is now a theorem
+  (`ContourDMirror.hD_of_band`), and the algebraic part of `hadd` is proved
+  (`ContourKernelBlocks.hadd_holds`).  Still open: the Proposition 5.3-type
+  integrability `KernelIntegrable` for the three blocks, the P-block Fubini
+  identification `TquadFormKernel Pkernel = PquadForm`, the K-block vanishing
+  (Theorem 3.2, `KNVanishes`), and the final unconditional assembly of Theorems
+  3.1/3.2.  The precise prerequisites are recorded in
+  `docs/LEMMA34-STATUS.md` section D.
 - The Hexagon matrix-element identity (Theorem 6.1) and the band-limited collapse
   beyond the conditional reductions already formalized (Theorems 3.1/3.2).
 - Proposition 7.4 (Hardy spaces on vertical strips) and the unconditional form of the

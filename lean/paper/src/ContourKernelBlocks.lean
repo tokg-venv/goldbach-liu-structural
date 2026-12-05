@@ -57,28 +57,48 @@ theorem kernel_eq_blocks {N : ℕ} [NeZero N] (s z : ℂ) :
 theorem KernelIntegrable.add {A B : ℂ → ℂ → ℂ} {α β : ℝ} {h : ContourFun}
     (hA : KernelIntegrable A α β h) (hB : KernelIntegrable B α β h) :
     KernelIntegrable (fun s z => A s z + B s z) α β h := by
-  obtain ⟨hAin, hAo1, hAo2⟩ := hA
-  obtain ⟨hBin, hBo1, hBo2⟩ := hB
-  refine ⟨fun s => ?_, ?_, ?_⟩
-  · refine ⟨?_, ?_⟩
-    · have : (fun t : ℝ => (A s (onLine α t) + B s (onLine α t)) * h.1 t)
-          = fun t : ℝ => A s (onLine α t) * h.1 t + B s (onLine α t) * h.1 t := by
-        funext t; ring
-      rw [this]
-      exact (hAin s).1.add (hBin s).1
-    · have : (fun t : ℝ => (A s (onLine β t) + B s (onLine β t)) * h.2 t)
-          = fun t : ℝ => A s (onLine β t) * h.2 t + B s (onLine β t) * h.2 t := by
-        funext t; ring
-      rw [this]
-      exact (hAin s).2.add (hBin s).2
+  obtain ⟨hA1, hA2, hA3, hA4, hAo1, hAo2⟩ := hA
+  obtain ⟨hB1, hB2, hB3, hB4, hBo1, hBo2⟩ := hB
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro t
+    have hfun : (fun τ : ℝ =>
+        (A (onLine α t) (onLine α τ) + B (onLine α t) (onLine α τ)) * h.1 τ)
+        = fun τ : ℝ => A (onLine α t) (onLine α τ) * h.1 τ
+            + B (onLine α t) (onLine α τ) * h.1 τ := by
+      funext τ; ring
+    rw [hfun]
+    exact (hA1 t).add (hB1 t)
+  · intro t
+    have hfun : (fun τ : ℝ =>
+        (A (onLine α t) (onLine β τ) + B (onLine α t) (onLine β τ)) * h.2 τ)
+        = fun τ : ℝ => A (onLine α t) (onLine β τ) * h.2 τ
+            + B (onLine α t) (onLine β τ) * h.2 τ := by
+      funext τ; ring
+    rw [hfun]
+    exact (hA2 t).add (hB2 t)
+  · intro t
+    have hfun : (fun τ : ℝ =>
+        (A (onLine β t) (onLine α τ) + B (onLine β t) (onLine α τ)) * h.1 τ)
+        = fun τ : ℝ => A (onLine β t) (onLine α τ) * h.1 τ
+            + B (onLine β t) (onLine α τ) * h.1 τ := by
+      funext τ; ring
+    rw [hfun]
+    exact (hA3 t).add (hB3 t)
+  · intro t
+    have hfun : (fun τ : ℝ =>
+        (A (onLine β t) (onLine β τ) + B (onLine β t) (onLine β τ)) * h.2 τ)
+        = fun τ : ℝ => A (onLine β t) (onLine β τ) * h.2 τ
+            + B (onLine β t) (onLine β τ) * h.2 τ := by
+      funext τ; ring
+    rw [hfun]
+    exact (hA4 t).add (hB4 t)
   · have hfun : (fun t : ℝ =>
         (starRingEnd ℂ) (TapplyKernel (fun s z => A s z + B s z) α β (onLine α t) h)
           * h.1 t)
         = fun t : ℝ => (starRingEnd ℂ) (TapplyKernel A α β (onLine α t) h) * h.1 t
             + (starRingEnd ℂ) (TapplyKernel B α β (onLine α t) h) * h.1 t := by
       funext t
-      rw [TapplyKernel_add (hAin (onLine α t)).1 (hBin (onLine α t)).1
-        (hAin (onLine α t)).2 (hBin (onLine α t)).2]
+      rw [TapplyKernel_add (hA1 t) (hB1 t) (hA2 t) (hB2 t)]
       simp only [map_add]
       ring
     rw [hfun]
@@ -89,8 +109,7 @@ theorem KernelIntegrable.add {A B : ℂ → ℂ → ℂ} {α β : ℝ} {h : Cont
         = fun t : ℝ => (starRingEnd ℂ) (TapplyKernel A α β (onLine β t) h) * h.2 t
             + (starRingEnd ℂ) (TapplyKernel B α β (onLine β t) h) * h.2 t := by
       funext t
-      rw [TapplyKernel_add (hAin (onLine β t)).1 (hBin (onLine β t)).1
-        (hAin (onLine β t)).2 (hBin (onLine β t)).2]
+      rw [TapplyKernel_add (hA3 t) (hB3 t) (hA4 t) (hB4 t)]
       simp only [map_add]
       ring
     rw [hfun]

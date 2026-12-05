@@ -1929,3 +1929,28 @@ Lemma 7.2 / `Dbilinear`）。无已证定理依赖 `kernel`/`Tapply`/`TquadForm`
 即 `hadd` 的代数部分已完成；剩余的是三个块的 `KernelIntegrable` 的解析估计（Prop 5.3），
 以及 P 块 `TquadFormKernel Pkernel = PquadForm` 的 Fubini 识别。
 
+## Round 159（文档同步：(d) 围道平移状态、审计计数与模块清单）
+
+纯文档改动：不动 Lean 源码，不重跑 `lake build` / `audit_all.py`（审计数字沿用 Round 158 后的实测 864 reports / 861 declarations，越权公理 0）。
+
+- `docs/LEMMA34-STATUS.md`：§三.D 标题由「仍未形式化」改为「部分形式化（截至 Round 158）」；§四验收表更新——模块清单补入全部 (d) 围道模块（`ContourShiftMellin/Gchi/Euler`、`ContourSingleSlot`、`ContourQuadForm`、`ContourTruncation`、`ContourDBlock`、`ContourDMirror`、`ContourPBlock`、`ContourAssembly`、`ContourKernel`、`ContourKernelBlocks`、`BandTest`、`KModel`），audit 由 755/753 改为 864/861；(d) 行如实写明：P 块围道求值与类限制接口已证、D 块 `hD` 已是定理、`hadd` 代数部分已证但条件依赖 `KernelIntegrable`、K 块 `KNVanishes` 仍为假设、最终无条件装配未完成。
+- `lean/HANDOFF.md`：§12 标题由「Rounds 143–151」改为「Rounds 143–158」；新增 §12.4 记录 Rounds 155–158（`ContourPBlock`、`ContourAssembly`、`ContourKernel`/`ContourKernelBlocks`、`Operator.kernel` 的 P 槽约定修正 `PN N s z`）与四条剩余缺口。
+- `docs/REMAINING.md`：§二末段更新 Thm 3.1/3.2 围道平移的部分进展（P/D 块与类限制装配）与剩余项（K 块、最终装配），指向 `docs/LEMMA34-STATUS.md` §三.D。
+- `lean/paper/README.md`：「What is not formalized」的围道平移段改为部分形式化状态（D 块 `hD` 定理、P 块求值、类限制装配；剩余四项），审计计数改为 864/861。
+
+## Round 160（目标 1-6 第 5 轮：最终装配骨架与 `KernelIntegrable` 精确化）
+
+新增 `lean/paper/src/ContourFinal.lean`（编译 0 error / 0 warning）：
+
+- **`T_N_quadForm_vanishes_on_band`**：类限制版推论 3.3 的最终装配——
+  `∀ h, BandContour ... h → TquadForm N KN α β h = 0`；
+  证明 = `hadd_holds`（三块拆分）+ P 块塌缩（`PN_collapse_on_band`）+ D 块恒等式
+  （`hD_on_band`）+ `BandContour.Hreal`（两个对角和相消）+ K 块消失；
+- 剩余输入以显式类限制假设列出：三个块的 `KernelIntegrable`（Prop 5.3）、
+  `TquadFormKernel Pkernel = PquadForm`（P 块 Fubini 识别）、`KquadFormBlock = 0`（定理 3.2）。
+
+同时把 `KernelIntegrable` 从 `∀ s : ℂ` 的强形式改为只对两条线基点量化（原形式对 D 核
+在 Re s≤0 不成立），并同步更新 `TquadFormKernel_add` 与 `KernelIntegrable.add` 的证明。
+
+（下一步：item 4 K 块；以及 P 块 Fubini 识别/各块可积性的逐步补证。）
+

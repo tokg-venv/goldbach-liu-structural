@@ -74,7 +74,12 @@ Lemma 3.4（GRH 之下）的三个式子现已对应到具体 Lean 声明：
 
 这两条都在 `docs/LEMMA34-STATUS.md` §三 逐条记录（含精确前置与 Mathlib 缺口分析）。
 依赖 Lemma 3.4 的项：(7.2)、(7.3)、Prop 7.4 的算子侧、Thm 3.1/3.2/6.1 的围道平移与算子侧；
-其中 Thm 3.1/3.2 的围道平移尚未形式化，与 Lemma 3.4 相互独立（见 STATUS §三.D）。
+其中 Thm 3.1/3.2 的围道平移**部分形式化（截至 Round 158，与 Lemma 3.4 相互独立）**：
+P 块围道求值完成、类限制接口已证（`ContourPBlock.PquadForm_eq_quadForm`、
+`ContourAssembly.PNQuadFormIdentity_on_band`/`PN_collapse_on_band`）；D 块 `hD` 已是定理
+（`ContourDMirror.hD_of_band`/`ContourAssembly.hD_on_band`）；`hadd` 代数部分已证，但条件依赖
+三个块的 `KernelIntegrable`（Li–Liu Prop 5.3 型输入）；**K 块（定理 3.2，`KNVanishes` 仍是假设）
+与最终无条件装配仍未完成**。逐条见 [`docs/LEMMA34-STATUS.md`](LEMMA34-STATUS.md) §三.D。
 
 ## 三、Lemma 7.2 剩余部分与 Lemma 4.3（不依赖 Lemma 3.4，按此顺序做）
 
