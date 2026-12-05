@@ -1892,3 +1892,21 @@ Lemma 7.2 / `Dbilinear`）。无已证定理依赖 `kernel`/`Tapply`/`TquadForm`
 
 （下一步：item 3 `hadd`——把 `TquadForm` 对核的可加性证成定理；再 item 4 K 块。）
 
+## Round 157（目标 1-6 第 3 轮：任意核的两线作用与可加性，item 3 基础层）
+
+新增 `lean/paper/src/ContourKernel.lean`（编译 0 error / 0 warning）：
+
+- **`TapplyKernel K`**：任意核 `K : ℂ→ℂ→ℂ` 在两线围道上的作用
+  `Σ_σ ∫ K s (onLine σ t) h_σ t`；
+- **`TquadFormKernel K`**：对应的二次型；
+- `Tapply_eq_kernel` / `TquadForm_eq_kernel`：`Operator.Tapply/TquadForm` 就是
+  `T_N` 核的这两个对象（rfl）；
+- **`KernelIntegrable K α β h`**：可积性打包（内层两线逐点可积 + 外层配对可积），
+  即 Li–Liu Prop 5.3 的输入；
+- **`TapplyKernel_add/sub`**：内层积分对核的加/减线性；
+- **`TquadFormKernel_add`**：二次型对核的加法可加性（在 `KernelIntegrable` 下），
+  这是 `hadd` 的核心代数步骤。
+
+（下一步：加 `TquadFormKernel_sub`；把 `T_N` 核拆成 P/D/K 三块并逐块给出
+`KernelIntegrable` 与块二次型识别，完成 `hadd`。）
+
