@@ -2114,3 +2114,18 @@ K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等�
   文档已同步：`docs/K-BLOCK-STATUS.md` §八/§九、`docs/paper/K-block-erratum.md`、
   `docs/archive/K-block-special-tests.md` §9 更正、`docs/LEMMA34-STATUS.md` §D.14。
 
+## Round 172（阈值数值定位 + N/2 以上非零的严格数值认证）
+
+用修正后的 eta-尺度框架（`scripts/kblock_tail_rigorous.py`）对 N=3000 的 flat-top 带限剖面做
+阈值扫描并加严格 Abel 尾界：
+
+- `e^W ≤ 1480 < N/2`：部分和几何衰减，严格区间含零（数值支持消失，未证明）；
+- `e^W = 1998.2 ≈ 1.33·(N/2)`：`K^(22)=−2.48e−2`，严格尾界给出区间
+  `[−3.72e−2,−1.25e−2]`，**不含零 → 机器认证“N/2 以上 K 块非零”**；
+- `e^W = 8103`：K≈−2.10；与 Round 170 的 `v_N` 反例（`e^Ξ=2N/3`）一致。
+- 结论：数值 onset 在 N/2 附近（flat-top 平滑使其约 1.1–1.3·N/2）；`N/2` 作为精确阈值
+  仍开放。
+
+另：新增 `docs/paper/K-block-main-tex-patch.md`——给作者的 `main.tex` 逐段修改草案
+（摘要、Theorem 3.2 → 开放问题 remark、Remark 3.5 重写、Corollary 3.3 加条件），尚未改动正文。
+
