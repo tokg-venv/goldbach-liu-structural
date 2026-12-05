@@ -302,3 +302,34 @@ referee 逐项核验的结论：
 `v_N` 精确复现 `−c_φ𝔖(N)`；唯一外部输入是 tail note 的 eta-尺度恒等式与 Abel 定理。
 已交回 referee 做**最终 bounded 复核**（只查 6 项修复与 §5/§6）；若通过，则 K 块数学问题
 **已解决**。届时论文应把 Theorem 3.2 重述为 N/2 阈值（非撤回），Corollary 3.3 变为无条件。
+### 11.3 最终 referee 复核（Round 176）：v2 是完整证明（仅余文档级修正）
+
+referee 对 v2 的 bounded 二轮复核（`docs/archive/K-block-referee-report.md` 附录）结论：
+
+| 项目 | 结论 | 依据 |
+|---|---|---|
+| R1 半双线性 `F_h`（Prop. 1(a)–(d)） | **REPAIRED** | 三项 Beta 积分经 Euler 积分分别给出 `I_1^h`、`conj I_1^h`、`−I_3^h`，故 `F_h` 正是单尺度 q-form；实值、`C^∞([0,∞))`、支撑 `[0,2e^Ξ]`、`F_h(2e^Ξ)=0`、`F_h(0)>0`、`∫F_h=0`、相位不变；v1 的双线性式旋转 `e^{−2iφ}`（脚本 [D] 验证到 9 位）。 |
+| R2 Lemma A(iii)/控制收敛/`N^{−w}` | **REPAIRED** | 一致 Abel 界 `|S^ε(L)|≤B(L)≤C₁log(eL)`（内层交错和 ∈[0,1]）⇒ `|inner_j^ε|≤C₁log(eL_j)(sup|F_h|+TV)`；`Σ_j ρ^j2^{−(j+1)}log(eL_j)<∞`（含 ρ=1）；ε→0、ρ→1、`N^{−w}` 均通过。仅有一处显示式写错（`Σb_m⌊L/m⌋=B(L)` 应为 `|S^ε(L)|≤Σ_{m≤L}b_m=B(L)`，纯文档）。 |
+| R3 `F̃_h` 极点/衰减/增长；Lemma C | **REPAIRED** | `F̃_h` 在 `Re w>0` 全纯（`w=0` 极点）；IBP 两个边界项在 `Re w>0` 与 `A=2e^Ξ` 平坦处均消失 ⇒ 竖带上快速衰减；`|η(u+iT)|≤C(1+|T|)^{1/2}`、`P_N` 有界；`1−ρ2^{w−1}` 零点在带外；留数 `F̃_h(1)=0`；`c₁>1` 逐项反演绝对收敛。 |
+| R4 Theorem 2 sharpness | **REPAIRED** | case (i)：`L_ε→cx`、`|L_ε|≤Cx`、`I_1(N)=0`、控制收敛 ⇒ `F_h(N)→−c²∫√(x(N−x))dx<0`，`k≥2` 项为零；case (ii)：`v_N` 在 `e^Ξ≥2N/3` 给 `−c_φ𝔖(N)`；`2N/3<N` ⇒ 覆盖全部 `e^Ξ>N/2`。脚本 [E] 数值收敛到 asymptotic `−0.1602901`。 |
+| R5 `H²`/`L²` 延拓 | **REPAIRED** | Lemma E 的 HS 估计指数核验（`p=2σ+2≥2`、`q=2σ′+2≥2`、卷积 `≲(1+|u|)^{−min(p,q)}`、剩余积分收敛因 `min−1/4≥7/4>1`）⇒ K 核是 `L²(Γ_N)` 上的 HS 核；Lemma F 连续性 + 光滑剖面稠密 ⇒ 对每个带限 `H²`（乃至 `L²([−Ξ,Ξ])`）元素成立；`N≥e⁸` 覆盖论文 `N>e^{10}`。 |
+| Prop. 7.1、数值 [D]–[G] | UNCHANGED / CORRECT / CONSISTENT | `L_x=Φ(x/N)`、`I_1(N)=0`、`I_3(N)=c_φ` 复核；脚本全表与 v2 §8 一致。 |
+
+**总体结论**：v2 是 **T1（精确闭式）、C1（`e^Ξ≤N/2 ⇒ K=0`）、S1（sharpness）的完整证明**，
+模 tail note 的初等求和界 `B(L)≤C₁log(eL)`（Theorem 2(a)）与标准分析（Abel 定理、Beta/分步恒等式、
+ζ 凸性界）；Lemma A 已在 v2 内重新证明，不再是外部输入。复 `ĥ`、Lemma A 控制收敛、sharpness、`H²` 延拓
+四个缺口均已真正修复。
+
+剩余问题仅为**文档级**（floor 等式显示、§8.1 的 1e−7 措辞、Appendix B 中间常数、脚本交叉引用），
+已要求 v2 作者修正。
+
+### 11.4 最终状态：K 块数学问题已解决
+
+- **结论**：对每个带限 `h`（含复 `ĥ` 与带限 `H²(Γ_N)`），
+  `⟨K_N h,h⟩ = Σ_{k≥1}𝔖(kN)F_h(kN)`；若 `e^Ξ≤N/2` 则 `=0`；阈值 `N/2` 是 sharp 的；
+  `N²/2` 版本为假（`v_N` 在 `e^Ξ=2N/3` 反例）。
+- 论文修正方向：Theorem 3.2 **重述**为 `e^Ξ≤N/2`（不是撤回），摘要删 “weaker N²/2” 句，
+  Remark 3.5 改 sharpness at N/2，Corollary 3.3 变为（在 Thm 3.1 之后的）无条件定理。
+- **Lean 侧**：`ContourFinal.hKvan` 的数学内容已解决，但形式化（eta-尺度恒等式 + Mellin 反演 +
+  围道平移 + `F_h` 性质）是新的、规模可观的分析工程；在完成前 Lean 仍保持条件版，不能把
+  `T_N_quadForm_vanishes_on_band_PDI` 当作无条件的 Lean 定理。

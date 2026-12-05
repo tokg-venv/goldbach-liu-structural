@@ -2177,3 +2177,23 @@ R4 sharpness 严格证明（下带边集中 + `v_N` 覆盖）；R5 `H²` 延拓�
 已把 v2 交回 `kblock-referee` 做最终 bounded 复核（只查 6 项修复与 §5/§6）；通过后
 即可把 N/2 记为已证，并更新论文修正草案/验收文档。
 
+## Round 176（referee 最终复核通过：N/2 定理为完整证明；论文修正终稿）
+
+`kblock-referee` 二轮复核结论（addendum 写入 `docs/archive/K-block-referee-report.md`）：
+
+- R1 半双线性 `F_h`、R2 Lemma A 一致 Abel 界/控制收敛、R3 `F̃_h` 极点/衰减、
+  R4 sharpness（两情形严格证明）、R5 `H²` 延拓：**全部 REPAIRED**；
+- Prop. 7.1 与数值 [D]–[G] 一致；
+- 总体：v2 是 **T1（精确闭式）、C1（`e^Ξ≤N/2 ⇒ K=0`）、S1（sharpness）的完整证明**，
+  模 tail note 的初等求和界 `B(L)≤C₁log(eL)` 与标准分析；Lemma A 已在 v2 内重证；
+- 剩余仅为文档级修正（floor 等式显示、§8.1 的 1e−7 措辞、Appendix B 中间常数、脚本引用），
+  已要求 v2 作者修正。
+
+因此 **K 块数学问题已解决**：K 在 `e^Ξ≤N/2` 消失且阈值 sharp，`N²/2` 为假。
+论文修正终稿已写：`docs/paper/K-block-erratum.md`（最终结论/修改清单）与
+`docs/paper/K-block-main-tex-patch.md`（可直接套用的摘要/Theorem 3.2/Remark 3.5/Cor 3.3/
+附录骨架 LaTeX 片段，正文尚未改动）。
+
+Lean 侧：`hKvan` 的数学内容已解决，但把新证明形式化（eta-尺度恒等式 + Mellin 反演 +
+围道平移 + `F_h` 性质）是新的分析工程；在完成前 Lean 仍为条件版，不能宣称无条件推论 3.3。
+

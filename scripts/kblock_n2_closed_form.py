@@ -9,7 +9,7 @@ Numerical support for the closed form of the K-block quadratic form
 
 where, for a band-limited h with hhat in C_c^inf([-Xi,Xi]) (complex allowed),
 
-    L^+_x = sqrt(2 pi) x sum_{sigma in {alpha,beta}} int_{-Xi}^{-log x} hhat(xi) e^{(1+2 sigma)xi} dxi,
+    L^+_x = sqrt(2 pi) x sum_{sigma in {alpha,beta}} int_{-Xi}^{min(Xi,-log x)} hhat(xi) e^{(1+2 sigma)xi} dxi,
     L^-_x = conj(L^+_x),
     I_1^h(A) = int_0^inf x^{-1/2}(x+A)^{-1/2} L^-_x L^+_{x+A} dx,
     I_3^h(A) = int_0^A   x^{-1/2}(A-x)^{-1/2} L^-_x L^+_{A-x} dx,
@@ -26,15 +26,16 @@ Consequences checked here:
     (N/3,2N/3), F_vN(N) = -c_phi, hence (*) gives -c_phi Sfrak(N): Li-Liu Lemma 7.2;
   * the *sesquilinear* F_h is invariant under hhat -> e^{i phi} hhat (Hermitian q-form),
     whereas the bilinear expression "2 I_1 - I_3 with L^- in both slots" is multiplied
-    by e^{-2 i phi}; this is the complex-hhat correction of the v2 note (section [E]);
+    by e^{-2 i phi}; this is the complex-hhat correction of the v2 note (section [D]);
+  * the v_N eta-scale check (independent of the closed form) is section [F];
   * sharpness below e^Xi = 2N/3 is checked numerically with a lower-band-edge profile
-    (section [G]); the rigorous proof is in the v2 note.
+    (section [E]); the rigorous proof is in the v2 note.
 
 We reuse the profile / FFT / coefficient machinery of kblock_tail_rigorous.py.
 
 Run:
-    python3 scripts/kblock_n2_closed_form.py --quick    # ~20 s
-    python3 scripts/kblock_n2_closed_form.py            # ~35 s (adds eta comparison)
+    python3 scripts/kblock_n2_closed_form.py --quick    # ~27 s: sections [A]-[E]
+    python3 scripts/kblock_n2_closed_form.py            # ~38 s: adds [F],[G]
 """
 import argparse, math, sys, time
 import numpy as np

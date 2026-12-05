@@ -11,7 +11,7 @@ Companion script: **`scripts/kblock_n2_closed_form.py`** (numpy only; revised: s
 `--quick` ≈ 27 s, full ≈ 38 s).  Inputs used: `docs/archive/K-block-tail-rigorous.md`
 (eta-scale identity and summatory bounds, cited), `docs/archive/K-block-special-tests.md`
 (`v_N` counterexample to `N^2/2`), `scripts/kblock_tail_rigorous.py` (profile/FFT/
-coefficient machinery; its `I3`/`Ffun` are correct — see §8.4).
+coefficient machinery; its `I3`/`Ffun` are correct — see §8.1).
 
 ---
 
@@ -224,9 +224,9 @@ is bounded on `Re w<=1/4`, and `h` is Schwartz on the lines.  Dominated converge
 `l>L_j`), so `inner_j^{(eps)} -> inner_j`.  For the domination, use Abel summation
 **uniformly in `eps`** instead of the false `O(L_j log L_j)` v1 bound:
 `S^{(eps)}(L):=sum_{l<=L}c_l^{(eps)} = sum_{m<=L} b_m sum_{n<=L/m}(-1)^{n-1}e^{-eps n}`
-satisfies `|S^{(eps)}(L)| <= sum_{m<=L}b_m floor(L/m) = B(L) <= C_1 log(eL)` uniformly in
-`eps` (the inner alternating sum has partial sums in `[0,1]`; `B(L)<=C_1 log(eL)` is the
-tail note's Theorem 2(a)).  Abel summation then gives, uniformly in `eps`,
+satisfies `|S^{(eps)}(L)| <= sum_{m<=L} b_m = B(L) <= C_1 log(eL)` uniformly in `eps`
+(the inner alternating sum over `n` lies in `[0,1]`, so its absolute value is at most 1;
+`B(L)<=C_1 log(eL)` is the tail note's Theorem 2(a)).  Abel summation then gives, uniformly in `eps`,
 ```
 |inner_j^{(eps)}| <= B(L_j)(sup|F_h|+TV(F_h)) <= C_1 log(eL_j)(sup|F_h|+TV(F_h)).          (A.5)
 ```
@@ -417,8 +417,9 @@ functions, for which Theorem 1 is unconditional.
 
 ## 6. Theorem 2: sharpness (rigorous for all `e^Xi>N/2`)
 
-**Theorem 2.**  For every `N` and every `Xi` with `e^Xi>N/2` there exists
-`hhat in C_c^inf([-Xi,Xi])` (real, non-negative) with `<K_Nh,h> != 0`.
+**Theorem 2.**  For every `N` and every `Xi` with `e^Xi>N/2` there exists a real
+non-negative `hhat in C_c^inf([-Xi,Xi])` with `<K_Nh,h> != 0` (case (i); in case (ii) one
+uses the real Li--Liu profile `psi`, which is not non-negative).
 
 *Proof.*  Two cases cover all `Xi>` log(N/2).
 
@@ -516,8 +517,12 @@ closed form across the threshold; [C] `v_N` analytic; [D] complex-`hhat` sesquil
 * `int_0^inf F dA = -6.66e-15` at `W=1` (exact value 0, Prop. 1(c)); `sup|F|=51.723`,
   support `=5.437=2e^W`.
 * the delivered `scripts/kblock_tail_rigorous.py` `I3`/`Ffun` are **correct**
-  (`theta in [0,pi/2]`); `Ffun` agrees with `F_fft` to `~1e-7` at `A=0.5,1,2.5`
-  (the difference is quadrature error, not a bug).  v1's "bug" claim is withdrawn (§8.7).
+  (`theta in [0,pi/2]`; no theta-range bug); the remaining discrepancy is the default
+  Gauss--Legendre resolution `nq=96`: at `W=1`, `A=0.5,1,2.5,4` the relative differences
+  `Ffun` vs `F_fft` are `2.4e-5, 4.8e-6, 4.7e-5, 2.3e-5` (absolute `4.2e-4, 3.6e-5,
+  3.5e-4, 5.8e-6`); with `nq=400` they drop to `8e-11, 5e-9, 2.6e-8, 4e-11`.  This is
+  quadrature error, not a code fault, and `Ffun` is not used in the main computations
+  (they use `F_fft`).  v1's "bug" claim is withdrawn (§8.7).
 
 ### 8.2 Closed form across the threshold (`N=3000`, `Sfrak(N)=3.5208630178`)
 
@@ -665,6 +670,6 @@ Constants: `Sfrak(3000)=3.5208630178`, `c_phi=0.096371034572`, `alpha=1/log 3000
 
 With `hhat_eps` as in the proof of Theorem 2,
 `F_{h_eps}(N) -> -c^2 int_{N-e^Xi}^{e^Xi} x^{1/2}(N-x)^{1/2}dx`,
-`c=sqrt(2pi) sum_sigma e^{(1+2sigma)(-Xi)}>0`.  For `N=3000`, `e^Xi=1800`: `c=4.274e-4`,
-`c^2=1.827e-7`, the integral is `8.773e5`, limit `-1.6029e-1` (script: `delta=0.02` gives
+`c=sqrt(2pi) sum_sigma e^{(1+2sigma)(-Xi)}>0`.  For `N=3000`, `e^Xi=1800`: `c=4.2791e-4`,
+`c^2=1.8311e-7`, the integral is `8.754e5`, limit `-1.6029e-1` (script: `delta=0.02` gives
 `-1.5793e-1`, consistent).  This confirms the analytic limit used in Theorem 2.

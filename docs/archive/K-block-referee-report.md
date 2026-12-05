@@ -494,3 +494,153 @@ by the sesquilinear reduction; sharpness by the edge-concentration argument".
   Stale `I3` note: 396-401. Classification: 484-503 (H^2 caveat: 502-503).
 * Tail note defect being repaired: `K-block-tail-rigorous.md` 289-294 (mass = |integral|);
   correct Abel bound: 440-457.
+
+---
+
+# Addendum (final bounded second pass): review of `K-block-N2-attack-v2.md`
+
+**Referee:** kblock-referee. Date: 2026-12-05. Scope: the six repair items (R1-R5 in v2's
+§0 table), the new §5/§6 (H^2 extension, sharpness), Prop. 7.1, and the revised
+`scripts/kblock_n2_closed_form.py`. I did not re-review the parts already certified in
+the main report. I ran the revised script in full (sections [A]-[G], exit 0) and checked
+every numerical table in v2 §8 against its output.
+
+**Verdict table**
+
+| Item | Verdict |
+|---|---|
+| **R1** sesquilinear `F_h` (Prop. 1(a)-(d)) | **REPAIRED** (verified symbolically and numerically) |
+| **R2** Lemma A(iii) uniform Abel bound / dominated convergence / `N^{-w}` | **REPAIRED** (one incorrect intermediate equality; conclusion correct) |
+| **R3** `F_h in C_c^inf([0,inf))`, `Ftilde_h` pole at 0 / rapid decay / growth | **REPAIRED** |
+| **R4** Theorem 2 sharpness (two cases) | **REPAIRED** (limits, domination, sign, union all check out) |
+| **R5** band-limited `H^2` extension (Lemmas E, F, density) | **REPAIRED** (HS exponents and density argument sound) |
+| Prop. 7.1 (`v_N` exact), numerical [D], [E], [F], [G] | **UNCHANGED / CORRECT / CONSISTENT** |
+| Remaining FALSE/wrong claims | only cosmetic/documentation-level (list below); no mathematical gap found |
+
+**R1 (repaired).** Reading the three Beta terms through the two Euler integrals gives
+term 1 `= I_1^h(A) = int x^{-1/2}(x+A)^{-1/2}L^-_x L^+_{x+A}dx`, term 2 `= conj(I_1^h(A))`
+(it is the same integral with the two functionals exchanged), and term 3 `= -I_3^h(A)`;
+hence `F_h = 2 Re I_1^h - I_3^h` is exactly the single-scale q-form (Prop. 1(a)).
+`I_3^h` is real (the substitution `x -> A-x` turns it into its conjugate), so `F_h` is
+real; `F_h in C^inf([0,inf))` because `L^{+-}=O(x)` kills the endpoint singularities;
+`supp F_h subset [0,2e^Xi]` with `F_h(2e^Xi)=0` (both supports empty) and flatness at
+`2e^Xi` inherited from flatness of `hhat` at `+-Xi`; `F_h(0)=2 int|L^+|^2/x dx>0`
+(the map `hhat -> L^+` is injective: differentiating the running integral gives
+`hhat(u)sum_sigma e^{2sigma u}=0`). Prop. 1(c) is correct: with
+`W=x^{-1/2}L^-`, `W^+=x^{-1/2}L^+`, `J=int W`, one gets
+`int I_1 = int int_{x<y} W(x)W^+(y)`, `int conj I_1 = int int_{x>y} W(x)W^+(y)`,
+`int I_3 = J conj(J)=|J|^2`; the diagonal is null, so `int F_h = |J|^2-|J|^2=0` (Fubini is
+legitimate since `intint|WW^+|=(int|W|)^2<infinity`). Prop. 1(d): under
+`hhat -> e^{i phi} hhat`, `L^+ -> e^{i phi}L^+`, `L^- -> e^{-i phi}L^-`, so
+`L^- L^+` is invariant; the v1 bilinear expression uses `L^-L^-` and rotates by
+`e^{-2i phi}`. The numerical check [D] reproduces this: `F_h(1)=-7.361134787` for
+`phi=0,pi/4,pi/2` while the bilinear column equals `e^{-2i phi}F_h` to 9 digits. The rest
+of the proof uses `F_h` only through Prop. 1(a) (once, in Lemma A Step 1) and through the
+scalar properties (b)-(d); no residual use of the v1 bilinear definition was found.
+
+**R2 (repaired, one display fix).** (A.3) with the positive convolution
+`eta_eps^+(sigma)=sum e^{-eps n}n^{-sigma}` and `P_N(sigma)<infinity` for every
+`sigma>0` is correct, and the absolute summability of the `(j,l)` series against the
+contour (Step 1) follows. Step 2 (`eps->0` on the contour) is justified by the uniform
+bound `|eta_eps|<=C_sigma(1+|w|)`, the boundedness of `K_-`, `P_N` and the geometric
+factor, and Schwartz decay of `h`. Step 3 is now justified: with
+`S^{(eps)}(L)=sum_{l<=L}c_l^{(eps)}` one has `|S^{(eps)}(L)|<=B(L)<=C_1 log(eL)`
+uniformly in `eps` (the inner alternating partial sum of `e^{-eps n}` lies in `[0,1]`);
+Abel summation gives `|inner_j^{(eps)}|<=C_1 log(eL_j)(sup|F_h|+TV(F_h))`, and
+`sum_j rho^j2^{-(j+1)}log(eL_j)<infinity` (even at `rho=1`), so dominated convergence
+gives `lim_{eps->0}sum_j rho^j2^{-(j+1)}inner_j^{(eps)}=sum_j rho^j2^{-(j+1)}inner_j`.
+Step 4 (Abel's theorem for the now absolutely convergent `j`-series) and the `N^{-w}`
+normalisation in the regularised kernel are correct. *One displayed equality is wrong:*
+line "227" of v2 writes
+`|S^{(eps)}(L)| <= sum_{m<=L}b_m floor(L/m) = B(L)`; the equality is false
+(`sum b_m floor(L/m) >= B(L)`, and is only `O(L)`). The *conclusion* `|S^{(eps)}(L)|<=B(L)`
+is nevertheless true and immediate from `0<=sum_{n<=L/m}(-1)^{n-1}e^{-eps n}<=1`; the
+display should simply be corrected to `|S^{(eps)}(L)|<=sum_{m<=L}b_m=B(L)`. This is a
+cosmetic fix; the dominated-convergence argument is valid after it.
+
+**R3 (repaired).** `F_h in C_c^inf([0,inf))` and flat at `2e^Xi`; `F_h(0)>0` gives a
+simple pole of `Ftilde_h` at `w=0` and holomorphy on `Re w>0` only; the integration by
+parts formula
+`Ftilde_h(w)=(-1)^K/(w...(w+K-1)) int F_h^{(K)}(A)A^{w+K-1}dA`
+is correct, the boundary term at `A=0` vanishes because `Re w>0` and at `A=2e^Xi`
+because `F_h` is flat, so `|Ftilde_h(u+iT)|<=C_K(1+|T|)^{-K}` uniformly on compact
+`u`-intervals. `eta` is entire (`(1-2^{1-w})zeta(w)`, pole cancelled),
+`|eta(u+iT)|<=C(1+|T|)^{1/2}` for `u>=c_0>0`, `P_N` is holomorphic on `Re w>0` and
+`|P_N(u+iT)|<=P_N(u)`. The strip `c_0<=Re w<=c` avoids the zeros of `1-rho2^{w-1}`
+(real part `1+log_2(1/rho)>c`), so the `c->c_0` shift, the `rho->1` limit
+(`|2^{w-1}/(1-rho2^{w-1})|<=2^{c_0-1}/(1-2^{c_0-1})` on `Re w=c_0`, then
+`-2^{w-1}/(1-2^{w-1})=1/(1-2^{1-w})`), the residue at `w=1`
+(`Ftilde_h(1)N^{-1}P_N(1)=0`), and the termwise inversion at `c_1>1` all go through.
+Lemma C is now correct for complex `hhat`.
+
+**R4 (repaired).** Case (i): `hhat_eps=eps^{-1}g((xi+Xi)/eps)` supported in
+`[-Xi,-Xi+eps]`, `int hhat_eps=1`. For fixed `x in (0,e^Xi)` and small `eps` the support
+lies inside `[-Xi,-log x]`, so `L_eps(x)->sqrt(2pi)x sum_sigma e^{(1+2sigma)(-Xi)}=cx`
+with `c>0`; the bound `|L_eps(x)|<=Cx` holds because `e^{(1+2sigma)xi}<=1` on the
+support (`xi<=0`) and `int hhat_eps=1`; `L_eps=0` for `x>=e^Xi`. Since
+`e^Xi<N`, `I_1^h(N)=0`, so `F_h(N)=-I_3^h(N)`; dominated convergence with
+`C^2 x^{1/2}(N-x)^{1/2} in L^1` gives
+`F_h(N)->-c^2 int_{N-e^Xi}^{e^Xi}x^{1/2}(N-x)^{1/2}dx<0` (the interval is nonempty and
+the integrand positive because `e^Xi>N/2`); `F_h(kN)=0` for `k>=2` since
+`kN>=2N>2e^Xi`. The script section [E] confirms the limit: `F_h(N)=` `-1.3152e-1,
+-1.4868e-1, -1.5793e-1` for `delta=0.1,0.05,0.02` against the asymptotic
+`-1.602901e-1` (my independent Gauss-Legendre value of the constant is `-0.1602901`).
+Case (ii): `v_N` is admissible for every `Xi>=log(2N/3)`; Prop. 7.1 gives
+`F_{v_N}(N)=-c_phi`, `F_{v_N}(kN)=0` for `k>=2`; hence
+`<K_Nv_N,v_N>=-c_phi S(N)!=0`. Since `2N/3<N`, the ranges `(N/2,N)` and
+`[2N/3,infinity)` cover all `e^Xi>N/2`. Correct. *Wording nit:* the theorem's
+"(real, non-negative)" only holds for the case-(i) profile; `psi` in case (ii) is real
+but not necessarily non-negative. No effect on the existence statement.
+
+**R5 (repaired).** Lemma E: on `Gamma_N^2` with `N>=e^8` one has `sigma,sigma'<=1/8` and
+`|K_N|<=C(1+|t|)^{-sigma}(1+|tau|)^{-sigma'}(1+|t-tau|)^{1/8+eps}` (Stirling for
+`X_1`, convexity for `zeta(1-w)`, boundedness of `P_N`, `Sfrak`); after the weight
+`1/((1+s)(1+conj z))` the squared kernel has exponents `-2sigma-2`, `-2sigma'-2`;
+`p=2sigma+2>=2`, `q=2sigma'+2>=2`, so
+`int(1+|tau|)^{-q}(1+|u+tau|)^{-p}dtau <= C(1+|u|)^{-min(p,q)}` and
+`int(1+|u|)^{-min(p,q)+1/4+2eps}du<infinity` (min `-1/4>=7/4>1`). Cauchy-Schwarz gives
+the bounded-form bound on `L^2(Gamma_N)`. Lemma F: `|L^{+-}_x|<=C_Ξ x||hhat||_2`, hence
+`|I_1^h(A)|,|I_3^h(A)| <= C(A,Xi,N)||hhat||_2^2`, and the RHS of (4.1) is a finite sum
+of continuous functionals. The norm comparability
+`||h||^2=2pi int|hhat|^2(e^{2alpha xi}+e^{2beta xi})dxi` on the band makes
+`hhat -> h` an isomorphism onto the band-limited class, so smooth profiles are dense;
+passing to the limit in (4.1) gives it for every band-limited `H^2` element (indeed
+every `hhat in L^2([-Xi,Xi])`). Sound. The only hypothesis is `N>=e^8` (the paper uses
+`N>e^{10}`); the small-`N` remark in §9 is adequate.
+
+**Prop. 7.1 and numerics.** Prop. 7.1 is unchanged and correct (re-derived: substituting
+`u=e^{-xi}/N` and `V/u^2=-(Phi/u)'` gives `L_x=Phi(x/N)` on `(N/3,2N/3)`, `0`
+outside; `I_1(N)=0`; `I_3(N)=c_phi`). The revised script reproduces every v2 table:
+[A] quadrature validation `8e-11..5e-13`, `int F=-6.66e-15`; [B] the closed-form table
+(e.g. `W=7.35`: `-8.886e-10`; `W=7.6`: `-2.5474e-2`); [C] `F_{v_N}(N)=-c_phi`;
+[D] phase invariance and `F_bilin=e^{-2i phi}F_h`; [E] the lower-edge table and
+`-1.602901e-1`; [F] `K^(20)=-0.3393084805` against `-0.3393092116`; [G] the `W=7.6/8.0`
+eta comparisons. No inconsistency with v2 §8 was found.
+
+**Remaining FALSE/imprecise claims (all cosmetic; none affects a theorem).**
+1. v2 §2 Step 3: the equality `sum_{m<=L}b_m floor(L/m)=B(L)` is false; use
+   `|S^{(eps)}(L)|<=sum_{m<=L}b_m=B(L)` directly (as above).
+2. v2 §8.1: "`Ffun` agrees with `F_fft` to `~1e-7` at `A=0.5,1,2.5`" is too strong for
+   the delivered default `nq=96`: the actual differences are `~2e-5` relative
+   (`~4e-4` absolute) at `A=0.5`, `~5e-6` at `A=1`, `~5e-5` at `A=2.5`. The point that
+   `I3/Ffun` are correct (not doubled) is true; the error level should read
+   "`~1e-5` relative (quadrature error, improves with `nq`)".
+3. v2 Appendix B: the intermediate constants are slightly off (`c=4.2791e-4`,
+   `c^2=1.8311e-7`, integral `8.754e5`, vs the quoted `4.274e-4`, `1.827e-7`,
+   `8.773e5`); the final limit `-1.6029e-1` is correct (exact `-0.1602901`).
+4. Script docstring cross-references: the complex-`hhat` check is section **[D]** (not
+   [E]) and the sharpness check is **[E]** (not [G]); v2 line 14's "see §8.4" should be
+   "§8.1"; the quoted runtimes differ slightly from v2. Documentation only.
+
+**Overall verdict on v2.** The six referee items are **repaired**. The previously
+theorem-level flaw (T1 false for complex `hhat`) is gone: `F_h` is the correct
+sesquilinear single-scale q-form, and all later steps use only its scalar properties plus
+Prop. 1(a). Lemma A's repair is now a genuine proof (with the one displayed
+`floor`-equality to correct). Lemma C crosses `Re w=1` legitimately for complex `hhat`;
+Theorem 2 is now rigorous for every `e^Xi>N/2` (two cases, with `2N/3<N`); the
+`H^2`/`L^2` extension is proved via a genuine Hilbert-Schmidt bound and density. Thus
+**v2 is a complete proof of T1, C1 and S1 modulo the tail note's elementary summatory
+bound `B(L)<=C_1 log(eL)` (tail note Theorem 2(a)) and standard analysis (Abel's
+theorem, Beta/step identities, `zeta` convexity bound)**, plus the cosmetic fixes above.
+The external input is no longer the eta-scale identity itself (v2 re-proves Lemma A) but
+only the summatory estimate. I found no remaining mathematical gap.

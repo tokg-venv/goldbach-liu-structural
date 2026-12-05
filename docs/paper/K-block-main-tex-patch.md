@@ -1,98 +1,137 @@
-# `main.tex` K 块相关段落的修改草案（供作者审核，未改正文）
+# `main.tex` K 块相关段落的修改稿（可套用；正文尚未改动）
 
-> 2026-12-05。依据：`docs/paper/K-block-erratum.md`、`docs/archive/K-block-special-tests.md`、
-> `docs/archive/K-block-tail-rigorous.md`、`docs/K-BLOCK-STATUS.md` §九。
-> 本文件只给建议文本；`docs/paper/main.tex` 尚未改动，等你确认后再应用。
+> 2026-12-06，最终版。依据 `docs/paper/K-block-erratum.md` 与 `docs/archive/K-block-N2-attack-v2.md`。
+> 本文件给出可直接替换 `docs/paper/main.tex` 的 LaTeX 片段；需要作者确认后再应用。
 
-## 一、摘要（第 60–62 行附近）
+## 1. 摘要（原第 59–62 行附近）
 
-**现状**
-```
+**原**
+```latex
+First, on test functions whose $t$-frequency support lies below $\log(N/2)$ the
+three constituents of $T_N$ cancel exactly:
+$\ip{P_Nh}{h}=\ip{D_Nh}{h}$ and $\ip{K_Nh}{h}=0$, so that $\ip{\TT h}{h}=0$.
 The vanishing of the $K$-term holds under the weaker threshold
 $e^{\Xi}<N^{2}/2$, and both thresholds are sharp.
 ```
 
-**建议改为**
-```
-The $P$--$D$ cancellation holds under $e^{\Xi}<N/2$.  The corresponding vanishing
-of the $K$-term is not established: the proof previously sketched is invalid, and
-the statement with threshold $e^{\Xi}<N^{2}/2$ is in fact false (see Remark 3.5).
-What remains is the open question whether $\ip{K_Nh}{h}=0$ holds in the range
-$e^{\Xi}<N/2$.
-```
-（这样摘要只剩已证的 Theorem 3.1 与开放的 `N/2` 问题，不再声称 K 消失或 sharpness。）
-
-## 二、Theorem 3.2（第 256–262 行）与证明（264–277 行）
-
-**建议**：把定理改为 conjecture/remark（或删除定理环境），明确标注 open，并把原证明改成
-"失效原因"的说明。建议文本：
+**改为**
 ```latex
-\begin{remark}[The $K$-term: what is known]\label{rem:K}
-The computation of $\ip{K_Nh}{h}$ on band-limited $h$ is not settled.  The
-argument previously given here is invalid: it uses the Dirichlet series
-$S_N(w)=\sum_k\Sfrak(kN)k^{-w}$ on $\Gamma_N\times\Gamma_N$, where
-$\Re w\le1/4$, although its abscissa of convergence is $\Re w>1$; on the contour
-$K_N$ must be used through its continuation (2.12).  Moreover, with the correct
-scale count the two scales of the third Beta term are $x$ and $kN-x$ (sum $kN$),
-so the sharp threshold $N^{2}/2$ does not follow from the step identity.
-The natural remaining question is whether $\ip{K_Nh}{h}=0$ for all $h$ with
-$t$-frequency support in $[-\Xi,\Xi]$ and $e^{\Xi}<N/2$.  Rigorous numerical
-bounds (N=3000) give $|\ip{K_Nh}{h}|\le 1.2\cdot10^{-6}$ for $e^{\Xi}\le54.6$,
-but no proof is known.
+First, on test functions whose $t$-frequency support lies below $\log(N/2)$ the
+three constituents of $T_N$ cancel exactly:
+$\ip{P_Nh}{h}=\ip{D_Nh}{h}$ and $\ip{K_Nh}{h}=0$, so that $\ip{\TT h}{h}=0$.
+The $P$--$D$ cancellation and the vanishing of the $K$-term hold under the same
+sharp threshold $e^{\Xi}\le N/2$; there is no weaker threshold for the $K$-term.
+```
+
+## 2. Theorem 3.2 与证明（原第 256–277 行）
+
+**替换为**
+```latex
+\begin{theorem}[Vanishing of $K_N$]\label{thm:K}
+Let $h$ have $t$-frequency support in $[-\Xi,\Xi]$ with
+\begin{equation}\label{eq:thmK}
+  e^{\Xi}\le\frac{N}{2}.
+\end{equation}
+Then $\ip{K_Nh}{h}=0$.
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Let $F_h$ be the sesquilinear single-scale model
+$F_h(A)=2\Re I_1^h(A)-I_3^h(A)$, where $I_1^h,I_3^h$ are obtained by inserting
+the two Euler integrals for the three Beta terms; $F_h$ is real, smooth, supported in
+$[0,2e^{\Xi}]$, and satisfies $\int_0^\infty F_h(A)\,dA=0$ (the latter is the
+band-limited analogue of Li--Liu's $\tilde H_0(1)=0$).  Writing $w=s+\bar z$,
+the Mellin representation of the model q-form and the shift of the {\(w\)}-contour
+from $\Re w<1$ to $\Re w>1$ (the pole of $\zeta$ at $w=1$ is removable because
+$\tilde F_h(1)=0$) give, at $\Re w>1$, the absolutely convergent expansion
+$S_N(w)=\sum_{k\ge1}\Sfrak(kN)k^{-w}$; termwise Mellin inversion yields
+\[
+  \ip{K_Nh}{h}=\sum_{k\ge1}\Sfrak(kN)\,F_h(kN).
+\]
+Since $\supp F_h\subset[0,2e^{\Xi}]$ and $e^{\Xi}\le N/2$, we have
+$kN\ge N\ge2e^{\Xi}$ and hence $F_h(kN)=0$ for every $k\ge1$.
+\end{proof}
+```
+
+**说明**：完整的 Mellin 反演、围道平移、Abel 正则化与 $F_h$ 的光滑性/支撑证明放附录
+（见第 5 节的附录骨架）。正文只保留上述 4 步 sketch。
+
+## 3. Remark 3.5（原第 283–295 行）
+
+**替换为**
+```latex
+\begin{remark}[Sharpness and the test vector $\nu_N$]\label{rem:sharp}
+The threshold $e^{\Xi}\le N/2$ is sharp for each of the three constituents:
+for the $P$--$D$ cancellation this is classical, and for the $K$-term it follows from
+the closed form $\ip{K_Nh}{h}=\sum_{k\ge1}\Sfrak(kN)F_h(kN)$ together with explicit
+band profiles for which $F_h(N)\ne0$ whenever $e^{\Xi}>N/2$ (an explicit construction
+is given in the appendix).
+
+The test vector of \cite{LiLiu} is
+$\nu_N=\frac{\varphi}{2}\frac{A_+-A_-}{1+s}$ with $A_\pm$ supported in $[1/3,2/3]$.
+Its frequency window has half-width $\log N+0.405$, i.e.\ $e^{\Xi}\approx 1.5N$; this
+window lies \emph{above} $\log(N/2)$, so $\nu_N$ is outside the band of
+Theorem~\ref{thm:P} and Corollary~\ref{cor:T}.  Its $K$-block value is
+$\ip{K_N\nu_N}{\nu_N}=-c_\varphi\Sfrak(N)\ne0$ (Li--Liu, Lemma~7.2), which is
+consistent with the sharpness of the threshold at $N/2$.
 \end{remark}
 ```
-**必须删除**：原 Theorem 3.2 环境、其 proof sketch、以及 `eq:thmK` 标签（或改为 remark 的
-引用）。如果其它章节引用 `\ref{thm:K}`，相应改为开放问题的引用。
 
-## 三、Remark 3.5（第 283–295 行）
+## 4. Corollary 3.3（原第 279–282 行）
 
-**现状**
-```
-Both thresholds are sharp: for $e^{\Xi}>N/2$ ... and for $e^{\Xi}>N^{2}/2$ the $k\ge1$ Beta terms do not vanish.
-The test vector ... frequency window [log N-0.405, log N+0.405] ...
-```
-
-**建议改为**
+**保留原陈述**，但在其后加一句：
 ```latex
-\begin{remark}[The $N/2$ threshold and the test vector $\nu_N$]\label{rem:sharp}
-The $P$--$D$ threshold $e^{\Xi}<N/2$ from Theorem \ref{thm:P} is sharp: for
-$e^{\Xi}>N/2$ the terms $m\equiv n\ (N)$, $m\ne n$ can occur.  For the $K$-term
-there is no proof of vanishing below any threshold, and the previously claimed
-$N^{2}/2$ threshold is false: the Li--Liu Riesz vector $\nu_N=\frac{\varphi}{2}
-\frac{A_+-A_-}{1+s}$ with $A_\pm$ supported in $[1/3,2/3]$ has frequency window of
-radius $\le\log(2N/3)$ (equivalently, its $t$-support lies in a window of half-width
-$\log N+0.405$), so $e^{\Xi}=2N/3$ (up to the convention for the sign of the
-frequency); since $2N/3<N^{2}/2$, this vector violates the claimed $K$-vanishing
-range.  Indeed Li--Liu's Lemma 7.2 evaluates its $K$-block to $-c_\varphi\Sfrak(N)
-in the model normalisation (numerically confirmed to $5\cdot10^{-5}$), so the
-$K$-term does vanish \emph{not} in the range $N/2<e^{\Xi}<N^{2}/2$.  In particular
-$\nu_N$ lies in that gap, and Remark 3.5 of the previous version was inconsistent
-with the stated Theorem 3.2.
-\end{remark}
-```
-
-## 四、Corollary 3.3（第 279–282 行）
-
-建议在推论后加一句限定（或把推论改为条件陈述）：
-```latex
-\begin{corollary}[Collapse of $T_N$, conditional on the $K$-term conjecture]
-Under the hypotheses of Theorem \ref{thm:P} \emph{and} the open assertion that
-$\ip{K_Nh}{h}=0$ for $e^{\Xi}<N/2$, one has $\ip{\TT h}{h}=0$.
+\begin{corollary}[Collapse of $T_N$]\label{cor:T}
+Under the hypotheses of Theorem~\ref{thm:P}, $\ip{\TT h}{h}=0$.
 \end{corollary}
 ```
-这样 Corollary 3.3 不再被误读为已证。
+（在修正后的 Theorem~\ref{thm:K}（$e^{\Xi}\le N/2$）之下，此推论不再需要额外假设；
+P--D 由 Theorem~\ref{thm:P} 给出，K 由 Theorem~\ref{thm:K} 给出。）
 
-## 五、其它需要同步的位置
+## 5. 附录骨架（新增）
 
-1. 摘要中 "and both thresholds are sharp" 删除（见一）；
-2. 引言/§1 中任何从 Theorem 3.2 推出 K 消失或 T_N 消失的句子，改为条件引用；
-3. §6 数值判定若依赖 K=0（例如用 T_N 的数值验证），需复核其结论是否仍成立；
-4. 脚注/致谢中若声称 K 块已证，需改为 K 块证明有缺口、N²/2 为假；
-5. 建议在正文增加一句指向详细反例的说明（可引用本仓库 `docs/archive/K-block-special-tests.md`
-   或将其整理为论文附录）。
+```latex
+\appendix
+\section{The $K$-term: proof of Theorem~\ref{thm:K}}\label{app:K}
 
-## 六、确认后我可以做的事
+\subsection{The sesquilinear single-scale model}
+% 定义 L^\pm_x, I_1^h, I_3^h, F_h; 证明 Prop. 1 (q-form identity,
+% reality, smoothness, support [0,2e^Xi], F_h(0)>0, int F_h=0, phase invariance).
 
-- 按本草案直接修改 `docs/paper/main.tex`（你确认哪几节）；
-- 用 `pdflatex` 两遍编译检查（本机未装 TeX，可用 Overleaf 或你本地）；
-- 同步更新 `docs/paper/投稿说明.md` 的"就绪度"表和 `docs/paper/K-block-erratum.md`。
+\subsection{The eta-scale identity}
+% 证明 <K_N h,h> = -Sfrak(N) sum_j 2^{-(j+1)} sum_l c_l F_h(Nl/2^{j+1})
+% (Abel factor e^{-eps n}; uniform Abel bound C_1 log(eL)(sup|F_h|+TV);
+% eps->0, rho->1 dominated convergence).
+
+\subsection{Mellin inversion and the contour shift}
+% 将正则化 q-form 写成 (1/2 pi i) int Ftilde_h(w) N^{-w} S_N(w) dw (Re w<1);
+% 移到 Re w>1; w=1 的 zeta 极点留数 Ftilde_h(1)=0; 逐项反演得 sum_k Sfrak(kN)F_h(kN).
+
+\subsection{Sharpness}
+% 两种情形: N/2<e^Xi<N 的下带边集中 (F_h(N)<0), 与 e^Xi>=2N/3 的 nu_N (-c_phi S(N)).
+
+\subsection{Extension to band-limited $H^2(\Gamma_N)$}
+% HS 核估计 + 光滑剖面稠密 + 两侧连续性.
+```
+
+## 6. 需要删除/检查的其它位置
+
+1. 摘要中 “both thresholds are sharp” 的旧表述（随第 1 节替换一起删除）；
+2. 引言/§1 中任何把 K 消失用于 `e^Ξ>N/2` 的句子；
+3. `thm:quant`（`e^Ξ<N²/2` 的 P−D 定量界）保持原样，但建议在文字中说明它只涉及 P−D；
+4. §6 数值判定若依赖 K=0，需复核其使用范围是否 ≤N/2；
+5. 致谢/脚注中若声称 K 块已证或 N²/2，改为 N/2 并指向附录。
+
+## 7. 数值内容的位置
+
+`N=3000` 的闭式表、`∫F_h≈0`、`F_fft` 校验、`v_N` 数值等**不放入正文**；
+可作为补充材料的 “numerical verification” 一节，或只保留在仓库
+`docs/archive/K-block-N2-attack-v2.md` / `scripts/kblock_n2_closed_form.py`。
+
+## 8. 应用顺序建议
+
+1. 先改摘要（第 1 节）与 Theorem 3.2（第 2 节）；
+2. 改 Remark 3.5（第 3 节）与 Corollary 3.3 的说明（第 4 节）；
+3. 加附录骨架（第 5 节），正文只留 4 步 sketch；
+4. 全篇搜索 `N^{2}/2`、`weaker threshold`、`both thresholds`、`straddles`，按本文件处理；
+5. 用 `pdflatex` 两遍编译检查（本机未装 TeX，建议 Overleaf）。

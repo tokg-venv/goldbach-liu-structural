@@ -1,62 +1,74 @@
-# K 块相关论文陈述的勘误建议（Theorem 3.2 / Corollary 3.3 / Remark 3.5）
+# 论文 K 块相关陈述的最终修正建议（Theorem 3.2 / Corollary 3.3 / Remark 3.5）
 
-> 2026-12-05，Round 170 更新。本文件供论文作者修正 `docs/paper/main.tex` 使用。依据：
-> `docs/archive/K-block-special-tests.md`（反例推导与数值）、
-> `docs/archive/K-block-Thm32-analysis.md`（证明缺口分析）、`docs/K-BLOCK-STATUS.md` §六/§九，
-> Lean 侧 `KModelContinuation`（Prop 4.4 已证）与 `KModelVacuity`（当前定义的围道空洞性已证）。
+> 2026-12-06，最终版（Round 176）。依据：`docs/archive/K-block-N2-attack-v2.md`（完整证明）、
+> `docs/archive/K-block-referee-report.md`（两轮独立核验，最终结论：完整证明，仅余文档级修正）、
+> `docs/archive/K-block-special-tests.md`（`N²/2` 反例）、`docs/K-BLOCK-STATUS.md` §九–§十一。
+> `docs/paper/main.tex` 尚未改动；具体 LaTeX 替换段见 `docs/paper/K-block-main-tex-patch.md`。
 
-## 一、需要修正的陈述
+## 一、最终数学结论
 
-1. **Theorem 3.2（K_N 消失，`thm:K`，main.tex 256–277）在 `N²/2` 阈值下为假，必须撤回。**
-   显式反例：Li–Liu 的 Riesz 向量 `v_N`（Li–Liu Prop. 7.4）满足
-   `supp_t v_N ⊂ [−log(2N/3), −log(N/3)]`，即 `Ξ = log(2N/3)`，`e^Ξ = 2N/3 < N²/2`（`N>4/3`），
-   满足 Theorem 3.2 的全部假设；但其 K 块二次型
-   `⟨K_N v_N,v_N⟩_model = I_N(Φ) = −c_φ𝔖(N) ≠ 0`（Li–Liu Lemma 7.2 + Theorem 7.1；K 侧不需要 GRH）。
-   直接从 (2.12) 的四线求积独立确认：N=3000,10000,30000 时与 `c_φ𝔖(N)` 相符到 2e−5…5e−5。
-   推导与数值见 `docs/archive/K-block-special-tests.md`，脚本 `scripts/kblock_special_tests.py`。
-2. **摘要中的 "weaker threshold `e^Ξ<N²/2`" 句必须撤回。** 任何成立的阈值至多为 `log(2N/3)`。
-3. **Remark 3.5 的 sharpness 表述必须撤回，且它与 Theorem 3.2 自身不一致**：
-   按论文给出的 `ν_N` 频率窗口（半径约 `log N+0.405`，`e^Ξ≈1.5N`），`ν_N` 恰好落在
-   Theorem 3.2 声称的 `N²/2` 范围之内——即论文的 sharpness 例子本身就是反例。
-4. **论文的证明还有独立的错误**（即使不看反例也应修正）：
-   (a) 在围道 `Re w≤1/4` 处使用了只在 `Re w>1` 收敛的 `S_N` Dirichlet 级数；
-   (b) `N²/2` 阈值是 `kN` 因子笔误（第三 Beta 项两个尺度为 `x` 与 `kN−x`，和为 `kN`，
-   正确形式计数至多给 `e^Ξ≤N/2`）；
-   (c) 第三 Beta 项无法按论文机制消去；
-   (d) 正确的 Euler 乘积/eta 延拓没有尺度下界（`A=Nnm/2^{j+1}` 趋于 0）。
-   因此本定理需要**新的陈述与新的证明**，不是补几行估计的问题。
-5. **数值证据的更正**：`scripts/kblock_eta_check.py` 早期版本对 `p>2,p∤N` 的 `c_l` 局部因子
-   写错（应为 `1+1/(p−2)` 对每个 `v≥1`），其“与零一致”值因此无效；修正后（`scripts/kblock_tail_rigorous.py`）
-   eta-尺度展开经 Abel 正则化是严格的，并给出显式 j-尾界：N=3000 时 `e^Ξ≤54.6` 下
-   `|⟨K_N h,h⟩| ≤ 1.2e−6 … 9.2e−5`（区间含零，支持但未证明 `N/2` 版本）。
-   **带边反例的可靠数值来自第 1 条**（`v_N`，O(1) 值，与 `c_φ𝔖(N)` 相符到 5e−5）。
+1. **`N²/2` 版本为假，必须撤回。** 反例：Li–Liu 的 Riesz 向量 `v_N`（Prop. 7.4）的 t-频率支撑
+   为 `[−log(2N/3), −log(N/3)]`，`e^Ξ=2N/3<N²/2`，但 `⟨K_N v_N,v_N⟩=−c_φ𝔖(N)≠0`
+   （Li–Liu Lemma 7.2 + Theorem 7.1；四线数值确认到 5e−5）。因此摘要的 “weaker threshold
+   `N²/2`” 句、Remark 3.5 的 `N²/2` sharpness 表述都必须删除。
+2. **正确阈值是 `N/2`，且已证明。** v2 证明：对每个带限 `h`（复 `ĥ∈C_c^∞` 或带限 `H²` 类）
+   ```
+   ⟨K_N h,h⟩_model = Σ_{k≥1} 𝔖(kN) F_h(kN),
+   F_h(A)=2Re I_1^h(A)−I_3^h(A)（半双线性单尺度 q-form），
+   F_h 实值、C^∞、supp F_h⊂[0,2e^Ξ]、∫F_h=0；
+   ```
+   于是 `e^Ξ≤N/2 ⇒ kN≥N≥2e^Ξ ⇒ F_h(kN)=0 ⇒ K=0`；且阈值 sharp（`N/2<e^Ξ<N` 的下带边构造 +
+   `e^Ξ≥2N/3` 的 `v_N`）。
+3. **证明的外部输入**：tail note 的初等求和界 `B(L)≤C₁log(eL)` 与标准分析（Abel 定理、
+   Beta/分步恒等式、ζ 凸性界）；Lemma A（eta-尺度恒等式）已在 v2 内重新证明。
+4. **独立核验**：两轮 adversarial referee 均确认数学结论；第二轮逐项判定 R1–R5 全部
+   REPAIRED，只剩文档笔误（已要求 v2 作者修正）。
 
-## 二、受影响的推论
+## 二、论文必须做的修改
 
-- **Corollary 3.3（`cor:T`，`T_N` 坍缩）**：它只在 `e^Ξ<N/2` 范围内调用 Theorem 3.2；
-  该范围**不被** `v_N` 反例覆盖（`v_N` 有 `e^Ξ=2N/3>N/2`）。所以 Corollary 3.3 的状态不变：
-  **仍条件于尚未证明的 `N/2` 版本**，不能声称无条件成立。
-- **Theorem 3.1（`P=D`，`e^Ξ<N/2`）**：独立成立，不受影响。
-- **Li–Liu 的 Lemma 7.2 / Theorem 7.1 / 条件 Goldbach 结论**：不受影响；他们的 K 项机制
-  来自 `φ` 在 u 变量的紧支撑与整数采样 `H₀(k)=0 (k≥2)`，不是带限 t-频率消失。
+1. **摘要**：删除 “The vanishing of the K-term holds under the weaker threshold `e^Ξ<N²/2`,
+   and both thresholds are sharp.”，改为
+   > “The P–D cancellation and the vanishing of the K-term hold under the same sharp threshold
+   > `e^Ξ≤N/2`; consequently `T_N` vanishes on the band-limited class `e^Ξ<N/2`.”
+   第一句 “on test functions whose t-frequency support lies below `log(N/2)` …” 本身正确，保留。
+2. **Theorem 3.2**：阈值改为 `e^Ξ≤N/2`；证明替换为新证明（正文 4 步 sketch + 附录完整证明，
+   见第三节）。**不得**再出现 `N²/2`。
+3. **Remark 3.5**：重写 sharpness：
+   - `N²/2` sharpness 表述删除；
+   - `ν_N` 的频率窗口为半径约 `log N+0.405`（即 `e^Ξ≈1.5N`），它**整体位于 `log(N/2)` 之上**，
+     不是 “straddles `log(N/2)`”；它落在带外，故 Corollary 3.3 不覆盖它；
+   - 其 K 值 `−c_φ𝔖(N)≠0` 是 sharpness 的见证（说明阈值不能到 `log(1.5N)`），最终 sharpness
+     在 `N/2`（由 `N/2<e^Ξ<N` 的下带边构造证明）。
+4. **Corollary 3.3**：保留原陈述（`e^Ξ<N/2` 时 `⟨T_N h,h⟩=0`），但它在新的 Theorem 3.1 +
+   Theorem 3.2（N/2）之后**不再需要额外假设**，应写成无条件推论。
+5. **Theorem `thm:quant`（P−D 定量界，`e^Ξ<N²/2`）**：与 K 块无关，保持原样；建议在文字中
+   明确它只涉及 `P_N−D_N`，不要与 K 消失混在一起。
+6. **任何在 `N/2<e^Ξ<N²/2` 使用 K=0 的后续语句**：删除或改用精确闭式
+   `Σ𝔖(kN)F_h(kN)`（一般非零）。依赖 `e^Ξ<N/2` 的结论不受影响。
 
-## 三、建议的处理方式
+## 三、新证明在论文中的组织建议
 
-1. 撤回 Theorem 3.2 的 `N²/2` 版本、摘要相应句子、Remark 3.5 的 sharpness；
-2. 若保留 K 块讨论，只保留可证的 `e^Ξ<N/2` 猜想（明确标为 open），并引用 `v_N` 作为
-   `N/2<e^Ξ<N²/2` 不可行的反例；
-3. 用 `docs/archive/K-block-special-tests.md` 的推导重写 K 块章节（Li–Liu Lemma 7.2 的正确
-   机制 + 带限反例），不要再把 "t-频率带限" 当作 Li–Liu 式整数尺度消失的替代；
-4. 本仓库的 Lean 形式化保持条件版：`hKvan` 是显式假设，最终定理
-   `ContourFinal.T_N_quadForm_vanishes_on_band_PDI` 的文档已注明不能宣称无条件推论 3.3。
-## 四、Round 173 更新：N/2 版本出现候选证明（待独立核验）
+**正文 Theorem 3.2 的 proof sketch（约 10 行）**：
+1. 对 `w=s+āz` 写出 `⟨K_N h,h⟩` 的 Mellin 表示（正则化核，`Re w<1`）；
+2. 把 `w`-围道移到 `Re w>1`：`ζ` 在 `w=1` 的极点由 `F̃_h(1)=∫F_h=0` 消去；
+3. 在 `Re w>1` 展开 `S_N(w)=Σ_k𝔖(kN)k^{−w}`，逐项 Mellin 反演得 `Σ_k𝔖(kN)F_h(kN)`；
+4. 由 `supp F_h⊂[0,2e^Ξ]` 得 `e^Ξ≤N/2 ⇒ F_h(kN)=0`；sharpness 引用附录构造。
 
-`docs/archive/K-block-N2-attack.md` 声称证明了修正后的 K 块定理：对每个带限 `h`，
-`⟨K_N h,h⟩ = Σ_{k≥1}𝔖(kN)F(kN)`（`F=2I_1−I_3`，`supp F⊂[0,2e^Ξ]`，`∫F=0`），从而
-`e^Ξ≤N/2 ⇒ K=0`，且阈值 N/2 为 sharp；`v_N` 在 `e^Ξ=2N/3` 精确复现 `−c_φ𝔖(N)`。
-独立 adversarial referee 已核验（`docs/archive/K-block-referee-report.md`）：**N/2 结论数学上正确**，但原书面证明需修复——复 `ĥ` 需要半双线性 `F_h`（原 `F` 对复 `ĥ` 使 T1 为假）、Lemma A 的 j-级数控制收敛需用一致 Abel 界、sharpness 需严格证明（路线：`N/2<e^Ξ<N` 的下带边集中 + `e^Ξ≥2N/3` 的 `v_N`）、`C_c^∞` 到 `H²` 的延拓需补。修复版（`K-block-N2-attack-v2.md`）正在整理；在它完成前，正文修正仍按“N²/2 撤回、N/2 标为待修复证明”处理。
+**附录（完整证明）**：
+1. 单尺度 q-form `F_h` 的定义与性质（第 1 节；复 `ĥ` 必须用半双线性 `F_h`）；
+2. eta-尺度恒等式与 Abel 正则化、一致 Abel 求和界（第 2 节）；
+3. Mellin 反演、`F_h` 的支撑/光滑性/`∫F_h=0`（第 3 节）；
+4. 围道平移与 `ζ` 极点消去、逐项反演（第 3–4 节）；
+5. sharpness 两情形（第 6 节）；
+6. `C_c^∞` 到带限 `H²(Γ_N)` 的延拓（第 5 节）。
 
-**若核验通过，本文件第 1 条应改为**：Theorem 3.2 不是撤回，而是把阈值从 `N²/2` 改为 `N/2`
-并换用新证明；摘要的“weaker N²/2”句删除，改为“K 项在 `e^Ξ≤N/2` 消失且阈值 sharp”；
-Remark 3.5 的 sharpness 改为 N/2；Corollary 3.3 变为无条件（在 Theorem 3.1 之后）。
-在 referee 结论出来之前，先按本文件前三条（撤回 N²/2 版本）处理。
+**数值验证**（N=3000 的表、`∫F_h≈0`、`v_N` 数值）：放补充材料/仓库 `docs/`，不作为论文证明内容。
+
+## 四、对论文主线的影响（给作者的判断）
+
+- 主结论（`T_N` 在 `e^Ξ<N/2` 上坍缩）**保留，并从依赖 sketch 升级为定理**：
+  因为 P/D 与 K 现在在同一阈值 `N/2` 上都有证明；
+- 失去的只是 “K 在更宽 `N²/2` 带内也消失” 这个**假的**额外结论；
+- “band-edge operator” 的叙事仍成立（零带到 `log(N/2)≈logN`，band edge 在 `log(N/2)`）；
+- 后续定理：依赖 `e^Ξ<N/2` 的不受影响；依赖 `N/2<e^Ξ<N²/2` 上 K=0 的全部失效，需改用
+  精确闭式或删除。
