@@ -1872,3 +1872,23 @@ Lemma 7.2 / `Dbilinear`）。无已证定理依赖 `kernel`/`Tapply`/`TquadForm`
 （下一步：把 P 块结果与 `hD_holds` 一起写进类限制版装配骨架，并修正
 `PNQuadFormIdentity` 的 ∀h 量词接口；随后处理 `hadd`。）
 
+## Round 156（目标 1-6 第 2 轮：类限制装配骨架，(d) 量词接口修正）
+
+新增 `lean/paper/src/ContourAssembly.lean`（编译 0 error / 0 warning）：
+
+- **`PNQuadFormIdentity_on_band`**：`BandContour` 上的 P 块恒等式
+  （`quadP := PquadForm`、`H := fun h n => HcontourAt h α β n`），即 `PNQuadFormIdentity`
+  的类限制版；
+- **`PN_collapse_on_band`**：带限类上的定理 3.1（P 块二次型 = 互素对角和）；
+- **`hD_on_band`**：带限类上的 D 块恒等式（`hD` 假设作为定理）；
+- **`T_quad_zero_on_band`**：类限制版推论 3.3，把 K 块消失与二次型可加性作为显式
+  类限制假设；P/D 两块已代入具体泛函。
+
+同时给 `BandContour` 增加 `Hreal` 字段（`HcontourAt = KcontourAt`，即论文中 `H(n)`
+为实的条件），这是 P 块（`HcontourAt`）与 D 块（`KcontourAt`）能相消的前提。
+
+这一步修正了 `Operator` 中 `hshift`/`hD` 的 ∀h 量词接口问题：任意 `ContourFun` 上
+这些恒等式为假，现在改为类限制陈述。
+
+（下一步：item 3 `hadd`——把 `TquadForm` 对核的可加性证成定理；再 item 4 K 块。）
+

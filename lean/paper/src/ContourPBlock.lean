@@ -52,6 +52,7 @@ structure BandContour (M : ℕ) (α β c C_h2 C_h4 K Ξ : ℝ) (Ψ : ℝ → ℂ
   lineα : h.1 = fun t : ℝ => holBand Ψ ((α : ℂ) + (t : ℂ) * Complex.I)
   lineβ : h.2 = fun t : ℝ => holBand Ψ ((β : ℂ) + (t : ℂ) * Complex.I)
   Kbound : ∀ n : ℕ, ‖KcontourAt h α β n‖ ≤ K
+  Hreal : ∀ n : ℕ, HcontourAt h α β n = KcontourAt h α β n
 
 variable {M : ℕ} {α β c C_h2 C_h4 K Ξ : ℝ} {Ψ : ℝ → ℂ} {h : ContourFun}
 
