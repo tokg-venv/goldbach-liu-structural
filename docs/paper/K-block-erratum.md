@@ -54,7 +54,7 @@
 `docs/archive/K-block-N2-attack.md` 声称证明了修正后的 K 块定理：对每个带限 `h`，
 `⟨K_N h,h⟩ = Σ_{k≥1}𝔖(kN)F(kN)`（`F=2I_1−I_3`，`supp F⊂[0,2e^Ξ]`，`∫F=0`），从而
 `e^Ξ≤N/2 ⇒ K=0`，且阈值 N/2 为 sharp；`v_N` 在 `e^Ξ=2N/3` 精确复现 `−c_φ𝔖(N)`。
-该证明正在接受独立 adversarial referee 核验（关键待核验点见 `docs/K-BLOCK-STATUS.md` §十一）。
+独立 adversarial referee 已核验（`docs/archive/K-block-referee-report.md`）：**N/2 结论数学上正确**，但原书面证明需修复——复 `ĥ` 需要半双线性 `F_h`（原 `F` 对复 `ĥ` 使 T1 为假）、Lemma A 的 j-级数控制收敛需用一致 Abel 界、sharpness 需严格证明（路线：`N/2<e^Ξ<N` 的下带边集中 + `e^Ξ≥2N/3` 的 `v_N`）、`C_c^∞` 到 `H²` 的延拓需补。修复版（`K-block-N2-attack-v2.md`）正在整理；在它完成前，正文修正仍按“N²/2 撤回、N/2 标为待修复证明”处理。
 
 **若核验通过，本文件第 1 条应改为**：Theorem 3.2 不是撤回，而是把阈值从 `N²/2` 改为 `N/2`
 并换用新证明；摘要的“weaker N²/2”句删除，改为“K 项在 `e^Ξ≤N/2` 消失且阈值 sharp”；

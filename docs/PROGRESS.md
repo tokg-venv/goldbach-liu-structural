@@ -2143,3 +2143,23 @@ K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等�
   其主结果使用 F_fft，不受影响；修复后 Ffun 与 F_fft 相符 5e−9。
 - 文档已加 provisional 记录：`docs/K-BLOCK-STATUS.md` §十一、`docs/paper/K-block-erratum.md` §四。
 
+## Round 174（referee 核验：N/2 结论数学上正确，证明需 4 项修复）
+
+`kblock-referee` 完成独立 adversarial 核验（`docs/archive/K-block-referee-report.md`，497 行）：
+
+- **T1（闭式）原陈述对复 `ĥ` 为假**（`F` 把 `conj(ĥ)` 用于两个因子上，`ĥ→iĥ` 使 `F→−F`），
+  需改为半双线性 `F_h`；对实 `ĥ` 则成立。
+- **Lemma A**：MINOR GAP——ε-Abel 因子/围道控制正确，但 `Σ|c_l^ε|l^{−σ}≤η_εP_N` 不成立、
+  j-级数控制收敛缺可和优函数；可用 tail note 的一致 Abel 界修复。
+- **Lemma B/C/D**：PROVED（B 仅需改“F̃ 整函数”的措辞——`F(0)≠0` 使 `w=0` 有极点，但 `c>1`
+  线不经过；C 中 `ηP_N` 在 `Re w>0` 全纯、`F̃` 在 `Re w≥c₀>0` 快速衰减、`w=1` 留数由 `F̃(1)=0`
+  消去；D 的 `∫F=0` 正确）。
+- **Corollary 1**（给定 T1）PROVED；**Theorem 2 sharpness** 为 SERIOUS GAP（原文仅数值）：
+  referee 给出严格路线（`N/2<e^Ξ<N` 下带边集中；`e^Ξ≥2N/3` 用 `v_N`）。
+- **Prop. 5.1/v_N** PROVED；**C1（N/2 阈值）数学上为真**，但证明需上述修复；未发现 N/2 反例。
+- 另确认：`scripts/kblock_tail_rigorous.py` 的 I3 已无 bug（θ 已为 [0,π/2]；Ffun 与 F_fft 5e−9），
+  tail note 的 `F(2.5)` 是文档笔误（真值 −7.463112）；主结果使用的 F_fft 不受影响。
+
+已把修复任务发回 `kblock-n2-attack`：半双线性 `F_h`、Lemma A 一致 Abel 界、sharpness 严格证明、
+`C_c^∞→H²` 延拓，产出 `docs/archive/K-block-N2-attack-v2.md`。
+
