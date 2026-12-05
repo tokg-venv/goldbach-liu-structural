@@ -463,8 +463,7 @@ D 槽 `DN N (s + conj z)` 不变。无已证定理依赖 `kernel` 取值，改�
    与 Γ-商一致，而 `SN` 的 Euler 乘积只在 `Re(s+z)>1` 收敛，两区域不相交
    （`betaRegion_disjoint`）——因此忠实模型必须用 `KNc`/`KNc212`，不能直接用 `Kminus` 做围道平移。
 6. **Round 165 追加**：实数尺度带限消失已证（`BandVanishingReal.Hweighted_real_eq_zero`：`∫ A^{-(σ+it)}g/(1+σ+it)=0`（`A ≥ e^Ξ`），含 `A=x·n` 与两线版本），这是 K 块三 Beta 项分析（P3）的基础工具。
-7. **仍未完成**：定理 3.2 本身（用 `KNc` 的围道平移 + 三 Beta 项分析；见上面第 3 条的数学障碍），
-   以及 P/K 块 `KernelIntegrable` 的完整化；`hKvan` 仍是显式假设。
+7. **Round 167：独立数学评估结论——定理 3.2 的证明无效、定理很可能为假**（详见 `docs/K-BLOCK-STATUS.md` §六 与 `docs/archive/K-block-Thm32-analysis.md`）：(a) 证明在 `Re w≤1/4` 处使用了只在 `Re w>1` 收敛的 `S_N` Dirichlet 级数；(b) `N²/2` 阈值是 `kN` 因子笔误，正确形式计数给出 `e^Ξ≤N/2`；(c) 第三 Beta 项本质障碍；(d) 正确 Euler 乘积/eta 延拓的尺度 `Nnm/2^{j+1}` 无下界、趋于 0，故「尺度截断」机制不存在；(e) `N=3000` 的直接数值证据显示 `<K_N h,h>≠0`（−0.97 到 −55.4，支撑边 2.7–2697，均 ≪N²/2），dt 未完全收敛故未认证。**K 块不能以补形式化完成；`hKvan` 保持显式假设，不得宣称无条件推论 3.3。**
 
 ## 四、验收对照
 
