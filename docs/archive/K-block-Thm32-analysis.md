@@ -175,3 +175,25 @@ paper's proof therefore remains invalid, but the theorem itself is not disproved
 this computation; deciding between "true" and "tiny nonzero" needs a rigorous
 resummation of the eta-scale series (or a larger-j, quadrature-controlled computation
 beyond the present budget).
+## 8. Addendum (Round 170): the e^Xi < N^2/2 statement is FALSE
+
+The parallel investigation (docs/archive/K-block-special-tests.md) produced an explicit admissible
+band-limited counterexample, so the theorem as stated must be withdrawn (the proof was already
+invalid; now the statement itself is false in the claimed range):
+
+* take Li–Liu's Riesz vector v_N (their Prop. 7.4).  It lies in H^2(Gamma_N), is entire, and
+  its t-frequency support is contained in [-log(2N/3), -log(N/3)], i.e. Xi = log(2N/3),
+  e^Xi = 2N/3 < N^2/2 for every N > 4/3;
+* Li–Liu's quadratic-form identity (Theorem 7.1) plus Lemma 7.2 give, with no GRH input on the
+  K side, <K_N v_N, v_N>_model = I_N(Phi) = -c_phi S(N) != 0 (equivalently the K block of
+  T_N = P - D - K equals +c_phi S(N));
+* direct four-line quadrature of the continued kernel (2.12) confirms this: 0.33932 vs 0.33931
+  (N=30000), 0.16966 vs 0.16965 (N=10000), 0.33932 vs 0.33931 (N=3000), relative errors
+  2e-5 to 5e-5; the four line-pair contributions are same-signed and comparable.
+
+Consequences: the N^2/2 theorem, the abstract sentence and Remark 3.5 must be withdrawn; any
+valid threshold is at most log(2N/3); the e^Xi < N/2 version remains open (the counterexample has
+2N/3 > N/2 and does not touch it).  The eta-scale numerics of section 7 are not evidence either
+way: the iterated (j,n,m) rearrangement is only conditionally convergent and termwise integration
+was not justified.  Li–Liu's Lemma 7.2/Theorem 7.1 and the paper's Theorem 3.1 are unaffected;
+Corollary 3.3 keeps its status as conditional on the open N/2 statement.

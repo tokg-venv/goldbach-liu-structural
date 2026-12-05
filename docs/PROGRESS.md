@@ -2077,3 +2077,40 @@ K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等�
 - 同步修订 `docs/K-BLOCK-STATUS.md` §六/§八、`docs/paper/K-block-erratum.md`、
   `docs/archive/K-block-Thm32-analysis.md`（§4.2 标注撤回、§5 第 5 条修订）、`docs/LEMMA34-STATUS.md` §D.14。
 
+## Round 170（目标：证明或否定定理 3.2——N²/2 版本被显式反例否定）
+
+两条数学路线并行，结果如下：
+
+- `kblock-special-tests` 给出**显式反例**：Li–Liu 的 Riesz 向量 `v_N`（Prop. 7.4）的 t-频率
+  支撑为 `[−log(2N/3),−log(N/3)]`（`e^Ξ=2N/3<N²/2`，满足论文 Thm 3.2 假设），但其 K 块
+  二次型 `⟨K_N v_N,v_N⟩_model = I_N(Φ) = −c_φ𝔖(N) ≠ 0`（Li–Liu Lemma 7.2 + Thm 7.1，K 侧
+  不需要 GRH）；直接用 (2.12) 的四线求积对 N=3000,10000,30000 确认，与 `c_φ𝔖(N)` 相符到
+  2e−5…5e−5。四个线对贡献同号同量级，无灾难性相消。
+  产物：`docs/archive/K-block-special-tests.md`、`scripts/kblock_special_tests.py`。
+- 结论：**Theorem 3.2 的 `N²/2` 版本为假，必须撤回**（连同摘要相应句子与 Remark 3.5 的
+  sharpness，且 Remark 3.5 与 Thm 3.2 本身矛盾）。任何成立阈值至多 `log(2N/3)`；
+  `e^Ξ<N/2` 版本仍开放。论文的证明错误（Dirichlet 级数越界、kN 因子笔误、第三 Beta 项）
+  与 Li–Liu Lemma 7.2 的正确机制（`φ` 的 u-支撑导致 `H₀(k)=0`，不是 t-频率带限）已一并
+  写入勘误 `docs/paper/K-block-erratum.md`。
+- 早先 `scripts/kblock_eta_check.py` 的 "与零一致" 数值被正式降级为**非证据**：eta-尺度
+  重排是条件收敛的，逐项积分未证明；`docs/K-BLOCK-STATUS.md` §八/§九已更正。
+- 《K-BLOCK-STATUS》§五/§六/§七/§九、《archive/K-block-Thm32-analysis.md》§8、
+  `LEMMA34-STATUS.md` §D.14、`paper/K-block-erratum.md` 已同步。
+
+另一条线（`kblock-tail-rigorous`，eta-尺度严格 j-尾控制）仍在收尾；其结论将用于
+`e^Ξ<N/2` 开放问题的后续分析。
+
+## Round 171（eta-尺度严格化 + 阈值扫描；N²/2 反例与 N/2 数值支持）
+
+- `kblock-tail-rigorous` 完成（`docs/archive/K-block-tail-rigorous.md`、`scripts/kblock_tail_rigorous.py`）：
+  (S1) eta-核恒等式逐点成立；(S2) 朴素逐项积分不成立（无绝对可积优函数）；
+  **(S3) 经 Abel 正则化后二次型恒等式严格成立**，并给出显式 j-尾界。
+- 发现并修正 `scripts/kblock_eta_check.py` 的 `c_l` 系数 bug：对 `p>2,p∤N` 正确局部因子为
+  `c_{p^v}=1+1/(p−2)`（所有 `v≥1`）；修正后 Dirichlet 检验相对误差 1.2e−11。
+- 修正后的严格上界（N=3000，N/2 以下）：W=1,2,4 分别 `|⟨K_N h,h⟩| ≤ 1.15e−6, 8.17e−6, 9.23e−5`，
+  区间均含零；部分和比值 ~0.52，仿射外推 ~1e−14。带边扫描在 `e^W≈2000`（>N/2）出现
+  `K≈−0.025, −0.54, −2.10`，与 Round 170 的 `v_N` 反例一致。
+- 结论：`N²/2` 版本已被反例否定；`N/2` 版本数值上成立（严格上界 + 超零趋势）但仍未证明。
+  文档已同步：`docs/K-BLOCK-STATUS.md` §八/§九、`docs/paper/K-block-erratum.md`、
+  `docs/archive/K-block-special-tests.md` §9 更正、`docs/LEMMA34-STATUS.md` §D.14。
+

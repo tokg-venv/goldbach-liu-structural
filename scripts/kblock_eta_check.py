@@ -31,8 +31,8 @@ together with 1/(1-2^{1-w}) = -sum_{j>=0} 2^{(j+1)(w-1)} (Re w<1) gives, pointwi
              (N n m / 2^{j+1})^{-w} K_-(s,z),
 
 where b_m are the Dirichlet coefficients of P_N: b is multiplicative,
-b_{p^v} = 1/(p-2)^v is WRONG for this P_N; here P_N(w)=prod(1+p^{-w}/(p-2)) so
-b_1=1, b_p=1/(p-2), b_{p^v}=0 (v>=2) for p>2, p∤N, and b_m=0 if m has p=2 or p|N.
+P_N(w)=prod(1+p^{-w}/(p-2)) so b_1=1, b_p=1/(p-2), b_{p^v}=0 (v>=2) for p>2, p∤N, and b_m=0 if m has p=2 or p|N.
+The Dirichlet coefficients c_l of eta(w)P_N(w) satisfy c_{p^v}=1+1/(p-2) for every v>=1 (p>2, p∤N).
 (Implementing the correct P_N from Li-Liu (2.11) is essential; the check code
 below validates this against the direct kernel.)
 
@@ -359,12 +359,11 @@ def c_coeffs(Lmax, N, primes):
             loc = -1.0
         elif N % p == 0:
             loc = 1.0
-        elif v == 1:
-            loc = 1.0 + 1.0 / (p - 2.0)
-        elif v == 2:
-            loc = 1.0 / (p - 2.0)
         else:
-            loc = 0.0
+            # c_l are the Dirichlet coefficients of eta(w) P_N(w): the local factor
+            # for p>2, p not dividing N is 1 + 1/(p-2) for EVERY v >= 1
+            # (an earlier version of this script incorrectly used 1/(p-2) at v=2 and 0 at v>=3).
+            loc = 1.0 + 1.0 / (p - 2.0)
         c[l] = c[m] * loc
     return c
 
