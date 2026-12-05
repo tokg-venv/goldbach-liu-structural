@@ -462,7 +462,8 @@ D 槽 `DN N (s + conj z)` 不变。无已证定理依赖 `kernel` 取值，改�
    这些恒等式需排除 `s=1/2`、`z=1/2` 等点；且 `Kminus`（(0,1) 积分）只在 `Re s,Re z<1/2`
    与 Γ-商一致，而 `SN` 的 Euler 乘积只在 `Re(s+z)>1` 收敛，两区域不相交
    （`betaRegion_disjoint`）——因此忠实模型必须用 `KNc`/`KNc212`，不能直接用 `Kminus` 做围道平移。
-6. **仍未完成**：定理 3.2 本身（用 `KNc` 的围道平移 + 三 Beta 项分析；见上面第 3 条的数学障碍），
+6. **Round 165 追加**：实数尺度带限消失已证（`BandVanishingReal.Hweighted_real_eq_zero`：`∫ A^{-(σ+it)}g/(1+σ+it)=0`（`A ≥ e^Ξ`），含 `A=x·n` 与两线版本），这是 K 块三 Beta 项分析（P3）的基础工具。
+7. **仍未完成**：定理 3.2 本身（用 `KNc` 的围道平移 + 三 Beta 项分析；见上面第 3 条的数学障碍），
    以及 P/K 块 `KernelIntegrable` 的完整化；`hKvan` 仍是显式假设。
 
 ## 四、验收对照

@@ -2014,3 +2014,12 @@ K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等�
 至此任务 1、2、5 与任务 3 的 P/D 部分全部完成；任务 3 只剩 K 块可积性，任务 4（K 块消失）
 仍是数学上未闭合的开放问题（详见 STATUS §D.14 与 Round 163 的延拓工作）。
 
+## Round 165（目标 1-6 第 10 轮：实数尺度带限消失，K 块基础工具）
+
+- 新增 `lean/paper/src/BandVanishingReal.lean`（0 error / 0 warning，含 warningAsError 检查）：
+  **`Hweighted_real_eq_zero`**——把带限加权消失从自然尺度 `n` 推广到正实尺度 `A`：
+  `∫ A^{-(σ+it)} g(t)/(1+σ+it) dt = 0`（`A ≥ e^Ξ`，`g` 可积且频率支撑在 `[-Ξ,Ξ]`）；
+  以及 `A = x·n`、两线 `HcontourWeightedReal` 版本。这是定理 3.2 三 Beta 项分析（P3）的基础工具。
+
+下一步：K 块混合围道 + 三 Beta 项表示（等待 thm32 数学分析结果）。
+
