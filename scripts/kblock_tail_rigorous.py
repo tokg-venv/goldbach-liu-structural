@@ -173,7 +173,8 @@ def I3(prof, A, sigmas, nq=96):
     via x = A sin^2(theta):  2 int_0^{pi/2} L(A sin^2 t) L(A cos^2 t) dt."""
     A = np.asarray(A, dtype=np.float64)
     xg, wg = _gl(nq)
-    th = 0.5 * math.pi * (xg + 1.0); wth = 0.5 * math.pi * wg
+    # theta in [0, pi/2] (an earlier version used [0, pi] and returned 2*I3)
+    th = 0.25 * math.pi * (xg + 1.0); wth = 0.25 * math.pi * wg
     X = A[:, None] * (np.sin(th) ** 2)[None, :]
     Y = A[:, None] * (np.cos(th) ** 2)[None, :]
     return 2.0 * ((prof.L(X, sigmas) * prof.L(Y, sigmas)) @ wth)

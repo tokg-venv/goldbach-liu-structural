@@ -2129,3 +2129,17 @@ K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等�
 另：新增 `docs/paper/K-block-main-tex-patch.md`——给作者的 `main.tex` 逐段修改草案
 （摘要、Theorem 3.2 → 开放问题 remark、Remark 3.5 重写、Corollary 3.3 加条件），尚未改动正文。
 
+## Round 173（N/2 版本的候选证明 + 独立核验启动）
+
+- `kblock-n2-attack` 交付 `docs/archive/K-block-N2-attack.md` 与
+  `scripts/kblock_n2_closed_form.py`：声称证明精确闭式
+  `⟨K_N h,h⟩ = Σ_{k≥1}𝔖(kN)F(kN)`（`F=2I_1−I_3`，`supp F⊂[0,2e^Ξ]`，`∫F=0`），
+  从而 `e^Ξ≤N/2 ⇒ K=0`，阈值 sharp at N/2；`v_N` 精确给出 `F(N)=−c_φ`，闭式复现
+  `−c_φ𝔖(N)`。数值：闭式在 e^W≤N/2 为 0，e^W=1998.2 给 −2.5474e−2（落在 Round 172
+  严格区间内），e^W=8103 给 −2.1007（与 eta 部分和一致），`∫F=−6.7e−15`。
+- 已派 `kblock-referee` 做独立 adversarial 核验（eta Abel 修复、ηP_N 全纯/增长、跨
+  `Re w=1` 水平边、端点光滑性、sharpness、L² 连续性）；在报告出来前 N/2 仍标为“待核验”。
+- 修复 `scripts/kblock_tail_rigorous.py` 的 I3 求积 bug（θ 曾取 [0,π]，应为 [0,π/2]）；
+  其主结果使用 F_fft，不受影响；修复后 Ffun 与 F_fft 相符 5e−9。
+- 文档已加 provisional 记录：`docs/K-BLOCK-STATUS.md` §十一、`docs/paper/K-block-erratum.md` §四。
+

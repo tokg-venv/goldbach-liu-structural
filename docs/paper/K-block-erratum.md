@@ -49,3 +49,14 @@
    机制 + 带限反例），不要再把 "t-频率带限" 当作 Li–Liu 式整数尺度消失的替代；
 4. 本仓库的 Lean 形式化保持条件版：`hKvan` 是显式假设，最终定理
    `ContourFinal.T_N_quadForm_vanishes_on_band_PDI` 的文档已注明不能宣称无条件推论 3.3。
+## 四、Round 173 更新：N/2 版本出现候选证明（待独立核验）
+
+`docs/archive/K-block-N2-attack.md` 声称证明了修正后的 K 块定理：对每个带限 `h`，
+`⟨K_N h,h⟩ = Σ_{k≥1}𝔖(kN)F(kN)`（`F=2I_1−I_3`，`supp F⊂[0,2e^Ξ]`，`∫F=0`），从而
+`e^Ξ≤N/2 ⇒ K=0`，且阈值 N/2 为 sharp；`v_N` 在 `e^Ξ=2N/3` 精确复现 `−c_φ𝔖(N)`。
+该证明正在接受独立 adversarial referee 核验（关键待核验点见 `docs/K-BLOCK-STATUS.md` §十一）。
+
+**若核验通过，本文件第 1 条应改为**：Theorem 3.2 不是撤回，而是把阈值从 `N²/2` 改为 `N/2`
+并换用新证明；摘要的“weaker N²/2”句删除，改为“K 项在 `e^Ξ≤N/2` 消失且阈值 sharp”；
+Remark 3.5 的 sharpness 改为 N/2；Corollary 3.3 变为无条件（在 Theorem 3.1 之后）。
+在 referee 结论出来之前，先按本文件前三条（撤回 N²/2 版本）处理。
