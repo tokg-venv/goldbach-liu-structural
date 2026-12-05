@@ -92,16 +92,16 @@ P 块围道求值完成、类限制接口已证（`ContourPBlock.PquadForm_eq_qu
 | 3d ✅ | (4.5) 留数 $=\frac{N}{\varphi(N)}=\mathfrak S(N)P_N(1)$（偶数 $N$）；(4.7) 对 $\mathfrak S(N)$ 的界 | **(4.5)(4.7) 均已完成**：`EulerFactor43` + `Lemma43Residue` 证局部恒等式、$S(N)P_N(1)=N/\varphi(N)$、留数形式 $(w-1)S_N(w)\to N/\varphi(N)$（沿 $\Re w>1$）。`Lemma43Bounds` 证 $C_2N/\varphi\le\mathfrak S\le 2N/\varphi$（偶数 $N$ 为 $\le N/\varphi$），**不经 Mertens**；论文原文形式 $\ll(N/\varphi)\log\log N$（当 $\log\log N\ge2$）作为推论。关键坑：$\mathbb R$ 乘法不是群，`tprod` 拆分走不通，改走 log/`tsum` |
 | 4 ✅ | **(7.12)**：围道平移到 $\Re w=3/2$，从而得到 (7.6) $I_N(\Phi)=-c_\phi\mathfrak S(N)$ | (7.8) ✓、(7.9)、3b、3c；竖线围道平移设施（Mathlib 有矩形 Cauchy 定理 `Complex.integral_boundary_rect_eq_zero_of_continuousOn_of_differentiableOn`，要自己接到竖线积分与水平边极限上）；$w=1$ 处极点可去（`riemannZeta_residue_one` + (7.10) 的 $\tilde H_0(1)=0$）；$\tilde H_0$ 的全纯性（Mathlib `mellin_differentiableAt_of_isBigO_rpow`）；$\Re w=3/2$ 处逐项 Mellin 反演 | 14–26 |
 
-**(2.12) 恒等式本身**（$K_N$ 等于 (2.12) 右端）单独列出：Mathlib 有 `riemannZeta_one_sub`（zeta 函数方程）与
-`Gamma_mul_Gamma_one_sub`（反射公式），**没有** $\Gamma$ 的倍乘公式（只有 `digamma_two_mul`）；需要先推导。
-它不是 (7.12) 的前置，但 `KN212` 目前只是 (2.12) 的右端。
+**(2.12) 恒等式本身**（$K_N$ 等于 (2.12) 右端）：**已形式化**（Round 163，`KModelContinuation.KNc_eq_212`）。
+Mathlib 有 `riemannZeta_one_sub`、`Complex.Gamma_mul_Gamma_one_sub`（反射）与 `Complex.Gamma_mul_Gamma_add_half`（倍乘，之前文档误记为缺失）；
+注意 Lean 的 `Beta`/`tsum` 在非收敛区是 junk 值，故恒等式需排除 `s,z=1/2` 等点，且围道平移必须用 `KNc`/`KNc212` 而非 `Kminus`。
 
 ## 四、笔记 B 层：现状与缺口
 
 | 定理 | Lean 里已有的 | 缺口 |
 |---|---|---|
 | Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse`；**`LogDerivEuler.lean` 已证 `LogDerivEulerExpansion`**（含 $\mathrm{Re}\,s>1$ 的绝对可和性）；**`BandVanishing.lean` 已证无权重版 $H(n)=0$（$e^\Xi<n$）** | 围道平移以 `PNQuadFormIdentity` 为假设；**带权版 $H(n)=0$ 已在 `BandVanishingWeighted.lean` 完成**：$1/(1+\sigma+it)=\int_0^\infty e^{-u(1+\sigma+it)}du$ + Fubini（`integral_integral_swap`，主导函数 $e^{-(1+\sigma)u}\|g(t)\|$），前提是 $g\in L^1$ 且 `FourierSupported Ξ g`、$n>e^\Xi$；这两条前提已由 `BandLimitedContour.lean` 从「Schwartz 密度带限」导出，且 $\Gamma_N$ 的双线形式（两线求和）也在那里 |
-| Thm 3.2（$K_N$ 消失）| 只有假设 `Operator.KNVanishes` | 全部：$S_N$ 的级数形式（3b/3c）、分步恒等式、Beta 积分 |
+| Thm 3.2（$K_N$ 消失）| `Operator.KNVanishes` 仍只是假设；但 K 模型层已大幅推进：`Kminus`/Lemma 4.1/三条 Beta 恒等式（KBlock/Beta5/BetaIdentity）、`SN_eq_eulerProduct`（Re w>1）、`KModelContinuation`（KminusG/SNc/KNc/KNc212、`SN_eq_SNc`、`KminusG_eq_Kminus`、(4.4)、`KNc_eq_212`）、实数尺度带限消失（`BandVanishingReal`）；`KModelVacuity` 记录当前 `KN` 在围道上空洞为零（不可用于证明） | 缺口：混合围道平移（Re(s+z)>1 与 Re s<1/2 的冲突）、三 Beta 项表示与范围、第三 Beta 项障碍；论文该证明本身是 sketch（见 `docs/LEMMA34-STATUS.md` §D.14） |
 | Cor 3.3（$T_N$ 坍缩）| `Operator.T_quadForm_vanishes` | 四个假设：上两条，加 $D$ 块一致、二次型可加性 |
 | Thm 6.1（矩阵元恒等式）| 算术侧 `Identity.lambdaSum`、`Hexagon.modelSum` | `Hexagon.MatrixElementIdentity` 是带抽象 `pairing` 的陈述模板，不含算子；三块的证明依赖 3.1 与 3.2 |
 | Thm 7.1（$(R)$ 的认证反例）| `Certified`、`Quant.not_IsR_of_certificate`、`QuadBound.variational_lower_bound`（抽象）| `deltaN` 的定义与严格上界；$Q$ 的严格包络；$\|T_N\|$ 作为算子范数；把 6.1 推广到分段线性测试函数 |

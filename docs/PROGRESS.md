@@ -2023,3 +2023,15 @@ K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等�
 
 下一步：K 块混合围道 + 三 Beta 项表示（等待 thm32 数学分析结果）。
 
+## Round 166（目标 1-6 第 11 轮：K 块状态报告与文档纠错）
+
+- 新增 `docs/K-BLOCK-STATUS.md`：K 块（定理 3.2）的完整状态报告——已形式化清单
+  （Lemma 4.1、Beta 恒等式、Euler 乘积、`KModelContinuation` 的延拓与 Prop 4.4、
+  `BandVanishingReal`）、两个陷阱（当前 `KN` 在围道上空洞为零；论文第三 Beta 项未闭合）、
+  P4–P6 建议路线与验收边界。
+- 修正 `docs/REMAINING.md` §四：删去「Mathlib 没有 Γ 倍乘公式」的错误说法（实际有
+  `Complex.Gamma_mul_Gamma_add_half`），并把 (2.12) 恒等式标记为已完成（`KNc_eq_212`）；
+  Thm 3.2 缺口行更新为「模型层已推进、混合围道/三 Beta 项/第三项障碍仍未完成」。
+
+独立数学评估代理仍在运行（尝试补全第三 Beta 项），其结论将并入 `docs/archive/`。
+
