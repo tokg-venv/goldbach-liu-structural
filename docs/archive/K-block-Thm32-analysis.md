@@ -68,7 +68,7 @@ Vanishing criteria: I_1(A)=0 for A>=e^\Xi; I_3(A)=0 for A>=2e^\Xi. But the admis
 ### 4.1 Rigorous Euler-product/eta representation (complete as an identity)
 The derivation in 3.4 is rigorous as an identity: the eta series converges for Re w>0, the geometric series for Re w<1, the product with P_N converges for Re w>0, and Abel regularisation in n justifies term-by-term integration against the rapidly decaying band-limited h; the surviving sum is the explicit convergent series of kernels I_1, I_3. This is a genuine replacement for the invalid Dirichlet-series expansion. What it gives is a formula, not vanishing.
 
-### 4.2 Numerical evaluation of the true continued kernel
+### 4.2 Numerical evaluation of the true continued kernel (RETRACTED -- see section 7)
 I evaluated <K_N h,h> directly from (2.12) for N=3000, alpha=1/log N, beta=1/8, with a smooth compactly supported flat-top spectral density \hat h supported in [-\Xi,\Xi] (support edge W: \hat h=1 on |x|<=W-0.15, C-infinity transition to 0 at |x|=W). The double integral was summed over the four line-blocks as Toeplitz/Hankel matrices; P_N from its Euler product with a prime-zeta tail correction (accuracy ~1e-6), zeta by Euler-Maclaurin. Sanity checks:
 * (2.11)=(2.12) holds to 1e-9 relative at sample contour points; the Gamma factorisation (4.4) holds to 1e-15.
 * The same quadrature reproduces the independent D-block identity <D_N h,h>=sum_{(n,N)=1} Lambda^2(n) n^{-1} |H(n)|^2 to 1e-4 relative for N=3000.
@@ -85,6 +85,11 @@ Results (values depend on the time step; see caveat); ||h||^2 is the L^2(Gamma_N
 
 All satisfy e^W <= 2700 << N^2/2 = 4.5e6; the theorem predicts 0. Even W=1 (e^W=2.7) is far from zero. This is strong evidence that Theorem 3.2 is **false**, and that the failure is not confined to the band edge.
 
+**RETRACTION (see section 7).** The values in this subsection came from an unconverged
+dt-aliased Toeplitz quadrature; the reproducible eta-scale computation of section 7 gives
+values consistent with zero and shows the numbers below are artifacts.  They are kept only
+as a record of the false start.  The original caveat follows.
+
 **Caveat (honest).** The Toeplitz discretisation is not fully converged: for W=7.9 the value changes from -16.6 (time step dt=0.2) to -55.4 (dt=0.25) and is stable within each dt as the t-truncation grows. This is aliasing of the symbol K_N(rho+i tau) (which grows only like |tau|^{-1/8} and is not absolutely summable), not a failure of the model identities; both dt's give a nonzero value of the same sign, so the qualitative conclusion (nonvanishing in the claimed range) is robust, but the precise numbers are not certified. A definitive numerical or rigorous counterexample needs either (a) resolving the symbol with dt < pi/(2\Xi+2) and a tail-corrected t-truncation, or (b) evaluating the eta series of 3.4 directly, which is the natural route (all contributing scales A<2e^\Xi can be enumerated; for W=O(1) only finitely many j,n,m matter at fixed accuracy).
 
 ### 4.3 Route not pursued but recommended
@@ -98,7 +103,7 @@ with the explicit one-dimensional kernels above. This is the correct framework f
 2. **The N^2/2 threshold is a factor-kN error.** The two scales of the third Beta term are x and kN-x (sum kN), not x*kN and (kN-x)*kN; the formal count gives e^\Xi<=N/2, not N^2/2. The sharpness discussion (Remark 3.5) is unsupported.
 3. **The third Beta term is an intrinsic obstruction**: it cannot be made to have both scales >=e^\Xi for all k>=1.
 4. **The correct continuation has no scale lower bound.** The Euler-product/eta representation gives K_N as a convergent sum with scales A=N n m/2^{j+1} accumulating at 0, so the claimed support on kN in [N,N^2] is false and the theorem's mechanism does not exist. The weakest lemma that would suffice for the claimed threshold (a representation with all scales >=cN) is false by this computation.
-5. **Numerically the K-block is not zero in the claimed range** (values of order -1 to -55 at N=3000 for band edges e^W between 2.7 and 2697, all far below N^2/2). The direct quadrature is not fully dt-converged, so this is strong evidence rather than a certified counterexample; the eta sum of 4.3 is the clean way to finish the disproof.
+5. ~~**Numerically the K-block is not zero in the claimed range**~~ -- **withdrawn** (section 7): the reproducible eta-scale computation is consistent with zero; the earlier values were dt-aliasing artifacts.  The direct quadrature is not fully dt-converged, so this is strong evidence rather than a certified counterexample; the eta sum of 4.3 is the clean way to finish the disproof.
 6. **Recommendation for the paper**: Theorem 3.2 and the abstract sentence "The vanishing of the K-term holds under the weaker threshold e^\Xi<N^2/2, and both thresholds are sharp" must be withdrawn until a correct statement is proved. Corollary 3.3 (T_N=0 for e^\Xi<N/2) also depends on K=0 on that band, so it is affected as well. Of the "collapse" claims, only Theorem 3.1 (P_N=D_N for e^\Xi<N/2), whose proof is independent of the K-block, survives the above.
 
 ## 6. Line references
@@ -106,3 +111,67 @@ with the explicit one-dimensional kernels above. This is the correct framework f
 * main.tex 256-277 (Theorem 3.2 and sketch), 60-61 (abstract threshold), 283-295 (sharpness remark), 201-209 (warning that Dirichlet series cannot be used in the strip), 107-133 (definitions), 115-129 (E_N=P_N-D_N-K_N).
 * LiLiu-conditional-Goldbach-2026-11.txt: 326-343 ((2.9)-(2.10) and the three Beta integrals), 344-348 ((2.10)), 351-373 ((2.11)-(2.12)), 1009-1060 (Lemma 4.1), 1062-1089 (Gamma factorisation (4.4)), 1090-1171 (Lemma 4.3: continuation of S_N and Euler product), 1172-1196 (Prop. 4.4), 1197-1222 (Prop. 4.5).
 * docs/two-page-note-for-mathematicians.md 62-66 (N^2/2 derivation with the x*kN slip); docs/structural-results-compendium.md 14, 30; docs/numerical-verdict.md 150, 172, 179-180; docs/LEMMA34-STATUS.md 431-453 (earlier audit; Theorem 3.2 unproved), 384-399 (K model and three beta identities), 456-466 (Round 163 continuation).
+
+---
+
+## 7. Addendum (route A): reproducible eta-scale numerical check
+
+A single executable script `scripts/kblock_eta_check.py` now implements the eta-scale expansion
+of sections 3.4/4.3 together with a validation mode.  Run
+
+    python3 scripts/kblock_eta_check.py --validate
+    python3 scripts/kblock_eta_check.py --main
+    python3 scripts/kblock_eta_check.py --all      (both; ~70 s)
+
+**What the script computes.**  (i) The smooth compactly supported flat-top profile
+hhat (C-infinity, transition 0.15) and the exact step functionals
+L_x = sqrt(2 pi) x sum_{sigma in {alpha,beta}} int_{-inf}^{-log x} hhat(xi) e^{(1+2 sigma) xi} d xi;
+(ii) I_1(A)=int_0^inf x^{-1/2}(x+A)^{-1/2}L_x L_{x+A}dx and
+I_3(A)=int_0^A x^{-1/2}(A-x)^{-1/2}L_x L_{A-x}dx by Gauss-Legendre after the
+regularising substitutions x=A sin^2(theta) and x=A u^2; (iii) the coefficients
+c_l=sum_{nm=l}(-1)^{n-1}b_m by a multiplicative sieve (b is the Dirichlet series of the
+correct P_N(w)=prod_{p>2,p∤N}(1+p^{-w}/(p-2)): b_1=1, b_p=1/(p-2), b_m=0 for
+non-squarefree m or m divisible by 2 or by a prime dividing N); (iv) the pairing
+
+    <K_N h,h> = -Sfrak(N) sum_{j>=0} 2^{-(j+1)} sum_l c_l F(N l / 2^{j+1}),  F=2 I_1 - I_3.
+
+**Validation.**  (a) The step identity and the three Beta-factorisations were checked
+term by term against direct 2D contour quadrature of a single scale term
+A^{-w}K_-(s,\bar z): B1, B2 agree with I_1 and B3 with I_3 to better than 1%
+(the residual is the t-truncation of the direct integral).  (b) The coefficients c_l
+satisfy sum_l c_l l^{-w} = eta(w) P_N(w) to 5e-3 (w=1.5) and 5e-4 (w=2).  (c) The full
+eta formula versus direct 2D quadrature of the continued kernel (2.12) at N=30,
+W=1.5 is *not* converged: the direct t-quadrature still moves by O(1e-2) between
+T=12 and T=18 while the eta value is -7.3e-3; the discrepancy (order 1e-2, absolute)
+is consistent with the direct-quadrature truncation, but is not a sharp validation.
+
+**Main results, N=3000, alpha=1/log N, beta=1/8** (norm squared on Gamma_N; error
+bars: 2.max(last four |j-terms|) plus a quadrature proxy):
+
+| W (e^W) | <K_N h,h> | ||h||^2 | ratio | j-tail est. | quadrature proxy | verdict |
+|---|---|---|---|---|---|---|
+| 1.0 (2.718) | -3.719e-05 | 3.684 | -1.01e-05 | 1.06e-04 | 9.4e-04 | consistent with 0 |
+| 2.0 (7.389) | -1.295e-04 | 7.948 | -1.63e-05 | 2.82e-04 | 3.4e-03 | consistent with 0 |
+| 4.0 (54.60) | -2.814e-03 | 18.269 | -1.54e-04 | 5.29e-04 | 2.3e-02 | consistent with 0 |
+
+All tested support edges satisfy e^W <= 54.6 << N^2/2 = 4.5e6.  Crucially, a
+j-truncation scan for W=1 gives
+
+  Jmax = 24, 26, 27, 28:  <K_N h,h> = -8.63e-05, -3.72e-05, -2.39e-05, -1.51e-05,
+
+i.e. the value decreases in magnitude as the j-cutoff is raised, consistent with the
+exact value being zero.  Quadrature refinement 64 -> 96 nodes for W=1,2 changes the
+value by 5.8e-7 and 8.6e-6 only.
+
+**Corrected verdict on the numerical question.**  This reproducible eta-scale
+computation gives **no evidence that the K-block is nonzero**; on the contrary the
+values shrink toward zero with the j-cutoff and are consistent with Theorem 3.2's
+vanishing conclusion for the tested bands.  The large K-values reported in section 4.2
+of this note were artifacts of an unconverged (dt-aliased) direct Toeplitz quadrature
+and are hereby withdrawn.  What survives is the *negative* result about the paper's
+proof: the Dirichlet-series scale expansion is invalid on Gamma_N, the N^2/2 count is
+a factor-kN slip, and the correct eta-scale expansion has no scale lower bound.  The
+paper's proof therefore remains invalid, but the theorem itself is not disproved by
+this computation; deciding between "true" and "tiny nonzero" needs a rigorous
+resummation of the eta-scale series (or a larger-j, quadrature-controlled computation
+beyond the present budget).

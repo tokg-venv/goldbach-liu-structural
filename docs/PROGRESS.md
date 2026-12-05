@@ -2062,3 +2062,18 @@ K 模型解析延拓（KminusG/SNc/KNc）与 Prop 4.4 的 (2.11)=(2.12) 恒等�
 
 阻塞条件（定理 3.2 数学上未证明/很可能为假）持续第 2 个目标轮次；下一轮如无新数学输入将按政策标记 blocked。
 
+## Round 169（Route A：eta-尺度可复现数值检查；旧非零数值撤回）
+
+- 新增 `scripts/kblock_eta_check.py`（纯 Python+numpy，约 70 秒；`--validate/--main/--all`）：
+  实现 `docs/archive/K-block-Thm32-analysis.md` §4.3 的 eta-尺度一维展开，含 C∞ flat-top `ĥ`、
+  `L_x`、`I₁/I₃` 高斯-勒让德、正确的 `P_N` Dirichlet 系数、`j/n/m` 截断与误差估计；
+  并逐项对照直接 2D 求积做验证（单尺度恒等式 B1,B2↔I₁、B3↔I₃ 优于 1%）。
+- 结果（N=3000，e^W=2.72, 7.39, 54.6）：`⟨K_N h,h⟩ = −3.7e−5, −1.3e−4, −2.8e−3`，
+  误差 1e−4…1e−2，全部与零一致；W=1 的 j-截断扫描 24→28 幅度从 −8.6e−5 收缩到 −1.5e−5。
+- **结论：先前 Round 167 的直接 Toeplitz 求积非零值是 dt-混叠伪影，已撤回**；
+  定理 3.2 **未被证伪**，数值反而倾向其成立，但无法认证精确为零。
+  仍然成立的否定结论只有关于论文证明的：围道外使用 Dirichlet 级数、`N²/2` 是 `kN` 因子笔误、
+  eta-尺度展开无下界；定理本身仍需新的数学证明或更严格的数值/严格重求和。
+- 同步修订 `docs/K-BLOCK-STATUS.md` §六/§八、`docs/paper/K-block-erratum.md`、
+  `docs/archive/K-block-Thm32-analysis.md`（§4.2 标注撤回、§5 第 5 条修订）、`docs/LEMMA34-STATUS.md` §D.14。
+
