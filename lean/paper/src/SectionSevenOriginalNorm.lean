@@ -8,7 +8,8 @@ open ConditionalGoldbach MeasureTheory
 open scoped ComplexConjugate InnerProductSpace
 namespace BandCollapse
 
-private theorem original_boundary_realization {N : ℕ} [NeZero N] {a : ℝ}
+/-- The continued contour kernel has the same two-line operator as the original Li–Liu kernel. -/
+theorem original_boundary_realization {N : ℕ} [NeZero N] {a : ℝ}
     (h0 : 0<a) (ha : a<beta)
     (hK : ∀ x ∈ ({a,beta} : Finset ℝ), ∀ y ∈ ({a,beta} : Finset ℝ),
       MemLp (fun p : ℝ × ℝ => weightedKernel N (line x p.1) (line y p.2)) 2 volume) :
