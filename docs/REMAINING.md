@@ -238,3 +238,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 [`HexagonTheorem.lean`](../lean/paper/src/HexagonTheorem.lean) 在整数区间上计数，显式剔除真素数幂例外。实数区间的证明取 $\lfloor X\rfloor$，至多剔除一个端点，并用较小的正指数吸收这项损失。论文附录中的 $1-\exp(- (\log X)^\varepsilon)$ 相对密度仍超出引用定理的结论。
 
 对 (S) 的存在性，`liLiu_no_width_iff_cofinal_discrepancy` 给出反方向所需的具体见证。必须固定一个 $\varepsilon>0$，对每个起点找到更大的偶数 $N$ 和一个容许的实测试函数，使规定尺度的偏差严格超过 $\varepsilon\mathfrak S(N)$ 乘以该测试的范数泛函。反之，`liLiu_main_of_discrepancy` 从每个正精度下对所有充分大偶数的一致界导出一个所有权函数共用的宽度和原始加权渐近式。两者均见 [Lean 声明](../lean/paper/src/LiLiuDiscrepancy.lean)。
+
+独立整数区间程序使用的两类多项式积分已有通用的 Lean 证明。`unit_three_affine_moment` 核对三个一次因子之积，`unit_affine_cubic_moment` 核对一次因子与另一个一次因子的三次幂之积。[逐单元积分公式](../lean/paper/src/CertificateBernsteinMoments.lean)
