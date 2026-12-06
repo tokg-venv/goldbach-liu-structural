@@ -101,7 +101,7 @@ Mathlib 有 `riemannZeta_one_sub`、`Complex.Gamma_mul_Gamma_one_sub`（反射�
 |---|---|---|
 | Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse`；**`LogDerivEuler.lean` 已证 `LogDerivEulerExpansion`**（含 $\mathrm{Re}\,s>1$ 的绝对可和性）；**`BandVanishing.lean` 已证无权重版 $H(n)=0$（$e^\Xi<n$）** | 围道平移以 `PNQuadFormIdentity` 为假设；**带权版 $H(n)=0$ 已在 `BandVanishingWeighted.lean` 完成**：$1/(1+\sigma+it)=\int_0^\infty e^{-u(1+\sigma+it)}du$ + Fubini（`integral_integral_swap`，主导函数 $e^{-(1+\sigma)u}\|g(t)\|$），前提是 $g\in L^1$ 且 `FourierSupported Ξ g`、$n>e^\Xi$；这两条前提已由 `BandLimitedContour.lean` 从「Schwartz 密度带限」导出，且 $\Gamma_N$ 的双线形式（两线求和）也在那里 |
 | Thm 3.2（$K_N$ 消失）| **数学证明完成（2026-12-06）**：正确阈值 `e^Ξ≤N/2`，精确闭式 `⟨K_N h,h⟩=Σ_{k≥1}𝔖(kN)F_h(kN)`，详见 `docs/archive/K-block-N2-attack-v2.md`；旧 `N²/2` 版本为假（`v_N` 反例）。Lean 侧仍为 `hKvan` 假设（未形式化） | 论文已更新；Lean 形式化待做 |
-| Cor 3.3（$T_N$ 坍缩）| `Operator.T_quadForm_vanishes` | 四个假设：上两条，加 $D$ 块一致、二次型可加性 |
+| Cor 3.3（$T_N$ 坍缩）| `Operator.T_quadForm_vanishes`；带限装配见 `ContourFinal.T_N_quadForm_vanishes_on_band_PDI` | **P/D 已装配**（2026-12-06 Round 206）：P/D 可积性与 P 块 Fubini 识别均换成定理；仅剩 `hIntK`（K 块可积性）与 `hKvan`（K 块消失） |
 | Thm 6.1（矩阵元恒等式）| 算术侧 `Identity.lambdaSum`、`Hexagon.modelSum` | `Hexagon.MatrixElementIdentity` 是带抽象 `pairing` 的陈述模板，不含算子；三块的证明依赖 3.1 与 3.2 |
 | Thm 7.1（$(R)$ 的认证反例）| `Certified`、`Quant.not_IsR_of_certificate`、`QuadBound.variational_lower_bound`（抽象）| `deltaN` 的定义与严格上界；$Q$ 的严格包络；$\|T_N\|$ 作为算子范数；把 6.1 推广到分段线性测试函数 |
 

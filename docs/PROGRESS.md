@@ -2224,3 +2224,16 @@ Lean 侧：`hKvan` 的数学内容已解决，但把新证明形式化（eta-尺
 **Lean 状态不变**：`hIntK`、`hKvan` 仍为 `ContourFinal.T_N_quadForm_vanishes_on_band_PDI` 的
 显式假设；K 块新证明未形式化。下一步若要 Lean 无条件版，需要形式化 eta-尺度恒等式、Mellin 反演、
 围道平移与 `F_h` 性质。
+
+## Round 206（ContourFinal 的 P/D 装配收口）
+
+新增 `ContourFinal.T_N_quadForm_vanishes_on_band_PDI`（已构建、审计通过）：
+
+- 旧版 `T_N_quadForm_vanishes_on_band` 保留五个假设（hIntP/hIntD/hIntK/hPident/hKvan）以兼容旧调用；
+- 新版把 P/D 可积性与 P 块 Fubini 识别替换为已有定理：
+  `kernelIntegrable_Pkernel_forall`、`kernelIntegrable_DkernelC_forall`、
+  `TquadFormKernel_Pkernel_eq_PquadForm_of_band`；
+- 新版签名只剩 `hIntK` 与 `hKvan` 两个显式输入。
+
+这是纯装配，不新增数学假设；Theorem 3.2 的 K 块分析证明仍未形式化。
+审计：AUDIT PASSED，1003 reports / 1000 declarations，0 unexpected axioms。

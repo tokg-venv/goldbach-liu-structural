@@ -84,4 +84,40 @@ theorem T_N_quadForm_vanishes_on_band {N M : ℕ} [NeZero N]
   rw [hD', ← hdiag, hP]
   ring
 
+/-- Corollary 3.3 on the band-limited class, with the P/D inputs discharged.
+The P-block and D-block integrability and the P-block Fubini identification are
+now theorems (kernelIntegrable_Pkernel_forall, kernelIntegrable_DkernelC_forall,
+TquadFormKernel_Pkernel_eq_PquadForm_of_band), so only the K-block integrability
+and the K-block vanishing remain as explicit inputs. -/
+theorem T_N_quadForm_vanishes_on_band_PDI {N M : ℕ} [NeZero N]
+    {α β c C_I C_h2 C_h4 K Ξ : ℝ} {Ψ : ℝ → ℂ}
+    (hN : 1 ≤ N) (hN0 : 0 < N) (hM : 2 * M < N)
+    (hα : 0 < α) (hβ : 0 < β) (hαc : α ≤ c) (hβc : β ≤ c)
+    (hc : 1 / 2 < c) (hCI : 0 ≤ C_I) (hC2 : 0 ≤ C_h2) (hC4 : 0 ≤ C_h4) (hK0 : 0 ≤ K)
+    (hgchi_hol : ∀ χ : DirichletCharacter ℂ N,
+      DifferentiableOn ℂ (gchi N χ) {w : ℂ | 0 < w.re})
+    (hgrowth : ∀ χ : DirichletCharacter ℂ N, ∀ σ ∈ Set.Icc (min α β) c, ∀ t : ℝ,
+      ‖gchi N χ ((σ : ℂ) + (t : ℂ) * Complex.I)‖
+        ≤ C_I * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)))
+    (hIntK : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KernelIntegrable (fun s z => Kkernel N s z) α β h)
+    (hKvan : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KquadFormBlock N α β h = 0) :
+    ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      TquadForm N (fun s z => KN N s z) α β h = 0 := by
+  have hIntP : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KernelIntegrable (fun s z => Pkernel N s z) α β h :=
+    kernelIntegrable_Pkernel_forall (N := N) (M := M)
+      hN hα hβ hαc hβc hc hCI hC2 hC4 hgchi_hol hgrowth
+  have hIntD : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KernelIntegrable (fun s z => DkernelC N s z) α β h :=
+    kernelIntegrable_DkernelC_forall (N := N) (M := M)
+      hα hβ hαc hβc hC2
+  have hPident : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      TquadFormKernel (fun s z => Pkernel N s z) α β h = PquadForm N α β h :=
+    fun h B => TquadFormKernel_Pkernel_eq_PquadForm_of_band (N := N) (M := M)
+      B hN hα hβ hαc hβc hc hCI hC2 hC4 hgchi_hol hgrowth B.lineReal
+  exact T_N_quadForm_vanishes_on_band hN hN0 hM hα hβ hαc hβc hc hCI hC2 hC4 hK0
+    hgchi_hol hgrowth hIntP hIntD hIntK hPident hKvan
+
 end BandCollapse

@@ -88,11 +88,12 @@ App K 的分析核心仍全部未形式化；S1 只完成了定义/支撑/对称
   ContourIntegrableD.kernelIntegrable_DkernelC_forall：P/D 块可积性已作为定理；
 - ContourDMirror.hD_of_band / ContourAssembly.hD_on_band：D 块恒等式已是定理。
 
-但 **ContourFinal.T_N_quadForm_vanishes_on_band 的签名仍然有五个假设**：
-hIntP、hIntD、hIntK、hPident、hKvan。
-其中 hIntP/hIntD 已有 forall 定理可替换，hPident 已有 PNQuadFormIdentity_on_band 可用，
-但 ContourFinal 还没有重装成只含 hIntK/hKvan 的版本。
-所以：**不要把 Theorem 3.1/Cor 3.3 说成已完成**；它们处于“所有零件都有，最终装配未接好”的状态。
+**2026-12-06 Round 206 更新**：P/D 装配已经完成。
+新增 `ContourFinal.T_N_quadForm_vanishes_on_band_PDI`：它只要求 `hIntK` 与 `hKvan`，
+内部用 `kernelIntegrable_Pkernel_forall`、`kernelIntegrable_DkernelC_forall`、
+`TquadFormKernel_Pkernel_eq_PquadForm_of_band` 把 P/D 可积性与 P 块 Fubini 识别替换为定理。
+旧版 `T_N_quadForm_vanishes_on_band`（五个假设）保留以兼容旧调用。
+因此 Cor 3.3 的 Lean 状态现在是：**只差 K 块可积性 hIntK 与 K 块消失 hKvan**。
 
 ### 2.2 Theorem 3.2（K 块消失）
 
@@ -168,8 +169,6 @@ hIntP、hIntD、hIntK、hPident、hKvan。
 
 - 不要重做 §1/§4 中的任何条目；
 - App K 的下一个真实缺口是 S1 的 K1/K2（L± 界与 I1/I3 可积性），不是 Lemma 7；
-- 若想先让 Theorem 3.1 更接近完成，可做一件小的装配工作：
-  用 kernelIntegrable_Pkernel_forall、kernelIntegrable_DkernelC_forall、
-  PNQuadFormIdentity_on_band 把 ContourFinal 的 hIntP/hIntD/hPident 换成定理，
-  得到只含 hIntK/hKvan 的版本；这是低风险、可验证的一步。
-- 但 Theorem 3.2 的 K 块分析证明仍是最大的未形式化块，不能靠装配绕过。
+- P/D 装配已完成（Round 206）：`T_N_quadForm_vanishes_on_band_PDI` 只剩 hIntK/hKvan；
+  下一步是补 hIntK（K 块可积性）与 Theorem 3.2 的 hKvan。
+- Theorem 3.2 的 K 块分析证明仍是最大的未形式化块，不能靠装配绕过。
