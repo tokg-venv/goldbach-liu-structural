@@ -40,6 +40,7 @@ target a precise Lean statement rather than the old opaque hypothesis hKvan.
 noncomputable section
 
 open scoped BigOperators
+open MeasureTheory
 
 namespace BandCollapse
 
@@ -379,4 +380,65 @@ theorem Lminus_eq_conj_Lplus {Ξ α β : ℝ} (hhat : ℝ → ℂ) (x : ℝ) :
     apply Finset.sum_congr rfl
     intro σ hσ
     exact integral_star_profile hhat
+/-- Substitution x -> a + b - x for set integrals over (a,b). -/
+theorem setIntegral_Ioo_comp_sub (f : ℝ → ℂ) {a b : ℝ} (hab : a ≤ b) :
+    (∫ x in Set.Ioo a b, f (a + b - x)) = ∫ x in Set.Ioo a b, f x := by
+  rw [← MeasureTheory.integral_Ioc_eq_integral_Ioo (f := fun x => f (a + b - x)),
+      ← MeasureTheory.integral_Ioc_eq_integral_Ioo (f := f)]
+  rw [← intervalIntegral.integral_of_le hab, ← intervalIntegral.integral_of_le hab]
+  simpa only [add_sub_cancel_right, add_sub_cancel_left] using
+    (intervalIntegral.integral_comp_sub_left (f := f) (a := a) (b := b) (d := a + b))
+
+/-- The half-power y^(-1/2) of a positive real is self-conjugate. -/
+theorem star_cpow_neg_half {y : ℝ} (hy : 0 < y) :
+    starRingEnd ℂ ((y : ℂ) ^ (-(1 / 2 : ℂ))) = (y : ℂ) ^ (-(1 / 2 : ℂ)) := by
+  have h : (y : ℂ) ^ (-(1 / 2 : ℂ)) = ((y ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) := by
+    simpa using (Complex.ofReal_cpow (x := y) (le_of_lt hy) (-(1 / 2 : ℝ))).symm
+  rw [h]
+  simp
+
+/-- **Reality of I_3**: for A > 0, I_3(A) = conj(I_3(A)).  This uses the symmetry
+x -> A - x of the interval (0,A) and the conjugation identity L^- = conj(L^+). -/
+theorem I3_eq_conj {Ξ α β : ℝ} (hhat : ℝ → ℂ) {A : ℝ} (hA : 0 < A) :
+    I3 Ξ α β hhat A = starRingEnd ℂ (I3 Ξ α β hhat A) := by
+  unfold I3
+  set g : ℝ → ℂ := fun x =>
+    ((x : ℂ) ^ (-(1 / 2 : ℂ)) * ((A - x : ℝ) : ℂ) ^ (-(1 / 2 : ℂ)))
+      * Lminus Ξ α β hhat x * Lplus Ξ α β hhat (A - x) with hg
+  have hsym : ∀ x ∈ Set.Ioo (0 : ℝ) A, g (A - x) = starRingEnd ℂ (g x) := by
+    intro x hx
+    have hx0 : 0 < x := hx.1
+    have hAx0 : 0 < A - x := sub_pos.mpr hx.2
+    have hLx : Lminus Ξ α β hhat x = starRingEnd ℂ (Lplus Ξ α β hhat x) :=
+      Lminus_eq_conj_Lplus hhat x
+    have hLAx : Lminus Ξ α β hhat (A - x)
+        = starRingEnd ℂ (Lplus Ξ α β hhat (A - x)) :=
+      Lminus_eq_conj_Lplus hhat (A - x)
+    have hp1 : starRingEnd ℂ ((x : ℂ) ^ (-(1 / 2 : ℂ))) = (x : ℂ) ^ (-(1 / 2 : ℂ)) :=
+      star_cpow_neg_half hx0
+    have hp2 : starRingEnd ℂ (((A - x : ℝ) : ℂ) ^ (-(1 / 2 : ℂ)))
+        = ((A - x : ℝ) : ℂ) ^ (-(1 / 2 : ℂ)) :=
+      star_cpow_neg_half hAx0
+    rw [hg]
+    simp only [map_mul, sub_sub_cancel]
+    have hLx' : starRingEnd ℂ (Lminus Ξ α β hhat x) = Lplus Ξ α β hhat x := by
+      rw [hLx]
+      simp
+    rw [hp1, hp2, hLx', hLAx]
+    ring
+  have h1 : (∫ x in Set.Ioo (0 : ℝ) A, g (0 + A - x))
+      = ∫ x in Set.Ioo (0 : ℝ) A, starRingEnd ℂ (g x) := by
+    apply MeasureTheory.setIntegral_congr_fun measurableSet_Ioo
+    intro x hx
+    simpa using hsym x hx
+  have h2 : (∫ x in Set.Ioo (0 : ℝ) A, starRingEnd ℂ (g x))
+      = starRingEnd ℂ (∫ x in Set.Ioo (0 : ℝ) A, g x) := by
+    simpa using (integral_conj (μ := volume.restrict (Set.Ioo (0 : ℝ) A))
+      (f := g))
+  calc (∫ x in Set.Ioo (0 : ℝ) A, g x)
+      = ∫ x in Set.Ioo (0 : ℝ) A, g (0 + A - x) := by
+        simpa using (setIntegral_Ioo_comp_sub g (le_of_lt hA)).symm
+    _ = ∫ x in Set.Ioo (0 : ℝ) A, starRingEnd ℂ (g x) := h1
+    _ = starRingEnd ℂ (∫ x in Set.Ioo (0 : ℝ) A, g x) := h2
+
 end BandCollapse

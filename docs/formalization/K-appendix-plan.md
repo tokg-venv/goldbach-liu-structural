@@ -124,6 +124,8 @@
   KquadFormBlockC_eq_zero_of_closedForm：由 KClosedFormIdentityC 推出 K 块消失。
 - [done] integral_star_profile 与 Lminus_eq_conj_Lplus：L^-_x = conj(L^+_x)（对复剖面），
   这是 I3 实值性的关键恒等式。
-- [next] S1 剩余：I3 实值性（需 (0,A) 上 x ↦ A−x 的积分替换）、I1/I3 收敛性、F_h C^∞、
-  ∫F_h=0、F_h(0)>0、相位不变。
+- [done] setIntegral_Ioo_comp_sub（(a,b) 上 x ↦ a+b−x 的积分替换）、
+  star_cpow_neg_half（正实数的 y^(-1/2) 自共轭）、**I3_eq_conj（A>0 时 I3 实值）**。
+- [next] S1 剩余：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0、相位不变。
+  下一步可用 I3_eq_conj 与 I1(0) 的对称性证明 ∫F_h=0。
 - [next] S2 eta-尺度恒等式。
