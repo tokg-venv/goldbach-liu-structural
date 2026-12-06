@@ -220,3 +220,5 @@ $$
 Hexagon 的素数短区间输入已得到幂次节省。`hexagon_chebyshev_power_saving` 从固定依赖已核验的 GRH 证明，对所有充分大的实数 $X$ 有 $|\psi(X)-X|\le C X^{63/64}$。其中 $\psi$ 取 Mathlib 对真实 von Mangoldt 函数的求和。选择 $u>63$ 时，$M=z^{u+1}$ 下该误差与 $H=z^u$ 相比有幂次节省；此处没有使用仅对固定误差参数成立的定理来代入随 $z$ 变化的参数。
 
 `hexagon_sieve_row_identity` 对全部偶数行作有限换序。正项分解成奇数 von Mangoldt 和与互素偏移和的乘积，负项由互素的 $t=a+m$ 参数化。`hexagon_translated_odd_prime_test` 给出任意移动区间 $(a,b]$ 内奇数项的加权主项 $(b-a)\int_1^2 v$，误差至多 $C b^{63/64}+D\sqrt b\log b$。常数与平移和区间长度无关。
+
+第 7 节的第二个固定窗口由 `CertificateVerdict90026.lean` 核验。对 $N=90026$，`witness90026_quotient_gt` 给出商的严格下界 0.15354，`residual_norm_gt_delta_90026` 将它传递到实际算子范数。
