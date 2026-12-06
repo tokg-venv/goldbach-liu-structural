@@ -218,3 +218,5 @@ $$
 `hexagon_progression_average` 对真实矩阵元中的偏差 $B_N$ 给出剩余类平均。用固定光滑窗口对 $N$ 加权之后，其主项是 $S_a$ 乘以主特征的 von Mangoldt 加权和再除以 $\varphi(q)$。误差对所有剩余类一致，包括平移后不互素的情形。定理从已核验的 Dirichlet GRH 得到该估计。`hexagon_regularized_logDeriv_bound` 在 $3/4\le\Re s\le2$ 控制消去极点后的 $((s-1)\zeta(s))'/((s-1)\zeta(s))$，上界为 $C(4+|\Im s|)^2$。在 $m$ 的短区间上对平移的光滑权给出一致主项并由此证明某个 $S_a$ 足够大，仍是 Hexagon 组装所需的一步。
 
 Hexagon 的素数短区间输入已得到幂次节省。`hexagon_chebyshev_power_saving` 从固定依赖已核验的 GRH 证明，对所有充分大的实数 $X$ 有 $|\psi(X)-X|\le C X^{63/64}$。其中 $\psi$ 取 Mathlib 对真实 von Mangoldt 函数的求和。选择 $u>63$ 时，$M=z^{u+1}$ 下该误差与 $H=z^u$ 相比有幂次节省；此处没有使用仅对固定误差参数成立的定理来代入随 $z$ 变化的参数。
+
+`hexagon_sieve_row_identity` 对全部偶数行作有限换序。正项分解成奇数 von Mangoldt 和与互素偏移和的乘积，负项由互素的 $t=a+m$ 参数化。`hexagon_translated_odd_prime_test` 给出任意移动区间 $(a,b]$ 内奇数项的加权主项 $(b-a)\int_1^2 v$，误差至多 $C b^{63/64}+D\sqrt b\log b$。常数与平移和区间长度无关。
