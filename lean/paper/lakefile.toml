@@ -35,7 +35,7 @@ roots = ["LiLiuSpectral", "HexagonRoughCount", "HexagonWeightedRough", "LiLiuMai
 
 [[lean_lib]]
 name = "WindowWitnesses"
-roots = ["CertificateWitness40022", "CertificateWitness90014", "CertificateWitness90026", "SectionSevenTests", "CertificateLowerEnergy90014", "CertificateUpperEnergy90014", "CertificateRows90014", "CertificateArithmetic90014", "CertificateModel90014", "CertificateWindowPositivity", "CertificateVerdict90014", "CertificateLowerEnergy90026", "CertificateUpperEnergy90026", "CertificateRows90026", "CertificateArithmetic90026", "CertificateModel90026", "CertificateVerdict90026", "CertificateLowerEnergy40022", "CertificateRows40022To593", "CertificateRows40022To1399", "CertificateRows40022To2269", "CertificateRows40022To3209", "CertificateChunkEnergy", "CertificateUpperEnergyPrefix"]
+roots = ["CertificateWitness40022", "CertificateWitness90014", "CertificateWitness90026", "SectionSevenTests", "CertificateLowerEnergy90014", "CertificateUpperEnergy90014", "CertificateRows90014", "CertificateArithmetic90014", "CertificateModel90014", "CertificateWindowPositivity", "CertificateVerdict90014", "CertificateLowerEnergy90026", "CertificateUpperEnergy90026", "CertificateRows90026", "CertificateArithmetic90026", "CertificateModel90026", "CertificateVerdict90026", "CertificateLowerEnergy40022", "CertificateRows40022To593", "CertificateRows40022To1399", "CertificateRows40022To2269", "CertificateRows40022To3209", "CertificateChunkEnergy", "CertificateUpperEnergyPrefix", "CertificateRows40022", "CertificateArithmetic40022"]
 needs = ["window40022", "window90014", "window90026"]
 
 [[input_file]]
