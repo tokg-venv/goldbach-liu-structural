@@ -848,4 +848,43 @@ theorem BsumR_nonneg (N L : ℕ) : 0 ≤ BsumR N L := by
   intro m hm
   exact PNcoeffR_nonneg N m
 
+/-- Each real coefficient is at most 1: the product factors (p-2)^(-1) are <= 1 for p >= 3. -/
+theorem PNcoeffR_le_one (N m : ℕ) : PNcoeffR N m ≤ 1 := by
+  unfold PNcoeffR
+  split_ifs with h
+  · apply Finset.prod_le_one₀
+    · intro p hp
+      have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
+      have hp2le : 2 ≤ p := hpp.two_le
+      have hpos : (0 : ℝ) ≤ (p : ℝ) - 2 := by
+        have hpgt : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp2le
+        linarith
+      exact inv_nonneg.mpr hpos
+    · intro p hp
+      have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
+      have hpdvd : p ∣ m := Nat.dvd_of_mem_primeFactors hp
+      have hp2 : p ≠ 2 := by
+        rintro rfl
+        rcases h.2.1 with ⟨k, hk⟩
+        rcases hpdvd with ⟨t, ht⟩
+        omega
+      have hp2le : 2 ≤ p := hpp.two_le
+      have hp3 : 3 ≤ p := by omega
+      have hone : (1 : ℝ) ≤ (p : ℝ) - 2 := by
+        have hpgt : (3 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp3
+        linarith
+      exact inv_le_one_of_one_le₀ hone
+  · exact zero_le_one
+
+/-- Trivial linear bound for B(L): each coefficient is in [0,1], so B(L) <= L+1. -/
+theorem BsumR_le_length (N L : ℕ) : BsumR N L ≤ (L : ℝ) + 1 := by
+  unfold BsumR
+  calc (∑ m ∈ Finset.range (L + 1), PNcoeffR N m)
+      ≤ ∑ m ∈ Finset.range (L + 1), (1 : ℝ) := by
+        apply Finset.sum_le_sum
+        intro m hm
+        exact PNcoeffR_le_one N m
+    _ = (Finset.range (L + 1)).card := by simp
+    _ = (L : ℝ) + 1 := by simp
+
 end BandCollapse

@@ -144,6 +144,9 @@
 - [done] PNcoeffR（实数版 b_m）与 PNcoeff_eq_ofReal（复系数是其强制转换），
   为求和界 B(L) 的实数分析做准备。
 - [done] PNcoeffR_zero/one/nonneg，BsumR（B(L) 的实定义），BsumR_one、BsumR_nonneg。
-- [next] S1 剩余：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0。
-  S2 剩余：B(L) 的增长界（需要 2^{ω(m)}/m 的和估计）、eta-尺度恒等式与 Abel 正则化。
+- [done] PNcoeffR_le_one（0≤b_m≤1）与 BsumR_le_length（B(L)≤L+1）。
+  注：线性界不足以控制 eta-尺度级数，仍需 B(L) 的 polylog 增长界；该界是
+  Appendix 中列为初等外部输入的估计，下一阶段单独形式化。
+- [next] S2：B(L) 的 polylog 增长界（或先以假设形式接入 eta-尺度恒等式），
+  然后 S1 收尾：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0。
 - [next] S2 eta-尺度恒等式。
