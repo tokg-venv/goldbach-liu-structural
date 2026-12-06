@@ -1,0 +1,4 @@
+[submodule "goldbach-support"]
+	path = lean/paper/vendor/goldbach-compat/upstream
+	url = https://github.com/subfish-zhou/goldbach-lean.git
+	shallow = true

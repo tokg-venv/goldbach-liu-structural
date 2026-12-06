@@ -206,3 +206,9 @@ $$
 `CertificateVerdict90014.lean` 证明固定窗口的商严格大于 0.18158，并给出 `residual_norm_gt_delta_90014`。算术和、模型积分、两个归一化能量及阈值都使用有理界在 Lean 内核中核验。该有限反例针对第 7 节在具体模数上的界。关于充分大偶数的渐近谱条件需要独立论证。
 
 三个固定窗口的精确二进制数据保存在 `lean/paper/data/`。在仓库根目录运行 `python3 n0/check_window_intervals.py lean/paper/data/*.gbw` 可以用整数区间算法独立复算这三个商的包络。
+
+## 原谱条件 (R) 的渐近反例与粗糙数计数
+
+`liLiu_cofinal_norm_growth` 对每个非负整数 $d$ 和每个下界 $K$ 给出偶数 $N\ge K$，使原 Li–Liu 算子满足 $N\lVert T_N\rVert^2>(\log N)^d$。因此要求所有充分大偶数的谱条件 (R) 为假。一族指定的对数宽度逐个不满足 (S)；对任意宽度的存在问题，`liLiu_some_S_iff_discrepancy` 给出充分大偶数上单一尺度算术偏差的一致估计与之等价。谱论依赖固定于 [5609068](https://github.com/RaymondVoldemortFu/li-liu-spectral-hypotheses-lean/tree/56090686f4dcc16147ea74548d52184b2cfa89cb/WithGRH435)。
+
+`HexagonRoughCount.lean` 核对两套 Buchstab 函数在 $[1,\infty)$ 上一致。对于固定 $u>1$、$c>0$，`hexagon_rough_rescaled_count_limit` 证明上限为 $cz^u$、所有素因子至少为 $z$ 的正整数个数乘 $\log z/z^u$ 趋于 $c\omega(u)$。`hexagon_weighted_rough_limit` 进一步证明，对归一化变量上的任意 $C^1$ 实权函数 $W$，若 $T>0$ 且 $W(T)=0$，加权和乘 $\log z/z^u$ 趋于 $c\omega(u)\int_0^T W(t)\,dt$。整数截点处排除等于 $z$ 的素因子至多再删去 $\lfloor x\rfloor/z$ 项。

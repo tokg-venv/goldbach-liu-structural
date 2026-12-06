@@ -4,10 +4,21 @@ Lean 4 + Mathlib formalization accompanying
 *Band-limited collapse and structural bounds for the residual operator
 in a conditional proof of Goldbach*.
 
+
+## Build dependencies
+
+After cloning, initialize the pinned number-theory sources from the repository root:
+
+```sh
+git submodule update --init --depth 1 lean/paper/vendor/goldbach-compat/upstream
+python3 lean/paper/vendor/goldbach-compat/verify_source.py
+```
+
+Keep the independent `grh-lean` checkout in `lean/grh-lean/` at `72fead102f663d5c7a407964a13dc0cf9d977207`. After preparing grh and grh-compact, run `lake build` in `lean/paper/` and `python3 audit_all.py` in `lean/`. The compatibility package follows the spectral project's published renaming of Wiener's finite-difference function, whose original name is also used by grh-compact. [Source verification](vendor/goldbach-compat/README.md)
+
 ## Current scale and what is checked
 
-- Full `lake build` of the project succeeds; `python3 audit_all.py` reports
-  **864 reports / 861 declarations, 0 unexpected axioms, AUDIT PASSED**.
+- The full build uses `lake build`. The project audit prints its declaration count and checks each reported axiom against the allowed set.
 - Every committed module is `sorry`-free and uses only Lean's kernel axioms
   (`propext`, `Classical.choice`, `Quot.sound`).
 - Each green step is committed through `lean/commit.sh` (build + audit + push).
