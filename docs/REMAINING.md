@@ -308,3 +308,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 当 $N\ge4$ 且 $8<\log N$ 时，第 7 节实际 Hardy 压缩算子的范数等于 Li–Liu 原算子的范数。`sectionSevenOperatorNorm_eq_original` 用核列在两条边界的真实取值及自伴性，证明压缩保留完整算子范数。`liLiu_some_S_iff_sectionSeven_norm_decay` 随之给出原文宽度存在性的充要条件：对每个 $\varepsilon>0$，所有充分大的偶数 $N$ 都满足正文算子的 $\|T_N\|\le\varepsilon\mathfrak S(N)$。这个一致衰减估计仍待证明。[算子范数等式与宽度判据](../lean/paper/src/SectionSevenNormEquality.lean)。
 
 对精细模型网格，`join_model_slice` 证明独立验算相邻小区间后，带符号整数和与原网格累加器逐项相同。分段只改变每次交给内核的矩形数量。已用两个移位同时核对直接求和与分段求和。[模型网格检查器](../lean/paper/src/CertificateModelSlices.lean)。
+
+对三个实际存档窗口，Lean 已独立核验第一个移位在 $3\le Nu\le13/4$ 上的带符号模型贡献。方法在两套节点的共同细分上精确积分 $\sqrt y$ 乘两个一次函数，只对原函数中的端点平方根作有理包络。三个局部结果的区间长度均为 $10^{-24}$，两个平移方向都包含在内。[共同网格与反射](../lean/paper/src/CertificateCommonMesh.lean)及[三个窗口的第一移位单元](../lean/paper/src/CertificateSignedCells.lean)。
