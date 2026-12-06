@@ -162,3 +162,11 @@
   t^(u−1)(1−t)^(v−1) 在 (0,1) 上区间可积（由 Mathlib 的 betaIntegral_convergent 直接得到）。
 - [next] 用 Beta 核可积 + L^± 的界证明 I1/I3 收敛；
   然后 S2：eta-尺度恒等式（在 BsummatoryPolylog 假设下）；S1 收尾：F_h C^∞、∫F_h=0、F_h(0)>0。
+
+## 6. 云端续作与完整剩余清单
+
+给云端代理的完整交接（环境、依赖、逐项任务、验收条件、9 小时排程、已知坑）见
+**[APPK-CLOUD-HANDOFF.md](APPK-CLOUD-HANDOFF.md)**。
+
+现实预期：App K 剩余是 7000–15000 行、数月量级；一个通宵只能推进 S1 的一小部分。
+每个任务完成后更新本文件与 docs/PROGRESS.md。
