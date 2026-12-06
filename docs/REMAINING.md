@@ -214,3 +214,5 @@ $$
 `HexagonRoughCount.lean` 核对两套 Buchstab 函数在 $[1,\infty)$ 上一致。对于固定 $u>1$、$c>0$，`hexagon_rough_rescaled_count_limit` 证明上限为 $cz^u$、所有素因子至少为 $z$ 的正整数个数乘 $\log z/z^u$ 趋于 $c\omega(u)$。`hexagon_weighted_rough_limit` 进一步证明，对归一化变量上的任意 $C^1$ 实权函数 $W$，若 $T>0$ 且 $W(T)=0$，加权和乘 $\log z/z^u$ 趋于 $c\omega(u)\int_0^T W(t)\,dt$。整数截点处排除等于 $z$ 的素因子至多再删去 $\lfloor x\rfloor/z$ 项。
 
 对 Hexagon 式 (5) 取完整初等素数乘积 $Q=\prod_{p\le z}p$，`hexagon_weighted_primorial_limit` 在实数尺度 $z\to\infty$ 上把归一化光滑和严格转到与 $Q$ 互素的整数；端点处有符号权重误差至多为 $2C x/z$。对整数截点 $z$，`hexagon_primorial_totient_ratio_limit` 还证明 $Q/(\varphi(Q)\log z)\to e^\gamma$，并给出 Mertens 乘积的显式误差阶。
+
+`hexagon_progression_average` 对真实矩阵元中的偏差 $B_N$ 给出剩余类平均。用固定光滑窗口对 $N$ 加权之后，其主项是 $S_a$ 乘以主特征的 von Mangoldt 加权和再除以 $\varphi(q)$。误差对所有剩余类一致，包括平移后不互素的情形。定理从已核验的 Dirichlet GRH 得到该估计。`hexagon_regularized_logDeriv_bound` 在 $3/4\le\Re s\le2$ 控制消去极点后的 $((s-1)\zeta(s))'/((s-1)\zeta(s))$，上界为 $C(4+|\Im s|)^2$。在 $m$ 的短区间上对平移的光滑权给出一致主项并由此证明某个 $S_a$ 足够大，仍是 Hexagon 组装所需的一步。
