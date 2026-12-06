@@ -686,4 +686,23 @@ theorem cCoeff_prime {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
   simp only [Nat.div_one, etaCoeff_one, PNcoeff_one, one_mul, etaCoeff_odd_prime hp hp2]
   rw [Nat.div_self hp.pos, PNcoeff_one]
 
+/-- The eta coefficient at an odd positive integer is +1. -/
+theorem etaCoeff_odd {n : ℕ} (hn : Odd n) : etaCoeff n = 1 := by
+  rcases hn with ⟨k, hk⟩
+  unfold etaCoeff
+  rw [if_neg (by omega : n ≠ 0)]
+  have hn1 : n - 1 = 2 * k := by omega
+  rw [hn1, pow_mul]
+  norm_num
+
+/-- The eta coefficient at a positive even integer is -1. -/
+theorem etaCoeff_even {n : ℕ} (hn : Even n) (h0 : n ≠ 0) : etaCoeff n = -1 := by
+  rcases hn with ⟨k, hk⟩
+  have hk0 : k ≠ 0 := by rintro rfl; omega
+  unfold etaCoeff
+  rw [if_neg h0]
+  have hn1 : n - 1 = 2 * (k - 1) + 1 := by omega
+  rw [hn1, pow_succ, pow_mul]
+  norm_num
+
 end BandCollapse
