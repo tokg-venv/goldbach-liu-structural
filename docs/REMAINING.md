@@ -236,3 +236,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 `hexagon_prime_pairs_and_original_norm`（[Lean 声明](../lean/paper/src/HexagonRealBlocks.lean)）给出了 [Hexagon 原文定理 1.1](../falsify/hexagon_layout.txt#L37) 的两个同时结论。给定 $D,\varepsilon>0$，存在 $C>0$，使每个充分大的实数 $X$ 都有一个由 $[X,2X]$ 内偶数组成的有限集 $G$，其基数至少为 $X\exp(- (\log X)^\varepsilon)$。每个 $N\in G$ 都有至少 $(\log N)^D$ 个不同的素数表示 $N=p+q$，其中 $p<q$ 且 $p\le(\log N)^C$。在同一批 $N$ 上，原始 Li–Liu 算子满足 $\sqrt N\,\lVert T_N\rVert>(\log N)^D$。本项目的依赖提供所需的 Dirichlet GRH，声明无需外加谱假设。
 
 [`HexagonTheorem.lean`](../lean/paper/src/HexagonTheorem.lean) 在整数区间上计数，显式剔除真素数幂例外。实数区间的证明取 $\lfloor X\rfloor$，至多剔除一个端点，并用较小的正指数吸收这项损失。论文附录中的 $1-\exp(- (\log X)^\varepsilon)$ 相对密度仍超出引用定理的结论。
+
+对 (S) 的存在性，`liLiu_no_width_iff_cofinal_discrepancy` 给出反方向所需的具体见证。必须固定一个 $\varepsilon>0$，对每个起点找到更大的偶数 $N$ 和一个容许的实测试函数，使规定尺度的偏差严格超过 $\varepsilon\mathfrak S(N)$ 乘以该测试的范数泛函。反之，`liLiu_main_of_discrepancy` 从每个正精度下对所有充分大偶数的一致界导出一个所有权函数共用的宽度和原始加权渐近式。两者均见 [Lean 声明](../lean/paper/src/LiLiuDiscrepancy.lean)。
