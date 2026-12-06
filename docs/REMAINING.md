@@ -228,3 +228,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 `hexagon_dyadic_many` 在实际 $[X,2X]$ 偶数剩余类上，从带权偏差和中扣除小于阈值的项及真素数幂例外，给出剩余模数个数的有限下界。`hexagon_primorial_dyadic_density_scale` 控制 $z=(\log X)^d$ 时真实全素数积的任意固定幂，连同对数因子，均小于 $\exp((\log X)^\varepsilon)$（$0<d<\varepsilon$ 且 $X$ 充分大）。
 
 `hexagon_normalized_positive_row` 把正行的光滑测试正规化，证明支撑长至多 $H$、函数绝对值至多 $1$、导数绝对值至多 $1/H$。`hexagon_original_operator_transfer` 对充分大偶数的真实 Li–Liu 算子给出 $H B_N^2\le C M^2 N\|T_N\|^2$；本仓库与原依赖中相反平移和的求和范围及零端点已经逐项核对。
+
+`hexagon_small_progression_error` 在 $q,U,\log(6X)\le X^{1/32}$ 时把真实剩余类误差控制为 $A X^{7/8}$。`hexagon_count_from_positive_average` 用实际主特征的正质量把 $S_a\ge L$ 化成许多满足 $B_N>L/48$ 的模数，并扣除全部大素数幂例外；该有限定理明确给出 $AX^{7/8}$ 相对于正主项的门槛。
