@@ -134,6 +134,7 @@
   cCoeff（eta P_N 的 Dirichlet 卷积），以及 etaCoeff_zero/one/two、PNcoeff_zero/one、cCoeff_one。
 - [done] S2 局部因子：prime_squarefree、PNcoeff_prime（b_p = 1/(p−2)）与
   PNcoeff_prime_pow（b_{p^v}=0, v≥2）。
+- [done] PNcoeff_two（偶数为 0）与 cCoeff_two（c_2 = −1）。
 - [next] S1 剩余：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0。
-  S2 剩余：b_m 的乘性、求和界 B(L)、eta-尺度恒等式与 Abel 正则化。
+  S2 剩余：b_m 在互素平方自由因子上的乘性、求和界 B(L)、eta-尺度恒等式与 Abel 正则化。
 - [next] S2 eta-尺度恒等式。

@@ -641,4 +641,18 @@ theorem PNcoeff_prime_pow {p N v : ℕ} (hp : p.Prime) (hv : 2 ≤ v) :
   have hpow := (Nat.squarefree_pow_iff hp.ne_one hv0).mp h.1
   omega
 
+/-- Even arguments have zero P_N coefficient. -/
+theorem PNcoeff_two (N : ℕ) : PNcoeff N 2 = 0 := by
+  unfold PNcoeff
+  rw [if_neg]
+  rintro ⟨-, ⟨k, hk⟩, -⟩
+  omega
+
+/-- The coefficient c_2 equals -1 (the eta sign), because b_2 = 0. -/
+theorem cCoeff_two (N : ℕ) : cCoeff N 2 = -1 := by
+  unfold cCoeff
+  have hdiv : (2 : ℕ).divisors = {1, 2} := by decide
+  rw [hdiv]
+  norm_num [etaCoeff_one, etaCoeff_two, PNcoeff_one, PNcoeff_two]
+
 end BandCollapse
