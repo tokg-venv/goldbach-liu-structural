@@ -705,4 +705,29 @@ theorem etaCoeff_even {n : ℕ} (hn : Even n) (h0 : n ≠ 0) : etaCoeff n = -1 :
   rw [hn1, pow_succ, pow_mul]
   norm_num
 
+/-- A helper: 2^m is even for m >= 1. -/
+theorem even_two_pow {m : ℕ} (hm : 1 ≤ m) : Even (2 ^ m) := by
+  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+  rw [pow_succ]
+  exact ⟨2 ^ k, by ring⟩
+
+/-- The local factor at powers of 2: c_{2^v} = -1 for v >= 1. -/
+theorem cCoeff_prime_pow_two {N v : ℕ} (hv : 1 ≤ v) : cCoeff N (2 ^ v) = -1 := by
+  unfold cCoeff
+  rw [Nat.divisors_prime_pow Nat.prime_two v, Finset.sum_map]
+  simp only [Function.Embedding.coeFn_mk]
+  rw [Finset.sum_eq_single_of_mem v (Finset.mem_range.mpr (by omega))]
+  · have h0 : 2 ^ v ≠ 0 := pow_ne_zero v (by norm_num)
+    have he : Even (2 ^ v) := even_two_pow hv
+    have hdiv : 2 ^ v / 2 ^ v = 1 := Nat.div_self (pow_pos (by norm_num) v)
+    rw [hdiv, PNcoeff_one, etaCoeff_even he h0, mul_one]
+  · intro b hb hbv
+    have hb_le : b ≤ v := by
+      have := Finset.mem_range.mp hb
+      omega
+    have hpos : 0 < v - b := by omega
+    have hdiv : 2 ^ v / 2 ^ b = 2 ^ (v - b) :=
+      Nat.pow_div (by omega) (by norm_num : (0 : ℕ) < 2)
+    rw [hdiv, PNcoeff_even (even_two_pow hpos), mul_zero]
+
 end BandCollapse

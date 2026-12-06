@@ -138,7 +138,8 @@
 - [done] PNcoeff_even、etaCoeff_odd_prime（奇素数处 η 系数为 +1）、
   cCoeff_prime（奇素数 p 处 c_p = b_p + 1）。
 - [done] etaCoeff_odd / etaCoeff_even（奇正数处 +1，正偶数处 −1）。
+- [done] even_two_pow 与 cCoeff_prime_pow_two（v≥1 时 c_{2^v}=−1）。
 - [next] S1 剩余：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0。
-  S2 剩余：b_m 在互素平方自由因子上的乘性、c_{p^v} 一般局部因子、
+  S2 剩余：b_m 在互素平方自由因子上的乘性、奇素数幂 c_{p^v}=1+b_p、
   求和界 B(L)、eta-尺度恒等式与 Abel 正则化。
 - [next] S2 eta-尺度恒等式。
