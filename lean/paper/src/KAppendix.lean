@@ -730,4 +730,47 @@ theorem cCoeff_prime_pow_two {N v : ℕ} (hv : 1 ≤ v) : cCoeff N (2 ^ v) = -1 
       Nat.pow_div (by omega) (by norm_num : (0 : ℕ) < 2)
     rw [hdiv, PNcoeff_even (even_two_pow hpos), mul_zero]
 
+/-- Product of odd natural numbers is odd. -/
+theorem odd_mul_nat {a b : ℕ} (ha : Odd a) (hb : Odd b) : Odd (a * b) := by
+  rcases ha with ⟨x, hx⟩
+  rcases hb with ⟨y, hy⟩
+  refine ⟨2 * x * y + x + y, ?_⟩
+  rw [hx, hy]
+  ring
+
+/-- Powers of an odd natural number are odd. -/
+theorem odd_pow_nat {a : ℕ} (ha : Odd a) (n : ℕ) : Odd (a ^ n) := by
+  induction n with
+  | zero => exact ⟨0, by norm_num⟩
+  | succ n ih =>
+      rw [pow_succ]
+      exact odd_mul_nat ih ha
+
+/-- The local factor at odd prime powers: c_{p^v} = 1 + b_p for v >= 1. -/
+theorem cCoeff_prime_pow_odd {p N v : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hv : 1 ≤ v) :
+    cCoeff N (p ^ v) = 1 + PNcoeff N p := by
+  unfold cCoeff
+  rw [Nat.divisors_prime_pow hp v, Finset.sum_map]
+  simp only [Function.Embedding.coeFn_mk]
+  rw [Finset.sum_range_succ]
+  have hsum : (∑ j ∈ Finset.range v,
+      etaCoeff (p ^ j) * PNcoeff N (p ^ v / p ^ j))
+      = etaCoeff (p ^ (v - 1)) * PNcoeff N (p ^ v / p ^ (v - 1)) := by
+    apply Finset.sum_eq_single (v - 1)
+    · intro j hj hjne
+      have hjlt : j < v := Finset.mem_range.mp hj
+      have hdiff : 2 ≤ v - j := by omega
+      have hdiv : p ^ v / p ^ j = p ^ (v - j) := Nat.pow_div (by omega) hp.pos
+      rw [hdiv, PNcoeff_prime_pow hp hdiff, mul_zero]
+    · intro hnot
+      exact absurd (Finset.mem_range.mpr (by omega)) hnot
+  rw [hsum]
+  have hoddp : Odd p := (hp.eq_two_or_odd').resolve_left hp2
+  have hdiv_v : p ^ v / p ^ v = 1 := Nat.div_self (pow_pos hp.pos v)
+  have hdiv_v1 : p ^ v / p ^ (v - 1) = p := by
+    rw [Nat.pow_div (by omega) hp.pos, show v - (v - 1) = 1 by omega, pow_one]
+  rw [hdiv_v, hdiv_v1, PNcoeff_one, etaCoeff_odd (odd_pow_nat hoddp v),
+    etaCoeff_odd (odd_pow_nat hoddp (v - 1))]
+  ring
+
 end BandCollapse
