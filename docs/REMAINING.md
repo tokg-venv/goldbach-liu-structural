@@ -302,3 +302,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 第 7 节的证书现在也适用于 Li–Liu 原文定义的四元数谱函数。两个定义的奇异级数和 Beta 区域内的带权积分核逐点相等，Hardy 迹等距映射给出同一模数下的范数比较 `sectionSevenOperatorNorm_le_original`。因此，在 $N=90014,90026$ 各有 $\neg\mathrm{SpectralR}$；在 $N=90014$，宽度 $\eta=1/4$ 的 $\mathrm{SpectralZeroFree}$ 也不成立。每个结论都使用原始算子和实际边界 $\alpha_N<1/8$。[核的一致性](../lean/paper/src/SectionSevenKernelAgreement.lean)、[算子范数比较](../lean/paper/src/SectionSevenOriginalNorm.lean)和[有限模数的谱结论](../lean/paper/src/SectionSevenOriginalCases.lean)。
 
 对 $N=40022$，Lean 已核验两种方向各 250 个移位在全部 $1\le m\le4001$ 上的贡献，并证明实际窗口的归一化算术项位于闭区间 $[0.194303032,0.194317705]$。[完整算术包络](../lean/paper/src/CertificateArithmetic40022.lean)。
+
+独立整数程序的逐单元舍入误差已有 Lean 证明。`shifted_cell_enclosure` 同时处理两个仿射窗口的有符号乘积和平方根的弦插值，得到程序中模型积分的误差系数。`rounded_lower_energy_cell` 和 `bounded_upper_energy_cell` 把两条仿射权函数界转成上下窗口能量积分的闭区间，并保留下窗口取整后的非负下界。[模型积分](../lean/paper/src/CertificateShiftedCellError.lean)与[能量积分](../lean/paper/src/CertificateRoundedEnergy.lean)。
