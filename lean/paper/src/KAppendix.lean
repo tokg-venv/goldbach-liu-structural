@@ -4,6 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 -/
 import ContourKernelBlocks
 import Hexagon
+import KModelContinuation
 
 set_option autoImplicit false
 
@@ -124,5 +125,151 @@ theorem KquadFormBlock_zero_on_band_of_closedForm
     ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
       KquadFormBlock N α β h = 0 :=
   KquadFormBlock_zero_on_band_of_appendix hN0 hM hclosed.toData
+
+/-! ## The continued K block
+
+The definition KquadFormBlock above uses KModel.KN, whose SN factor is the density
+series (2.10).  That series is only summable for Re w > 1; on the contour
+Re w <= 1/4 Lean's tsum is 0, so KquadFormBlock is vacuous there
+(KModelVacuity).  Appendix app:K works instead with the meromorphic continuation
+(2.12), which is KModelContinuation.KNc.  We therefore introduce the continued K-block
+kernel and quadratic form, and state the closed-form target for that object. -/
+
+/-- The continued K-block kernel -K_N(s, conj z)/((1+s)(1+conj z)) using (2.12). -/
+noncomputable def KkernelC (N : ℕ) (s z : ℂ) : ℂ :=
+  -KNc N s (starRingEnd ℂ z) / ((1 + s) * (1 + starRingEnd ℂ z))
+
+/-- The continued K-block quadratic form. -/
+noncomputable def KquadFormBlockC (N : ℕ) (α β : ℝ) (h : ContourFun) : ℂ :=
+  TquadFormKernel (fun s z => KkernelC N s z) α β h
+
+/-- The closed-form data for the continued K block (the actual target of Appendix app:K). -/
+structure KAppendixDataC (N : ℕ) (α β : ℝ) (Ξ : ℝ) : Type where
+  F : ℝ → ℂ
+  support : ∀ A : ℝ, F A ≠ 0 → 0 ≤ A ∧ A ≤ 2 * Real.exp Ξ
+  closed_form : ∀ h : ContourFun,
+    KquadFormBlockC N α β h
+      = ∑' k : ℕ,
+          (singularSeries ((k + 1) * N) : ℂ) * F ((((k + 1) * N : ℕ) : ℝ))
+
+/-- The closed-form existence statement for the continued K block. -/
+def KClosedFormIdentityC (N : ℕ) (α β Ξ : ℝ) : Prop :=
+  ∃ F : ℝ → ℂ,
+    (∀ A : ℝ, F A ≠ 0 → 0 ≤ A ∧ A ≤ 2 * Real.exp Ξ) ∧
+    (∀ h : ContourFun,
+      KquadFormBlockC N α β h
+        = ∑' k : ℕ,
+            (singularSeries ((k + 1) * N) : ℂ) * F ((((k + 1) * N : ℕ) : ℝ)))
+
+/-- A closed-form identity for the continued block gives the data bundle. -/
+noncomputable def KClosedFormIdentityC.toData {N : ℕ} {α β Ξ : ℝ}
+    (h : KClosedFormIdentityC N α β Ξ) : KAppendixDataC N α β Ξ :=
+  ⟨Classical.choose h, (Classical.choose_spec h).1, (Classical.choose_spec h).2⟩
+
+/-- **Vanishing of the continued K block from its closed form.** -/
+theorem KquadFormBlockC_eq_zero_of_appendix
+    {N M : ℕ} [NeZero N] {α β c C_h2 C_h4 K Ξ : ℝ} {Ψ : ℝ → ℂ}
+    (hN0 : 0 < N) (hM : 2 * M < N)
+    (D : KAppendixDataC N α β Ξ)
+    (h : ContourFun) (B : BandContour M α β c C_h2 C_h4 K Ξ Ψ h) :
+    KquadFormBlockC N α β h = 0 := by
+  rw [D.closed_form h]
+  have hterm : ∀ k : ℕ,
+      (singularSeries ((k + 1) * N) : ℂ) * D.F ((((k + 1) * N : ℕ) : ℝ)) = 0 := by
+    intro k
+    by_contra hne
+    have hFne : D.F ((((k + 1) * N : ℕ) : ℝ)) ≠ 0 := by
+      intro hF0
+      exact hne (by rw [hF0, mul_zero])
+    have hsupp := D.support _ hFne
+    have hNpos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN0
+    have hge : (N : ℝ) ≤ (((k + 1) * N : ℕ) : ℝ) := by
+      have hnat : N ≤ (k + 1) * N := Nat.le_mul_of_pos_left N (Nat.succ_pos k)
+      exact_mod_cast hnat
+    have h2M : (2 : ℝ) * (M : ℝ) < (N : ℝ) := by exact_mod_cast hM
+    have hexp : (2 : ℝ) * Real.exp Ξ ≤ 2 * (M : ℝ) := by
+      nlinarith [B.expM]
+    have hgt : (2 : ℝ) * Real.exp Ξ < (((k + 1) * N : ℕ) : ℝ) := by
+      linarith
+    linarith [hsupp.2]
+  have hsum : (∑' k : ℕ,
+      (singularSeries ((k + 1) * N) : ℂ) * D.F ((((k + 1) * N : ℕ) : ℝ))) = 0 := by
+    rw [show (∑' k : ℕ,
+        (singularSeries ((k + 1) * N) : ℂ) * D.F ((((k + 1) * N : ℕ) : ℝ)))
+        = ∑' k : ℕ, (0 : ℂ) from tsum_congr hterm]
+    exact tsum_zero
+  exact hsum
+
+/-- The continued K block vanishes on the band-limited class. -/
+theorem KquadFormBlockC_zero_on_band_of_appendix
+    {N M : ℕ} [NeZero N] {α β c C_h2 C_h4 K Ξ : ℝ} {Ψ : ℝ → ℂ}
+    (hN0 : 0 < N) (hM : 2 * M < N)
+    (D : KAppendixDataC N α β Ξ) :
+    ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KquadFormBlockC N α β h = 0 :=
+  fun h B => KquadFormBlockC_eq_zero_of_appendix hN0 hM D h B
+
+/-! ## Appendix app:K definitions: the band profile and the single-scale model
+
+The analytic content of Appendix app:K starts from a smooth compactly supported profile
+hhat supported in [-Xi, Xi].  The two line functionals L^+ and L^- are the contour
+integrals of the paper; I_1 and I_3 are the two Euler-integral pieces of the single-scale
+quadratic form, and F_h = 2 Re I_1 - I_3 is the sesquilinear single-scale model.
+
+These are definitions only: the analytic properties (convergence, smoothness, support,
+mean zero) are the content of the next formalisation stages. -/
+
+/-- A smooth compactly supported band profile supported in [-Xi, Xi]. -/
+structure AppendixProfile (Ξ : ℝ) (hhat : ℝ → ℂ) : Prop where
+  smooth : ContDiff ℝ (⊤ : ℕ∞) hhat
+  compact : HasCompactSupport hhat
+  support : ∀ ξ : ℝ, Ξ < |ξ| → hhat ξ = 0
+
+/-- The line functional L^+_x of Appendix app:K. -/
+noncomputable def Lplus (Ξ α β : ℝ) (hhat : ℝ → ℂ) (x : ℝ) : ℂ :=
+  (Real.sqrt (2 * Real.pi) : ℂ) * (x : ℂ) *
+    ∑ σ ∈ ({α, β} : Finset ℝ),
+      ∫ ξ in Set.Icc (-Ξ) (min Ξ (-Real.log x)),
+        hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)
+
+/-- The line functional L^-_x = conj(L^+_x), implemented with the conjugated profile. -/
+noncomputable def Lminus (Ξ α β : ℝ) (hhat : ℝ → ℂ) (x : ℝ) : ℂ :=
+  Lplus Ξ α β (fun ξ => starRingEnd ℂ (hhat ξ)) x
+
+/-- The first Euler-integral piece I_1^h(A) of Appendix app:K. -/
+noncomputable def I1 (Ξ α β : ℝ) (hhat : ℝ → ℂ) (A : ℝ) : ℂ :=
+  ∫ x in Set.Ioi (0 : ℝ),
+    ((x : ℂ) ^ (-(1 / 2 : ℂ)) * ((x + A : ℝ) : ℂ) ^ (-(1 / 2 : ℂ)))
+      * Lminus Ξ α β hhat x * Lplus Ξ α β hhat (x + A)
+
+/-- The second Euler-integral piece I_3^h(A) of Appendix app:K. -/
+noncomputable def I3 (Ξ α β : ℝ) (hhat : ℝ → ℂ) (A : ℝ) : ℂ :=
+  ∫ x in Set.Ioo (0 : ℝ) A,
+    ((x : ℂ) ^ (-(1 / 2 : ℂ)) * ((A - x : ℝ) : ℂ) ^ (-(1 / 2 : ℂ)))
+      * Lminus Ξ α β hhat x * Lplus Ξ α β hhat (A - x)
+
+/-- The sesquilinear single-scale model F_h(A) = 2 Re I_1^h(A) - I_3^h(A). -/
+noncomputable def Fh (Ξ α β : ℝ) (hhat : ℝ → ℂ) (A : ℝ) : ℝ :=
+  2 * (I1 Ξ α β hhat A).re - (I3 Ξ α β hhat A).re
+
+/-- **Support of the line functional**: L^+_x = 0 for x >= e^Xi, for nonnegative Xi.
+This is the elementary support property used in Appendix app:K. -/
+theorem Lplus_eq_zero_of_exp_le {Ξ α β : ℝ} {hhat : ℝ → ℂ} {x : ℝ}
+    (hΞ : 0 ≤ Ξ) (hx : Real.exp Ξ ≤ x) : Lplus Ξ α β hhat x = 0 := by
+  have hxpos : 0 < x := lt_of_lt_of_le (Real.exp_pos Ξ) hx
+  have hlog : Ξ ≤ Real.log x := (Real.le_log_iff_exp_le hxpos).mpr hx
+  have hle : -Real.log x ≤ Ξ := by linarith
+  have hmin : min Ξ (-Real.log x) = -Real.log x := min_eq_right hle
+  unfold Lplus
+  rw [hmin]
+  by_cases hlt : -Real.log x < -Ξ
+  · have hempty : Set.Icc (-Ξ) (-Real.log x) = (∅ : Set ℝ) :=
+      Set.Icc_eq_empty_of_lt hlt
+    simp [hempty]
+  · have heq : -Real.log x = -Ξ := by linarith
+    have hsing : Set.Icc (-Ξ) (-Real.log x) = ({-Ξ} : Set ℝ) := by
+      rw [heq, Set.Icc_self]
+    rw [hsing]
+    simp
 
 end BandCollapse

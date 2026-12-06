@@ -114,5 +114,9 @@
 ## 5. 当前可交付的中间检查点
 
 - [done] KAppendix.lean：接口 + 支撑 ⇒ 消失（已构建通过）。
-- [next] S0.5：KNc 版本 K 块定义与一致性。
-- [next] S1：F_h 定义与基本性质（可能先只证收敛/实值/支撑，∫F_h=0 单独）。
+- [done] S0.5：KNc 版本 K 块定义（KkernelC/KquadFormBlockC/KAppendixDataC/KClosedFormIdentityC）
+  与消失桥接定理，已构建通过。
+- [done] S1 部分：AppendixProfile、Lplus/Lminus、I1/I3、Fh 定义已写入并构建；
+  已证明 Lplus_eq_zero_of_exp_le（x >= e^Ξ 时 L^+_x=0）。
+- [next] S1 剩余：I1/I3 收敛、F_h 实值/C^∞/支撑/∫F_h=0/相位不变。
+- [next] S2 eta-尺度恒等式。
