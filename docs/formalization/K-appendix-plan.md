@@ -148,6 +148,7 @@
   注：线性界不足以控制 eta-尺度级数，仍需 B(L) 的 polylog 增长界；该界是
   Appendix 中列为初等外部输入的估计，下一阶段单独形式化。
 - [done] BsumR_mono（B(L) 单调）与 BsummatoryPolylog（B(L) 的 polylog 增长界作为显式 Prop）。
+- [done] Bsum（复版 B(L)）与 Bsum_eq_ofReal（复版是实版的强制转换）。
 - [next] S2：在 BsummatoryPolylog 假设下形式化 eta-尺度恒等式；
   或直接证明 BsummatoryPolylog。然后 S1 收尾。
 - [next] S2 eta-尺度恒等式。

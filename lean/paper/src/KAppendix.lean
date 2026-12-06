@@ -900,4 +900,15 @@ def BsummatoryPolylog (N : ℕ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ L : ℕ,
     BsumR N L ≤ C * (Real.log (Real.exp 1 * ((L : ℝ) + 1))) ^ 3
 
+/-- Complex version of the summatory function B(L). -/
+noncomputable def Bsum (N L : ℕ) : ℂ :=
+  ∑ m ∈ Finset.range (L + 1), PNcoeff N m
+
+/-- Bsum is the coercion of the real summatory function. -/
+theorem Bsum_eq_ofReal (N L : ℕ) : Bsum N L = (BsumR N L : ℂ) := by
+  unfold Bsum BsumR
+  simp_rw [PNcoeff_eq_ofReal]
+  push_cast
+  rfl
+
 end BandCollapse
