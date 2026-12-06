@@ -222,3 +222,5 @@ Hexagon 的素数短区间输入已得到幂次节省。`hexagon_chebyshev_power
 `hexagon_sieve_row_identity` 对全部偶数行作有限换序。正项分解成奇数 von Mangoldt 和与互素偏移和的乘积，负项由互素的 $t=a+m$ 参数化。`hexagon_translated_odd_prime_test` 给出任意移动区间 $(a,b]$ 内奇数项的加权主项 $(b-a)\int_1^2 v$，误差至多 $C b^{63/64}+D\sqrt b\log b$。常数与平移和区间长度无关。
 
 第 7 节的第二个固定窗口由 `CertificateVerdict90026.lean` 核验。对 $N=90026$，`witness90026_quotient_gt` 给出商的严格下界 0.15354，`residual_norm_gt_delta_90026` 将它传递到实际算子范数。
+
+Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=z^{u+1}$、固定 $u>63$ 时，全部偶数行 $S_a$ 的总和乘以 $\log z/(MH)$ 趋于 $\omega(u)-\omega(u+1)$。当此差为正时，`hexagon_large_positive_row` 构造归一化的非负光滑窗口，并对每个充分大的 $z$ 给出一个偶数 $a$，满足 $S_a>cH/\log z$。短区间主项的误差对全部平移一致，已计入偶素数幂和自然数截断的边界。
