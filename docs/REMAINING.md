@@ -298,3 +298,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 对 $N=40022$ 的归档窗口，`witness40022_lower_energy_le` 核验全部 4150 个下窗口单元，得到能量上界 $1.001861$。`sum40022To3209` 还证明两种方向各 250 个移位在 $1\le m\le3209$ 上的带符号算术贡献位于 $[0.193561160,0.193573220]$。完整算术和取到 $m=4001$。[能量证明](../lean/paper/src/CertificateLowerEnergy40022.lean)与[前 3209 行](../lean/paper/src/CertificateRows40022To3209.lean)。
 
 上窗口能量可按原始二进制系数逐段核验。`check_upper_mass_on_leaves` 证明整型网格求值和局部树读取给出原有的能量界。`extend_upper_energy` 只在前一段的起点与整数上界匹配时接续下一段。$N=40022$ 的上窗口共有 1,004,249 个单元。[Lean 检查器](../lean/paper/src/CertificateChunkEnergy.lean)与[分段装配](../lean/paper/src/CertificateUpperEnergyPrefix.lean)。
+
+第 7 节的证书现在也适用于 Li–Liu 原文定义的四元数谱函数。两个定义的奇异级数和 Beta 区域内的带权积分核逐点相等，Hardy 迹等距映射给出同一模数下的范数比较 `sectionSevenOperatorNorm_le_original`。因此，在 $N=90014,90026$ 各有 $\neg\mathrm{SpectralR}$；在 $N=90014$，宽度 $\eta=1/4$ 的 $\mathrm{SpectralZeroFree}$ 也不成立。每个结论都使用原始算子和实际边界 $\alpha_N<1/8$。[核的一致性](../lean/paper/src/SectionSevenKernelAgreement.lean)、[算子范数比较](../lean/paper/src/SectionSevenOriginalNorm.lean)和[有限模数的谱结论](../lean/paper/src/SectionSevenOriginalCases.lean)。
