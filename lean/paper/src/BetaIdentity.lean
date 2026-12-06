@@ -193,4 +193,17 @@ theorem beta_identity_second_improper {s z : ℂ} {h : ℝ} (hh : 0 < h) :
   have h := beta_identity_first_improper (s := z) (z := s) hh
   simpa [add_comm] using h
 
+
+/-- Interval integrability of the Beta kernel: for Re u, Re v > 0, the kernel
+t^(u-1) (1-t)^(v-1) is interval integrable on (0,1). -/
+theorem intervalIntegrable_beta_kernel {u v : ℂ} (hu : 0 < u.re) (hv : 0 < v.re) :
+    IntervalIntegrable (fun t : ℝ =>
+      (t : ℂ) ^ (u - 1) * ((1 - t : ℝ) : ℂ) ^ (v - 1)) volume 0 1 := by
+  have h := Complex.betaIntegral_convergent hu hv
+  refine h.congr ?_
+  intro x hx
+  change (x : ℂ) ^ (u - 1) * (1 - (x : ℂ)) ^ (v - 1)
+      = (x : ℂ) ^ (u - 1) * (((1 - x : ℝ)) : ℂ) ^ (v - 1)
+  rw [show (1 : ℂ) - (x : ℂ) = ((1 - x : ℝ) : ℂ) by push_cast; ring]
+
 end BandCollapse

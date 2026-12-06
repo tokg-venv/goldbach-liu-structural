@@ -158,5 +158,7 @@
   写成 exp(log r · y)，用于复幂代数化简。
 - [done] **beta_identity_first_improper / beta_identity_second_improper**：Li–Liu (4.2) 的
   前两个 Beta 恒等式（improper 版）；连同已有 beta_identity_third，三个 Beta 恒等式均已形式化。
-- [next] S2：eta-尺度恒等式（在 BsummatoryPolylog 假设下）；
-  然后 S1 收尾：I1/I3 收敛性（可用 Beta 恒等式）、F_h C^∞、∫F_h=0、F_h(0)>0。
+- [done] **intervalIntegrable_beta_kernel**：Re u, Re v > 0 时 Beta 核
+  t^(u−1)(1−t)^(v−1) 在 (0,1) 上区间可积（由 Mathlib 的 betaIntegral_convergent 直接得到）。
+- [next] 用 Beta 核可积 + L^± 的界证明 I1/I3 收敛；
+  然后 S2：eta-尺度恒等式（在 BsummatoryPolylog 假设下）；S1 收尾：F_h C^∞、∫F_h=0、F_h(0)>0。
