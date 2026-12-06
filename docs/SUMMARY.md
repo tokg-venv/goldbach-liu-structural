@@ -61,11 +61,13 @@ Li–Liu 论文把分析部分压成 9 个黑箱。逐项状态如下（这是�
 | 4 | Prop 4.4 | $K_N$ 全纯；(2.12) 恒等式 | **已完成**（(2.12) 恒等式 `KModelContinuation.KNc_eq_212`，Round 163） |
 | 5 | Prop 4.5 | $E_N$ 的组装 | **完成**（以 (2.12) 右端为定义） |
 | 6 | Lemma 3.4 | $g_\chi$ 的对数增长界（(3.6)/(3.8)/(3.9)） | **已完成**（2026-12-03，见 `docs/LEMMA34-STATUS.md`；余论文引用 `Lemma33Data`/`heuler`） |
-| 7 | Lemma 7.1 | 残差积分求值 | 未开始 |
-| 8 | Lemma 7.2 | 残差积分求值（续） | 未开始 |
-| 9 | Prop 7.4 | 精确平方范数（Fourier–Laplace 表示） | 未开始 |
+| 7 | Lemma 7.1 | 残差积分求值 | **部分完成**：衰减估计 (7.1) 与 (7.9) 已形式化（`MellinDecaySix.norm_mellin_decay_six` 等）；GRH 下的围道恒等式 (7.2)/(7.3) 未做（依赖 Lemma 3.4/围道平移） |
+| 8 | Lemma 7.2 | 残差积分求值（续） | **完整闭合**：7.4–7.12 全部形式化，终装 `H0Seven12Full.seven12_double_contour_eq`、`H0Seven12Diag.seven5_double_contour_eq` |
+| 9 | Prop 7.4 | 精确平方范数（Fourier–Laplace 表示） | **未开始**：需要条带 Hardy 空间；App K sharpness 情形 (ii) 需要其 Riesz 向量 |
 
-**3/9 完整闭合，2/9 大部分完成，4/9 未开始。**
+**7/9 完整闭合，1/9 部分完成，1/9 未开始。**
+
+> 注：第 7 行的 (7.2)/(7.3) 是 Li–Liu Lemma 7.1 中的两个 GRH 围道恒等式，不是 Lemma 7.2；(7.5)/(7.6) 属于 Lemma 7.2，已完成。
 
 ## 七、本 session 的过程教训（全部来自实际碰壁）
 

@@ -127,3 +127,6 @@ $\delta_N=\sqrt{\mathfrak S(N)/N}(\log N)^{3/2}$ 的定义。**现在已定义�
 
 - **无条件化** —— 等价于在 GRH 下证明哥德巴赫，见 `docs/S-HYPOTHESIS.md` 第五节。
 - **Lemma 3.4 之前的 (7.2)/(7.3)、Prop 7.4、Hexagon Thm 6.1 的算子侧**。
+  这里的 (7.2)/(7.3) 是 Li–Liu **Lemma 7.1** 中的两个 GRH 围道恒等式（不是 Lemma 7.2）；
+  Lemma 7.2 的 (7.5)/(7.6) 已完成。Prop 7.4 不是数值项：App K 的 sharpness 情形 (ii)
+  需要它的 Riesz 向量，故它位于 App K 的关键路径上。

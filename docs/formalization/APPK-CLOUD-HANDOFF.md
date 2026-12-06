@@ -77,7 +77,8 @@ commit.sh 会：全量 lake build -> python3 audit_all.py -> git add -A -> commi
 
 - 其他相关模块：KModelContinuation.lean（KNc）、ContourFinal.lean（最终装配的 hKvan 形状）、
   H0Seven12SN.lean（S_N 的 Euler 乘积与 P_N 已有的部分结果）、PNProd.lean（P_N 定义）、
-  MellinInversion1/2.lean、MellinPow*.lean（Mellin 反演/衰减的既有工具）。
+  MellinInversion1/2.lean、MellinPow*.lean（Mellin 反演/衰减的既有工具）、
+  H0Seven12Inv/SN/Zeta/Shift/Full/Diag.lean（Lemma 7.2 完整链、Mellin 反演与围道平移模板）。
 
 ### 2.2 论文
 
@@ -85,7 +86,24 @@ docs/paper/main.tex 的 Appendix app:K 已写入并编译（docs/paper/main.pdf 
 末尾 “Note on the formalisation” 仍写着 App K 证明未形式化（约 line 1679）。
 在 S1–S5 全部完成前不要删除这个声明；完成后再更新。
 
-### 2.3 审计状态
+### 2.3 Li–Liu 已有形式化（不要重复做）
+
+- **Lemma 7.2 已完整形式化**（Rounds 99–114）：(7.4)(7.5)(7.6)(7.7)(7.8)(7.9)(7.10)(7.11)(7.12)
+  全部落地；终装定理是
+    H0Seven12Full.seven12_double_contour_eq  (I_N(Φ) = -c_phi * S(N))
+    H0Seven12Diag.seven5_double_contour_eq   (D(N) 对角积分)
+  相关模块：Beta5, MellinModel*, H0Seven12*, MellinPow*, MellinBundle, H0Seven12Inv/SN/Zeta/Shift/Full。
+  这些是 Li–Liu 主定理的组件，不是 App K 新做的；不要再从头证一遍。
+
+- **Lemma 7.1 的解析部分已完成**：衰减估计 (7.1) 是 MellinDecaySix.norm_mellin_decay_six；
+  更强六阶衰减 (7.9) 在 H0DecayNine/H0Seven12 系列。
+  但 Lemma 7.1 中 GRH 下的两个围道恒等式 (7.2)/(7.3) 仍未做（依赖 Lemma 3.4/围道平移），
+  它们不属于 App K 的关键路径。
+
+- **Prop 7.4 未形式化**：它是 Li–Liu 的 Riesz 向量/精确平方范数，需要条带 Hardy 空间；
+  它与 App K 的 sharpness 情形 (ii) 直接相关（见 K14），不是纯数值装饰。
+
+### 2.4 审计状态
 
 最近一次门禁：AUDIT PASSED，1002 reports / 999 declarations，0 unexpected axioms，无 sorry。
 
@@ -225,7 +243,8 @@ etaEps(w)=sum (-1)^(n-1) exp(-eps n) n^(-w)，证明：
 定义 Ftilde(w)=integral Fh(A) A^(w-1) dA，证明在 Re w>0 全纯、竖带快速衰减，
 并对 Fh 应用 Mellin 反演。Mathlib 已有：
 Mathlib/Analysis/MellinInversion.lean 的 mellinInv_mellin_eq；
-仓库已有 MellinInversion1/2、MellinPow*、MellinDecay* 可复用。
+仓库已有 MellinInversion1/2、MellinPow*、MellinDecay* 可复用；
+H0Seven12Inv/Full 里已经有一套把 Mellin 反演 + 围道平移接到 S_N 的完整模板，优先复用。
 估计量级 800–1500 行。
 
 ### K12. 围道平移与留数（Lemma C、Theorem closed）
@@ -248,7 +267,11 @@ KquadFormBlockC_eq_zero_of_closedForm / KquadFormBlockC_eq_zero_of_appendix，
   Fh_eps(N) -> -c^2 * integral_{N-e^Xi}^{e^Xi} x^(1/2)(N-x)^(1/2) dx < 0；
 情形 (ii)：e^Xi >= 2N/3，取 Li-Liu 的 Riesz 向量 nu_N，证明
   F_{nu_N}(N) = -c_phi（需要 L_x = Phi(x/N)、I3(N)=c_phi 的精确计算）。
+  **前置**：Prop 7.4（Riesz 向量/精确平方范数）在 Lean 中尚未形式化；这是 K14 的关键依赖，
+  需要先补条带 Hardy 空间或直接构造 nu_N。
 这是独立的大块，估计 2000–4000 行；不要与 S1/S2 混在一起做。
+数学侧的证明见 docs/archive/K-block-N2-attack-v2.md（Prop 3.1/7.1）与 docs/archive/K-block-special-tests.md；
+Lean 侧仍需按上面前置补。
 
 ### K15. H^2 延拓（Lemma HS、Lemma cont）
 
@@ -274,8 +297,10 @@ KquadFormBlockC_eq_zero_of_closedForm / KquadFormBlockC_eq_zero_of_appendix，
 - 第 6 节一般矩阵元恒等式（thm:identity）：1000–2000 行。
 - 第 7 节认证反例（thm:certified）：区间算术/数值认证，3000+ 行且风险高。
 - 第 8 节数值判定：计算，不是 Lean 定理。
-- Li-Liu 黑箱 Lemma 7.1/7.2、Prop 7.4（残差积分求值、精确范数）：2000+ 行，
-  只与论文数值部分相关，主坍缩定理不需要。
+- Li–Liu 黑箱的当前真实状态（见 §2.3）：Lemma 7.2 已完整形式化；Lemma 7.1 的解析部分
+  (7.1)/(7.9) 已完成，其 GRH 围道恒等式 (7.2)/(7.3) 未做；Prop 7.4 未形式化。
+  Lemma 7.1/7.2 不是主坍缩定理的依赖，但 **Prop 7.4 是 App K sharpness 情形 (ii) 的依赖**，
+  不要把它当成“纯数值、可跳过”的项。
 
 ### 4.3 文档/论文
 
