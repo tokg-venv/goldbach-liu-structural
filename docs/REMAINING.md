@@ -314,3 +314,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 设 $h$ 是 Li–Liu 用来指定零点排除带的函数。存在一个与 $h$ 无关的严格递增偶数序列 $N_i$，使每个满足 (S) 的 $h$ 对每个整数 $d\ge0$ 都有 $(\log N_i)^d h(N_i)/\sqrt{N_i}\to0$。因此，对任意 $c>0$ 和固定 $d$，只要所有充分大的偶数都满足 $h(N)\ge c\sqrt N/(\log N)^d$，该 $h$ 就无法满足 (S)。这仍允许增长更慢的函数，例如 $h(N)=\log N$；它是否满足 (S) 仍待证明。[必要增长条件与反证](../lean/paper/src/LiLiuWidthGrowth.lean)。
 
 对每个沿偶数发散到正无穷的给定上界 $g$，原始谱条件 $(\exists h)\,(S)(h)$ 与下述命题等价：存在全局单调不减且趋于正无穷的 $k$，它在充分大的偶数 $N$ 上满足 $k(N)\le g(N)$，并且满足原始 $(S)$。证明用偶数尾部的下确界，并验证缩小零点排除带后原谱条件仍成立。这个等价命题尚未给出满足 $(S)$ 的实例。[单调宽度的等价条件](../lean/paper/src/LiLiuMonotoneWidth.lean)。
+
+窗口 $N=40022$ 中，前六个移位（$1\le k\le6$）的模型加权和上界是 $-404974665070/2^{48}$。Lean 已核验这六项的 7,168 个积分小区间及其拼接。[六项模型证书](../lean/paper/src/CertificateModel40022To6.lean)。
