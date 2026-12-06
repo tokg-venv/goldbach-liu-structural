@@ -147,6 +147,7 @@
 - [done] PNcoeffR_le_one（0≤b_m≤1）与 BsumR_le_length（B(L)≤L+1）。
   注：线性界不足以控制 eta-尺度级数，仍需 B(L) 的 polylog 增长界；该界是
   Appendix 中列为初等外部输入的估计，下一阶段单独形式化。
-- [next] S2：B(L) 的 polylog 增长界（或先以假设形式接入 eta-尺度恒等式），
-  然后 S1 收尾：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0。
+- [done] BsumR_mono（B(L) 单调）与 BsummatoryPolylog（B(L) 的 polylog 增长界作为显式 Prop）。
+- [next] S2：在 BsummatoryPolylog 假设下形式化 eta-尺度恒等式；
+  或直接证明 BsummatoryPolylog。然后 S1 收尾。
 - [next] S2 eta-尺度恒等式。

@@ -887,4 +887,17 @@ theorem BsumR_le_length (N L : ℕ) : BsumR N L ≤ (L : ℝ) + 1 := by
     _ = (Finset.range (L + 1)).card := by simp
     _ = (L : ℝ) + 1 := by simp
 
+theorem BsumR_mono {N L L' : ℕ} (h : L ≤ L') : BsumR N L ≤ BsumR N L' := by
+  unfold BsumR
+  apply Finset.sum_le_sum_of_subset_of_nonneg
+  · exact Finset.range_subset_range.mpr (Nat.succ_le_succ h)
+  · intro x hxL hxL'
+    exact PNcoeffR_nonneg N x
+
+/-- The polylogarithmic growth bound for B(L) used as the elementary external input
+in the eta-scale identity: B(L) <= C (log(e(L+1)))^3 for all L. -/
+def BsummatoryPolylog (N : ℕ) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ L : ℕ,
+    BsumR N L ≤ C * (Real.log (Real.exp 1 * ((L : ℝ) + 1))) ^ 3
+
 end BandCollapse
