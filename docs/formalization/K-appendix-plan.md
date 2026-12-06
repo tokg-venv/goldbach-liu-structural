@@ -140,6 +140,7 @@
 - [done] etaCoeff_odd / etaCoeff_even（奇正数处 +1，正偶数处 −1）。
 - [done] even_two_pow 与 cCoeff_prime_pow_two（v≥1 时 c_{2^v}=−1）。
 - [done] odd_mul_nat、odd_pow_nat 与 cCoeff_prime_pow_odd（v≥1 时 c_{p^v}=1+b_p，p 为奇素数）。
+- [done] PNcoeff_mul：互素、平方自由、奇且与 N 互素的 m,n 上 b_{mn}=b_m b_n。
 - [next] S1 剩余：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0。
-  S2 剩余：b_m 乘性、求和界 B(L)、eta-尺度恒等式与 Abel 正则化。
+  S2 剩余：求和界 B(L)、eta-尺度恒等式与 Abel 正则化。
 - [next] S2 eta-尺度恒等式。

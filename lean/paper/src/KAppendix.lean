@@ -773,4 +773,17 @@ theorem cCoeff_prime_pow_odd {p N v : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hv : 
     etaCoeff_odd (odd_pow_nat hoddp (v - 1))]
   ring
 
+/-- Multiplicativity of the P_N coefficients on coprime factors (in the
+squarefree odd part coprime to N). -/
+theorem PNcoeff_mul {N m n : ℕ} (hmn : Nat.Coprime m n)
+    (hm : Squarefree m) (hn : Squarefree n) (hmo : Odd m) (hno : Odd n)
+    (hmN : Nat.Coprime m N) (hnN : Nat.Coprime n N) :
+    PNcoeff N (m * n) = PNcoeff N m * PNcoeff N n := by
+  unfold PNcoeff
+  have hsq : Squarefree (m * n) := (Nat.squarefree_mul hmn).mpr ⟨hm, hn⟩
+  have hodd : Odd (m * n) := odd_mul_nat hmo hno
+  have hcop : Nat.Coprime (m * n) N := (Nat.coprime_mul_iff_left).mpr ⟨hmN, hnN⟩
+  rw [if_pos ⟨hsq, hodd, hcop⟩, if_pos ⟨hm, hmo, hmN⟩, if_pos ⟨hn, hno, hnN⟩]
+  rw [hmn.primeFactors_mul, Finset.prod_union hmn.disjoint_primeFactors]
+
 end BandCollapse
