@@ -5,6 +5,7 @@ by piecewise Gauss-Legendre (4/8 pt) in x — a different method from rig2
 """
 import numpy as np, math, json, sys
 from fractions import Fraction
+from interval_bounds import outward_bounds
 import mpmath as mp
 mp.mp.dps = 40
 PAIR = sys.argv[1] if len(sys.argv)>1 else 'n0/pair_90014_bg60p1.npz'
@@ -79,13 +80,11 @@ Rf=np.array([float(x) for x in R[1:]])
 sumRJ4=math.fsum((Rf*J4).tolist()); sumRJ8=math.fsum((Rf*J8).tolist())
 print('sum R(k)J(k)  (GL4) =',repr(sumRJ4), flush=True)
 print('sum R(k)J(k)  (GL8) =',repr(sumRJ8), flush=True)
-print('rig2 value          = -0.0043930287732338261  (rig2 err bound 6.56e-10)', flush=True)
-print('diff GL8 vs rig2    =', sumRJ8-(-0.0043930287732338261), flush=True)
 print('sum |R(k)J(k)| =',math.fsum(np.abs(Rf*J8).tolist()), flush=True)
 print('sum |J(k)|     =',math.fsum(np.abs(J8).tolist()), flush=True)
-m_lo=sumRJ8-1e-12; m_hi=sumRJ8+1e-12
-tK=[-(Shi*m_hi if m_hi>0 else Shi*m_lo), -(Slo*m_lo if m_lo>0 else Slo*m_hi)]
-print('Theta_K in [',repr(tK[0]),',',repr(tK[1]),']  rig2 [0.0058003423105026, 0.0058003498423174]', flush=True)
+model_integral = mp.iv.mpf(sumRJ8) + mp.iv.mpf(['-1e-12', '1e-12'])
+tK = outward_bounds(-mp.iv.mpf([Slo, Shi]) * model_integral)
+print('Theta_K in', tK, flush=True)
 json.dump(dict(sumRJ=sumRJ8, sumRJ4=sumRJ4, S=[Slo,Shi], ThetaK=tK,
                sum_abs_RJ=float(math.fsum(np.abs(Rf*J8).tolist())),
                sum_abs_J=float(math.fsum(np.abs(J8).tolist()))),

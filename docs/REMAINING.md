@@ -103,34 +103,31 @@ Mathlib 有 `riemannZeta_one_sub`、`Complex.Gamma_mul_Gamma_one_sub`（反射�
 | Thm 3.2（$K_N$ 消失）| `KquadFormBlockC_vanishes_on_fourier_band` 包含 $e^Ξ=N/2$ 的端点。`exists_nonzero_KquadFormBlockC_above_half` 给出阈值以上的见证。 | K 块消失取开 Beta 区域的两条不同竖线。 |
 | Cor 3.3（$T_N$ 坍缩）| `T_Nc_vanishes_on_fourier_band` 对两条独立带限 L² 数据的实际剩余核证明消失 | 实部均在 $(0,1/2)$，两条竖线不同，且 $e^Ξ<N/2$。 |
 | Thm 6.1（矩阵元恒等式）| `BandCollapse.riesz_matrix_eq_lambdaSum_sub_modelSum` 证明实际轮廓积分等于正负两类移位算术和减模型和 | 原文的支撑条件给出可能贡献的开区间。区间内某项是否非零还取决于窗口值和 von Mangoldt 权重。 |
-| Thm 7.1（$(R)$ 的认证反例）| `Certified`、`Quant.not_IsR_of_certificate`、`QuadBound.variational_lower_bound`（抽象）| `deltaN` 的定义与严格上界；$Q$ 的严格包络；$\|T_N\|$ 作为算子范数；把 6.1 推广到分段线性测试函数 |
+| Thm 7.1（$(R)$ 的认证反例）| `CertificateThresholds.lean` 已证三个具体 $\delta_N$ 的双边包络。实际双线算子及能量窗口下界已证。三个点的脚本已复算。 | 已将光滑窗口和两种插值窗口的下界接到 Hardy 边界压缩。三个具体窗口均已通过 Lean 的可容许性检查。数值内核证书的进展及严格下界见下文。 |
 
 这两块不依赖 Lemma 3.4，现已都完成：`LogDerivEulerExpansion`（`LogDerivEuler.lean`）与带限消失（`BandVanishing.lean` 无权重、`BandVanishingWeighted.lean` 带权）。
 
 ## 五、$(R)$ 的 $\delta_N$ 包络（**已完成**）
 
-`Certified.lean` 的 `normT`、`delta` 是任意实变量；原先 Lean 里没有
-$\delta_N=\sqrt{\mathfrak S(N)/N}(\log N)^{3/2}$ 的定义。**现在已定义并证出三个上界**（`DeltaN.lean`）：
+三个阈值使用仓库定义 $\delta_N=\sqrt{\mathfrak S(N)/N}(\log N)^{3/2}$。下表中的三个定理都没有数值假设。
 
-- `deltaN N = √(𝔖(N)/N) · (log N)^{3/2}`；
-- `deltaN 90014 < 0.16`、`deltaN 90026 < 0.16`、`deltaN 40022 < 0.19879`；
-- 对应的 `certified_*_deltaN` 把证书从"两个数值假设"减为"一个"（只剩 $\|T_N\|$ 的下界）。
+| $N$ | Lean 核验的闭区间 | `CertificateThresholds.lean` |
+|---:|---|---|
+| 90014 | [0.147566609083, 0.147566682868] | `deltaN_90014_enclosure` |
+| 90026 | [0.147559360001, 0.147559433781] | `deltaN_90026_enclosure` |
+| 40022 | [0.198146863703, 0.198146962778] | `deltaN_40022_enclosure` |
 
-这两个数值输入都是**在 Lean 里证出来的**，没有外部假设：
+`CertificateLog.lean` 用二进制缩放和带余项的对数级数包住每个 $\log N$，区间宽度均为 $10^{-12}$。`CertificateTwinPrime.lean` 将 $C_2$ 乘上 $\zeta(2)=\pi^2/6$。若修正后的有限乘积截到 $P\ge2$，遗漏部分的乘积介于 $1-P^{-2}$ 与 1 之间。下界来自相邻整数因子的消去。在 $P=2047$ 上，Lean 用整数乘法核验有限乘积，得 $0.66016167\le C_2\le0.66016184$。三个模数都是二倍奇素数，代入奇异级数后比较平方即得表中区间。
 
-1. `log 90014 < 11.41`、`log 40022 < 10.6`：由 `Real.exp_one_gt_d9` 与 `exp` 的四项 Taylor 下界；
-2. `C₂ ≤ 0.6628`：由 $C_2=\exp(\sum_p\log(1-(p-1)^{-2}))$、对数项非正、只需算到 $p\le 47$ 的有限乘积（`norm_num` 得 0.66278…）。
-
-注意这三个上界比论文的印刷区间**粗**（例如 90014 用 0.16 而非 0.147566…），这是为了绕开对 $\log$ 的 $10^{-9}$ 级高精度计算；它们仍与 $\|T_N\|$ 的下界不相交。$Q$ 的严格包络（对 $L'/L$ 的区间算术）仍未在 Lean 里做。
+三个具体窗口的 $Q$ 已由独立整数区间程序复核。$N=90014,90026$ 的 Lean 证书还分别给出 $Q>0.18158,0.15354$。[90014 证书](../lean/paper/src/CertificateVerdict90014.lean)与[90026 证书](../lean/paper/src/CertificateVerdict90026.lean)。`CertificateWindowMesh.lean` 把实际插值窗口的范数化成逐单元积分，`CertificateCellMoments.lean` 给出单元能量的双边界，以及 $\sqrt u$ 乘两个一次多项式的精确积分。
 
 ## 六、仍然关闭的路线
 
 - **无条件化** —— 等价于在 GRH 下证明哥德巴赫，见 `docs/S-HYPOTHESIS.md` 第五节。
-- **Lemma 3.4 之前的 (7.2)/(7.3)、Prop 7.4、Hexagon Thm 6.1 的算子侧**。
+- **Lemma 3.4 之前的 (7.2)/(7.3)、Prop 7.4**。
   这里的 (7.2)/(7.3) 是 Li–Liu **Lemma 7.1** 中的两个 GRH 围道恒等式（不是 Lemma 7.2）；
   Lemma 7.2 的 (7.5)/(7.6) 已完成。Prop 7.4 不是数值项：App K 的 sharpness 情形 (ii)
-  需要它的 Riesz 向量，故它位于 App K 的关键路径上。
-
+  的指定频域剖面已在 `KAppendixRiesz.lean` 中直接构造；指定窗口的双线范数见 `riesz_contour_norm_eq_energy`，与论文 Hardy 空间中的对偶性质仍需核对。
 ## K14 阈值严格性与指定向量
 
 在两条不同的开 Beta 竖线上，`exists_nonzero_KquadFormBlockC_above_half` 对每个 `N ≥ 2` 和 `exp Ξ > N/2` 给出光滑带限非零见证。构造把非负光滑密度放入较窄频带，使中点卷积严格为正，只有第一项奇异级数有贡献。
@@ -173,6 +170,21 @@ P 核对奇角色求和。每个奇角色都非主，`differentiableOn_gchi_of_n
 
 `greenEvaluation_inner`、`greenEvaluation_gram` 与 `dirichlet_green_supremum` 证明精确的 Dirichlet Green 核和带一个约束的上确界。`GreenWindowLoad.lean` 用带符号移位的点值和、平移与反射的积分分别表示算术及模型载荷。`physical_green_supremum` 对模型载荷为零的 Dirichlet 单位球证明相应的精确上确界。`WeightedGreenWindow.lean` 的 `residual_matrix_green_load` 进一步将真实算子矩阵元认同为两载荷之差对窗口的作用，并在权测度 $du/W$ 上证明光滑窗口的范数公式。`GreenWindowDensity.lean` 证明固定支撑的光滑窗口在能量空间中稠密，并在加入一个模型矩约束后保留单位球上的上确界。`smooth_residual_matrix_supremum` 由此算出实际轮廓矩阵元模平方的上确界。
 
+## 第 7 节的归一化和证书
+
+`ContourHilbertOperator.lean` 定义两条竖线的 Hilbert 直和上的有界算子。`residualContourOperator_matrix` 证明其矩阵元等于核的迭代积分。`arithmetic_model_le_residual_opNorm` 对光滑窗口给出算术和与模型和之差的绝对值上界，即实际算子范数乘两个窗口的 Dirichlet 范数。`HardyWindowNorm.lean` 直接从 (5.1) 证明光滑测试窗口属于条带 Hardy 空间，并计算内侧竖线能量的上确界。`hardyBoundarySpace` 是具有几乎处处边界极限的 Hardy 函数之边界数据生成的闭线性空间。`hardyResidualOperator` 把双线算子正交压缩到该空间。`EnergyMatrixBound.lean` 的 `hardy_interpolated_window_matrix_bound` 把这一下界延拓到直接插值下方窗口、对上方窗口除以平方根后插值的情形。`CertificateWindowEnergy.lean` 的 `physical_sample_grid_energy` 证明下方窗口采用 $m=Nu$ 插值时的范数积分，并给出坐标代换带来的 $1/N$。
+
+`rig2/lib_rig.py` 的 `arith_interval` 返回含 $1/N$ 的算术项。`n0/certify_n0.py` 随后把算术项与模型项之和除以两个范数。论文第 5 节和第 7 节证明中的商多除一次 $N$。若对脚本给出的商再除以 $N$，三个上端点都会低于相应的 $\delta_N$ 下端点，见 `rescaled_script_endpoints_lt_delta_endpoints`。算子范数的直接下界使用脚本的归一化。三个实际分段线性窗口都已有定理把 $Q$ 接到算子上，具体数值证书见下文。
+
+按 `n0/report.md` 的参数重新生成了 $N=90014,90026,40022$ 三对窗口，并分别运行了 `n0/certify_n0.py`。复算发现，旧主脚本导出算术项时会把两个高精度端点舍入成同一浮点数，独立模型审计在加权积分为负时会交换区间上下端点。现已采用向外舍入和区间乘法，在同一批窗口上重新计算三个点。$N=90014$ 的独立算术值和独立模型区间均落在主脚本对应的区间中。下表给出向外舍入到 12 位小数的复算区间。
+
+| $N$ | 脚本 $Q$ 区间 | 脚本及 Lean 核验的 $\delta_N$ 区间 |
+|---:|---|---|
+| 90014 | [0.195586911272, 0.195586922057] | [0.147566609083, 0.147566682868] |
+| 90026 | [0.168100323249, 0.168100329000] | [0.147559360001, 0.147559433781] |
+| 40022 | [0.198799361727, 0.198799375954] | [0.198146863703, 0.198146962778] |
+
+
 ## Hexagon 的单移位恒等式
 
 Hexagon 原文定理 1.1 要求对每个充分大的 $X$，在 $[X,2X]$ 内找出至少 $X\exp(-(\log X)^\varepsilon)$ 个偶数；每个模数须同时具有至少 $(\log N)^D$ 个小素数表示和所述算子下界。仓库论文附录把相对密度写成了 $1-\exp(-(\log X)^\varepsilon)$，强于引用的定理。原文式 (6) 后取 $d=\varepsilon/3$、$z=(\log X)^d$、$H=z^u$、$M=zH$，所以 $H^{3/2}/M=(\log X)^{d(u/2-1)}$。见[原文定理](../falsify/hexagon_layout.txt#L37)和[参数选取](../falsify/hexagon_layout.txt#L175)。
@@ -184,7 +196,7 @@ Hexagon 原文定理 1.1 要求对每个充分大的 $X$，在 $[X,2X]$ 内找�
 $$
 |B_N(B)|\le C(g)\, M\sqrt{N/H}\,\|T_N\|.
 $$
-下窗口 $B$ 支撑在 $[M,2M]$ 中长至多 $H$ 的区间上，满足 $|B|\le1$、$|B'|\le1/H$。常数只依赖固定的上窗口 $g$，由 `hexagonUpperEnergy` 给出。该归一化只给出窗口范数的上界，零窗口也满足这些条件。要用上述不等式推出算子下界，还需在指定的模数集上构造有大偏差的下窗口。
+下窗口 $B$ 支撑在 $[M,2M]$ 中长至多 $H$ 的区间上，满足 $|B|\le1$、$|B'|\le1/H$。常数只依赖固定的上窗口 $g$，由 `hexagonUpperEnergy` 给出。该归一化只给出窗口范数的上界，零窗口也满足这些条件。后续的 `hexagon_normalized_positive_row` 构造了归一化的大偏差下窗口。
 
 
 `HexagonBuchstab.lean` 从 $1\le u\le2$ 上的 $\omega(u)=1/u$ 出发，逐个单位区间积分构造函数，证明 $u>2$ 时 $u\omega'(u)=\omega(u-1)-\omega(u)$。若所有充分大的 $u$ 都满足 $\omega(u)\le\omega(u+1)$，微分方程使函数在尾部单调递减，于是尾部导数恒为零。将常值尾部逐个单位区间往回延拓会与初值矛盾。`exists_hexagon_buchstab_parameter` 由此对任意实数 $D$ 和 $d>0$ 找到 $u>4$，同时满足 $d(u/2-1)>D+2$ 与 $\omega(u)>\omega(u+1)$，给出 Hexagon 式 (6) 的两个条件。
@@ -193,7 +205,49 @@ $$
 $$
 \frac{B_N}{\log U\,\log N}-\lfloor\sqrt U\rfloor\lfloor\log_2 U\rfloor.
 $$
-要得到定理 1.1 在每个充分大区间内的结论，仍需在选定的算术级数上给出足够大的平均偏差，并代入尺度参数。
+后续的 `hexagon_prime_pairs_and_original_norm` 用行平均、素数幂例外界与上述计数完成了原文定理 1.1。
+
+## 第 7 节三个固定窗口的整数复核
+
+`lean/paper/data/` 保存三对实际窗口的坐标和系数。每组数据用了一个二进制分母。`n0/window_data.py` 将原归档转为该格式，逐项往返比对所有坐标和系数。原归档的 SHA-256 分别为
+
+| $N$ | 原 `.npz` 的 SHA-256 |
+|---:|---|
+| 40022 | `fa38c05d26c0f1aed30a492875333b7ed0f7fb38d6477dd01374b154511a971b` |
+| 90014 | `e8cd1f72b1268fa7948855a8ccd2382c708e87684c2a85625d4c56b43d1b3b40` |
+| 90026 | `247b4bdbdabb82794528587f2ad584b86bc298a54c8d9f90cd0e59cd995a3eb4` |
+
+从仓库根目录运行下列命令可用 Python 标准库核验随仓库保存的窗口。输出包含实际数据文件的 SHA-256、两侧能量、带符号模型项和每一步的区间端点。
+
+```sh
+python3 n0/check_window_intervals.py lean/paper/data/*.gbw
+```
+
+| $N$ | 整数程序的 $Q$ 闭区间 | $Q-\delta_N$ 的下界 |
+|---:|---|---:|
+| 40022 | [0.198799371216, 0.198799372414] | 0.000652411529 |
+| 90014 | [0.195586918699, 0.195586920224] | 0.048020238133 |
+| 90026 | [0.168100327183, 0.168100327543] | 0.020540895704 |
+
+程序在 $2^{-96}$ 网格上向外取整。对数使用带余项的正项级数，平方根使用整数平方根。程序在元素公共细分上积分，用权函数的凹性给出仿射上下界，并对模型中平方根的线性插值误差逐单元求界。`n0/window_integer_bounds.json` 保存完整结果。
+
+`SectionSevenTests.lean` 对这三份具体数据分别证明节点严格递增、端点为零、支撑分离及 $Q_N\le\|T_N\|$。`CertificateWeightChords.lean` 和 `CertificateBernsteinMoments.lean` 证明数值程序使用的弦界及三个一次函数乘积、一次函数乘三次幂的积分公式。表内三个 $Q$ 的端点由独立整数程序计算，尚待全部有限求和和积分包络在 Lean 内核中逐项复核。
+
+
+对三个固定窗口，`packed_lambdaSum_eq_rows` 已将实际算术项写成带有 $1/N$ 的行和。Lean 已逐个核查 $m=3$ 的两种移位、所有素数幂权重和全部零项，并证明该行对算术项的贡献分别落在下表的闭区间内。
+
+| $N$ | 每个方向的移位数 | $m=3$ 的贡献（Lean 已证） |
+|---:|---:|---|
+| 40022 | 250 | [0.00866439, 0.00866441] |
+| 90014 | 60 | [0.00642540, 0.00642541] |
+| 90026 | 60 | [0.00544687, 0.00544688] |
+
+`CertificatePrimeWeights.lean` 通过小素因子筛或互素分解核验每个权重，`CertificateShiftRows.lean` 用精确有理插值、有余项的对数级数和整数平方根包住完整的移位和。三个结论为 `SectionSevenTests.lean` 中的 `witness40022_arithmetic_row_three`、`witness90014_arithmetic_row_three` 和 `witness90026_arithmetic_row_three`。对 $N=90014$，`witness90014_first32` 还证明 $1\le m\le32$ 的全部行贡献之和在 [0.02756448, 0.02756449] 内，包含互素筛选和素数幂零权重。完整窗口的算术、能量和模型积分证书按模数记录于下文。
+
+
+固定窗口的下侧归一化能量已有完整 Lean 上界。对 $N=40022,90014,90026$，依次为 $1.001861,1.001407,1.002491$。三个 `witness*_lower_energy_le` 分别覆盖 4150、9149、9151 个单元。证明使用两张各 7168 点的网格，核验 $x^{p/q}$ 的有理上界后，在每个单元积分仿射函数的平方。`packed_quotient_eq_components` 核对了算术项、模型项和两个归一化能量中的 $2\pi$ 因子。
+
+`CertificateWindowPositivity.lean` 对每组窗口证明了两个能量均严格为正，对任意实数 $\alpha$ 和固定 $\beta=1/8$ 成立。每个窗口的第一个系数为零，第二个系数非零。第一个非退化单元的能量严格为正，其余单元的能量非负。因此三个归一化商的分母都有严格正性证明。
 
 ## Li–Liu 原始主定理与剩余谱条件
 

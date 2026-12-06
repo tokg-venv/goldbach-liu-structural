@@ -9,7 +9,7 @@
 
 | 条目 | 状态 | 产物 |
 |---|---|---|
-| Thm 7.1 区间端点比较 | 已证 | `Certified.lean` 在给定包络时比较端点。第 7 节三个具体窗口的严格数值包络仍待 Lean 核验。 |
+| Thm 7.1 区间端点比较 | 已证 | `Certified.lean` 在给定包络时比较端点。第 7 节的固定窗口、严格下界与程序复算见下表及数值证书记录。 |
 | Thm 5.1 Courant–Fischer | 完成 | `Variational.lean` |
 | 命题 3.5（$e^s$ 与 $e^{2s}$）| 完成 | 论文 + `CountCoprime.lean` + 312 组暴力比对 |
 | `grh-compact` 编译与审计 | 完成 | 9843 任务零错误；五条主定理公理干净，见 `lean/grh-axioms.txt` |
@@ -42,6 +42,9 @@
 | 第 5 节 Green 核与变分 | 实际窗口的上确界已证 | `smooth_residual_matrix_supremum` 对固定支撑、模型矩为零的光滑窗口给出实际轮廓矩阵元模平方的精确上确界。 |
 | 第 6 节双窗口矩阵元 | 已证 | `riesz_matrix_eq_lambdaSum_sub_modelSum` 给出正负移位及模型和的严格截断。 |
 | 第 7 节 Hardy 算子下界 | 已证 | `hardyStrip_rieszWindow_norm` 从条带内侧能量的上确界计算范数。`hardy_interpolated_window_matrix_bound` 对证书采用的两种插值窗口给出 Hardy 压缩的下界。 |
+| 第 7 节严格数值包络 | 三个阈值均已核验 | 整数区间程序可复算三份归档。各窗口通过 Lean 的算子下界与审计记录见[剩余路线图](REMAINING.md)。 |
+| Hexagon 定理 6.1 | 原文的两个同时结论已证 | 每个充分大的实数区间 $[X,2X]$ 至少有 $X\exp(- (\log X)^\varepsilon)$ 个偶数同时满足小素数表示下界和原算子范数下界。[Lean 声明](../lean/paper/src/HexagonRealBlocks.lean) |
+| Li–Liu 主定理 | 加权渐近式与定量素数对下界已有条件证明 | 固定依赖提供 GRH。尚缺对所有充分大偶数成立的谱宽度 (S)，其等价算术条件见[谱假设说明](S-HYPOTHESIS.md)。 |
 
 ## 二、轮次明细（本目标）
 
@@ -2261,7 +2264,7 @@ Lean 侧：`hKvan` 的数学内容已解决，但把新证明形式化（eta-尺
 这是纯装配，不新增数学假设；Theorem 3.2 的 K 块分析证明仍未形式化。
 审计：AUDIT PASSED，1003 reports / 1000 declarations，0 unexpected axioms。
 
-## Round 207（hIntK 的 HS 一致界：部分完成）
+## Round 207（历史记录，当时仅完成 hIntK 的一致界）
 
 新增 `lean/paper/src/ContourIntegrableK.lean`：
 
@@ -2275,7 +2278,7 @@ Lean 侧：`hKvan` 的数学内容已解决，但把新证明形式化（eta-尺
 可测性引理，直接 `measurability` 失败。下一步可改走 Beta 区域（用 `measurable_beta_both`
 和 `KminusG_eq_Kminus`）或先补 Gamma/zeta 可测性。
 
-以上为 Round 207 时的状态。
+以上为 Round 207 时的状态。此后的六项可积性证明已合入 `main`。
 
 ## 解析延拓 K 核的可积性
 
@@ -2294,3 +2297,24 @@ Lean 侧：`hKvan` 的数学内容已解决，但把新证明形式化（eta-尺
 `lean/paper/src/RieszWindowShifts.lean` 中的 `riesz_matrix_eq_lambdaSum_sub_modelSum` 以两条竖线上的实际 Riesz 窗口为输入，左端为解析延拓剩余算子的混合积分。对两个实光滑紧支窗口，若支撑满足 $0<a_f\le b_f<a_g\le b_g$，右端为 `lambdaSum` 减 `modelSum`。算术项含 $1/N$，模型项使用 `Jfun`。正移位上界为 $\lceil b_g-a_f\rceil-1$，负移位及模型上界为 $\lceil b_f+b_g\rceil-1$。本定理取 $N>2$ 和两条位于 $(0,1/2)$ 的不同竖线。
 
 `RieszWindowForm.lean` 先还原单窗口的二次型，`RieszWindowMatrix.lean` 以复极化分离两个窗口并证明模型项的截断，`RieszWindowShifts.lean` 再逐项重排正负同余类。窗口在闭支撑区间的两个端点取零，所以在整数端点上也得到严格截断。原文“exactly”若指每个允许的移位必有非零贡献，则零窗口即给出反例。
+
+
+## 第 7 节的三个具体阈值与 Hexagon 单移位
+
+`deltaN_90014_enclosure`、`deltaN_90026_enclosure` 和 `deltaN_40022_enclosure` 给出脚本复算表中的双边阈值。证明只用固定的 Mathlib 和仓库定义。对数用有限有理级数核验，孪生素数常数使用 $\zeta(2)$ 的 Euler 乘积和显式的 $1-P^{-2}$ 尾界。各固定窗口的独立整数区间与 Lean 证书见[剩余路线图](REMAINING.md)。插值窗口已有逐单元能量公式和精确模型积分，见 `CertificateWindowMesh.lean` 与 `CertificateCellMoments.lean`。
+
+`hexagon_matrix_eq_neg_bias` 证明论文附录的矩阵元恒等式 $-B_N/N$，`hexagon_bias_le_hardy_norm` 将其接到 Hardy 压缩的算子范数。后续的 `hexagon_prime_pairs_and_original_norm` 给出了每个充分大区间的模数个数下界。
+
+
+`HexagonEnergy.lean` 中的 `hexagon_bias_norm_estimate` 对 $\alpha=1/\log N<\beta<1/2$、$0<H\le M<N/20$ 给出
+$$
+|B_N(B)|\le C(g)\, M\sqrt{N/H}\,\|T_N\|.
+$$
+下窗口 $B$ 支撑在 $[M,2M]$ 中长至多 $H$ 的区间上，满足 $|B|\le1$、$|B'|\le1/H$。常数只依赖固定的上窗口 $g$，由 `hexagonUpperEnergy` 给出。该归一化只给出窗口范数的上界，零窗口也满足这些条件。后续的 `hexagon_normalized_positive_row` 构造符合这些条件的正偏差窗口。
+
+
+## 第 7 节固定窗口与独立整数检查
+
+`witness40022_quotient_le`、`witness90014_quotient_le`、`witness90026_quotient_le` 分别将归档中的具体插值窗口接到纸面指定竖线上的 Hardy 压缩。`n0/check_window_intervals.py` 从同一批精确二进制系数独立计算三个窗口的 $Q$，三个区间都落在原脚本的报告区间内。最小的 $Q-\delta_N$ 下界在 $N=40022$，为 0.000652411529。各区间、复现命令及尚待 Lean 内核复核的数值步骤见 [剩余路线图](REMAINING.md#第-7-节三个固定窗口的整数复核)。
+
+Lean 还逐项核验了三份窗口在 $m=3$ 的完整算术贡献，覆盖两个方向各 250、60、60 个移位，合计 740 项。见 `SectionSevenTests.lean` 中的三条 `*_arithmetic_row_three` 定理。

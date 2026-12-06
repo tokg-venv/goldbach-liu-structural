@@ -31,36 +31,22 @@ theorem IsS_iff_le_tMax (hc : 0 < c) (ht0 : 0 < t) (ht : t ≤ 1/2) :
     IsS c (t ^ 2) ↔ t ≤ tMax c
 ```
 
-这就是 (S) 的**可攻击形式**：除了一个标量不等式 `t ≤ tMax c`，什么都不剩。
+对单个模数，剩余检验是标量不等式 `t ≤ tMax c`。渐近谱假设要求选出同一个容许函数 $h$，使相应条件对所有充分大的偶数成立。
 
-## 三、(R) 已经被证伪
+## 三、三个具体模数上的 (R)
 
-`IsR c` 就是 `c ≤ 1`。本仓库的区间算术（`Certified.lean`）在 $N=90014$、$90026$、$40022$
-三个模数上给出 `c > 1` 的证书，余量分别是 32.54%、13.92%、0.329%。所以 `(R)` 在论文
-自己的范围 $N>e^{10}$ 内**是假的**。
+对 $N=90014,90026,40022$，整数区间程序用归档窗口计算出 $Q_N>\delta_N$。Lean 已验出这三个窗口都满足 $Q_N\le\|T_N\|$。完整整数端点、各项 Lean 证书进度见 [第 7 节复核记录](REMAINING.md#第-7-节三个固定窗口的整数复核)。
 
-于是 Li–Liu 的析取 `(S) ∨ (R)` 塌缩成 `(S)` 一条。
+这三个有限见证检验从 $N>e^{10}$ 开始的逐点断言。对于起点未知的原始渐近 (R)，`liLiu_not_eventual_R` 另行给出了反证，`liLiu_cofinal_norm_growth` 在任意大的偶数上给出原算子的范数下界。[Lean 声明](../lean/paper/src/LiLiuSpectral.lean)
 
 ## 四、要证明 (S) 需要什么（这才是"难的那一步"）
 
-本仓库的结论（见 `README.md` 与 `docs/T轮-结构结果.md`）：
+算术级数上的单点计数与谱界所需的两点相关之间仍有差距。项目笔记分析了分布水平估计对正负移位之差给出的误差。[算术估计的比较](T轮-结构结果.md)
 
-> **没有任何 level-of-distribution 假设蕴含 (S)**；需要的是一条**两点 $\Lambda\Lambda$ 相关估计**。
+在固定的依赖和本项目的 GRH 定理下，`liLiu_some_S_iff_discrepancy` 给出了精确的等价条件。对每个 $\varepsilon>0$，须存在 $N_0$，使每个偶数 $N\ge N_0$ 在规定的尺度 $k(N)$ 上，对所有容许的实测试函数都满足 `ScaleBound N (scale N) (ε * singularSeries N)`。Lean 也证明了依赖中每个预先指定的对数宽度 `prescribedH j` 都失败。任意容许宽度的存在性仍待解决。[等价定理与宽度反例](../lean/paper/src/LiLiuSpectral.lean)
 
-意思是：$\bar c$ 不是"分布足够好"这类假设的推论。要证 (S)，必须直接估计
-$\sum_{n} \Lambda(n)\Lambda(n+h)$ 型的**两点相关**，这是 parity barrier 那一类问题。
+## 五、Li–Liu 主定理的逻辑方向
 
-**边界要说清楚**：这排除了 LoD 这一**类**输入，**没有**证明 (S) 不可证。全新思路不被排除。
+论文引用的 Li–Liu 结果从 GRH 和谱条件推出充分大偶数的 Goldbach 表示。固定依赖中的 GRH 声明已经通过公理审计并由 `GRHAvailable.lean` 引入。谱条件还涉及同一个随 $N$ 趋于无穷的函数 $h(N)$ 以及由它确定的 $\eta_N$。
 
-## 五、为什么 (S) 等价于目标本身
-
-Li–Liu 的定理是 `GRH(N) ∧ ((S) ∨ (R)) ⟹ Goldbach`。现在：
-
-| 条件 | 状态 |
-|---|---|
-| `GRH(N)` | **已证**（`lean/grh-lean/grh-compact`，公理审计见 `lean/grh-axioms.txt`），并已引入 `lean/paper/src/GRHAvailable.lean` |
-| `(R)` | **已证伪** |
-| `(S)` | 未证未否证 |
-
-所以定理形状变成 `(S) ⟹ Goldbach`。**证 (S) 就是证 Goldbach**（在 GRH 之下）。
-这不是"不可能"，是"S 就是目标的另一种写法"。
+只要 $0<\eta_N<1$，Lean 定理 `IsR.toIsS` 就给出 $(R)_N\Rightarrow(S)_N$。因此在该定义域内，$(S)_N\lor(R)_N$ 与 $(S)_N$ 等价。`liLiu_main_asymptotic` 已给出原始加权渐近式。`liLiu_prime_pairs_of_some_S` 和 `liLiu_eventual_goldbach_of_some_S` 已从一个容许宽度的谱条件推出定量素数对下界及充分大偶数的 Goldbach 表示。无条件结论仍缺上述宽度的存在性，或等价的一致算术估计。[主定理及素数对推论](../lean/paper/src/LiLiuMain.lean)

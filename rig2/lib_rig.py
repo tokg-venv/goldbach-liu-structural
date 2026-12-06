@@ -50,8 +50,9 @@ def c2_interval(Pmax=1000000):
         pm = int(p)-1
         x = IV.mpf(1)/IV.mpf(pm*pm)
         L = L + IV.log(1 - x)
-    tail = mp.mpf(1)/Pmax + mp.mpf(1)/(Pmax*Pmax) + 2*mp.mpf(1)/(Pmax**3)
-    return IV.exp(L + IV.mpf([-tail, mp.mpf(0)]))
+    inv = IV.mpf(1)/Pmax
+    tail = inv + inv**2 + 2*inv**3
+    return IV.exp(L + IV.mpf([-1, 0])*tail)
 
 def factor_int(n):
     n = int(n); f = {}
@@ -96,7 +97,7 @@ def _kappa(m, p, q):
 def norm_f_interval(nodes, c, N, al, dl, rel_tol=1e-7):
     p = 2*al; q = 2*dl
     pq = p + q
-    C0u = float((pq*pq + p + q + q*q).b)
+    C0u = (pq*pq + p + q + q*q).b
     Niv = IV.mpf(int(N))
     ivn = [IV.mpf(float(x)) for x in nodes]
     ivc = [IV.mpf(float(x)) for x in c]
@@ -118,7 +119,7 @@ def norm_f_interval(nodes, c, N, al, dl, rel_tol=1e-7):
         km = _kappa(mid,p,q)
         kp = kappap(mid)
         kb = _kappa(b,p,q)
-        err = 0.5*IV.mpf(C0u)*kb/(a*a)*I2
+        err = IV.mpf(0.5)*C0u*kb/(a*a)*I2
         val = km*I1 + kp*I1c
         return val, err
 
@@ -143,9 +144,10 @@ def norm_f_interval(nodes, c, N, al, dl, rel_tol=1e-7):
         vals[imax:imax+1] = [v1,v2]; errs[imax:imax+1] = [e1,e2]
     out = IV.mpf(0)
     for v in vals: out = out + v
-    werr = sum(float(e.b) for e in errs)
-    out = (out + IV.mpf([-werr, werr]))/(TWO_PI_IV*Niv)
-    return out, werr/(2*math.pi*float(N)), len(pieces), it
+    werr = sum((e.b for e in errs), IV.mpf(0))
+    energy_error = werr/(TWO_PI_IV*Niv)
+    out = (out + IV.mpf([-1, 1])*werr)/(TWO_PI_IV*Niv)
+    return out, math.nextafter(float(energy_error.b), math.inf), len(pieces), it
 
 # ---------------- 范数: g 侧 ----------------
 def norm_g_interval(un, d, N, al, dl, rel_tol=1e-9):

@@ -5,7 +5,7 @@
 import sys, time, json, math, numpy as np, os
 sys.path.insert(0,'.'); sys.path.insert(0,'rig2')
 from lib_rig import *
-import lib_rig as LR
+from interval_bounds import outward_bounds
 
 t00 = time.time()
 pairfile = sys.argv[1]
@@ -23,35 +23,35 @@ out = dict(N=N, bg=bg, Kmax=Kmax, nb=len(nodes), ng=len(un), Rmax=Rmax, pairfile
 t0=time.time()
 C2 = c2_interval(1000000)
 delta_iv, S_iv = delta_N_interval(N, C2)
-print('\n[1] C_2 = [%.15f, %.15f] width=%.2e'%(float(C2.a),float(C2.b),float(C2.b-C2.a)), flush=True)
-print('    S(N) = [%.15f, %.15f] width=%.2e'%(float(S_iv.a),float(S_iv.b),float(S_iv.b-S_iv.a)), flush=True)
-print('    delta_N = [%.15f, %.15f] width=%.2e  (%.1fs)'%(float(delta_iv.a),float(delta_iv.b),float(delta_iv.b-delta_iv.a),time.time()-t0), flush=True)
-out.update(C2=[float(C2.a),float(C2.b)], S=[float(S_iv.a),float(S_iv.b)],
-           delta=[float(delta_iv.a),float(delta_iv.b)], delta_width=float(delta_iv.b-delta_iv.a))
+out.update(C2=outward_bounds(C2), S=outward_bounds(S_iv), delta=outward_bounds(delta_iv),
+           delta_width=float(delta_iv.b-delta_iv.a))
+print('\n[1] C_2 =', out['C2'], flush=True)
+print('    S(N) =', out['S'], flush=True)
+print('    delta_N =', out['delta'], '(%.1fs)' % (time.time()-t0), flush=True)
 
 # ---------- (2) 范数 ----------
 t0=time.time()
 al = IV.mpf(1)/IV.log(IV.mpf(N)); dl = IV.mpf(1)/IV.mpf(8) - al
 nf2, nf_werr, npieces, nit = norm_f_interval(nodes, c, N, al, dl, rel_tol=1e-7)
-print('\n[2] ||v_f||^2 = [%.12f, %.12f]  (width %.2e, pieces=%d, iters=%d, %.1fs)'%(
-    float(nf2.a),float(nf2.b),float(nf2.b-nf2.a),npieces,nit,time.time()-t0), flush=True)
+print('\n[2] ||v_f||^2 =', outward_bounds(nf2), '(pieces=%d, iters=%d, %.1fs)' %
+      (npieces, nit, time.time()-t0), flush=True)
 t0=time.time()
 ng2, ng_rel = norm_g_interval(un, d, N, al, dl, rel_tol=1e-9)
 nf_iv = IV.sqrt(nf2); ng_iv = IV.sqrt(ng2)
-print('    ||v_g||^2 = [%.12f, %.12f]  (width %.2e, %.1fs)'%(float(ng2.a),float(ng2.b),float(ng2.b-ng2.a),time.time()-t0), flush=True)
-print('    ||v_f||   = [%.12f, %.12f]'%(float(nf_iv.a),float(nf_iv.b)), flush=True)
-print('    ||v_g||   = [%.12f, %.12f]'%(float(ng_iv.a),float(ng_iv.b)), flush=True)
-out.update(nf2=[float(nf2.a),float(nf2.b)], ng2=[float(ng2.a),float(ng2.b)],
-           nf=[float(nf_iv.a),float(nf_iv.b)], ng=[float(ng_iv.a),float(ng_iv.b)],
+out.update(nf2=outward_bounds(nf2), ng2=outward_bounds(ng2),
+           nf=outward_bounds(nf_iv), ng=outward_bounds(ng_iv),
            nf_pieces=int(npieces), nf_iters=int(nit), ng_relerr=float(ng_rel))
+print('    ||v_g||^2 =', out['ng2'], '(%.1fs)' % (time.time()-t0), flush=True)
+print('    ||v_f|| =', out['nf'], flush=True)
+print('    ||v_g|| =', out['ng'], flush=True)
 
 # ---------- (3) 算术 Lambda 和 ----------
 t0=time.time()
 Lam = sieve_spf(int(bg*N)+10)
 ar_iv, nterms, mcount = arith_interval(nodes, c, un, d, N, Rmax, bg, Lam)
-print('\n[3] 算术 Lambda 和 = [%.16f, %.16f]  width=%.2e  (#terms=%d, #m=%d, %.1fs)'%(
-    float(ar_iv.a),float(ar_iv.b),float(ar_iv.b-ar_iv.a),nterms,mcount,time.time()-t0), flush=True)
-out.update(arith=[float(ar_iv.a),float(ar_iv.b)], arith_nterms=int(nterms), arith_nm=int(mcount))
+out.update(arith=outward_bounds(ar_iv), arith_nterms=int(nterms), arith_nm=int(mcount))
+print('\n[3] 算术 Lambda 和 =', out['arith'], '(#terms=%d, #m=%d, %.1fs)' %
+      (nterms, mcount, time.time()-t0), flush=True)
 
 # ---------- (4) 模型项 ----------
 t0=time.time()
@@ -59,29 +59,29 @@ ks, Jks, Eks, Rks = model_term_arrays(nodes, c, un, d, Kmax, N)
 sumRJ = float(np.sum(Rks*Jks))
 err_sumRJ = float(np.sum(Eks))
 print('\n[4] sum_k R(k)J(k) = %.16e  (误差界 %.2e, maxR=%.4f, %.1fs)'%(sumRJ, err_sumRJ, Rks.max(), time.time()-t0), flush=True)
-mod_iv = -(S_iv*IV.mpf([sumRJ-err_sumRJ, sumRJ+err_sumRJ]))
-print('    Theta_K = [%.16f, %.16f]  width=%.2e'%(float(mod_iv.a),float(mod_iv.b),float(mod_iv.b-mod_iv.a)), flush=True)
-out.update(sumRJ=sumRJ, err_sumRJ=err_sumRJ, model=[float(mod_iv.a),float(mod_iv.b)],
+mod_iv = -(S_iv * (IV.mpf(sumRJ) + IV.mpf([-err_sumRJ, err_sumRJ])))
+out.update(sumRJ=sumRJ, err_sumRJ=err_sumRJ, model=outward_bounds(mod_iv),
            sum_abs_RJ=float(np.sum(np.abs(Rks*Jks))), sum_abs_J=float(np.sum(np.abs(Jks))))
+print('    Theta_K =', out['model'], flush=True)
 
 # ---------- (5) RHS 与 Q ----------
 rhs = ar_iv + mod_iv
-print('\n[5] <T_N v_g,v_f> = RHS = [%.16f, %.16f]  width=%.2e'%(float(rhs.a),float(rhs.b),float(rhs.b-rhs.a)), flush=True)
-if float(rhs.a) >= 0:
-    Qlo_iv = rhs.a/(nf_iv.b*ng_iv.b); Qhi_iv = rhs.b/(nf_iv.a*ng_iv.a); sgn=1
-else:
-    Qlo_iv = (-rhs.b)/(nf_iv.b*ng_iv.b); Qhi_iv = (-rhs.a)/(nf_iv.a*ng_iv.a); sgn=-1
-Q_low = float(Qlo_iv.a) - 1e-12
-Q_high = float(Qhi_iv.b) + 1e-12
-print('    Q = |RHS|/(||v_f|| ||v_g||) = [%.12f, %.12f]  width=%.2e'%(Q_low, Q_high, Q_high-Q_low), flush=True)
-out.update(rhs=[float(rhs.a),float(rhs.b)], Q=[Q_low,Q_high])
+out['rhs'] = outward_bounds(rhs)
+print('\n[5] <T_N v_g,v_f> = RHS =', out['rhs'], flush=True)
+if nf_iv.a <= 0 or ng_iv.a <= 0:
+    raise ValueError('窗口范数的区间下界必须为正，才能认证这个商。')
+quotient = abs(rhs) / (nf_iv * ng_iv)
+Q_low, Q_high = outward_bounds(quotient + IV.mpf(['-1e-12', '1e-12']))
+Q_low = max(0.0, Q_low)
+out['Q'] = [Q_low, Q_high]
+print('    Q = |RHS|/(||v_f|| ||v_g||) =', out['Q'], flush=True)
 
 # ---------- (6) 判据 ----------
-delta_hi = float(delta_iv.b) + 1e-12
+delta_hi = outward_bounds(delta_iv + IV.mpf('1e-12'))[1]
 margin = Q_low - delta_hi
 margin_rel = margin/delta_hi
 err_abs = Q_high - Q_low
-print('\n[6] Q_lo = %.12f  vs  delta_N_hi = %.12f'%(Q_low, delta_hi), flush=True)
+print('\n[6] Q_lo =', Q_low, 'vs delta_N_hi =', delta_hi, flush=True)
 print('    余量 = %.6e  (相对 %.4f%%)   Q 区间宽 = %.2e ; 余量/区间宽 = %.1f'%(
     margin, 100*margin_rel, err_abs, (margin/err_abs if err_abs>0 else float('inf'))), flush=True)
 verdict = 'CERTIFIED: Q > delta_N' if margin > 0 else 'NOT CERTIFIED'
