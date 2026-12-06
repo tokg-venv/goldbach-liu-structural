@@ -306,3 +306,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 独立整数程序的逐单元舍入误差已有 Lean 证明。`shifted_cell_enclosure` 同时处理两个仿射窗口的有符号乘积和平方根的弦插值，得到程序中模型积分的误差系数。`rounded_lower_energy_cell` 和 `bounded_upper_energy_cell` 把两条仿射权函数界转成上下窗口能量积分的闭区间，并保留下窗口取整后的非负下界。[模型积分](../lean/paper/src/CertificateShiftedCellError.lean)与[能量积分](../lean/paper/src/CertificateRoundedEnergy.lean)。
 
 当 $N\ge4$ 且 $8<\log N$ 时，第 7 节实际 Hardy 压缩算子的范数等于 Li–Liu 原算子的范数。`sectionSevenOperatorNorm_eq_original` 用核列在两条边界的真实取值及自伴性，证明压缩保留完整算子范数。`liLiu_some_S_iff_sectionSeven_norm_decay` 随之给出原文宽度存在性的充要条件：对每个 $\varepsilon>0$，所有充分大的偶数 $N$ 都满足正文算子的 $\|T_N\|\le\varepsilon\mathfrak S(N)$。这个一致衰减估计仍待证明。[算子范数等式与宽度判据](../lean/paper/src/SectionSevenNormEquality.lean)。
+
+对精细模型网格，`join_model_slice` 证明独立验算相邻小区间后，带符号整数和与原网格累加器逐项相同。分段只改变每次交给内核的矩形数量。已用两个移位同时核对直接求和与分段求和。[模型网格检查器](../lean/paper/src/CertificateModelSlices.lean)。
