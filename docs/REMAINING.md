@@ -296,3 +296,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 独立整数区间程序使用的两类多项式积分已有通用的 Lean 证明。`unit_three_affine_moment` 核对三个一次因子之积，`unit_affine_cubic_moment` 核对一次因子与另一个一次因子的三次幂之积。[逐单元积分公式](../lean/paper/src/CertificateBernsteinMoments.lean)
 
 对 $N=40022$ 的归档窗口，`witness40022_lower_energy_le` 核验全部 4150 个下窗口单元，得到能量上界 $1.001861$。`sum40022To3209` 还证明两种方向各 250 个移位在 $1\le m\le3209$ 上的带符号算术贡献位于 $[0.193561160,0.193573220]$。完整算术和取到 $m=4001$。[能量证明](../lean/paper/src/CertificateLowerEnergy40022.lean)与[前 3209 行](../lean/paper/src/CertificateRows40022To3209.lean)。
+
+上窗口能量可按原始二进制系数逐段核验。`check_upper_mass_on_leaves` 证明整型网格求值和局部树读取给出原有的能量界。`extend_upper_energy` 只在前一段的起点与整数上界匹配时接续下一段。$N=40022$ 的上窗口共有 1,004,249 个单元。[Lean 检查器](../lean/paper/src/CertificateChunkEnergy.lean)与[分段装配](../lean/paper/src/CertificateUpperEnergyPrefix.lean)。
