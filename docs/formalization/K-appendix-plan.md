@@ -151,6 +151,9 @@
 - [done] Bsum（复版 B(L)）与 Bsum_eq_ofReal（复版是实版的强制转换）。
 - [done] 零剖面：Lplus_zero_profile、Lminus_zero_profile、I1_zero_profile、
   I3_zero_profile、Fh_zero_profile。
-- [next] S2：在 BsummatoryPolylog 假设下形式化 eta-尺度恒等式；
-  或直接证明 BsummatoryPolylog。然后 S1 收尾。
+- [done] **beta_first_mobius**（BetaIdentity.lean）：Möbius 替换 x = h t/(1−t) 把
+  第一个 improper Beta 积分（0,∞）化为（0,1）上的积分，使用 Mathlib 的
+  integral_image_eq_integral_abs_deriv_smul。这是证明 Beta 恒等式（一）（二）的关键第一步。
+- [next] 由 beta_first_mobius 完成 beta_identity_first（复幂代数化简）；
+  S2：在 BsummatoryPolylog 假设下形式化 eta-尺度恒等式；或直接证明 BsummatoryPolylog。
 - [next] S2 eta-尺度恒等式。

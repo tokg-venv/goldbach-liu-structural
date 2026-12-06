@@ -34,4 +34,63 @@ theorem beta_identity_third {s z : ℂ} {h : ℝ} (hh : 0 < h) :
   congr 1
   ring
 
+
+/-- Moebius substitution for the first improper Beta integral.  With
+f t = h t / (1 - t), the change of variables x = f t maps (0, 1) onto (0, +inf). -/
+theorem beta_first_mobius (s z : ℂ) {h : ℝ} (hh : 0 < h) :
+    (∫ x in Set.Ioi (0 : ℝ),
+        (x : ℂ) ^ (-(1 / 2) - s) * ((x + h : ℝ) : ℂ) ^ (-(1 / 2) - z))
+      = ∫ t in Set.Ioo (0 : ℝ) 1,
+          (|h / (1 - t) ^ 2| : ℝ) •
+            (((h * t / (1 - t) : ℝ) : ℂ) ^ (-(1 / 2) - s)
+              * (((h * t / (1 - t) + h : ℝ) : ℂ) ^ (-(1 / 2) - z))) := by
+  let f : ℝ → ℝ := fun t => h * t / (1 - t)
+  let fp : ℝ → ℝ := fun t => h / (1 - t) ^ 2
+  let g : ℝ → ℂ := fun u =>
+    (u : ℂ) ^ (-(1 / 2) - s) * ((u + h : ℝ) : ℂ) ^ (-(1 / 2) - z)
+  have hderiv : ∀ t ∈ Set.Ioo (0 : ℝ) 1, HasDerivWithinAt f (fp t) (Set.Ioo (0 : ℝ) 1) t := by
+    intro t ht
+    have ht1 : (1 : ℝ) - t ≠ 0 := by linarith [ht.2]
+    have hd : HasDerivAt (fun t : ℝ => h * t / (1 - t)) (h / (1 - t) ^ 2) t := by
+      have hnum : HasDerivAt (fun t : ℝ => h * t) h t := by
+        simpa using (hasDerivAt_id t).const_mul h
+      have hden : HasDerivAt (fun s : ℝ => 1 - s) (-1) t := by
+        have hbase := (hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)
+        convert hbase using 1
+        · ext s
+          rfl
+        · norm_num
+      have hq := hnum.div hden ht1
+      convert hq using 1
+      field_simp
+      ring
+    exact hd.hasDerivWithinAt
+  have hinj : Set.InjOn f (Set.Ioo (0 : ℝ) 1) := by
+    intro a ha b hb hab
+    have ha1 : (1 : ℝ) - a ≠ 0 := by linarith [ha.2]
+    have hb1 : (1 : ℝ) - b ≠ 0 := by linarith [hb.2]
+    simp only [f] at hab
+    field_simp [ha1, hb1] at hab
+    nlinarith
+  have himage : f '' Set.Ioo (0 : ℝ) 1 = Set.Ioi (0 : ℝ) := by
+    ext u
+    constructor
+    · rintro ⟨t, ht, rfl⟩
+      exact div_pos (mul_pos hh ht.1) (by linarith [ht.2])
+    · intro hu
+      have hu0 : (0 : ℝ) < u := hu
+      have hden : u + h ≠ 0 := by positivity
+      refine ⟨u / (u + h), ?_, ?_⟩
+      · constructor
+        · exact div_pos hu0 (by positivity)
+        · rw [div_lt_one (by positivity)]
+          linarith
+      · simp only [f]
+        field_simp [hden, hh.ne']
+        ring
+  have hcv := integral_image_eq_integral_abs_deriv_smul
+    (s := Set.Ioo (0 : ℝ) 1) measurableSet_Ioo hderiv hinj g
+  rw [himage] at hcv
+  simpa [g, f, fp] using hcv
+
 end BandCollapse
