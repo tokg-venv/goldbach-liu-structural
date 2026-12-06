@@ -112,4 +112,85 @@ lemma beta_ofReal_eq_exp_log {r : ℝ} (hr : 0 < r) :
     (r : ℂ) = ((Real.exp (Real.log r) : ℝ) : ℂ) := by rw [h]
     _ = Complex.exp ↑(Real.log r) := Complex.ofReal_exp _
 
+
+/-- Pointwise complex-power simplification behind the first Beta identity. -/
+private lemma beta_first_pointwise {s z : ℂ} {h t : ℝ} (hh : 0 < h)
+    (ht0 : 0 < t) (ht1 : t < 1) :
+    (|h / (1 - t) ^ 2| : ℝ) •
+      (((h * t / (1 - t) : ℝ) : ℂ) ^ (-(1 / 2) - s)
+        * (((h * t / (1 - t) + h : ℝ) : ℂ) ^ (-(1 / 2) - z)))
+    = (h : ℂ) ^ (-(s + z)) *
+        ((t : ℂ) ^ (-(1 / 2) - s) * ((1 - t : ℝ) : ℂ) ^ (s + z - 1)) := by
+  have h1 : (0 : ℝ) < 1 - t := by linarith
+  have hdiv1 : (h * t / (1 - t) : ℝ) = h * (t * (1 - t)⁻¹) := by
+    field_simp
+  have hdiv2 : (h * (t * (1 - t)⁻¹) + h : ℝ) = h * (1 - t)⁻¹ := by
+    field_simp
+    ring
+  have habs : (|h / (1 - t) ^ 2| : ℝ) = h * ((1 - t) ^ 2)⁻¹ := by
+    rw [abs_of_pos (by positivity)]
+    field_simp
+  have hlog0 : Real.log (h * ((1 - t) ^ 2)⁻¹) = Real.log h - 2 * Real.log (1 - t) := by
+    rw [Real.log_mul hh.ne' (inv_ne_zero (pow_ne_zero 2 h1.ne')), Real.log_inv, Real.log_pow]
+    ring
+  have hlog1 : Real.log (h * (t * (1 - t)⁻¹)) = Real.log h + Real.log t - Real.log (1 - t) := by
+    rw [Real.log_mul hh.ne' (mul_ne_zero ht0.ne' (inv_ne_zero h1.ne')),
+      Real.log_mul ht0.ne' (inv_ne_zero h1.ne'), Real.log_inv]
+    ring
+  have hlog2 : Real.log (h * (1 - t)⁻¹) = Real.log h - Real.log (1 - t) := by
+    rw [Real.log_mul hh.ne' (inv_ne_zero h1.ne'), Real.log_inv]
+    ring
+  rw [hdiv1, hdiv2, habs, Algebra.smul_def]
+  have hscalar : (algebraMap ℝ ℂ) (h * ((1 - t) ^ 2)⁻¹)
+      = Complex.exp ↑(Real.log (h * ((1 - t) ^ 2)⁻¹)) :=
+    beta_ofReal_eq_exp_log (by positivity)
+  conv_lhs => rw [hscalar]
+  rw [beta_ofReal_cpow_eq_exp (by positivity : 0 < h * (t * (1 - t)⁻¹)) (-(1 / 2) - s),
+    beta_ofReal_cpow_eq_exp (by positivity : 0 < h * (1 - t)⁻¹) (-(1 / 2) - z),
+    beta_ofReal_cpow_eq_exp hh (-(s + z)),
+    beta_ofReal_cpow_eq_exp ht0 (-(1 / 2) - s),
+    beta_ofReal_cpow_eq_exp h1 (s + z - 1)]
+  rw [hlog0, hlog1, hlog2]
+  rw [← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add, ← Complex.exp_add]
+  congr 1
+  push_cast
+  ring
+
+
+/-- **The first Beta identity of (4.2).** -/
+theorem beta_identity_first_improper {s z : ℂ} {h : ℝ} (hh : 0 < h) :
+    (∫ x in Set.Ioi (0 : ℝ),
+        (x : ℂ) ^ (-(1 / 2) - s) * ((x + h : ℝ) : ℂ) ^ (-(1 / 2) - z))
+      = (h : ℂ) ^ (-(s + z)) * Complex.betaIntegral (1 / 2 - s) (s + z) := by
+  rw [beta_first_mobius s z hh]
+  have hpoint : Set.EqOn
+      (fun t : ℝ => (|h / (1 - t) ^ 2| : ℝ) •
+        (((h * t / (1 - t) : ℝ) : ℂ) ^ (-(1 / 2) - s)
+          * (((h * t / (1 - t) + h : ℝ) : ℂ) ^ (-(1 / 2) - z))))
+      (fun t : ℝ => (h : ℂ) ^ (-(s + z)) *
+        ((t : ℂ) ^ (-(1 / 2) - s) * ((1 - t : ℝ) : ℂ) ^ (s + z - 1)))
+      (Set.Ioo (0 : ℝ) 1) := by
+    intro t ht
+    exact beta_first_pointwise hh ht.1 ht.2
+  rw [setIntegral_congr_fun measurableSet_Ioo hpoint]
+  rw [MeasureTheory.integral_const_mul]
+  congr 1
+  rw [Complex.betaIntegral, intervalIntegral.integral_of_le (by norm_num : (0 : ℝ) ≤ 1)]
+  rw [MeasureTheory.integral_Ioc_eq_integral_Ioo]
+  apply setIntegral_congr_fun measurableSet_Ioo
+  intro t ht
+  rw [show (1 / 2 - s) - 1 = -(1 / 2) - s by ring]
+  change (t : ℂ) ^ (-(1 / 2) - s) * (((1 - t : ℝ)) : ℂ) ^ (s + z - 1)
+      = (t : ℂ) ^ (-(1 / 2) - s) * ((1 : ℂ) - (t : ℂ)) ^ (s + z - 1)
+  rw [show (1 : ℂ) - (t : ℂ) = (((1 - t : ℝ)) : ℂ) by push_cast; ring]
+
+
+/-- **The second Beta identity of (4.2)** (the first with s and z exchanged). -/
+theorem beta_identity_second_improper {s z : ℂ} {h : ℝ} (hh : 0 < h) :
+    (∫ x in Set.Ioi (0 : ℝ),
+        (x : ℂ) ^ (-(1 / 2) - z) * ((x + h : ℝ) : ℂ) ^ (-(1 / 2) - s))
+      = (h : ℂ) ^ (-(s + z)) * Complex.betaIntegral (1 / 2 - z) (s + z) := by
+  have h := beta_identity_first_improper (s := z) (z := s) hh
+  simpa [add_comm] using h
+
 end BandCollapse
