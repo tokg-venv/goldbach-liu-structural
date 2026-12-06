@@ -224,3 +224,5 @@ Hexagon 的素数短区间输入已得到幂次节省。`hexagon_chebyshev_power
 第 7 节的第二个固定窗口由 `CertificateVerdict90026.lean` 核验。对 $N=90026$，`witness90026_quotient_gt` 给出商的严格下界 0.15354，`residual_norm_gt_delta_90026` 将它传递到实际算子范数。
 
 Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=z^{u+1}$、固定 $u>63$ 时，全部偶数行 $S_a$ 的总和乘以 $\log z/(MH)$ 趋于 $\omega(u)-\omega(u+1)$。当此差为正时，`hexagon_large_positive_row` 构造归一化的非负光滑窗口，并对每个充分大的 $z$ 给出一个偶数 $a$，满足 $S_a>cH/\log z$。短区间主项的误差对全部平移一致，已计入偶素数幂和自然数截断的边界。
+
+`hexagon_dyadic_many` 在实际 $[X,2X]$ 偶数剩余类上，从带权偏差和中扣除小于阈值的项及真素数幂例外，给出剩余模数个数的有限下界。`hexagon_primorial_dyadic_density_scale` 控制 $z=(\log X)^d$ 时真实全素数积的任意固定幂，连同对数因子，均小于 $\exp((\log X)^\varepsilon)$（$0<d<\varepsilon$ 且 $X$ 充分大）。
