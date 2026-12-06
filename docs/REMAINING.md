@@ -188,3 +188,9 @@ $$
 
 
 `HexagonBuchstab.lean` 从 $1\le u\le2$ 上的 $\omega(u)=1/u$ 出发，逐个单位区间积分构造函数，证明 $u>2$ 时 $u\omega'(u)=\omega(u-1)-\omega(u)$。若所有充分大的 $u$ 都满足 $\omega(u)\le\omega(u+1)$，微分方程使函数在尾部单调递减，于是尾部导数恒为零。将常值尾部逐个单位区间往回延拓会与初值矛盾。`exists_hexagon_buchstab_parameter` 由此对任意实数 $D$ 和 $d>0$ 找到 $u>4$，同时满足 $d(u/2-1)>D+2$ 与 $\omega(u)>\omega(u+1)$，给出 Hexagon 式 (6) 的两个条件。
+
+在实际的 $B_N$ 上，`HexagonCounting.lean` 已证实由平均偏差能保留多少个模数（`hexagon_many_biased_moduli`）。在 $[X,2X]$ 中剔除满足某个 $1\le m\le U$ 的 $N-m$ 为真素数幂的模数，至多损失 $U\lfloor\sqrt{2X}\rfloor\lfloor\log_2(2X)\rfloor$ 个。对剩余模数和 $1<U<N/2$，若非负窗口至多为 1 且在 $U$ 以上为零，`hexagon_prime_pair_bound` 证明较小素数 $p\le U$ 的不同表示数至少为
+$$
+\frac{B_N}{\log U\,\log N}-\lfloor\sqrt U\rfloor\lfloor\log_2 U\rfloor.
+$$
+要得到定理 1.1 在每个充分大区间内的结论，仍需在选定的算术级数上给出足够大的平均偏差，并代入尺度参数。

@@ -66,6 +66,48 @@ theorem buchstab_initial {u : ℝ} (hu : u ∈ Icc (1:ℝ) 2) : buchstab u = 1/u
   rw [buchstab_eq_iter (n:=0) hu.1 (by simpa using hu.2)]
   simp [buchstabIter,max_eq_right hu.1]
 
+/-- Integral form of the delay equation, valid starting at the first junction. -/
+theorem buchstab_integral_eq {u : ℝ} (hu : 2 ≤ u) :
+    u * buchstab u = 1 + ∫ t in (2:ℝ)..u, buchstab (t-1) := by
+  let n := ⌈u⌉₊
+  have hn : u ≤ (n:ℝ) := Nat.le_ceil u
+  have hu1 : 1≤u := by linarith
+  rw [buchstab_eq_iter (n:=n+1) hu1 (by push_cast; linarith)]
+  simp only [buchstabIter,max_eq_right hu,max_eq_right hu1]
+  have eu : u ≠ 0 := by linarith
+  field_simp
+  congr 1
+  apply intervalIntegral.integral_congr
+  intro t ht
+  rw [uIcc_of_le hu] at ht
+  exact (buchstab_eq_iter (by linarith [ht.1]) (by linarith [ht.2])).symm
+
+/-- Initial data on [1,2] and the integrated delay equation uniquely determine
+the function on [1,∞), independently of its extension to negative arguments. -/
+theorem buchstab_eq_of_integral_equation (w : ℝ → ℝ)
+    (hinit : ∀ u ∈ Icc (1:ℝ) 2, w u = 1/u)
+    (hstep : ∀ u : ℝ, 2≤u → u * w u = 1 + ∫ t in (2:ℝ)..u, w (t-1)) :
+    ∀ u : ℝ, 1≤u → buchstab u = w u := by
+  have interval (n : ℕ) : ∀ u : ℝ, 1≤u → u≤(n:ℝ)+2 → buchstab u = w u := by
+    induction n with
+    | zero =>
+      intro u hu hub
+      have hm : u ∈ Icc (1:ℝ) 2 := ⟨hu, by simpa using hub⟩
+      exact (buchstab_initial hm).trans (hinit u hm).symm
+    | succ n ih =>
+      intro u hu hub
+      by_cases h : u≤2
+      · exact (buchstab_initial ⟨hu,h⟩).trans (hinit u ⟨hu,h⟩).symm
+      have h2 : 2≤u := (lt_of_not_ge h).le
+      apply mul_left_cancel₀ (show u ≠ 0 by linarith)
+      rw [buchstab_integral_eq h2,hstep u h2]
+      congr 1
+      apply intervalIntegral.integral_congr
+      intro t ht
+      rw [uIcc_of_le h2] at ht
+      exact ih (t-1) (by linarith [ht.1]) (by push_cast at hub; linarith [ht.2])
+  exact fun u hu => interval ⌈u⌉₊ u hu (by linarith [Nat.le_ceil u])
+
 theorem buchstab_hasDerivAt {u : ℝ} (hu : 2<u) :
     HasDerivAt buchstab ((buchstab (u-1)-buchstab u)/u) u := by
   let n := ⌈u⌉₊
