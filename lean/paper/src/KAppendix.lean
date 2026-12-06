@@ -786,4 +786,19 @@ theorem PNcoeff_mul {N m n : ℕ} (hmn : Nat.Coprime m n)
   rw [if_pos ⟨hsq, hodd, hcop⟩, if_pos ⟨hm, hmo, hmN⟩, if_pos ⟨hn, hno, hnN⟩]
   rw [hmn.primeFactors_mul, Finset.prod_union hmn.disjoint_primeFactors]
 
+/-- Real version of the P_N coefficients (the complex version is its coercion). -/
+noncomputable def PNcoeffR (N m : ℕ) : ℝ :=
+  if Squarefree m ∧ Odd m ∧ Nat.Coprime m N then
+    ∏ p ∈ m.primeFactors, ((p : ℝ) - 2)⁻¹
+  else 0
+
+/-- The complex coefficients PNcoeff are the coercions of the real coefficients PNcoeffR. -/
+theorem PNcoeff_eq_ofReal (N m : ℕ) : PNcoeff N m = (PNcoeffR N m : ℂ) := by
+  unfold PNcoeff PNcoeffR
+  by_cases h : Squarefree m ∧ Odd m ∧ Nat.Coprime m N
+  · rw [if_pos h, if_pos h]
+    simp
+  · rw [if_neg h, if_neg h]
+    simp
+
 end BandCollapse
