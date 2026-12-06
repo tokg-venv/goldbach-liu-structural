@@ -609,4 +609,36 @@ theorem cCoeff_one (N : ℕ) : cCoeff N 1 = 1 := by
   rw [Nat.divisors_one]
   simp [etaCoeff_one, PNcoeff_one]
 
+/-- A prime is squarefree. -/
+theorem prime_squarefree {p : ℕ} (hp : p.Prime) : Squarefree p := by
+  rw [Nat.squarefree_iff_prime_squarefree]
+  intro q hq hdvd
+  have hq2 : q * q ≠ 1 := by nlinarith [hq.two_le]
+  have heq : p = q * q := (hp.dvd_iff_eq hq2).mp hdvd
+  have hqp : p = q :=
+    (hp.dvd_iff_eq hq.one_lt.ne').mp (by rw [heq]; exact dvd_mul_right q q)
+  rw [hqp] at heq
+  nlinarith [hq.two_le]
+
+/-- The local factor at a prime p > 2 not dividing N: b_p = 1/(p-2). -/
+theorem PNcoeff_prime {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpN : ¬ p ∣ N) :
+    PNcoeff N p = ((p : ℂ) - 2)⁻¹ := by
+  have hsq : Squarefree p := prime_squarefree hp
+  have hodd : Odd p := (hp.eq_two_or_odd').resolve_left hp2
+  have hcop : Nat.Coprime p N := (hp.coprime_iff_not_dvd).mpr hpN
+  unfold PNcoeff
+  rw [if_pos ⟨hsq, hodd, hcop⟩]
+  rw [hp.primeFactors]
+  simp
+
+/-- Prime powers p^v with v >= 2 have zero coefficient: b_{p^v} = 0. -/
+theorem PNcoeff_prime_pow {p N v : ℕ} (hp : p.Prime) (hv : 2 ≤ v) :
+    PNcoeff N (p ^ v) = 0 := by
+  unfold PNcoeff
+  rw [if_neg]
+  intro h
+  have hv0 : v ≠ 0 := by omega
+  have hpow := (Nat.squarefree_pow_iff hp.ne_one hv0).mp h.1
+  omega
+
 end BandCollapse
