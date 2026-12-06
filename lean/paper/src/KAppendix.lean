@@ -655,4 +655,35 @@ theorem cCoeff_two (N : ℕ) : cCoeff N 2 = -1 := by
   rw [hdiv]
   norm_num [etaCoeff_one, etaCoeff_two, PNcoeff_one, PNcoeff_two]
 
+
+/-- Even arguments have zero P_N coefficient (general form). -/
+theorem PNcoeff_even {N m : ℕ} (hm : Even m) : PNcoeff N m = 0 := by
+  unfold PNcoeff
+  rw [if_neg]
+  rintro ⟨-, hodd, -⟩
+  rcases hm with ⟨a, rfl⟩
+  rcases hodd with ⟨b, hb⟩
+  omega
+
+/-- The eta coefficient at an odd prime is +1. -/
+theorem etaCoeff_odd_prime {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : etaCoeff p = 1 := by
+  have hodd : Odd p := (hp.eq_two_or_odd').resolve_left hp2
+  rcases hodd with ⟨k, hk⟩
+  unfold etaCoeff
+  rw [if_neg hp.ne_zero]
+  have hpk : p - 1 = 2 * k := by omega
+  rw [hpk, pow_mul]
+  norm_num
+
+/-- Primitive value of c at an odd prime: c_p = b_p + 1. -/
+theorem cCoeff_prime {p N : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
+    cCoeff N p = PNcoeff N p + 1 := by
+  unfold cCoeff
+  rw [hp.divisors]
+  have hnot : (1 : ℕ) ∉ ({p} : Finset ℕ) := by
+    simpa [eq_comm] using hp.ne_one
+  rw [Finset.sum_insert hnot, Finset.sum_singleton]
+  simp only [Nat.div_one, etaCoeff_one, PNcoeff_one, one_mul, etaCoeff_odd_prime hp hp2]
+  rw [Nat.div_self hp.pos, PNcoeff_one]
+
 end BandCollapse
