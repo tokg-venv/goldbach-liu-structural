@@ -149,6 +149,8 @@
   Appendix 中列为初等外部输入的估计，下一阶段单独形式化。
 - [done] BsumR_mono（B(L) 单调）与 BsummatoryPolylog（B(L) 的 polylog 增长界作为显式 Prop）。
 - [done] Bsum（复版 B(L)）与 Bsum_eq_ofReal（复版是实版的强制转换）。
+- [done] 零剖面：Lplus_zero_profile、Lminus_zero_profile、I1_zero_profile、
+  I3_zero_profile、Fh_zero_profile。
 - [next] S2：在 BsummatoryPolylog 假设下形式化 eta-尺度恒等式；
   或直接证明 BsummatoryPolylog。然后 S1 收尾。
 - [next] S2 eta-尺度恒等式。

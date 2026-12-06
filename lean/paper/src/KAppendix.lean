@@ -911,4 +911,28 @@ theorem Bsum_eq_ofReal (N L : ℕ) : Bsum N L = (BsumR N L : ℂ) := by
   push_cast
   rfl
 
+theorem Lplus_zero_profile (Ξ α β : ℝ) (x : ℝ) :
+    Lplus Ξ α β (fun _ => 0) x = 0 := by
+  unfold Lplus
+  simp
+
+theorem Lminus_zero_profile (Ξ α β : ℝ) (x : ℝ) :
+    Lminus Ξ α β (fun _ => 0) x = 0 := by
+  unfold Lminus
+  simp [Lplus_zero_profile]
+
+theorem I1_zero_profile (Ξ α β : ℝ) (A : ℝ) :
+    I1 Ξ α β (fun _ => 0) A = 0 := by
+  simp [I1, Lminus_zero_profile, Lplus_zero_profile]
+
+theorem I3_zero_profile (Ξ α β : ℝ) (A : ℝ) :
+    I3 Ξ α β (fun _ => 0) A = 0 := by
+  simp [I3, Lminus_zero_profile, Lplus_zero_profile]
+
+theorem Fh_zero_profile (Ξ α β : ℝ) (A : ℝ) :
+    Fh Ξ α β (fun _ => 0) A = 0 := by
+  unfold Fh
+  rw [I1_zero_profile, I3_zero_profile]
+  simp
+
 end BandCollapse
