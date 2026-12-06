@@ -801,4 +801,51 @@ theorem PNcoeff_eq_ofReal (N m : ℕ) : PNcoeff N m = (PNcoeffR N m : ℂ) := by
   · rw [if_neg h, if_neg h]
     simp
 
+theorem PNcoeffR_zero (N : ℕ) : PNcoeffR N 0 = 0 := by
+  unfold PNcoeffR
+  rw [if_neg]
+  rintro ⟨hsq, -, -⟩
+  exact not_squarefree_zero hsq
+
+theorem PNcoeffR_one (N : ℕ) : PNcoeffR N 1 = 1 := by
+  have h : (PNcoeffR N 1 : ℂ) = 1 := by
+    rw [← PNcoeff_eq_ofReal]
+    exact PNcoeff_one N
+  exact Complex.ofReal_injective (by simpa using h)
+
+theorem PNcoeffR_nonneg (N m : ℕ) : 0 ≤ PNcoeffR N m := by
+  unfold PNcoeffR
+  split_ifs with h
+  · apply Finset.prod_nonneg
+    intro p hp
+    have hpp : p.Prime := Nat.prime_of_mem_primeFactors hp
+    have hpdvd : p ∣ m := Nat.dvd_of_mem_primeFactors hp
+    have hp2le : 2 ≤ p := hpp.two_le
+    have hp2 : p ≠ 2 := by
+      rintro rfl
+      rcases h.2.1 with ⟨k, hk⟩
+      rcases hpdvd with ⟨t, ht⟩
+      omega
+    have hp3 : 3 ≤ p := by omega
+    have hpgt : (2 : ℝ) < (p : ℝ) := by exact_mod_cast (by omega : 2 < p)
+    have hpos : (0 : ℝ) < (p : ℝ) - 2 := by linarith
+    exact inv_nonneg.mpr hpos.le
+  · exact le_refl 0
+
+/-- The real summatory function B(L) = sum_{m <= L} b_m. -/
+noncomputable def BsumR (N L : ℕ) : ℝ :=
+  ∑ m ∈ Finset.range (L + 1), PNcoeffR N m
+
+theorem BsumR_one (N : ℕ) : BsumR N 1 = 1 := by
+  unfold BsumR
+  have h : Finset.range (1 + 1) = ({0, 1} : Finset ℕ) := by decide
+  rw [h]
+  simp [PNcoeffR_zero, PNcoeffR_one]
+
+theorem BsumR_nonneg (N L : ℕ) : 0 ≤ BsumR N L := by
+  unfold BsumR
+  apply Finset.sum_nonneg
+  intro m hm
+  exact PNcoeffR_nonneg N m
+
 end BandCollapse

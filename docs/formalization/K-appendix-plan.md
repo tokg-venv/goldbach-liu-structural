@@ -143,6 +143,7 @@
 - [done] PNcoeff_mul：互素、平方自由、奇且与 N 互素的 m,n 上 b_{mn}=b_m b_n。
 - [done] PNcoeffR（实数版 b_m）与 PNcoeff_eq_ofReal（复系数是其强制转换），
   为求和界 B(L) 的实数分析做准备。
+- [done] PNcoeffR_zero/one/nonneg，BsumR（B(L) 的实定义），BsumR_one、BsumR_nonneg。
 - [next] S1 剩余：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0。
-  S2 剩余：B(L) 的求和界（需要 2^{ω(m)}/m 的和估计）、eta-尺度恒等式与 Abel 正则化。
+  S2 剩余：B(L) 的增长界（需要 2^{ω(m)}/m 的和估计）、eta-尺度恒等式与 Abel 正则化。
 - [next] S2 eta-尺度恒等式。
