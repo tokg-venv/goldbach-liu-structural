@@ -567,4 +567,46 @@ theorem Fh_conj_profile {Ξ α β : ℝ} (hhat : ℝ → ℂ) {A : ℝ} (hA : 0 
   rw [I1_conj_profile hhat (le_of_lt hA), I3_conj_profile hhat hA]
   simp
 
+/-! ## Coefficient objects for the eta-scale identity (S2)
+
+The eta-scale identity needs the Dirichlet coefficients b_m of P_N and c_l of eta P_N.
+Here we record the coefficient definitions and the elementary values used at the start
+of the identity; the analytic Dirichlet-series identities are the content of S2 proper. -/
+
+/-- Coefficients of the Dirichlet eta function: eta(n) = (-1)^(n-1) for n >= 1. -/
+noncomputable def etaCoeff (n : ℕ) : ℂ :=
+  if n = 0 then 0 else (-1 : ℂ) ^ (n - 1)
+
+/-- Coefficients b_m of P_N(w) = prod_{p>2, p nmid N} (1 + p^(-w)/(p-2)):
+nonzero exactly on squarefree odd m coprime to N, where b_m = prod_{p|m} (p-2)^(-1). -/
+noncomputable def PNcoeff (N m : ℕ) : ℂ :=
+  if Squarefree m ∧ Odd m ∧ Nat.Coprime m N then
+    ∏ p ∈ m.primeFactors, ((p : ℂ) - 2)⁻¹
+  else 0
+
+/-- Dirichlet coefficients c_l of eta P_N: the Dirichlet convolution of eta and b. -/
+noncomputable def cCoeff (N l : ℕ) : ℂ :=
+  ∑ d ∈ l.divisors, etaCoeff d * PNcoeff N (l / d)
+
+theorem etaCoeff_zero : etaCoeff 0 = 0 := by
+  simp [etaCoeff]
+
+theorem etaCoeff_one : etaCoeff 1 = 1 := by
+  simp [etaCoeff]
+
+theorem etaCoeff_two : etaCoeff 2 = -1 := by
+  norm_num [etaCoeff]
+
+theorem PNcoeff_zero (N : ℕ) : PNcoeff N 0 = 0 := by
+  simp [PNcoeff]
+
+theorem PNcoeff_one (N : ℕ) : PNcoeff N 1 = 1 := by
+  unfold PNcoeff
+  simp
+
+theorem cCoeff_one (N : ℕ) : cCoeff N 1 = 1 := by
+  unfold cCoeff
+  rw [Nat.divisors_one]
+  simp [etaCoeff_one, PNcoeff_one]
+
 end BandCollapse

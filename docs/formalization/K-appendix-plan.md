@@ -130,6 +130,8 @@
   **Fh_smul_unit（相位不变性，Appendix Prop. 1(d)）**。
 - [done] 共轭剖面：Lplus_conj_profile、Lminus_conj_profile、I1_conj_profile、
   I3_conj_profile（I1/I3 在 hhat → conj hhat 下取共轭）与 Fh_conj_profile（F_h 不变）。
+- [done] S2 系数对象起步：etaCoeff、PNcoeff（P_N 的系数，非零于平方自由奇且与 N 互素的 m）、
+  cCoeff（eta P_N 的 Dirichlet 卷积），以及 etaCoeff_zero/one/two、PNcoeff_zero/one、cCoeff_one。
 - [next] S1 剩余：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0。
-  下一步可用 I3_eq_conj 与 I1(0) 的对称性证明 ∫F_h=0。
+  S2 剩余：b_m/c_l 的局部因子、求和界 B(L)、eta-尺度恒等式与 Abel 正则化。
 - [next] S2 eta-尺度恒等式。
