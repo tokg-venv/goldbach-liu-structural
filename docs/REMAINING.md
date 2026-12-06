@@ -194,3 +194,9 @@ $$
 \frac{B_N}{\log U\,\log N}-\lfloor\sqrt U\rfloor\lfloor\log_2 U\rfloor.
 $$
 要得到定理 1.1 在每个充分大区间内的结论，仍需在选定的算术级数上给出足够大的平均偏差，并代入尺度参数。
+
+## Li–Liu 原始主定理与剩余谱条件
+
+`LiLiuMain.lean` 使用固定依赖中 Li–Liu 原陈述的权函数、奇异级数、谱条件及素数对计数。依赖固定于 [conditional-goldbach-lean 的 c55db64](https://github.com/subfish-zhou/conditional-goldbach-lean/tree/c55db645f3b4aed00374fe4aa1fcee2428c88c4b/formalization)。Lean、Mathlib、grh-compact 三者沿用本项目的固定版本。
+
+`liLiu_eventual_GRH` 由 grh-compact 的本原 Dirichlet 特征零点定理给出。原定理 1.1 的定量误差和加权渐近式因而只需对所取的宽度证明 `HypothesisS h`。从 `∃ h, HypothesisS h` 还得到 `liLiu_prime_pairs_of_some_S` 的素数对个数下界和 `liLiu_eventual_goldbach_of_some_S` 的充分大偶数二素数表示。取一个满足该谱条件的宽度仍是独立的数学问题。
