@@ -353,4 +353,30 @@ theorem KquadFormBlockC_eq_zero_of_closedForm
       KquadFormBlockC N α β h = 0 :=
   fun h B => KquadFormBlockC_eq_zero_of_appendix hN0 hM hclosed.toData h B
 
+
+/-- Conjugating the profile conjugates one integral term of L^+. -/
+theorem integral_star_profile {Ξ σ x : ℝ} (hhat : ℝ → ℂ) :
+    (∫ ξ in Set.Icc (-Ξ) (min Ξ (-Real.log x)),
+        (starRingEnd ℂ) (hhat ξ) * (Real.exp ((1 + 2 * σ) * ξ) : ℂ))
+      = starRingEnd ℂ
+          (∫ ξ in Set.Icc (-Ξ) (min Ξ (-Real.log x)),
+            hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)) := by
+  rw [← integral_conj]
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards with ξ
+  rw [map_mul]
+  congr 1
+  simp only [Complex.conj_ofReal]
+
+/-- Conjugation identity: L^-_x = conj(L^+_x) for every profile and every x. -/
+theorem Lminus_eq_conj_Lplus {Ξ α β : ℝ} (hhat : ℝ → ℂ) (x : ℝ) :
+    Lminus Ξ α β hhat x = starRingEnd ℂ (Lplus Ξ α β hhat x) := by
+  unfold Lminus Lplus
+  simp only [map_mul]
+  congr 1
+  · simp
+  · rw [map_sum]
+    apply Finset.sum_congr rfl
+    intro σ hσ
+    exact integral_star_profile hhat
 end BandCollapse

@@ -122,5 +122,8 @@
 - [done] I3_eq_zero_of_nonpos（A <= 0 时 I3 = 0，空区间）。
 - [done] KAppendixDataC.ofFh：由具体 F_h 与闭式假设构造 KAppendixDataC；
   KquadFormBlockC_eq_zero_of_closedForm：由 KClosedFormIdentityC 推出 K 块消失。
-- [next] S1 剩余：I1/I3 的收敛性、F_h 实值（I3 实值）、C^∞、∫F_h=0、F_h(0)>0、相位不变。
+- [done] integral_star_profile 与 Lminus_eq_conj_Lplus：L^-_x = conj(L^+_x)（对复剖面），
+  这是 I3 实值性的关键恒等式。
+- [next] S1 剩余：I3 实值性（需 (0,A) 上 x ↦ A−x 的积分替换）、I1/I3 收敛性、F_h C^∞、
+  ∫F_h=0、F_h(0)>0、相位不变。
 - [next] S2 eta-尺度恒等式。
