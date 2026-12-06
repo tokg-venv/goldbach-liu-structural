@@ -476,14 +476,18 @@ D 槽 `DN N (s + conj z)` 不变。无已证定理依赖 `kernel` 取值，改�
 
 **论文侧**：`docs/paper/main.tex` 已按 N/2 修订（摘要、Theorem 3.2、Remark 3.5、Corollary 3.3、Appendix `app:K`），并用 tectonic 编译通过。
 
-**Lean 侧**：`hKvan` 的数学内容已解决，但上述分析证明尚未形式化；Lean 最终装配仍保留 `hKvan`、`hIntK` 显式假设，不能把 `T_N_quadForm_vanishes_on_band_PDI` 当作无条件的 Lean 定理。
+**Lean 核验结果（提交 `e8a5ef4`）**
+
+- 在 $0<α,β<1/2$ 且 $N≠0$ 时，`continuous_KkernelC_onLines` 给出核沿两条竖线的联合连续性。`kernelIntegrable_KkernelC` 从推论 3.3 的 `BandContour` 得到两条线上的可测性和可积性，再证明 `KernelIntegrable` 的全部六项。[可积性证明](../lean/paper/src/ContourIntegrableK.lean#L278)
+- `KquadFormBlockC_vanishes_on_fourier_band` 证明在 $e^Ξ≤N/2$ 时 K 块消失。`T_Nc_vanishes_on_fourier_band` 在 $α≠β$、$0≤Ξ$ 和 $e^Ξ<N/2$ 时证明完整的延拓二次型消失，两条线上的 $L^2$ 输入可以独立。两个声明均已消去外部假设 `hIntK` 和 `hKvan`。[K 块与完整二次型的签名](../lean/paper/src/ContourFourierCollapse.lean#L14)
+- 历史接口 `T_N_quadForm_vanishes_on_band_PDI` 仍显式接收这两个参数。使用论文的延拓核 `KNc` 时，完整的带限结论见 `T_Nc_vanishes_on_fourier_band`。[历史接口](../lean/paper/src/ContourFinal.lean#L122)
 
 ## 四、验收对照
 
 | 验收项 | 状态 |
 |---|---|
 | 新模块入 lakefile roots | ✅ 18 个 `Lemma34*` 模块与全部 (d) 围道模块均已入 `roots`：`ContourShiftMellin/Gchi/Euler`、`ContourSingleSlot`、`ContourQuadForm`、`ContourTruncation`、`ContourDBlock`、`ContourDMirror`、`ContourPBlock`、`ContourAssembly`、`ContourKernel`、`ContourKernelBlocks`、`ContourFinal`、`BandTest`、`KModel` |
-| audit PASSED | ✅（864 reports / 861 declarations，越权公理 0） |
+| 公理审计 | 实现上述围道定理的 `e8a5ef4` 通过全量构建（10,109 项）和审计（1,274 份报告、1,271 个声明、0 个意外公理）。 |
 | (3.6)/(3.8)/(3.9) 终装定理、显式假设列出 | ✅ (3.6)/(3.8) 无残余；(3.9) 无残余（仅 §三.A/B 论文引用假设） |
-| Thm 3.1/3.2 的围道平移 | ✅ **数学证明完成（2026-12-06）**：P/D 块的类限制定理与可积性已证；K 块在 `e^Ξ≤N/2` 已证（`docs/archive/K-block-N2-attack-v2.md`；旧 `N²/2` 版本为假，`v_N` 反例）；Lean 的 `T_N_quadForm_vanishes_on_band_PDI` 仍以 `hIntK`、`hKvan` 为显式假设——数学已解决，**Lean 形式化未做**。 |
+| Thm 3.1/3.2 的围道平移 | `kernelIntegrable_KkernelC` 已证出六项可积性。K 块在 $e^Ξ≤N/2$ 时消失。完整延拓二次型在 $e^Ξ<N/2$ 及上述竖线和带限条件下消失。 |
 | 文档同步 | ✅ 本文件 + PROGRESS/REMAINING/HANDOFF/lean/paper/README（Round 159 同步） |
