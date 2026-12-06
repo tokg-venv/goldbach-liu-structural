@@ -441,4 +441,76 @@ theorem I3_eq_conj {Ξ α β : ℝ} (hhat : ℝ → ℂ) {A : ℝ} (hA : 0 < A) 
     _ = ∫ x in Set.Ioo (0 : ℝ) A, starRingEnd ℂ (g x) := h1
     _ = starRingEnd ℂ (∫ x in Set.Ioo (0 : ℝ) A, g x) := h2
 
+/-- **Linearity of L^+ in the profile**: L^+ is complex-linear. -/
+theorem Lplus_smul {Ξ α β : ℝ} (hhat : ℝ → ℂ) (c : ℂ) (x : ℝ) :
+    Lplus Ξ α β (fun ξ => c * hhat ξ) x = c * Lplus Ξ α β hhat x := by
+  unfold Lplus
+  have hsum : (∑ σ ∈ ({α, β} : Finset ℝ),
+      ∫ ξ in Set.Icc (-Ξ) (min Ξ (-Real.log x)),
+        (c * hhat ξ) * (Real.exp ((1 + 2 * σ) * ξ) : ℂ))
+      = c * ∑ σ ∈ ({α, β} : Finset ℝ),
+        ∫ ξ in Set.Icc (-Ξ) (min Ξ (-Real.log x)),
+          hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro σ hσ
+    have hfun : (fun ξ : ℝ => (c * hhat ξ) * (Real.exp ((1 + 2 * σ) * ξ) : ℂ))
+        = fun ξ => c * (hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)) := by
+      funext ξ
+      ring
+    rw [hfun, MeasureTheory.integral_const_mul]
+  rw [hsum]
+  ring
+
+/-- **Antilinearity of L^- in the profile**: scaling the profile by c scales L^- by conj c. -/
+theorem Lminus_smul {Ξ α β : ℝ} (hhat : ℝ → ℂ) (c : ℂ) (x : ℝ) :
+    Lminus Ξ α β (fun ξ => c * hhat ξ) x
+      = starRingEnd ℂ c * Lminus Ξ α β hhat x := by
+  unfold Lminus
+  have hfun : (fun ξ : ℝ => starRingEnd ℂ (c * hhat ξ))
+      = fun ξ => starRingEnd ℂ c * starRingEnd ℂ (hhat ξ) := by
+    funext ξ
+    simp
+  rw [hfun, Lplus_smul]
+
+/-- I_1 is invariant under unit rescaling of the profile. -/
+theorem I1_smul_unit {Ξ α β : ℝ} (hhat : ℝ → ℂ) {c : ℂ}
+    (hc : starRingEnd ℂ c * c = 1) (A : ℝ) :
+    I1 Ξ α β (fun ξ => c * hhat ξ) A = I1 Ξ α β hhat A := by
+  unfold I1
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards with x
+  rw [Lminus_smul, Lplus_smul]
+  set B : ℂ := (x : ℂ) ^ (-(1 / 2 : ℂ)) * ((x + A : ℝ) : ℂ) ^ (-(1 / 2 : ℂ)) with hB
+  change B * (starRingEnd ℂ c * Lminus Ξ α β hhat x)
+      * (c * Lplus Ξ α β hhat (x + A))
+    = B * Lminus Ξ α β hhat x * Lplus Ξ α β hhat (x + A)
+  calc B * (starRingEnd ℂ c * Lminus Ξ α β hhat x) * (c * Lplus Ξ α β hhat (x + A))
+      = (starRingEnd ℂ c * c) * (B * Lminus Ξ α β hhat x * Lplus Ξ α β hhat (x + A)) := by ring
+    _ = B * Lminus Ξ α β hhat x * Lplus Ξ α β hhat (x + A) := by rw [hc, one_mul]
+
+/-- I_3 is invariant under unit rescaling of the profile. -/
+theorem I3_smul_unit {Ξ α β : ℝ} (hhat : ℝ → ℂ) {c : ℂ}
+    (hc : starRingEnd ℂ c * c = 1) (A : ℝ) :
+    I3 Ξ α β (fun ξ => c * hhat ξ) A = I3 Ξ α β hhat A := by
+  unfold I3
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards with x
+  rw [Lminus_smul, Lplus_smul]
+  set B : ℂ := (x : ℂ) ^ (-(1 / 2 : ℂ)) * ((A - x : ℝ) : ℂ) ^ (-(1 / 2 : ℂ)) with hB
+  change B * (starRingEnd ℂ c * Lminus Ξ α β hhat x)
+      * (c * Lplus Ξ α β hhat (A - x))
+    = B * Lminus Ξ α β hhat x * Lplus Ξ α β hhat (A - x)
+  calc B * (starRingEnd ℂ c * Lminus Ξ α β hhat x) * (c * Lplus Ξ α β hhat (A - x))
+      = (starRingEnd ℂ c * c) * (B * Lminus Ξ α β hhat x * Lplus Ξ α β hhat (A - x)) := by ring
+    _ = B * Lminus Ξ α β hhat x * Lplus Ξ α β hhat (A - x) := by rw [hc, one_mul]
+
+/-- **Phase invariance of the single-scale model**: F_h is unchanged when the profile is
+multiplied by a unit complex number. -/
+theorem Fh_smul_unit {Ξ α β : ℝ} (hhat : ℝ → ℂ) {c : ℂ}
+    (hc : starRingEnd ℂ c * c = 1) (A : ℝ) :
+    Fh Ξ α β (fun ξ => c * hhat ξ) A = Fh Ξ α β hhat A := by
+  unfold Fh
+  rw [I1_smul_unit hhat hc A, I3_smul_unit hhat hc A]
+
 end BandCollapse
