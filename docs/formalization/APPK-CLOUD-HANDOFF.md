@@ -5,6 +5,9 @@
 最新代码提交（写作时）：ce4d030，Round 205，AUDIT PASSED。
 本文档是给云端 Codex/其他代理的交接文件；所有路径相对仓库根目录。
 
+> 先读：[LEAN-COMPLETION-AUDIT.md](LEAN-COMPLETION-AUDIT.md)。这是 2026-12-06 的逐项复核，
+> 明确列出“已形式化、不要重做”的条目，以及文档与代码不一致处。
+
 ## 0. 先读这一段：现实预期
 
 Appendix app:K 的完整形式化不是“一个通宵”能做完的。按 docs/formalization/K-appendix-plan.md

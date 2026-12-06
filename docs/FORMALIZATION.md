@@ -1,5 +1,11 @@
 # Lean 形式化指南
 
+> **2026-12-06 更新**：本文档的规模数字与部分状态表已过时（例如 Lemma 7.2 的
+> (7.9)/(7.12) 已在 `H0Seven12Full/H0DecayNine` 完成，当前是 216 文件 / 30,458 行 /
+> 999 条声明）。权威逐项清单见
+> [docs/formalization/LEAN-COMPLETION-AUDIT.md](formalization/LEAN-COMPLETION-AUDIT.md)。
+> 本文档保留为历史说明；冲突时以审计文档为准。
+
 本文件说明 `lean/paper/` 里到底形式化了什么、怎么构建、怎么核验，以及**没有什么**。
 
 ## 一、规模（实测）

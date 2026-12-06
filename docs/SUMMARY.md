@@ -1,5 +1,10 @@
 # 项目总结（截至 2026-11-29）
 
+> **2026-12-06 更新**：顶部“规模/已完成”表是 2026-11-29 的旧快照；当前实测为
+> **216 个源文件 / 30,458 行 / 999 条 theorem/lemma / 10058 jobs / AUDIT PASSED**。
+> 逐项完成度与“不要重做”清单见
+> [docs/formalization/LEAN-COMPLETION-AUDIT.md](formalization/LEAN-COMPLETION-AUDIT.md)。
+
 本目录是「条件性哥德巴赫证明 + Lean 形式化」的完整工作区。
 
 ## 一、已完成
