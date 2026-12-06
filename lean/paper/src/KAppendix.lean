@@ -513,4 +513,58 @@ theorem Fh_smul_unit {Ξ α β : ℝ} (hhat : ℝ → ℂ) {c : ℂ}
   unfold Fh
   rw [I1_smul_unit hhat hc A, I3_smul_unit hhat hc A]
 
+/-- L^+ of the conjugate profile is the conjugate of L^+. -/
+theorem Lplus_conj_profile {Ξ α β : ℝ} (hhat : ℝ → ℂ) (x : ℝ) :
+    Lplus Ξ α β (fun ξ => starRingEnd ℂ (hhat ξ)) x
+      = starRingEnd ℂ (Lplus Ξ α β hhat x) := by
+  simpa [Lminus] using Lminus_eq_conj_Lplus hhat x
+
+/-- L^- of the conjugate profile is L^+ of the original profile. -/
+theorem Lminus_conj_profile {Ξ α β : ℝ} (hhat : ℝ → ℂ) (x : ℝ) :
+    Lminus Ξ α β (fun ξ => starRingEnd ℂ (hhat ξ)) x
+      = Lplus Ξ α β hhat x := by
+  unfold Lminus
+  simp
+
+/-- I_1 of the conjugate profile is the conjugate of I_1 (for A >= 0). -/
+theorem I1_conj_profile {Ξ α β : ℝ} (hhat : ℝ → ℂ) {A : ℝ} (hA : 0 ≤ A) :
+    I1 Ξ α β (fun ξ => starRingEnd ℂ (hhat ξ)) A
+      = starRingEnd ℂ (I1 Ξ α β hhat A) := by
+  unfold I1
+  rw [← integral_conj]
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with x hx
+  have hx0 : (0 : ℝ) < x := hx
+  have hxAp : (0 : ℝ) < x + A := by linarith
+  rw [Lminus_conj_profile, Lplus_conj_profile]
+  simp only [map_mul]
+  rw [star_cpow_neg_half hx0, star_cpow_neg_half hxAp]
+  rw [show starRingEnd ℂ (Lminus Ξ α β hhat x) = Lplus Ξ α β hhat x by
+    rw [Lminus_eq_conj_Lplus]
+    simp]
+
+/-- I_3 of the conjugate profile is the conjugate of I_3 (for A > 0). -/
+theorem I3_conj_profile {Ξ α β : ℝ} (hhat : ℝ → ℂ) {A : ℝ} (hA : 0 < A) :
+    I3 Ξ α β (fun ξ => starRingEnd ℂ (hhat ξ)) A
+      = starRingEnd ℂ (I3 Ξ α β hhat A) := by
+  unfold I3
+  rw [← integral_conj]
+  apply MeasureTheory.integral_congr_ae
+  filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioo] with x hx
+  have hx0 : (0 : ℝ) < x := hx.1
+  have hAx0 : (0 : ℝ) < A - x := sub_pos.mpr hx.2
+  rw [Lminus_conj_profile, Lplus_conj_profile]
+  simp only [map_mul]
+  rw [star_cpow_neg_half hx0, star_cpow_neg_half hAx0]
+  rw [show starRingEnd ℂ (Lminus Ξ α β hhat x) = Lplus Ξ α β hhat x by
+    rw [Lminus_eq_conj_Lplus]
+    simp]
+
+/-- **The single-scale model is invariant under conjugation of the profile** (A > 0). -/
+theorem Fh_conj_profile {Ξ α β : ℝ} (hhat : ℝ → ℂ) {A : ℝ} (hA : 0 < A) :
+    Fh Ξ α β (fun ξ => starRingEnd ℂ (hhat ξ)) A = Fh Ξ α β hhat A := by
+  unfold Fh
+  rw [I1_conj_profile hhat (le_of_lt hA), I3_conj_profile hhat hA]
+  simp
+
 end BandCollapse

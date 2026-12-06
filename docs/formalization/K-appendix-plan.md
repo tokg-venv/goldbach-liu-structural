@@ -128,6 +128,8 @@
   star_cpow_neg_half（正实数的 y^(-1/2) 自共轭）、**I3_eq_conj（A>0 时 I3 实值）**。
 - [done] Lplus_smul / Lminus_smul（L^+ 复线性、L^- 反线性）、I1_smul_unit、I3_smul_unit、
   **Fh_smul_unit（相位不变性，Appendix Prop. 1(d)）**。
+- [done] 共轭剖面：Lplus_conj_profile、Lminus_conj_profile、I1_conj_profile、
+  I3_conj_profile（I1/I3 在 hhat → conj hhat 下取共轭）与 Fh_conj_profile（F_h 不变）。
 - [next] S1 剩余：I1/I3 收敛性、F_h C^∞、∫F_h=0、F_h(0)>0。
   下一步可用 I3_eq_conj 与 I1(0) 的对称性证明 ∫F_h=0。
 - [next] S2 eta-尺度恒等式。
