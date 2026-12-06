@@ -318,4 +318,39 @@ theorem Fh_support_le {Ξ α β : ℝ} {hhat : ℝ → ℂ} (hΞ : 0 ≤ Ξ) :
   have hA' : 2 * Real.exp Ξ < A := not_le.mp hA
   exact hne (Fh_eq_zero_of_exp_le hΞ (le_of_lt hA'))
 
+/-- I_3 vanishes for A <= 0 (empty integration interval). -/
+theorem I3_eq_zero_of_nonpos {Ξ α β : ℝ} {hhat : ℝ → ℂ} {A : ℝ} (hA : A ≤ 0) :
+    I3 Ξ α β hhat A = 0 := by
+  unfold I3
+  have hempty : Set.Ioo (0 : ℝ) A = (∅ : Set ℝ) := Set.Ioo_eq_empty_of_le hA
+  simp [hempty]
+
+/-- Build the closed-form data bundle from the concrete model F_h, given the closed
+form itself as an explicit hypothesis. -/
+noncomputable def KAppendixDataC.ofFh {N : ℕ} {Ξ α β : ℝ} (hhat : ℝ → ℂ)
+    (hΞ : 0 ≤ Ξ)
+    (hclosed : ∀ h : ContourFun,
+      KquadFormBlockC N α β h
+        = ∑' k : ℕ,
+            (singularSeries ((k + 1) * N) : ℂ) *
+              ((Fh Ξ α β hhat ((((k + 1) * N : ℕ) : ℝ)) : ℝ) : ℂ)) :
+    KAppendixDataC N α β Ξ where
+  F := fun A => (Fh Ξ α β hhat A : ℂ)
+  support := by
+    intro A hne
+    have hreal : Fh Ξ α β hhat A ≠ 0 := by
+      intro h0
+      exact hne (by simp [h0])
+    exact Fh_support_le hΞ A hreal
+  closed_form := hclosed
+
+/-- **Vanishing of the continued K block from the closed-form identity, concrete form.** -/
+theorem KquadFormBlockC_eq_zero_of_closedForm
+    {N M : ℕ} [NeZero N] {α β c C_h2 C_h4 K Ξ : ℝ} {Ψ : ℝ → ℂ}
+    (hN0 : 0 < N) (hM : 2 * M < N)
+    (hclosed : KClosedFormIdentityC N α β Ξ) :
+    ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KquadFormBlockC N α β h = 0 :=
+  fun h B => KquadFormBlockC_eq_zero_of_appendix hN0 hM hclosed.toData h B
+
 end BandCollapse

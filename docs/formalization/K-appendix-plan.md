@@ -119,5 +119,8 @@
 - [done] S1 部分：AppendixProfile、Lplus/Lminus、I1/I3、Fh 定义已写入并构建；
   已证明 Lplus/Lminus 的支撑（x >= e^Ξ 时为零）、I1（A >= e^Ξ）、I3（A >= 2e^Ξ）的消失，
   以及 Fh_eq_zero_of_exp_le / Fh_support_le（F_h(A) ≠ 0 ⇒ A <= 2e^Ξ）。
+- [done] I3_eq_zero_of_nonpos（A <= 0 时 I3 = 0，空区间）。
+- [done] KAppendixDataC.ofFh：由具体 F_h 与闭式假设构造 KAppendixDataC；
+  KquadFormBlockC_eq_zero_of_closedForm：由 KClosedFormIdentityC 推出 K 块消失。
 - [next] S1 剩余：I1/I3 的收敛性、F_h 实值（I3 实值）、C^∞、∫F_h=0、F_h(0)>0、相位不变。
 - [next] S2 eta-尺度恒等式。
