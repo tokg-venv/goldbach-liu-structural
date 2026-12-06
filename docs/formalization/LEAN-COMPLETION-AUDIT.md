@@ -95,6 +95,14 @@ App K 的分析核心仍全部未形式化；S1 只完成了定义/支撑/对称
 旧版 `T_N_quadForm_vanishes_on_band`（五个假设）保留以兼容旧调用。
 因此 Cor 3.3 的 Lean 状态现在是：**只差 K 块可积性 hIntK 与 K 块消失 hKvan**。
 
+**Round 207 进展（hIntK 未关闭）**：新增 `ContourIntegrableK.lean` 的
+`norm_KkernelC_uniform`：在 `0<α,β<1/2` 下给出与 t,u 无关的 HS 型界
+`‖KkernelC N (onLine α t) (onLine β u)‖ ≤ C`。
+但把该界提升为 `KernelIntegrable` 还需要 `KkernelC` 沿竖线的可测性；
+Mathlib 当前没有 `Complex.Gamma` / `riemannZeta` 的全局 `Measurable` 引理，
+直接 `measurability` 失败。下一步需要先证这些可测性，或改用 `Kminus`（Beta 积分）
+在 Beta 区域内替代 `KminusG`。**不要把 hIntK 记为已完成。**
+
 ### 2.2 Theorem 3.2（K 块消失）
 
 - 数学证明：已完成并两轮 referee 核验（N/2 阈值；见 docs/archive/K-block-N2-attack-v2.md、

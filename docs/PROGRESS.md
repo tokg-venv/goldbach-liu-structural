@@ -2237,3 +2237,19 @@ Lean 侧：`hKvan` 的数学内容已解决，但把新证明形式化（eta-尺
 
 这是纯装配，不新增数学假设；Theorem 3.2 的 K 块分析证明仍未形式化。
 审计：AUDIT PASSED，1003 reports / 1000 declarations，0 unexpected axioms。
+
+## Round 207（hIntK 的 HS 一致界：部分完成）
+
+新增 `lean/paper/src/ContourIntegrableK.lean`：
+
+- `norm_Kminus_uniform_two` / `norm_KminusG_uniform_two`：不同竖线上 `K_-`/`K_-^G` 的一致界；
+- `norm_SNc_analytic_line_le`：`SNc` 沿竖线的线性增长；
+- `norm_KkernelC_uniform`：`‖KkernelC N (onLine α t) (onLine β u)‖ ≤ C`，
+  对 `0<α,β<1/2`、`α+β<1` 与所有 t,u 一致。
+
+**未完成**：`KernelIntegrable (fun s z => KkernelC N s z)`。剩余障碍是
+`KkernelC` 沿竖线的 `AEStronglyMeasurable`；Mathlib 当前没有 Gamma/zeta 的全局
+可测性引理，直接 `measurability` 失败。下一步可改走 Beta 区域（用 `measurable_beta_both`
+和 `KminusG_eq_Kminus`）或先补 Gamma/zeta 可测性。
+
+不要把 hIntK 记为已完成。
