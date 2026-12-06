@@ -316,3 +316,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 对每个沿偶数发散到正无穷的给定上界 $g$，原始谱条件 $(\exists h)\,(S)(h)$ 与下述命题等价：存在全局单调不减且趋于正无穷的 $k$，它在充分大的偶数 $N$ 上满足 $k(N)\le g(N)$，并且满足原始 $(S)$。证明用偶数尾部的下确界，并验证缩小零点排除带后原谱条件仍成立。这个等价命题尚未给出满足 $(S)$ 的实例。[单调宽度的等价条件](../lean/paper/src/LiLiuMonotoneWidth.lean)。
 
 窗口 $N=40022$ 中，前六个移位（$1\le k\le6$）的模型加权和上界是 $-404974665070/2^{48}$。Lean 已核验这六项的 7,168 个积分小区间及其拼接。[六项模型证书](../lean/paper/src/CertificateModel40022To6.lean)。
+
+三个归档窗口的 $k=1$ 移位已分别从真实首节点起按共同细分核验前 32 个小区间。每个部分积分的双侧界宽 $32\times10^{-24}$。通用定理 `check_full_model_partition` 用首末节点覆盖整个下侧支撑，逐段核对两个有向平移的节点区间；检查成功即得到原始整移位的双侧界。[完整网格验证与三个前缀](../lean/paper/src/CertificateModelPartition.lean)。
