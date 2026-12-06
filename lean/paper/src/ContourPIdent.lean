@@ -24,7 +24,7 @@ where Lambda_chi = Pslot is the two-line g_chi contour functional.  The only ana
 inputs are the integrability of the one-dimensional pieces; every exchange of a sum
 and an integral is a finite sum over the Fintype of Dirichlet characters, and is
 handled by integral_finsetSum.  In particular no genuine two-dimensional Fubini
-theorem is needed: TapplyKernel/TquadFormKernel already separate the two integrations.
+A theorem is needed: TapplyKernel/TquadFormKernel already separate the two integrations.
 
 The precise identity proved below is the conjugate form
 TquadFormKernel Pkernel alpha beta h = PquadForm N alpha beta (conjContour h):

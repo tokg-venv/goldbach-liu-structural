@@ -154,6 +154,8 @@
 - [done] **beta_first_mobius**（BetaIdentity.lean）：Möbius 替换 x = h t/(1−t) 把
   第一个 improper Beta 积分（0,∞）化为（0,1）上的积分，使用 Mathlib 的
   integral_image_eq_integral_abs_deriv_smul。这是证明 Beta 恒等式（一）（二）的关键第一步。
-- [next] 由 beta_first_mobius 完成 beta_identity_first（复幂代数化简）；
-  S2：在 BsummatoryPolylog 假设下形式化 eta-尺度恒等式；或直接证明 BsummatoryPolylog。
+- [done] BetaIdentity.lean 中的 ofReal_cpow_eq_exp / ofReal_eq_exp_log：正实数的复幂
+  写成 exp(log r · y)，这是完成 beta_identity_first（复幂代数化简）的工具。
+- [next] 由 beta_first_mobius + ofReal_cpow_eq_exp 完成 beta_identity_first；
+  同法得 beta_identity_second；然后 S2 eta-尺度恒等式。
 - [next] S2 eta-尺度恒等式。

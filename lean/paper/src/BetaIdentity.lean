@@ -93,4 +93,23 @@ theorem beta_first_mobius (s z : ℂ) {h : ℝ} (hh : 0 < h) :
   rw [himage] at hcv
   simpa [g, f, fp] using hcv
 
+
+/-- For a positive real base, a complex power is the exponential of
+log(r) * y. -/
+lemma beta_ofReal_cpow_eq_exp {r : ℝ} (hr : 0 < r) (y : ℂ) :
+    ((r : ℂ)) ^ y = Complex.exp ((Real.log r : ℂ) * y) := by
+  rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast hr.ne')]
+  congr 1
+  have hlog : Complex.log (r : ℂ) = ↑(Real.log r) := by
+    simpa using (Complex.log_ofReal_mul (r := r) hr (x := (1 : ℂ)) one_ne_zero)
+  rw [hlog]
+
+/-- A positive real number is the exponential of its logarithm (as a complex number). -/
+lemma beta_ofReal_eq_exp_log {r : ℝ} (hr : 0 < r) :
+    (r : ℂ) = Complex.exp ↑(Real.log r) := by
+  have h := Real.exp_log hr
+  calc
+    (r : ℂ) = ((Real.exp (Real.log r) : ℝ) : ℂ) := by rw [h]
+    _ = Complex.exp ↑(Real.log r) := Complex.ofReal_exp _
+
 end BandCollapse
