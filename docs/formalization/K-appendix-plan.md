@@ -117,6 +117,7 @@
 - [done] S0.5：KNc 版本 K 块定义（KkernelC/KquadFormBlockC/KAppendixDataC/KClosedFormIdentityC）
   与消失桥接定理，已构建通过。
 - [done] S1 部分：AppendixProfile、Lplus/Lminus、I1/I3、Fh 定义已写入并构建；
-  已证明 Lplus_eq_zero_of_exp_le（x >= e^Ξ 时 L^+_x=0）。
-- [next] S1 剩余：I1/I3 收敛、F_h 实值/C^∞/支撑/∫F_h=0/相位不变。
+  已证明 Lplus/Lminus 的支撑（x >= e^Ξ 时为零）、I1（A >= e^Ξ）、I3（A >= 2e^Ξ）的消失，
+  以及 Fh_eq_zero_of_exp_le / Fh_support_le（F_h(A) ≠ 0 ⇒ A <= 2e^Ξ）。
+- [next] S1 剩余：I1/I3 的收敛性、F_h 实值（I3 实值）、C^∞、∫F_h=0、F_h(0)>0、相位不变。
 - [next] S2 eta-尺度恒等式。

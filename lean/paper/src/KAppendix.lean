@@ -47,8 +47,9 @@ namespace BandCollapse
 structure KAppendixData (N : ℕ) (α β : ℝ) (Ξ : ℝ) : Type where
   /-- The sesquilinear single-scale model F_h of Appendix app:K. -/
   F : ℝ → ℂ
-  /-- F_h is supported in [0, 2 e^Xi] (Appendix app:K, Proposition 1). -/
-  support : ∀ A : ℝ, F A ≠ 0 → 0 ≤ A ∧ A ≤ 2 * Real.exp Ξ
+  /-- F_h is supported in [0, 2 e^Xi] (Appendix app:K, Proposition 1); for the
+  closed-form vanishing argument only the upper bound is needed. -/
+  support : ∀ A : ℝ, F A ≠ 0 → A ≤ 2 * Real.exp Ξ
   /-- The exact closed form of Appendix app:K, Theorem 1. -/
   closed_form : ∀ h : ContourFun,
     KquadFormBlock N α β h
@@ -58,7 +59,7 @@ structure KAppendixData (N : ℕ) (α β : ℝ) (Ξ : ℝ) : Type where
 /-- The abstract closed-form statement, for use as an explicit hypothesis. -/
 def KClosedFormIdentity (N : ℕ) (α β Ξ : ℝ) : Prop :=
   ∃ F : ℝ → ℂ,
-    (∀ A : ℝ, F A ≠ 0 → 0 ≤ A ∧ A ≤ 2 * Real.exp Ξ) ∧
+    (∀ A : ℝ, F A ≠ 0 → A ≤ 2 * Real.exp Ξ) ∧
     (∀ h : ContourFun,
       KquadFormBlock N α β h
         = ∑' k : ℕ,
@@ -98,7 +99,7 @@ theorem KquadFormBlock_eq_zero_of_appendix
       nlinarith [B.expM]
     have hgt : (2 : ℝ) * Real.exp Ξ < (((k + 1) * N : ℕ) : ℝ) := by
       linarith
-    linarith [hsupp.2]
+    linarith [hsupp]
   have hsum : (∑' k : ℕ,
       (singularSeries ((k + 1) * N) : ℂ) * D.F ((((k + 1) * N : ℕ) : ℝ))) = 0 := by
     rw [show (∑' k : ℕ,
@@ -146,7 +147,7 @@ noncomputable def KquadFormBlockC (N : ℕ) (α β : ℝ) (h : ContourFun) : ℂ
 /-- The closed-form data for the continued K block (the actual target of Appendix app:K). -/
 structure KAppendixDataC (N : ℕ) (α β : ℝ) (Ξ : ℝ) : Type where
   F : ℝ → ℂ
-  support : ∀ A : ℝ, F A ≠ 0 → 0 ≤ A ∧ A ≤ 2 * Real.exp Ξ
+  support : ∀ A : ℝ, F A ≠ 0 → A ≤ 2 * Real.exp Ξ
   closed_form : ∀ h : ContourFun,
     KquadFormBlockC N α β h
       = ∑' k : ℕ,
@@ -155,7 +156,7 @@ structure KAppendixDataC (N : ℕ) (α β : ℝ) (Ξ : ℝ) : Type where
 /-- The closed-form existence statement for the continued K block. -/
 def KClosedFormIdentityC (N : ℕ) (α β Ξ : ℝ) : Prop :=
   ∃ F : ℝ → ℂ,
-    (∀ A : ℝ, F A ≠ 0 → 0 ≤ A ∧ A ≤ 2 * Real.exp Ξ) ∧
+    (∀ A : ℝ, F A ≠ 0 → A ≤ 2 * Real.exp Ξ) ∧
     (∀ h : ContourFun,
       KquadFormBlockC N α β h
         = ∑' k : ℕ,
@@ -191,7 +192,7 @@ theorem KquadFormBlockC_eq_zero_of_appendix
       nlinarith [B.expM]
     have hgt : (2 : ℝ) * Real.exp Ξ < (((k + 1) * N : ℕ) : ℝ) := by
       linarith
-    linarith [hsupp.2]
+    linarith [hsupp]
   have hsum : (∑' k : ℕ,
       (singularSeries ((k + 1) * N) : ℂ) * D.F ((((k + 1) * N : ℕ) : ℝ))) = 0 := by
     rw [show (∑' k : ℕ,
@@ -271,5 +272,50 @@ theorem Lplus_eq_zero_of_exp_le {Ξ α β : ℝ} {hhat : ℝ → ℂ} {x : ℝ}
       rw [heq, Set.Icc_self]
     rw [hsing]
     simp
+
+/-- Support of L^-: it also vanishes for x >= e^Xi. -/
+theorem Lminus_eq_zero_of_exp_le {Ξ α β : ℝ} {hhat : ℝ → ℂ} {x : ℝ}
+    (hΞ : 0 ≤ Ξ) (hx : Real.exp Ξ ≤ x) : Lminus Ξ α β hhat x = 0 := by
+  unfold Lminus
+  exact Lplus_eq_zero_of_exp_le hΞ hx
+
+/-- I_1 vanishes for A >= e^Xi, because its integrand contains L^+_{x+A}. -/
+theorem I1_eq_zero_of_exp_le {Ξ α β : ℝ} {hhat : ℝ → ℂ} {A : ℝ}
+    (hΞ : 0 ≤ Ξ) (hA : Real.exp Ξ ≤ A) : I1 Ξ α β hhat A = 0 := by
+  unfold I1
+  exact MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero (fun x hx => by
+    have hx0 : (0 : ℝ) < x := hx
+    have hge : Real.exp Ξ ≤ x + A := by linarith
+    simp [Lplus_eq_zero_of_exp_le hΞ hge])
+
+/-- I_3 vanishes for A >= 2 e^Xi: then for every x in (0,A) either x >= e^Xi
+(so L^-_x = 0) or A - x >= e^Xi (so L^+_{A-x} = 0). -/
+theorem I3_eq_zero_of_exp_le {Ξ α β : ℝ} {hhat : ℝ → ℂ} {A : ℝ}
+    (hΞ : 0 ≤ Ξ) (hA : 2 * Real.exp Ξ ≤ A) : I3 Ξ α β hhat A = 0 := by
+  unfold I3
+  exact MeasureTheory.setIntegral_eq_zero_of_forall_eq_zero (fun x hx => by
+    have hx0 : (0 : ℝ) < x := hx.1
+    by_cases hxe : Real.exp Ξ ≤ x
+    · simp [Lminus_eq_zero_of_exp_le hΞ hxe]
+    · have hxlt : x < Real.exp Ξ := by linarith
+      have hge : Real.exp Ξ ≤ A - x := by linarith
+      simp [Lplus_eq_zero_of_exp_le hΞ hge])
+
+/-- **Support of F_h**: F_h(A) = 0 for A >= 2 e^Xi. -/
+theorem Fh_eq_zero_of_exp_le {Ξ α β : ℝ} {hhat : ℝ → ℂ} {A : ℝ}
+    (hΞ : 0 ≤ Ξ) (hA : 2 * Real.exp Ξ ≤ A) : Fh Ξ α β hhat A = 0 := by
+  unfold Fh
+  have hexp : Real.exp Ξ ≤ A := by linarith [Real.exp_pos Ξ]
+  rw [I1_eq_zero_of_exp_le hΞ hexp, I3_eq_zero_of_exp_le hΞ hA]
+  simp
+
+/-- **Support of the single-scale model** in the form used by the closed-form argument:
+F_h(A) can be nonzero only for A <= 2 e^Xi. -/
+theorem Fh_support_le {Ξ α β : ℝ} {hhat : ℝ → ℂ} (hΞ : 0 ≤ Ξ) :
+    ∀ A : ℝ, Fh Ξ α β hhat A ≠ 0 → A ≤ 2 * Real.exp Ξ := by
+  intro A hne
+  by_contra hA
+  have hA' : 2 * Real.exp Ξ < A := not_le.mp hA
+  exact hne (Fh_eq_zero_of_exp_le hΞ (le_of_lt hA'))
 
 end BandCollapse
