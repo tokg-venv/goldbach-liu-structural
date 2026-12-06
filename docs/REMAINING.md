@@ -230,3 +230,9 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 `hexagon_normalized_positive_row` 把正行的光滑测试正规化，证明支撑长至多 $H$、函数绝对值至多 $1$、导数绝对值至多 $1/H$。`hexagon_original_operator_transfer` 对充分大偶数的真实 Li–Liu 算子给出 $H B_N^2\le C M^2 N\|T_N\|^2$；本仓库与原依赖中相反平移和的求和范围及零端点已经逐项核对。
 
 `hexagon_small_progression_error` 在 $q,U,\log(6X)\le X^{1/32}$ 时把真实剩余类误差控制为 $A X^{7/8}$。`hexagon_count_from_positive_average` 用实际主特征的正质量把 $S_a\ge L$ 化成许多满足 $B_N>L/48$ 的模数，并扣除全部大素数幂例外；该有限定理明确给出 $AX^{7/8}$ 相对于正主项的门槛。
+
+## Hexagon 定理 6.1 的原文密度结论
+
+`hexagon_prime_pairs_and_original_norm`（[Lean 声明](../lean/paper/src/HexagonRealBlocks.lean)）给出了 [Hexagon 原文定理 1.1](../falsify/hexagon_layout.txt#L37) 的两个同时结论。给定 $D,\varepsilon>0$，存在 $C>0$，使每个充分大的实数 $X$ 都有一个由 $[X,2X]$ 内偶数组成的有限集 $G$，其基数至少为 $X\exp(- (\log X)^\varepsilon)$。每个 $N\in G$ 都有至少 $(\log N)^D$ 个不同的素数表示 $N=p+q$，其中 $p<q$ 且 $p\le(\log N)^C$。在同一批 $N$ 上，原始 Li–Liu 算子满足 $\sqrt N\,\lVert T_N\rVert>(\log N)^D$。本项目的依赖提供所需的 Dirichlet GRH，声明无需外加谱假设。
+
+[`HexagonTheorem.lean`](../lean/paper/src/HexagonTheorem.lean) 在整数区间上计数，显式剔除真素数幂例外。实数区间的证明取 $\lfloor X\rfloor$，至多剔除一个端点，并用较小的正指数吸收这项损失。论文附录中的 $1-\exp(- (\log X)^\varepsilon)$ 相对密度仍超出引用定理的结论。
