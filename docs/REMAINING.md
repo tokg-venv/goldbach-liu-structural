@@ -78,7 +78,7 @@ Lemma 3.4（GRH 之下）的三个式子现已对应到具体 Lean 声明：
 P 块围道求值完成、类限制接口已证（`ContourPBlock.PquadForm_eq_quadForm`、
 `ContourAssembly.PNQuadFormIdentity_on_band`/`PN_collapse_on_band`）；D 块 `hD` 已是定理
 （`ContourDMirror.hD_of_band`/`ContourAssembly.hD_on_band`）；`hadd` 代数部分已证，但条件依赖
-三个块的 `KernelIntegrable`（Li–Liu Prop 5.3 型输入）；**K 块（定理 3.2）的数学证明已于 2026-12-06 完成**：正确阈值 `e^Ξ≤N/2`（旧 `N²/2` 为假，`v_N` 反例），证明见 `docs/archive/K-block-N2-attack-v2.md`；论文已按 N/2 修订；Lean 仍保留 `hIntK`、`hKvan` 显式假设（形式化未做）。逐条见 [`docs/LEMMA34-STATUS.md`](LEMMA34-STATUS.md) §三.D。
+三个块的 `KernelIntegrable`（Li–Liu Prop 5.3 型输入）；**K 块（定理 3.2）的数学证明已于 2026-12-06 完成**：正确阈值 `e^Ξ≤N/2`（旧 `N²/2` 为假，`v_N` 反例），证明见 `docs/archive/K-block-N2-attack-v2.md`；论文已按 N/2 修订。后续的 `BandCollapse.T_Nc_vanishes_on_fourier_band` 已在两条独立竖线上消去 `hKvan` 和 `hIntK`。逐条见 [`docs/LEMMA34-STATUS.md`](LEMMA34-STATUS.md) §三.D。
 
 ## 三、Lemma 7.2 剩余部分与 Lemma 4.3（不依赖 Lemma 3.4，按此顺序做）
 
@@ -99,10 +99,10 @@ Mathlib 有 `riemannZeta_one_sub`、`Complex.Gamma_mul_Gamma_one_sub`（反射�
 
 | 定理 | Lean 里已有的 | 缺口 |
 |---|---|---|
-| Thm 3.1（$P_N$、$D_N$ 坍缩）| 算术核心 `Collapse`、`QuadForm`；`Operator.PN_collapse`；**`LogDerivEuler.lean` 已证 `LogDerivEulerExpansion`**（含 $\mathrm{Re}\,s>1$ 的绝对可和性）；**`BandVanishing.lean` 已证无权重版 $H(n)=0$（$e^\Xi<n$）** | 围道平移以 `PNQuadFormIdentity` 为假设；**带权版 $H(n)=0$ 已在 `BandVanishingWeighted.lean` 完成**：$1/(1+\sigma+it)=\int_0^\infty e^{-u(1+\sigma+it)}du$ + Fubini（`integral_integral_swap`，主导函数 $e^{-(1+\sigma)u}\|g(t)\|$），前提是 $g\in L^1$ 且 `FourierSupported Ξ g`、$n>e^\Xi$；这两条前提已由 `BandLimitedContour.lean` 从「Schwartz 密度带限」导出，且 $\Gamma_N$ 的双线形式（两线求和）也在那里 |
-| Thm 3.2（$K_N$ 消失）| **数学证明完成（2026-12-06）**：正确阈值 `e^Ξ≤N/2`，精确闭式 `⟨K_N h,h⟩=Σ_{k≥1}𝔖(kN)F_h(kN)`，详见 `docs/archive/K-block-N2-attack-v2.md`；旧 `N²/2` 版本为假（`v_N` 反例）。Lean 侧仍为 `hKvan` 假设（未形式化） | 论文已更新；Lean 形式化待做 |
-| Cor 3.3（$T_N$ 坍缩）| `Operator.T_quadForm_vanishes`；带限装配见 `ContourFinal.T_N_quadForm_vanishes_on_band_PDI` | **P/D 已装配**（2026-12-06 Round 206）：P/D 可积性与 P 块 Fubini 识别均换成定理；仅剩 `hIntK`（K 块可积性）与 `hKvan`（K 块消失）。Round 207 已证 K 核 HS 一致界 `norm_KkernelC_uniform`，但 `KernelIntegrable` 仍未关闭（需 Gamma/zeta 可测性） |
-| Thm 6.1（矩阵元恒等式）| 算术侧 `Identity.lambdaSum`、`Hexagon.modelSum` | `Hexagon.MatrixElementIdentity` 是带抽象 `pairing` 的陈述模板，不含算子；三块的证明依赖 3.1 与 3.2 |
+| Thm 3.1（$P_N$、$D_N$ 坍缩）| `PD_diagonal_tsum_on_fourier_band` 分别求出两条独立竖线上的 P、D 二次型 | 傅里叶截断满足 $e^Ξ<N/2$。 |
+| Thm 3.2（$K_N$ 消失）| `KquadFormBlockC_vanishes_on_fourier_band` 包含 $e^Ξ=N/2$ 的端点。`exists_nonzero_KquadFormBlockC_above_half` 给出阈值以上的见证。 | K 块消失取开 Beta 区域的两条不同竖线。 |
+| Cor 3.3（$T_N$ 坍缩）| `T_Nc_vanishes_on_fourier_band` 对两条独立带限 L² 数据的实际剩余核证明消失 | 实部均在 $(0,1/2)$，两条竖线不同，且 $e^Ξ<N/2$。 |
+| Thm 6.1（矩阵元恒等式）| `BandCollapse.riesz_matrix_eq_lambdaSum_sub_modelSum` 证明实际轮廓积分等于正负两类移位算术和减模型和 | 原文的支撑条件给出可能贡献的开区间。区间内某项是否非零还取决于窗口值和 von Mangoldt 权重。 |
 | Thm 7.1（$(R)$ 的认证反例）| `Certified`、`Quant.not_IsR_of_certificate`、`QuadBound.variational_lower_bound`（抽象）| `deltaN` 的定义与严格上界；$Q$ 的严格包络；$\|T_N\|$ 作为算子范数；把 6.1 推广到分段线性测试函数 |
 
 这两块不依赖 Lemma 3.4，现已都完成：`LogDerivEulerExpansion`（`LogDerivEuler.lean`）与带限消失（`BandVanishing.lean` 无权重、`BandVanishingWeighted.lean` 带权）。
@@ -130,3 +130,61 @@ $\delta_N=\sqrt{\mathfrak S(N)/N}(\log N)^{3/2}$ 的定义。**现在已定义�
   这里的 (7.2)/(7.3) 是 Li–Liu **Lemma 7.1** 中的两个 GRH 围道恒等式（不是 Lemma 7.2）；
   Lemma 7.2 的 (7.5)/(7.6) 已完成。Prop 7.4 不是数值项：App K 的 sharpness 情形 (ii)
   需要它的 Riesz 向量，故它位于 App K 的关键路径上。
+
+## K14 阈值严格性与指定向量
+
+在两条不同的开 Beta 竖线上，`exists_nonzero_KquadFormBlockC_above_half` 对每个 `N ≥ 2` 和 `exp Ξ > N/2` 给出光滑带限非零见证。构造把非负光滑密度放入较窄频带，使中点卷积严格为正，只有第一项奇异级数有贡献。
+
+对 `N ≥ 3`、`exp Ξ ≥ 2N/3` 和支撑于 (1/3,2/3) 的光滑实对称窗口，`KAppendixRiesz.lean` 构造论文指定的频域剖面，验证其 Hardy 权重公式，并证明 L⁺(x)=Φ(x/N)、I₁(N)=0、I₃(N)=cφ、F(N)=−cφ。整个带符号 K 二次型为 +𝔖(N)cφ。指定窗口的双线范数见 `riesz_contour_norm_eq_energy`。
+
+
+## K15 带限 H² 延拓
+
+`KAppendixHardyExtension.lean` 的 `KquadFormBlockC_closed_form_L2` 和 `KquadFormBlockC_vanishes_at_half_L2` 直接计算原定义的迭代积分。输入是任意平方可积的复角频率剖面，带外几乎处处为零，两条竖线取同一剖面的迹。消失阈值包含等号。
+
+- `memLp_KkernelC_two` 在整张竖线乘积上证明核平方可积。Euler–Maclaurin 余项是指数加权分数部分的傅里叶变换，Plancherel 给出所需的 zeta 均方界。`norm_KquadFormBlockC_le_L2` 给出仓库二次型对任意两条 L² 线数据的范数估计。
+- `continuous_Fh_L2` 与 `continuous_K_closed_series_L2` 控制闭式右侧。`mem_closure_smoothProfiles` 通过对正交补测试，证明截于同一频带的光滑剖面稠密。
+- `bandLineL2_ae` 对齐两条轮廓迹的傅里叶变换归一化，`exists_continuous_KquadFormBlockC_L2` 证明轮廓二次型只依赖 L² 等价类。
+
+## P 块的角色范围
+
+P 核对奇角色求和。每个奇角色都非主，`differentiableOn_gchi_of_ne_one` 所用的无零点结论来自固定版本的 `grh-compact`。在旧装配要求的右半平面内，主角色的 `L′/L` 在原变量 1 处有留数 −1，对应平移变量 1/2。`not_differentiableOn_gchi_principal` 对每个正模数都排除了旧的全称全纯性前提。K 块的六项可积性与带限消失定理均独立于该前提。P/D 装配只对实际参与求和的奇角色应用全纯性与增长界。
+
+`PLFunctionBounds.lean` 从有界角色部分和与 Abel 求和推出非主角色 L 函数在正半平面的线性增长。`exists_gchi_log_bound_strip` 对每个固定模数和闭正竖带给出非主角色的一致界 `C log(2+|t|)`。证明使用 GRH 的无零点区域、扭曲 Möbius 级数、Borel–Carathéodory 定理和 Cauchy 导数估计。`PquadForm_conj_eq_quadForm_of_densities` 对两条线各自的光滑带限复密度给出奇角色积分的有限算术二次型。该定理直接处理共轭迹，适用于复值测试函数。
+
+`Pkernel_quadraticForm_L2` 证明 P 核的六项可积性，并在任意两条正竖线的 L² 数据上将其二次型识别为奇角色有限和。在 `PDContourAssembly.lean` 中，`PD_formulas_of_densities` 计算两条线分别来自光滑带限复密度时的 P、D 二次型。`PD_cancel_of_densities` 对严格阈值 `exp Ξ < N/2` 证明两块抵消。`T_Nc_vanishes_on_appendixBand` 据此在共同光滑剖面上证明整个解析延拓剩余核消失，不需要角色全纯性、增长、K 块可积性或消失的外部假设。
+
+
+## 第 3 节的定性结论
+
+对任意一对 L² 数据取各自的单位傅里叶变换，在频带外几乎处处为零即可。`PD_diagonal_tsum_on_fourier_band` 在严格阈值下证明 P 块等于正对角和，且等于仓库带符号 D 块的相反数。`KquadFormBlockC_vanishes_on_fourier_band` 在含等号的阈值上证明实际 K 核消失。`T_Nc_vanishes_on_fourier_band` 在严格阈值下证明整个解析延拓剩余核消失。三条结论允许两条竖线的数据独立，定理参数中已消去 K 可积性、K 消失性和角色的分析估计。
+
+
+第 3 节的定量结论在 `QuantitativeContour.lean`。两条线的范数平方相加后，`HKernelBound_Hcontour` 得到 √(2π) 的单系数常数。`quantitative_collapse_on_fourier_band` 给出论文配对和的 2π 常数，`quantitativeConstant_le_weightedCount` 取 κ² = B₁。第 4 节的 `PoissonLocalisation.lean` 从双边指数的傅里叶变换推出每个实频率下的显式 Poisson 系数和对称截断极限。
+
+
+## 第 4 节积分区间与第 5 节权重
+
+`DHilbertSchmidt.lean` 中的 `dHS_factor_on_sets` 对两个时间窗口给出绝对可积的逐项分解。窗口同为 [−T,T] 时两个 Poisson 系数取同一频率，见 `dHS_factor_truncated`。若左边在整条竖线上积分，右边也应取整线系数，见 `dHS_factor_complete_lines`。正文 (4.1) 的 Γ 和有限 T 需要选取一致的积分范围。
+
+在第 5 节设 x=Nu。由两条竖线的 Hardy 权重 w(y)=exp(2αy)+exp(2βy)，可得 1/w(−log x)=x^(2α)/(1+x^(−2(β−α)))。`VariationalGreen.lean` 的 `inv_hardyWeight_neg_log` 证明该恒等式，`hardyWeight_lt_printed_energy` 证明 x>1 且 α>0 时以 −2β 为指数会得到严格较大的能量系数。`certify/riesz_f.py` 和 `h2/d/opt_g.py` 使用 β−α。
+
+`RieszDirichletEnergy.lean` 的 `riesz_contour_norm_eq_energy` 直接以两条边界上的 Fourier–Laplace 积分为左端，证明修正指数后的能量恒等式，窗口只需在正尺度有紧支撑且光滑。
+
+`greenEvaluation_inner`、`greenEvaluation_gram` 与 `dirichlet_green_supremum` 证明精确的 Dirichlet Green 核和带一个约束的上确界。`GreenWindowLoad.lean` 用带符号移位的点值和、平移与反射的积分分别表示算术及模型载荷。`physical_green_supremum` 对模型载荷为零的 Dirichlet 单位球证明相应的精确上确界。`WeightedGreenWindow.lean` 的 `residual_matrix_green_load` 进一步将真实算子矩阵元认同为两载荷之差对窗口的作用，并在权测度 $du/W$ 上证明光滑窗口的范数公式。`GreenWindowDensity.lean` 证明固定支撑的光滑窗口在能量空间中稠密，并在加入一个模型矩约束后保留单位球上的上确界。`smooth_residual_matrix_supremum` 由此算出实际轮廓矩阵元模平方的上确界。
+
+## Hexagon 的单移位恒等式
+
+Hexagon 原文定理 1.1 要求对每个充分大的 $X$，在 $[X,2X]$ 内找出至少 $X\exp(-(\log X)^\varepsilon)$ 个偶数；每个模数须同时具有至少 $(\log N)^D$ 个小素数表示和所述算子下界。仓库论文附录把相对密度写成了 $1-\exp(-(\log X)^\varepsilon)$，强于引用的定理。原文式 (6) 后取 $d=\varepsilon/3$、$z=(\log X)^d$、$H=z^u$、$M=zH$，所以 $H^{3/2}/M=(\log X)^{d(u/2-1)}$。见[原文定理](../falsify/hexagon_layout.txt#L37)和[参数选取](../falsify/hexagon_layout.txt#L175)。
+
+`HexagonMatrix.lean` 在 $N>2$、两条不同的开 Beta 竖线、下窗口支撑于 $(0,1/10]$、上窗口支撑于 $[4/5,6/5]$ 且在 $[9/10,11/10]$ 上等于 1 时，证明实际轮廓矩阵元等于 $-B_N/N$。算术和只保留 $N-m$ 和 $N+m$，求和范围是 $1\le m<N$ 且 $(m,N)=1$。在 $\alpha<\beta$ 时，`hexagon_bias_le_hardy_norm` 再用 Hardy 压缩的算子范数和两个窗口的精确能量控制 $|B_N|$。Hexagon 第二部分还使用粗糙数计数的 Buchstab 渐近式、短区间素数估计及例外素数对应的算术级数估计。
+
+
+`HexagonEnergy.lean` 中的 `hexagon_bias_norm_estimate` 对 $\alpha=1/\log N<\beta<1/2$、$0<H\le M<N/20$ 给出
+$$
+|B_N(B)|\le C(g)\, M\sqrt{N/H}\,\|T_N\|.
+$$
+下窗口 $B$ 支撑在 $[M,2M]$ 中长至多 $H$ 的区间上，满足 $|B|\le1$、$|B'|\le1/H$。常数只依赖固定的上窗口 $g$，由 `hexagonUpperEnergy` 给出。该归一化只给出窗口范数的上界，零窗口也满足这些条件。要用上述不等式推出算子下界，还需在指定的模数集上构造有大偏差的下窗口。
+
+
+`HexagonBuchstab.lean` 从 $1\le u\le2$ 上的 $\omega(u)=1/u$ 出发，逐个单位区间积分构造函数，证明 $u>2$ 时 $u\omega'(u)=\omega(u-1)-\omega(u)$。若所有充分大的 $u$ 都满足 $\omega(u)\le\omega(u+1)$，微分方程使函数在尾部单调递减，于是尾部导数恒为零。将常值尾部逐个单位区间往回延拓会与初值矛盾。`exists_hexagon_buchstab_parameter` 由此对任意实数 $D$ 和 $d>0$ 找到 $u>4$，同时满足 $d(u/2-1)>D+2$ 与 $\omega(u)>\omega(u+1)$，给出 Hexagon 式 (6) 的两个条件。

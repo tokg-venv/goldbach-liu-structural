@@ -388,7 +388,7 @@ theorem tsum_singularRatio_prime_pow (N : ℕ) (p : Nat.Primes) {w : ℂ} (hw : 
 
 /-- Auxiliary `HasProd` transferring `PNprod N w` from the subtype `{p : ℕ // p.Prime ∧ p > 2 ∧ ¬ p ∣ N}`
 to `Nat.Primes` with `1` outside the filter. -/
-private theorem hasProd_PNprod_on_primes (N : ℕ) {w : ℂ} (hw : 0 < w.re) :
+theorem hasProd_PNprod_on_primes (N : ℕ) {w : ℂ} (hw : 0 < w.re) :
     HasProd (fun p : Nat.Primes =>
       if (p : ℕ) > 2 ∧ ¬ (p : ℕ) ∣ N then
         1 + ((p : ℕ) : ℂ) ^ (-w) / (((p : ℕ) : ℂ) - 2)

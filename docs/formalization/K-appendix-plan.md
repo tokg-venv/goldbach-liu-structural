@@ -160,13 +160,59 @@
   前两个 Beta 恒等式（improper 版）；连同已有 beta_identity_third，三个 Beta 恒等式均已形式化。
 - [done] **intervalIntegrable_beta_kernel**：Re u, Re v > 0 时 Beta 核
   t^(u−1)(1−t)^(v−1) 在 (0,1) 上区间可积（由 Mathlib 的 betaIntegral_convergent 直接得到）。
-- [next] 用 Beta 核可积 + L^± 的界证明 I1/I3 收敛；
-  然后 S2：eta-尺度恒等式（在 BsummatoryPolylog 假设下）；S1 收尾：F_h C^∞、∫F_h=0、F_h(0)>0。
+- [done] K1/K2：剖面范数界、L^± 的线性界和 I1/I3 完整被积函数的可积性。
+  将 x^{-1/2} L^+_x 写成连续且紧支撑的 `weightedLplus`，从而控制端点和无穷远。
+- [done] K3 正尺度部分：I1、I3 和 F_h 在 A>0 上光滑，F_h 在上支撑端点的各阶
+  导数为零。F_h 在 A≥0 上连续。零点处的正则性见下方。
+- [done] K4/K5：非零剖面满足 F_h(0)>0，并且 ∫_{A>0} F_h(A) dA = 0。
+  对复值剖面，三角区域给出的是 ∫_{A>0} Re I1(A) dA = |J|²/2。
+- [done] K6：`Kscale_quadForm_eq_Fh` 给出两条不同竖线上的单尺度二次型恒等式。
+  证明包括三项 Beta 核的绝对可积性、Fubini 换序和竖线 Laplace 换算。
+- [done] K7：`KAppendixEta.lean` 验证 eta 的配对级数、Abel 极限、右半平面全纯性和竖带增长界。
+- [done] K8：`KAppendixCoeff.lean` 验证 Abel 系数和原系数的部分和界，以及
+  `BsumR N L ≤ (log (e (L+1)))³`。后者来自乘法系数与三重 Dirichlet 卷积的逐项比较。
+- [done] K9：`etaScaleKernel_quadForm_eq` 给出 Abel 正则化二次型的绝对收敛双重尺度展开。
+  `etaScaleKernel_quadForm_eq_iterated` 给出先按 Dirichlet 指标、再按二进尺度求和的公式。
+- [done] K10 已证 Lemma A。 `KNc_quadForm_eq_etaScale` 给出论文符号下的公式，`KquadFormBlockC_eq_etaScale` 给出仓库带负号的 K 块公式。两者对同一个带限输入成立。
+  - `etaScaleContour_quadForm_tendsto` 在无界竖线上控制内外两次积分，允许两个参数同时趋于端点。
+  - `Fh_variation_bound` 给出包括零端点的总变差界。`etaScaleInner_eq_sum` 给出每层的有限截断，`summable_norm_etaScale_levels` 证明外层按层绝对收敛。
+
+### K3 的原点正则性
+
+对非零、非负的光滑剖面，令 `C = L^+_x / x > 0`，在充分小的正 x 上 C 为常数。
+取固定 δ>0，使 x 和 x+A 在 0<x<δ、0<A<δ 时均落在这个范围内。
+I1 的该段贡献为 C²∫₀^δ √(x(x+A)) dx，它的二阶导数为
+−(C²/4)∫₀^δ √x/(x+A)^{3/2} dx。由 A≤x≤δ 上的 1/x 下界可知其二阶导数
+在 A↓0 时趋向负无穷。x≥δ 的部分在原点附近具有有界二阶导数，而
+I3(A)=C² A²∫₀¹√(t(1−t)) dt 在该处无法抵消对数发散。
+因此原路线的 `ContDiffOn ℝ ⊤ Fh (Ici 0)` 对一般剖面不成立。
+后续 Mellin 衰减需要直接处理 A↓0 的加权导数。
 
 ## 6. 云端续作与完整剩余清单
 
 给云端代理的完整交接（环境、依赖、逐项任务、验收条件、9 小时排程、已知坑）见
 **[APPK-CLOUD-HANDOFF.md](APPK-CLOUD-HANDOFF.md)**。
 
-现实预期：App K 剩余是 7000–15000 行、数月量级；一个通宵只能推进 S1 的一小部分。
+原计划估计 App K 的工作量为 7000–15000 行。下方记录各项实际验收结果。
 每个任务完成后更新本文件与 docs/PROGRESS.md。
+
+- [done] K11 已证 `mellinConvergent_Fh`、`differentiableAt_FhMellin`、`FhMellin_one`、`FhMellin_strip_decay` 和 `mellinInv_FhMellin`。对任意正实尺度和任意正实部，反演公式中的可积性已由证明给出。在正的闭竖带上，衰减界对实部一致，对次数没有上限。证明对伸缩变量求导，两次卷积的导数由振幅的 Euler 导数控制。`etaScaleKernel_quadForm_mellin` 把逐尺度反演与双重级数交换，得到论文 Lemma B 在整个开区间 `1 < σ < 1 + log₂(1/ρ)` 上的正则化围道公式。
+
+- [done] K12 的 `KNc_quadForm_eq_mellin_left`、`KscaleMellin_shift`、`KscaleMellin_right_eq_sum` 给出 Lemma C 两条竖线上的恒等式与逐项反演。`KNc_quadForm_closed_form` 对每个测试函数使用其自身的 `Fh`。在左侧竖线上先用正 Abel 参数作绝对收敛的尺度反演，再令参数趋零；穿过 1 的平移用 `FhMellin_one` 消除极点。
+- [done] K13 的 `KquadFormBlockC_closed_form` 保留仓库的负号，`KquadFormBlockC_vanishes_at_half` 给出光滑带限类在 `exp Ξ ≤ N/2` 的消失。两条不同竖线均在开 Beta 区域内。该证明只用一个光滑复密度及其两条竖线限制（`AppendixBand`）。旧接口 `KClosedFormIdentityC` 在所有轮廓输入之前量化单个固定剖面，与论文的按输入取剖面有别。
+- `T_Nc_quadForm_vanishes_of_band` 为原有 P/D/K 装配消除了两个 K 块输入。P 块装配仍带有角色的全纯与增长条件。当前全称全纯条件包含主特征，其对数导数在移位变量 `s = 1/2` 处有极点；`PN` 的求和只需要奇特征，应在 P 块证明的使用点收紧量词。
+
+## K14 阈值严格性与指定向量
+
+在两条不同的开 Beta 竖线上，`exists_nonzero_KquadFormBlockC_above_half` 对每个 `N ≥ 2` 和 `exp Ξ > N/2` 给出光滑带限非零见证。构造把非负光滑密度放入较窄频带，使中点卷积严格为正，只有第一项奇异级数有贡献。
+
+对 `N ≥ 3`、`exp Ξ ≥ 2N/3` 和支撑于 (1/3,2/3) 的光滑实对称窗口，`KAppendixRiesz.lean` 构造论文指定的频域剖面，验证其 Hardy 权重公式，并证明 L⁺(x)=Φ(x/N)、I₁(N)=0、I₃(N)=cφ、F(N)=−cφ。整个带符号 K 二次型为 +𝔖(N)cφ。第 7 节的 Riesz 对偶与平方范数是另外的命题。
+
+
+## K15 带限 H² 延拓
+
+`KAppendixHardyExtension.lean` 的 `KquadFormBlockC_closed_form_L2` 和 `KquadFormBlockC_vanishes_at_half_L2` 直接计算原定义的迭代积分。输入是任意平方可积的复角频率剖面，带外几乎处处为零，两条竖线取同一剖面的迹。消失阈值包含等号。
+
+- `memLp_KkernelC_two` 在整张竖线乘积上证明核平方可积。Euler–Maclaurin 余项是指数加权分数部分的傅里叶变换，Plancherel 给出所需的 zeta 均方界。`norm_KquadFormBlockC_le_L2` 给出仓库二次型对任意两条 L² 线数据的范数估计。
+- `continuous_Fh_L2` 与 `continuous_K_closed_series_L2` 控制闭式右侧。`mem_closure_smoothProfiles` 通过对正交补测试，证明截于同一频带的光滑剖面稠密。
+- `bandLineL2_ae` 对齐两条轮廓迹的傅里叶变换归一化，`exists_continuous_KquadFormBlockC_L2` 证明轮廓二次型只依赖 L² 等价类。

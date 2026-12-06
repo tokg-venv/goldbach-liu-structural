@@ -164,4 +164,139 @@ theorem norm_KkernelC_uniform {N : ℕ} [NeZero N] {α β : ℝ}
       simpa [mul_comm, mul_left_comm, mul_assoc] using hdenlower
     _ = 4 * Cn * CS * CK := by ring
 
+
+private theorem continuousAt_Gamma_of_re_pos {w : ℂ} (hw : 0 < w.re) :
+    ContinuousAt Complex.Gamma w := by
+  apply Complex.continuousAt_Gamma
+  intro m hm
+  have hre := congrArg Complex.re hm
+  simp at hre
+  linarith [show 0 ≤ (m : ℝ) by positivity]
+
+/-- The continued kernel is jointly continuous on each pair of vertical lines
+inside the open Beta region. -/
+theorem continuous_KkernelC_onLines {N : ℕ} [NeZero N] {σ τ : ℝ}
+    (hσ : 0 < σ) (hτ : 0 < τ) (hσ₂ : σ < 1 / 2) (hτ₂ : τ < 1 / 2) :
+    Continuous (fun p : ℝ × ℝ => KkernelC N (onLine σ p.1) (onLine τ p.2)) := by
+  let S := fun p : ℝ × ℝ => onLine σ p.1
+  let Z := fun p : ℝ × ℝ => starRingEnd ℂ (onLine τ p.2)
+  let W := S + Z
+  have hS : Continuous S := by unfold S onLine; fun_prop
+  have hZ : Continuous Z := by
+    exact Complex.continuous_conj.comp (by unfold onLine; fun_prop)
+  have hW : Continuous W := hS.add hZ
+  rw [continuous_iff_continuousAt]
+  intro p
+  have hs : (S p).re = σ := by simp [S, onLine]
+  have hz : (Z p).re = τ := by simp [Z, onLine]
+  have hw : (W p).re = σ + τ := by simp [W, hs, hz]
+  have hw₀ : 0 < (W p).re := by rw [hw]; linarith
+  have hw₁ : W p ≠ 1 := by
+    intro h
+    have hr := congrArg Complex.re h
+    rw [hw, Complex.one_re] at hr
+    linarith
+  have hζ := (differentiableAt_riemannZeta hw₁).continuousAt.comp hW.continuousAt
+  have hP := (PNprod_differentiableAt (N := N) hw₀).continuousAt.comp hW.continuousAt
+  have hSN : ContinuousAt (fun q => SNc N (W q)) p :=
+    (continuousAt_const.mul hζ).mul hP
+  have hN : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
+  have hNpow : ContinuousAt (fun q => (N : ℂ) ^ (-W q)) p := by
+    simp only [Complex.cpow_def_of_ne_zero hN]
+    exact Complex.continuous_exp.continuousAt.comp (continuousAt_const.mul hW.continuousAt.neg)
+  have hΓ {f : ℝ × ℝ → ℂ} (hf : ContinuousAt f p) (hr : 0 < (f p).re) :
+      ContinuousAt (fun q => Complex.Gamma (f q)) p :=
+    (continuousAt_Gamma_of_re_pos hr).comp hf
+  have hG1 := hΓ (continuousAt_const.sub hS.continuousAt)
+    (show 0 < ((1 / 2 : ℂ) - S p).re by simp [hs]; linarith)
+  have hG2 := hΓ (continuousAt_const.sub hZ.continuousAt)
+    (show 0 < ((1 / 2 : ℂ) - Z p).re by simp [hz]; linarith)
+  have hGw := hΓ hW.continuousAt hw₀
+  have h₁ : 0 < ((1 / 2 : ℂ) + Z p).re := by simp [hz]; linarith
+  have h₂ : 0 < ((1 / 2 : ℂ) + S p).re := by simp [hs]; linarith
+  have h₃ : 0 < ((1 : ℂ) - S p - Z p).re := by simp [hs, hz]; linarith
+  have hd₁ := hΓ (continuousAt_const.add hZ.continuousAt) h₁
+  have hd₂ := hΓ (continuousAt_const.add hS.continuousAt) h₂
+  have hd₃ := hΓ ((continuousAt_const.sub hS.continuousAt).sub hZ.continuousAt) h₃
+  have hG : ContinuousAt (fun q => KminusG (S q) (Z q)) p := by
+    exact (((hG1.mul hGw).div hd₁ (Complex.Gamma_ne_zero_of_re_pos h₁)).add
+      ((hG2.mul hGw).div hd₂ (Complex.Gamma_ne_zero_of_re_pos h₂))).sub
+      ((hG1.mul hG2).div hd₃ (Complex.Gamma_ne_zero_of_re_pos h₃))
+  have hdenS : (1 : ℂ) + S p ≠ 0 := by
+    intro h
+    have hr := congrArg Complex.re h
+    simp [hs] at hr
+    linarith
+  have hdenZ : (1 : ℂ) + Z p ≠ 0 := by
+    intro h
+    have hr := congrArg Complex.re h
+    simp [hz] at hr
+    linarith
+  exact ((hNpow.mul hSN).mul hG).neg.div
+    ((continuousAt_const.add hS.continuousAt).mul (continuousAt_const.add hZ.continuousAt))
+    (mul_ne_zero hdenS hdenZ)
+
+private theorem integrable_bounded_kernel_pair {F : ℝ × ℝ → ℂ} {g j : ℝ → ℂ} {C : ℝ}
+    (hF : Measurable F) (hC : ∀ p, ‖F p‖ ≤ C)
+    (hg : Integrable g) (hj : Integrable j) (hjm : Measurable j) :
+    (∀ t : ℝ, Integrable (fun u : ℝ => F (t, u) * j u)) ∧
+      Integrable (fun t : ℝ => starRingEnd ℂ (∫ u : ℝ, F (t, u) * j u) * g t) := by
+  have hpair : Measurable (fun p : ℝ × ℝ => F p * j p.2) := hF.mul (hjm.comp measurable_snd)
+  have hbound (t u : ℝ) : ‖F (t, u) * j u‖ ≤ C * ‖j u‖ := by
+    rw [norm_mul]
+    exact mul_le_mul_of_nonneg_right (hC (t, u)) (norm_nonneg _)
+  have hi (t : ℝ) : Integrable (fun u : ℝ => F (t, u) * j u) := by
+    refine (hj.norm.const_mul C).mono'
+      (hpair.comp (measurable_const.prodMk measurable_id)).aestronglyMeasurable ?_
+    exact Filter.Eventually.of_forall (hbound t)
+  refine ⟨hi, ?_⟩
+  have hmeas : StronglyMeasurable (fun t : ℝ => ∫ u : ℝ, F (t, u) * j u) :=
+    hpair.stronglyMeasurable.integral_prod_right'
+  have houter : AEStronglyMeasurable
+      (fun t : ℝ => starRingEnd ℂ (∫ u : ℝ, F (t, u) * j u) * g t) volume :=
+    (Complex.continuous_conj.measurable.comp hmeas.measurable).aestronglyMeasurable.mul
+      hg.aestronglyMeasurable
+  refine (hg.norm.const_mul (C * ∫ u : ℝ, ‖j u‖)).mono' houter ?_
+  filter_upwards with t
+  rw [norm_mul, Complex.norm_conj]
+  refine mul_le_mul_of_nonneg_right ((norm_integral_le_integral_norm _).trans ?_) (norm_nonneg _)
+  rw [← integral_const_mul]
+  exact integral_mono (hi t).norm (hj.norm.const_mul C) (hbound t)
+
+private theorem integrable_KkernelC_pair {N : ℕ} [NeZero N] {σ τ : ℝ} {g j : ℝ → ℂ}
+    (hσ : 0 < σ) (hτ : 0 < τ) (hσ₂ : σ < 1 / 2) (hτ₂ : τ < 1 / 2)
+    (hg : Integrable g) (hj : Integrable j) (hjm : Measurable j) :
+    (∀ t : ℝ, Integrable (fun u : ℝ => KkernelC N (onLine σ t) (onLine τ u) * j u)) ∧
+      Integrable (fun t : ℝ => starRingEnd ℂ
+        (∫ u : ℝ, KkernelC N (onLine σ t) (onLine τ u) * j u) * g t) := by
+  obtain ⟨C, _, hb⟩ := norm_KkernelC_uniform (N := N) hσ hτ hσ₂ hτ₂
+  exact integrable_bounded_kernel_pair (continuous_KkernelC_onLines hσ hτ hσ₂ hτ₂).measurable
+    (C := C) (fun p => hb p.1 p.2) hg hj hjm
+
+/-- The continued K block satisfies all six integrability conditions on
+vertical lines in the Beta region, for measurable integrable line data. -/
+theorem kernelIntegrable_KkernelC_of_integrable {N : ℕ} [NeZero N] {α β : ℝ} {h : ContourFun}
+    (hα : 0 < α) (hβ : 0 < β) (hα₂ : α < 1 / 2) (hβ₂ : β < 1 / 2)
+    (hma : Measurable h.1) (hmb : Measurable h.2)
+    (hia : Integrable h.1) (hib : Integrable h.2) :
+    KernelIntegrable (KkernelC N) α β h := by
+  have haa := integrable_KkernelC_pair (N := N) hα hα hα₂ hα₂ hia hia hma
+  have hab := integrable_KkernelC_pair (N := N) hα hβ hα₂ hβ₂ hia hib hmb
+  have hba := integrable_KkernelC_pair (N := N) hβ hα hβ₂ hα₂ hib hia hma
+  have hbb := integrable_KkernelC_pair (N := N) hβ hβ hβ₂ hβ₂ hib hib hmb
+  refine ⟨haa.1, hab.1, hba.1, hbb.1, ?_, ?_⟩
+  · simpa only [TapplyKernel, map_add, add_mul, Pi.add_def] using haa.2.add hab.2
+  · simpa only [TapplyKernel, map_add, add_mul, Pi.add_def] using hba.2.add hbb.2
+
+/-- The continued K block is integrable for the band-limited contour data
+of Corollary 3.3. -/
+theorem kernelIntegrable_KkernelC {N M : ℕ} [NeZero N] {α β c C₂ C₄ K Ξ : ℝ}
+    {Ψ : ℝ → ℂ} {h : ContourFun} (B : BandContour M α β c C₂ C₄ K Ξ Ψ h)
+    (hα : 0 < α) (hβ : 0 < β) (hα₂ : α < 1 / 2) (hβ₂ : β < 1 / 2) :
+    KernelIntegrable (KkernelC N) α β h := by
+  have hia : Integrable h.1 := by rw [B.lineα]; exact holBand_integrable_line B.compact B.smooth α
+  have hib : Integrable h.2 := by rw [B.lineβ]; exact holBand_integrable_line B.compact B.smooth β
+  exact kernelIntegrable_KkernelC_of_integrable hα hβ hα₂ hβ₂
+    (bandContour_continuous_line1 B).measurable (bandContour_continuous_line2 B).measurable hia hib
+
 end BandCollapse

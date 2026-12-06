@@ -9,7 +9,7 @@
 
 | 条目 | 状态 | 产物 |
 |---|---|---|
-| Thm 7.1 区间算术 | 完成 | `Certified.lean`，N=90014/90026/40022，余量 32.54%/13.92%/0.329% |
+| Thm 7.1 区间端点比较 | 已证 | `Certified.lean` 在给定包络时比较端点。第 7 节三个具体窗口的严格数值包络仍待 Lean 核验。 |
 | Thm 5.1 Courant–Fischer | 完成 | `Variational.lean` |
 | 命题 3.5（$e^s$ 与 $e^{2s}$）| 完成 | 论文 + `CountCoprime.lean` + 312 组暴力比对 |
 | `grh-compact` 编译与审计 | 完成 | 9843 任务零错误；五条主定理公理干净，见 `lean/grh-axioms.txt` |
@@ -19,6 +19,29 @@
 | Lemma 7.2 (7.4)(7.11)(7.10)(7.7) | 完成 | `Beta5.lean` |
 | Lemma 7.2 (7.8) 测度论部分 | 完成 | 定义、Fubini、换元、三角交换、内层 Beta |
 | Lemma 7.2 (7.8) 分析部分 | 进行中 | Mellin 分部积分 |
+| Appendix K1–K2、K4–K6 | 完成 | `KAppendix.lean`、`KAppendixScale.lean` |
+| Appendix K3 | 正尺度及上支撑端点已证 | 零点处的一般光滑性不成立，见 [Appendix K 路线](formalization/K-appendix-plan.md#k3-的原点正则性) |
+| Appendix K7–K8 | 完成 | `KAppendixEta.lean`、`KAppendixCoeff.lean` |
+| Appendix K9 | 完成 | `KAppendixRegularized.lean`、`KAppendixScale.lean` |
+| Appendix K10（Lemma A） | 完成 | `KNc_quadForm_eq_etaScale`、`summable_norm_etaScale_levels`，见 `KAppendixSeries.lean` |
+| Appendix K11（Lemma B） | 完成 | `FhMellin_strip_decay`、`mellinInv_FhMellin`、`etaScaleKernel_quadForm_mellin` |
+| Appendix K12–K13（Lemma C、闭式、光滑带限消失） | 完成 | `KNc_quadForm_closed_form`、`KquadFormBlockC_vanishes_at_half`，包含阈值等号 |
+| Appendix K14 阈值的严格性 | 已证 | 对每个 `N ≥ 2` 和 `exp Ξ > N/2`，`exists_nonzero_KquadFormBlockC_above_half` 构造光滑带限输入使 K 块非零。 |
+| Appendix K14 指定的 Li–Liu 频域剖面 | 精确取值已证 | `Lplus_rieszAngularProfile`、`riesz_scale_values`、`KquadFormBlockC_riesz`。仓库带负号的 K 块值为 +𝔖(N)cφ。 |
+| Appendix K15 Hilbert–Schmidt 界 | 已证 | `memLp_KkernelC_two` 及 `norm_KquadFormBlockC_le_L2`，对任意两条开 Beta 竖线及其全部 L² 输入成立。 |
+| Appendix K15 带限 H² 延拓 | 已证 | `KquadFormBlockC_closed_form_L2`、`KquadFormBlockC_vanishes_at_half_L2`。每个平方可积的带限频域剖面同时给出两条线的迹。 |
+| P 块的角色范围 | 已核对 | `PCharacterDomain.lean` 证明了非主角色情形的全纯性，并在主角色情形计算出留数 −1。旧装配对所有角色的全纯性要求无法满足。 |
+| Thm 3.1 与 Cor 3.3 的光滑带限情形 | 已证 | `PD_formulas_of_densities` 分别求值两块，`PD_cancel_of_densities` 允许两条线的复密度独立。共同剖面情形的 `T_Nc_vanishes_on_appendixBand` 已消去 `hIntK`、`hKvan`、角色全纯性与增长假设。 |
+| Thm 3.1 | 已证 | `PD_diagonal_tsum_on_fourier_band` 对两条竖线独立的复 L² 带限输入给出 P、D 与论文无穷算术和的等式，条件为 `exp Ξ < N/2`。 |
+| Thm 3.2 | 已证 | `KquadFormBlockC_vanishes_on_fourier_band` 允许同一对独立输入，涵盖 `exp Ξ = N/2`。 |
+| Cor 3.3 | 已证 | `T_Nc_vanishes_on_fourier_band` 对这对输入的任意几乎处处相等代表计算实际的剩余核。 |
+| 第 3 节定量塌缩 | 已证 | `quantitative_collapse_on_fourier_band` 对论文的两条线 L² 范数给出明确的 `2π` 常数。`quantitativeConstant_le_weightedCount` 给出带权配对数上界。 |
+| Prop 4.2 Poisson 局部化 | 已证 | `integral_poissonOsc` 和 `tendsto_truncated_poisson` 证明所有实频率下的整线积分公式与对称截断极限。 |
+| Thm 4.1 的 D 核 Hilbert–Schmidt 分解 | 已证 | `dHS_factor_truncated` 与 `dHS_factor_complete_lines` 分别给出有限截断和整线公式，逐对竖线成立。 |
+| 第 5 节 Riesz 向量的能量 | 精确公式已证 | `riesz_contour_norm_eq_energy` 计算任意正尺度紧支撑光滑实窗口的两条边界 L² 范数平方和，分母指数为 −2(β−α)。 |
+| 第 5 节 Green 核与变分 | 实际窗口的上确界已证 | `smooth_residual_matrix_supremum` 对固定支撑、模型矩为零的光滑窗口给出实际轮廓矩阵元模平方的精确上确界。 |
+| 第 6 节双窗口矩阵元 | 已证 | `riesz_matrix_eq_lambdaSum_sub_modelSum` 给出正负移位及模型和的严格截断。 |
+| 第 7 节 Hardy 算子下界 | 已证 | `hardyStrip_rieszWindow_norm` 从条带内侧能量的上确界计算范数。`hardy_interpolated_window_matrix_bound` 对证书采用的两种插值窗口给出 Hardy 压缩的下界。 |
 
 ## 二、轮次明细（本目标）
 
@@ -2252,4 +2275,22 @@ Lean 侧：`hKvan` 的数学内容已解决，但把新证明形式化（eta-尺
 可测性引理，直接 `measurability` 失败。下一步可改走 Beta 区域（用 `measurable_beta_both`
 和 `KminusG_eq_Kminus`）或先补 Gamma/zeta 可测性。
 
-不要把 hIntK 记为已完成。
+以上为 Round 207 时的状态。
+
+## 解析延拓 K 核的可积性
+
+- `continuous_KkernelC_onLines` 在开 Beta 区域逐点证明 Gamma 商、zeta 和 Euler 乘积的联合连续性。
+- `kernelIntegrable_KkernelC` 复用 Round 207 的一致界并证明内层积分的可测性，完成六个可积性分量。
+- `ContourFinal.T_Nc_quadForm_vanishes_on_band` 使用解析延拓 `KNc` 装配 P/D/K 三块，
+  K 块的剩余输入是 `hKvan`。旧版 Dirichlet 级数模型的接口继续供已有调用使用。
+
+## 两条独立竖线上的第 3 节定性结论
+
+`ContourKernelHS` 证明剩余核在四对竖线上均为 Hilbert–Schmidt。`PDFourierBand` 用单位 L² 傅里叶变换定义每条线的频带，并分别逼近两条线的数据。`KIndependentLines` 先证明两个光滑剖面的加权线积分可以用同一个剖面表示，再由连续性得到 `ContourFourierCollapse` 中的两条完整消失定理。K 和剩余核的结论取两条不同竖线，实部都在 (0, 1/2)。P/D 的对角公式允许任意两条正竖线。
+
+
+## 第 6 节的双窗口矩阵元
+
+`lean/paper/src/RieszWindowShifts.lean` 中的 `riesz_matrix_eq_lambdaSum_sub_modelSum` 以两条竖线上的实际 Riesz 窗口为输入，左端为解析延拓剩余算子的混合积分。对两个实光滑紧支窗口，若支撑满足 $0<a_f\le b_f<a_g\le b_g$，右端为 `lambdaSum` 减 `modelSum`。算术项含 $1/N$，模型项使用 `Jfun`。正移位上界为 $\lceil b_g-a_f\rceil-1$，负移位及模型上界为 $\lceil b_f+b_g\rceil-1$。本定理取 $N>2$ 和两条位于 $(0,1/2)$ 的不同竖线。
+
+`RieszWindowForm.lean` 先还原单窗口的二次型，`RieszWindowMatrix.lean` 以复极化分离两个窗口并证明模型项的截断，`RieszWindowShifts.lean` 再逐项重排正负同余类。窗口在闭支撑区间的两个端点取零，所以在整数端点上也得到严格截断。原文“exactly”若指每个允许的移位必有非零贡献，则零窗口即给出反例。

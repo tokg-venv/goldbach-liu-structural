@@ -71,23 +71,15 @@ lemma cpow_line_eq_real (σ t : ℝ) {A : ℝ} (hA : 0 < A) :
 
 /-! ## The weighted vanishing at a positive real scale -/
 
-/-- **The weighted band-limited vanishing at a positive real scale.**  If g is
-integrable and band-limited with frequency support in [-Ξ, Ξ], if σ > -1, and
-if Real.exp Ξ ≤ A, then
-
-  ∫_t A^{-(σ+it)} g(t)/(1+σ+it) dt = 0.
-
-The endpoint A = Real.exp Ξ is allowed because the Laplace representation of
-the weight shifts the frequency by u > 0; see the module docstring. -/
-theorem Hweighted_real_eq_zero {Ξ σ : ℝ} (hσ : -1 < σ) {A : ℝ} (hA : 0 < A)
-    {g : ℝ → ℂ} (hg : Integrable g) (hb : FourierSupported Ξ g)
-    (hAe : Real.exp Ξ ≤ A) :
+/-- The Laplace representation of the contour weight evaluates the weighted
+line integral through shifted frequencies of the unweighted Fourier integral. -/
+theorem Hweighted_real_eq_laplace {σ : ℝ} (hσ : -1 < σ) {A : ℝ} (hA : 0 < A)
+    {g : ℝ → ℂ} (hg : Integrable g) :
     (∫ t : ℝ, (A : ℂ) ^ (-((σ : ℂ) + (t : ℂ) * Complex.I)) * g t
-        / (1 + (σ : ℂ) + (t : ℂ) * Complex.I)) = 0 := by
+        / (1 + (σ : ℂ) + (t : ℂ) * Complex.I)) =
+      (A : ℂ) ^ (-(σ : ℂ)) * ∫ u in Set.Ioi (0 : ℝ),
+        Complex.exp (-((1 + (σ : ℂ)) * (u : ℂ))) * lineFourier g (Real.log A + u) := by
   set ξ : ℝ := Real.log A with hξdef
-  have hξ : Ξ ≤ ξ := by
-    rw [hξdef]
-    simpa using (Real.log_le_log_iff (Real.exp_pos Ξ) hA).mpr hAe
   -- the joint kernel
   set F : ℝ → ℝ → ℂ := fun u t =>
     Complex.exp (-((1 + (σ : ℂ)) * (u : ℂ))) *
@@ -164,40 +156,43 @@ theorem Hweighted_real_eq_zero {Ξ σ : ℝ} (hσ : -1 < σ) {A : ℝ} (hA : 0 <
       _ = g t * Complex.exp (-(Complex.I * (ξ : ℂ) * (t : ℂ)))
             / (1 + (σ : ℂ) + (t : ℂ) * Complex.I) := by
           rw [div_eq_mul_inv]
-  -- the inner t-integral vanishes
-  have hright : (∫ t : ℝ, ∫ u : ℝ in Set.Ioi 0, F u t) = 0 := by
-    rw [← hswap]
-    have hzero : ∀ u ∈ Set.Ioi (0 : ℝ),
-        (∫ t : ℝ, F u t) = 0 := by
-      intro u hu
-      have hu0 : (0 : ℝ) < u := hu
-      have hfac : (∫ t : ℝ, F u t)
-          = Complex.exp (-((1 + (σ : ℂ)) * (u : ℂ))) *
-            (∫ t : ℝ, g t * Complex.exp (-(Complex.I * (((ξ + u : ℝ)) : ℂ) * (t : ℂ)))) := by
-        simp only [hF]
-        rw [integral_const_mul]
-      rw [hfac]
-      have hinner : (∫ t : ℝ, g t * Complex.exp (-(Complex.I * (((ξ + u : ℝ)) : ℂ) * (t : ℂ))))
-          = 0 := by
-        have hgt : Ξ < |ξ + u| := by
-          have h1 : Ξ < ξ + u := by linarith
-          exact lt_of_lt_of_le h1 (le_abs_self (ξ + u))
-        exact hb _ hgt
-      rw [hinner, mul_zero]
-    calc ∫ u : ℝ in Set.Ioi 0, ∫ t : ℝ, F u t
-        = ∫ u : ℝ in Set.Ioi 0, 0 := by
-          refine setIntegral_congr_fun measurableSet_Ioi (fun u hu => hzero u hu)
-      _ = 0 := integral_zero _ _
   -- assemble
   rw [show (fun t : ℝ => (A : ℂ) ^ (-((σ : ℂ) + (t : ℂ) * Complex.I)) * g t
         / (1 + (σ : ℂ) + (t : ℂ) * Complex.I))
       = fun t : ℝ => (A : ℂ) ^ (-(σ : ℂ)) *
           (g t * Complex.exp (-(Complex.I * (ξ : ℂ) * (t : ℂ)))
             / (1 + (σ : ℂ) + (t : ℂ) * Complex.I)) from ?_]
-  · rw [integral_const_mul, ← hleft, hright, mul_zero]
+  · rw [integral_const_mul, ← hleft, ← hswap]
+    congr 1
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro u _
+    simp only [hF, lineFourier, integral_const_mul]
   · funext t
     rw [cpow_line_eq_real σ t hA, ← hξdef]
     ring_nf
+
+/-- **The weighted band-limited vanishing at a positive real scale.**  If g is
+integrable and band-limited with frequency support in [-Ξ, Ξ], if σ > -1, and
+if Real.exp Ξ ≤ A, then
+
+  ∫_t A^{-(σ+it)} g(t)/(1+σ+it) dt = 0.
+
+The endpoint A = Real.exp Ξ is allowed because the Laplace representation of
+the weight shifts the frequency by u > 0; see the module docstring. -/
+theorem Hweighted_real_eq_zero {Ξ σ : ℝ} (hσ : -1 < σ) {A : ℝ} (hA : 0 < A)
+    {g : ℝ → ℂ} (hg : Integrable g) (hb : FourierSupported Ξ g)
+    (hAe : Real.exp Ξ ≤ A) :
+    (∫ t : ℝ, (A : ℂ) ^ (-((σ : ℂ) + (t : ℂ) * Complex.I)) * g t
+        / (1 + (σ : ℂ) + (t : ℂ) * Complex.I)) = 0 := by
+  rw [Hweighted_real_eq_laplace hσ hA hg]
+  have hlog : Ξ ≤ Real.log A := by
+    simpa using (Real.log_le_log_iff (Real.exp_pos Ξ) hA).mpr hAe
+  rw [setIntegral_eq_zero_of_forall_eq_zero (fun u hu => ?_), mul_zero]
+  have hu₀ : 0 < u := hu
+  have hfreq : Ξ < |Real.log A + u| :=
+    (by linarith : Ξ < Real.log A + u).trans_le (le_abs_self _)
+  rw [hb _ hfreq, mul_zero]
+
 
 /-- The weighted transform at a positive real scale, the real analogue of
 Hweighted. -/

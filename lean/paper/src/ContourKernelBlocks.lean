@@ -116,9 +116,29 @@ theorem KernelIntegrable.add {A B : ℂ → ℂ → ℂ} {α β : ℝ} {h : Cont
     exact hAo2.add hBo2
 
 set_option maxHeartbeats 2400000 in
-/-- **`hadd` for the actual `T_N`.**  Under the integrability package for the three
-blocks, the quadratic form of `T_N` (with the explicit model term `KN`) is the sum of the
-three block quadratic forms. -/
+/-- Split the contour quadratic form into its P, D, and model blocks. -/
+theorem hadd_holds_of_model {N : ℕ} [NeZero N] {α β : ℝ} {h : ContourFun}
+    (model : ℂ → ℂ → ℂ)
+    (hP : KernelIntegrable (Pkernel N) α β h)
+    (hD : KernelIntegrable (DkernelC N) α β h)
+    (hK : KernelIntegrable (fun s z => -model s (starRingEnd ℂ z) /
+      ((1 + s) * (1 + starRingEnd ℂ z))) α β h) :
+    TquadForm N model α β h =
+      TquadFormKernel (Pkernel N) α β h + DquadForm N α β h +
+        TquadFormKernel (fun s z => -model s (starRingEnd ℂ z) /
+          ((1 + s) * (1 + starRingEnd ℂ z))) α β h := by
+  let K (s z : ℂ) := -model s (starRingEnd ℂ z) / ((1 + s) * (1 + starRingEnd ℂ z))
+  rw [TquadForm_eq_kernel]
+  have hsplit : kernel N model = fun s z => Pkernel N s z + (DkernelC N s z + K s z) := by
+    funext s z
+    unfold kernel Pkernel DkernelC K
+    ring
+  rw [hsplit]
+  have hDK : KernelIntegrable (fun s z => DkernelC N s z + K s z) α β h := hD.add hK
+  rw [TquadFormKernel_add hP hDK, TquadFormKernel_add hD hK, DquadForm_eq_kernel]
+  ring
+
+/-- Split the contour quadratic form using the original Dirichlet-series model KN. -/
 theorem hadd_holds {N : ℕ} [NeZero N] {α β : ℝ} {h : ContourFun}
     (hP : KernelIntegrable (fun s z => Pkernel N s z) α β h)
     (hD : KernelIntegrable (fun s z => DkernelC N s z) α β h)
@@ -126,20 +146,7 @@ theorem hadd_holds {N : ℕ} [NeZero N] {α β : ℝ} {h : ContourFun}
     TquadForm N (fun s z => KN N s z) α β h
       = TquadFormKernel (fun s z => Pkernel N s z) α β h
         + DquadForm N α β h
-        + KquadFormBlock N α β h := by
-  rw [TquadForm_eq_kernel]
-  have hsplit : (fun s z => kernel N (fun s z => KN N s z) s z)
-      = fun s z => Pkernel N s z + (DkernelC N s z + Kkernel N s z) := by
-    funext s z
-    rw [kernel_eq_blocks]
-    ring
-  rw [hsplit]
-  have hDK : KernelIntegrable (fun s z => DkernelC N s z + Kkernel N s z) α β h :=
-    hD.add hK
-  rw [TquadFormKernel_add hP hDK]
-  rw [TquadFormKernel_add hD hK]
-  rw [DquadForm_eq_kernel]
-  unfold KquadFormBlock
-  ring
+        + KquadFormBlock N α β h :=
+  hadd_holds_of_model (KN N) hP hD hK
 
 end BandCollapse

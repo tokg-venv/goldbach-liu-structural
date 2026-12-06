@@ -286,9 +286,8 @@ Lean 侧仍需按上面前置补。
 
 ### 4.1 让论文主定理在 Lean 中无条件（当前目标的剩余）
 
-1. hIntK：K 核的 KernelIntegrable（后 KModelVacuity 的正确核版本）。
-   仿照 ContourIntegrableP/D，用 v2 的 HS 界；估计 300–800 行。
-2. 最终装配：把 ContourFinal.T_N_quadForm_vanishes_on_band 的 hKvan 消去，
+1. hIntK：`ContourIntegrableK.kernelIntegrable_KkernelC` 已证明开 Beta 区域的解析延拓 K 核可积。
+2. 最终装配：用 Theorem 3.2 消去 `ContourFinal.T_Nc_quadForm_vanishes_on_band` 的 hKvan，
    得到无条件的带限坍缩定理（P/D/K 三块在 e^Xi < N/2 处理完）；估计 200–500 行。
 3. 更新论文 formalisation caveat，声明 Theorem 3.2 / Corollary 3.3 已形式化。
 
@@ -358,5 +357,22 @@ Lean 侧仍需按上面前置补。
 
 App K 的骨架、Beta 恒等式、系数层已经就位；接下来是 S1 的收敛/光滑/均值/正性，
 然后 S2 eta 恒等式、S3 Mellin 反演、S4 围道平移、S5 闭式，最后 S6 sharpness、S7 H^2；
-App K 之后还有 hIntK、最终装配和论文其余五节。按现实速度，这是数月工程，
+App K 之后还有 hKvan 的最终装配和论文其余五节。按现实速度，这是数月工程，
 9 小时只能完成 S1 的一小部分；请以“每步可验证、可提交”为原则推进。
+
+当前机器核验的光滑带限 K 块闭式与消失见 `KAppendixClosed.lean`、`KAppendixVanishing.lean`。旧轮次中的 `hKvan` 任务见 `KquadFormBlockC_vanishes_at_half` 及带限装配 `T_Nc_quadForm_vanishes_of_band`。
+
+## K14 阈值严格性与指定向量
+
+在两条不同的开 Beta 竖线上，`exists_nonzero_KquadFormBlockC_above_half` 对每个 `N ≥ 2` 和 `exp Ξ > N/2` 给出光滑带限非零见证。构造把非负光滑密度放入较窄频带，使中点卷积严格为正，只有第一项奇异级数有贡献。
+
+对 `N ≥ 3`、`exp Ξ ≥ 2N/3` 和支撑于 (1/3,2/3) 的光滑实对称窗口，`KAppendixRiesz.lean` 构造论文指定的频域剖面，验证其 Hardy 权重公式，并证明 L⁺(x)=Φ(x/N)、I₁(N)=0、I₃(N)=cφ、F(N)=−cφ。整个带符号 K 二次型为 +𝔖(N)cφ。第 7 节的 Riesz 对偶与平方范数是另外的命题。
+
+
+## K15 带限 H² 延拓
+
+`KAppendixHardyExtension.lean` 的 `KquadFormBlockC_closed_form_L2` 和 `KquadFormBlockC_vanishes_at_half_L2` 直接计算原定义的迭代积分。输入是任意平方可积的复角频率剖面，带外几乎处处为零，两条竖线取同一剖面的迹。消失阈值包含等号。
+
+- `memLp_KkernelC_two` 在整张竖线乘积上证明核平方可积。Euler–Maclaurin 余项是指数加权分数部分的傅里叶变换，Plancherel 给出所需的 zeta 均方界。`norm_KquadFormBlockC_le_L2` 给出仓库二次型对任意两条 L² 线数据的范数估计。
+- `continuous_Fh_L2` 与 `continuous_K_closed_series_L2` 控制闭式右侧。`mem_closure_smoothProfiles` 通过对正交补测试，证明截于同一频带的光滑剖面稠密。
+- `bandLineL2_ae` 对齐两条轮廓迹的傅里叶变换归一化，`exists_continuous_KquadFormBlockC_L2` 证明轮廓二次型只依赖 L² 等价类。

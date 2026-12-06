@@ -2,6 +2,7 @@ import ContourKernelBlocks
 import ContourIntegrableD
 import ContourPIdentBand
 import ContourIntegrableP
+import ContourIntegrableK
 
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
@@ -36,6 +37,55 @@ open ArithmeticFunction
 namespace BandCollapse
 
 set_option maxHeartbeats 2400000 in
+private theorem quadForm_vanishes_on_band_of_model {N M : ℕ} [NeZero N]
+    {α β c C_I C_h2 C_h4 K Ξ : ℝ} {Ψ : ℝ → ℂ}
+    (model : ℂ → ℂ → ℂ)
+    (hN : 1 ≤ N) (hN0 : 0 < N) (hM : 2 * M < N)
+    (hα : 0 < α) (hβ : 0 < β) (hαc : α ≤ c) (hβc : β ≤ c)
+    (hc : 1 / 2 < c) (hCI : 0 ≤ C_I) (hC2 : 0 ≤ C_h2) (hC4 : 0 ≤ C_h4) (hK0 : 0 ≤ K)
+    (hgchi_hol : ∀ χ : DirichletCharacter ℂ N,
+      DifferentiableOn ℂ (gchi N χ) {w : ℂ | 0 < w.re})
+    (hgrowth : ∀ χ : DirichletCharacter ℂ N, ∀ σ ∈ Set.Icc (min α β) c, ∀ t : ℝ,
+      ‖gchi N χ ((σ : ℂ) + (t : ℂ) * Complex.I)‖
+        ≤ C_I * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)))
+    (hIntP : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KernelIntegrable (fun s z => Pkernel N s z) α β h)
+    (hIntD : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KernelIntegrable (fun s z => DkernelC N s z) α β h)
+    (hIntK : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KernelIntegrable (fun s z => -model s (starRingEnd ℂ z) /
+        ((1 + s) * (1 + starRingEnd ℂ z))) α β h)
+    (hPident : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      TquadFormKernel (fun s z => Pkernel N s z) α β h = PquadForm N α β h)
+    (hKvan : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      TquadFormKernel (fun s z => -model s (starRingEnd ℂ z) /
+        ((1 + s) * (1 + starRingEnd ℂ z))) α β h = 0) :
+    ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      TquadForm N model α β h = 0 := by
+  intro h B
+  have hsplit := hadd_holds_of_model model (hIntP h B) (hIntD h B) (hIntK h B)
+  have hP := PN_collapse_on_band hN hα hβ hαc hβc hc hCI hC2 hC4 hgchi_hol hgrowth
+    hN0 hM h B
+  have hD := hD_on_band (N := N) (M := M) hα hβ hαc hβc hC2 hK0 h B
+  have hdiag : (∑ x ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
+      (vonMangoldt x : ℂ) ^ 2 / (x : ℂ) * HcontourAt h α β x
+        * (starRingEnd ℂ) (HcontourAt h α β x))
+      = ∑ x ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
+      (vonMangoldt x : ℂ) ^ 2 / (x : ℂ) * KcontourAt h α β x
+        * (starRingEnd ℂ) (KcontourAt h α β x) := by
+    refine Finset.sum_congr rfl (fun x _ => ?_)
+    rw [B.Hreal x]
+  rw [hsplit, hPident h B, hKvan h B]
+  have hD' : DquadForm N α β h
+      = -∑ x ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
+        (vonMangoldt x : ℂ) ^ 2 / (x : ℂ) * KcontourAt h α β x
+          * (starRingEnd ℂ) (KcontourAt h α β x) := by
+    have hneg := congrArg (fun z : ℂ => -z) hD
+    simpa using hneg
+  rw [hD', ← hdiag, hP]
+  ring
+
+set_option maxHeartbeats 2400000 in
 /-- **Corollary 3.3 on the band-limited class, assembled.**  The quadratic form of `T_N`
 vanishes on every band-limited contour element, given the three outstanding analytic
 inputs (integrability of the blocks, the P-block Fubini identification, and Theorem 3.2). -/
@@ -60,29 +110,9 @@ theorem T_N_quadForm_vanishes_on_band {N M : ℕ} [NeZero N]
     (hKvan : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
       KquadFormBlock N α β h = 0) :
     ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
-      TquadForm N (fun s z => KN N s z) α β h = 0 := by
-  intro h B
-  have hsplit := hadd_holds (hIntP h B) (hIntD h B) (hIntK h B)
-  have hP := PN_collapse_on_band hN hα hβ hαc hβc hc hCI hC2 hC4 hgchi_hol hgrowth
-    hN0 hM h B
-  have hD := hD_on_band (N := N) (M := M) hα hβ hαc hβc hC2 hK0 h B
-  have hdiag : (∑ x ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
-      (vonMangoldt x : ℂ) ^ 2 / (x : ℂ) * HcontourAt h α β x
-        * (starRingEnd ℂ) (HcontourAt h α β x))
-      = ∑ x ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
-      (vonMangoldt x : ℂ) ^ 2 / (x : ℂ) * KcontourAt h α β x
-        * (starRingEnd ℂ) (KcontourAt h α β x) := by
-    refine Finset.sum_congr rfl (fun x _ => ?_)
-    rw [B.Hreal x]
-  rw [hsplit, hPident h B, hKvan h B]
-  have hD' : DquadForm N α β h
-      = -∑ x ∈ (Finset.Icc 1 M).filter (fun m => Nat.Coprime m N),
-        (vonMangoldt x : ℂ) ^ 2 / (x : ℂ) * KcontourAt h α β x
-          * (starRingEnd ℂ) (KcontourAt h α β x) := by
-    have hneg := congrArg (fun z : ℂ => -z) hD
-    simpa using hneg
-  rw [hD', ← hdiag, hP]
-  ring
+      TquadForm N (fun s z => KN N s z) α β h = 0 :=
+  quadForm_vanishes_on_band_of_model (KN N) hN hN0 hM hα hβ hαc hβc hc hCI hC2 hC4 hK0
+    hgchi_hol hgrowth hIntP hIntD hIntK hPident hKvan
 
 /-- Corollary 3.3 on the band-limited class, with the P/D inputs discharged.
 The P-block and D-block integrability and the P-block Fubini identification are
@@ -119,5 +149,33 @@ theorem T_N_quadForm_vanishes_on_band_PDI {N M : ℕ} [NeZero N]
       B hN hα hβ hαc hβc hc hCI hC2 hC4 hgchi_hol hgrowth B.lineReal
   exact T_N_quadForm_vanishes_on_band hN hN0 hM hα hβ hαc hβc hc hCI hC2 hC4 hK0
     hgchi_hol hgrowth hIntP hIntD hIntK hPident hKvan
+
+/-- Corollary 3.3 for the analytically continued model on the open Beta
+region, with the K-block vanishing as the remaining block input. -/
+theorem T_Nc_quadForm_vanishes_on_band {N M : ℕ} [NeZero N]
+    {α β c C_I C_h2 C_h4 K Ξ : ℝ} {Ψ : ℝ → ℂ}
+    (hN : 1 ≤ N) (hN0 : 0 < N) (hM : 2 * M < N)
+    (hα : 0 < α) (hβ : 0 < β) (hα₂ : α < 1 / 2) (hβ₂ : β < 1 / 2)
+    (hαc : α ≤ c) (hβc : β ≤ c) (hc : 1 / 2 < c)
+    (hCI : 0 ≤ C_I) (hC2 : 0 ≤ C_h2) (hC4 : 0 ≤ C_h4) (hK0 : 0 ≤ K)
+    (hgchi_hol : ∀ χ : DirichletCharacter ℂ N,
+      DifferentiableOn ℂ (gchi N χ) {w : ℂ | 0 < w.re})
+    (hgrowth : ∀ χ : DirichletCharacter ℂ N, ∀ σ ∈ Set.Icc (min α β) c, ∀ t : ℝ,
+      ‖gchi N χ ((σ : ℂ) + (t : ℂ) * Complex.I)‖
+        ≤ C_I * Real.log ((N : ℝ) * (|t| + 2)) * (1 + Real.log (|t| + 2)))
+    (hKvan : ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      KquadFormBlockC N α β h = 0) :
+    ∀ h : ContourFun, BandContour M α β c C_h2 C_h4 K Ξ Ψ h →
+      TquadForm N (KNc N) α β h = 0 := by
+  have hIntP (h : ContourFun) (B : BandContour M α β c C_h2 C_h4 K Ξ Ψ h) :
+      KernelIntegrable (Pkernel N) α β h :=
+    kernelIntegrable_Pkernel B hN hα hβ hαc hβc hc hCI hC2 hC4 hgchi_hol hgrowth
+  have hIntD (h : ContourFun) (B : BandContour M α β c C_h2 C_h4 K Ξ Ψ h) :
+      KernelIntegrable (DkernelC N) α β h :=
+    kernelIntegrable_DkernelC B hα hβ hαc hβc hC2
+  exact quadForm_vanishes_on_band_of_model (KNc N) hN hN0 hM hα hβ hαc hβc hc hCI hC2 hC4 hK0
+    hgchi_hol hgrowth hIntP hIntD (fun _ B => kernelIntegrable_KkernelC B hα hβ hα₂ hβ₂)
+    (fun _ B => TquadFormKernel_Pkernel_eq_PquadForm_of_band
+      B hN hα hβ hαc hβc hc hCI hC2 hC4 hgchi_hol hgrowth B.lineReal) hKvan
 
 end BandCollapse

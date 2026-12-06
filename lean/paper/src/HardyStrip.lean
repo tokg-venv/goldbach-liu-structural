@@ -42,16 +42,29 @@ theorem isOpen_strip (α β : ℝ) : IsOpen (strip α β) := by
 theorem strip_nonempty {α β : ℝ} (h : α < β) : (strip α β).Nonempty := by
   refine ⟨((α + β) / 2 : ℝ), ?_, ?_⟩ <;> simp [] <;> linarith
 
-/-- **The squared norm of `H^2(S)`**, as the supremum in Li--Liu (5.1). -/
-noncomputable def hardyNormSq (α β : ℝ) (h : ℂ → ℂ) : ℝ :=
-  sSup {v : ℝ | ∃ ε : ℝ, 0 < ε ∧ ε < (β - α) / 2 ∧
-    v = ∫ t : ℝ, (‖h ((α + ε : ℝ) + t * Complex.I)‖ ^ 2
-      + ‖h ((β - ε : ℝ) + t * Complex.I)‖ ^ 2)}
+/-- The sum of squared line norms at equal distances from the two edges. -/
+noncomputable def hardyInteriorEnergy (α β ε : ℝ) (h : ℂ → ℂ) : ℝ :=
+  ∫ t : ℝ, ‖h ((α + ε : ℝ) + t * Complex.I)‖ ^ 2
+      + ‖h ((β - ε : ℝ) + t * Complex.I)‖ ^ 2
 
-/-- **The Hardy space `H^2(S)`**: holomorphic on the strip with finite (5.1)
-norm. -/
+/-- **The squared norm of a Hardy function**, as the supremum in (5.1). -/
+noncomputable def hardyNormSq (α β : ℝ) (h : ℂ → ℂ) : ℝ :=
+  sSup {v : ℝ | ∃ ε : ℝ, 0 < ε ∧ ε < (β - α) / 2 ∧ v = hardyInteriorEnergy α β ε h}
+
+/-- **The Hardy space of a nonempty strip.** The interior line data lie
+in L² and their squared norms have a common finite upper bound. -/
 def HardyStrip (α β : ℝ) (h : ℂ → ℂ) : Prop :=
-  DifferentiableOn ℂ h (strip α β) ∧ ∃ C : ℝ, hardyNormSq α β h ≤ C
+  α < β ∧ DifferentiableOn ℂ h (strip α β) ∧ ∃ C : ℝ, ∀ ε : ℝ, 0 < ε → ε < (β-α)/2 →
+    MemLp (fun t : ℝ => h ((α + ε : ℝ) + t * Complex.I)) 2 volume ∧
+    MemLp (fun t : ℝ => h ((β - ε : ℝ) + t * Complex.I)) 2 volume ∧
+    hardyInteriorEnergy α β ε h ≤ C
+
+/-- A nonzero constant has infinite line L² norm on every strip. -/
+theorem not_hardyStrip_const {α β : ℝ} {c : ℂ} (hc : c ≠ 0) :
+    ¬ HardyStrip α β (fun _ => c) := by
+  rintro ⟨hab,_,C,hC⟩
+  have h := (hC ((β-α)/4) (by linarith) (by linarith)).1
+  simp [memLp_const_iff (by norm_num : (2 : ENNReal) ≠ 0) (by norm_num : (2 : ENNReal) ≠ ⊤),hc] at h
 
 /-- The weight `w_{H,alpha,beta}(tau) = e^(2 alpha tau) + e^(2 beta tau)` of
 (5.3). -/

@@ -380,6 +380,57 @@ theorem Lminus_eq_conj_Lplus {Ξ α β : ℝ} (hhat : ℝ → ℂ) (x : ℝ) :
     apply Finset.sum_congr rfl
     intro σ hσ
     exact integral_star_profile hhat
+
+/-- A smooth compactly supported profile has a uniform nonnegative norm bound. -/
+theorem profile_bound {Ξ : ℝ} {hhat : ℝ → ℂ} (h : AppendixProfile Ξ hhat) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ ξ, ‖hhat ξ‖ ≤ M := by
+  obtain ⟨M, hM⟩ := h.compact.exists_bound_of_continuous h.smooth.continuous
+  exact ⟨M, (norm_nonneg _).trans (hM 0), hM⟩
+
+/-- A uniform profile bound gives an explicit linear majorant for the line integral. -/
+theorem norm_Lplus_le_of_bound {Ξ α β M : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (hM : 0 ≤ M) (hbound : ∀ ξ, ‖hhat ξ‖ ≤ M) (x : ℝ) :
+    ‖Lplus Ξ α β hhat x‖ ≤
+      (Real.sqrt (2 * Real.pi) *
+        (∑ σ ∈ ({α, β} : Finset ℝ), M * Real.exp (|1 + 2 * σ| * Ξ) * (2 * Ξ))) * |x| := by
+  have hint (σ : ℝ) :
+      ‖∫ ξ in Set.Icc (-Ξ) (min Ξ (-Real.log x)),
+          hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)‖ ≤
+        M * Real.exp (|1 + 2 * σ| * Ξ) * (2 * Ξ) := by
+    have hvol : volume.real (Set.Icc (-Ξ) (min Ξ (-Real.log x))) ≤ 2 * Ξ := by
+      rw [Real.volume_real_Icc]
+      exact max_le (by linarith [min_le_left Ξ (-Real.log x)]) (by positivity)
+    refine (norm_setIntegral_le_of_norm_le_const (measure_Icc_lt_top (μ := volume)) ?_).trans
+      (mul_le_mul_of_nonneg_left hvol (by positivity))
+    intro ξ hξ
+    have hξabs : |ξ| ≤ Ξ := abs_le.mpr ⟨hξ.1, hξ.2.trans (min_le_left _ _)⟩
+    have hexp : (1 + 2 * σ) * ξ ≤ |1 + 2 * σ| * Ξ := calc
+      (1 + 2 * σ) * ξ ≤ |(1 + 2 * σ) * ξ| := le_abs_self _
+      _ = |1 + 2 * σ| * |ξ| := abs_mul _ _
+      _ ≤ |1 + 2 * σ| * Ξ := mul_le_mul_of_nonneg_left hξabs (abs_nonneg _)
+    rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    exact mul_le_mul (hbound _) (Real.exp_le_exp.mpr hexp) (Real.exp_pos _).le hM
+  unfold Lplus
+  simp only [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]
+  rw [mul_right_comm]
+  gcongr
+  exact (norm_sum_le _ _).trans (Finset.sum_le_sum fun σ _ => hint σ)
+
+/-- The positive line functional is bounded by a constant times the absolute scale. -/
+theorem norm_Lplus_le {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ x, ‖Lplus Ξ α β hhat x‖ ≤ C * |x| := by
+  obtain ⟨M, hM, hbound⟩ := profile_bound h
+  refine ⟨_, ?_, norm_Lplus_le_of_bound (α := α) (β := β) hΞ hM hbound⟩
+  positivity
+
+/-- The conjugate line functional satisfies the same linear bound. -/
+theorem norm_Lminus_le {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    ∃ C : ℝ, 0 ≤ C ∧ ∀ x, ‖Lminus Ξ α β hhat x‖ ≤ C * |x| := by
+  obtain ⟨C, hC, hplus⟩ := norm_Lplus_le (α := α) (β := β) hΞ h
+  exact ⟨C, hC, fun x => by simpa [Lminus_eq_conj_Lplus] using hplus x⟩
+
 /-- Substitution x -> a + b - x for set integrals over (a,b). -/
 theorem setIntegral_Ioo_comp_sub (f : ℝ → ℂ) {a b : ℝ} (hab : a ≤ b) :
     (∫ x in Set.Ioo a b, f (a + b - x)) = ∫ x in Set.Ioo a b, f x := by
@@ -396,6 +447,128 @@ theorem star_cpow_neg_half {y : ℝ} (hy : 0 < y) :
     simpa using (Complex.ofReal_cpow (x := y) (le_of_lt hy) (-(1 / 2 : ℝ))).symm
   rw [h]
   simp
+
+/-- The positive line functional multiplied by the inverse square root of the
+scale and extended by zero to nonpositive scales. The square root absorbs the
+linear scale factor in the original line integral. -/
+noncomputable def weightedLplus (Ξ α β : ℝ) (hhat : ℝ → ℂ) (x : ℝ) : ℂ :=
+  (Real.sqrt (2 * Real.pi) : ℂ) * (Real.sqrt x : ℂ) *
+    ∑ σ ∈ ({α, β} : Finset ℝ),
+      ∫ ξ in (-Ξ)..(max (-Ξ) (-Real.log (max x (Real.exp (-Ξ))))),
+        hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)
+
+/-- The weighted line functional extends by zero at and below the origin. -/
+theorem weightedLplus_eq_zero_of_nonpos {Ξ α β x : ℝ} {hhat : ℝ → ℂ} (hx : x ≤ 0) :
+    weightedLplus Ξ α β hhat x = 0 := by
+  simp [weightedLplus, Real.sqrt_eq_zero_of_nonpos hx]
+
+/-- On positive scales the weighted line functional agrees with the original
+functional times the power appearing in the two Euler integrals. -/
+theorem weightedLplus_eq_cpow_mul {Ξ α β x : ℝ} {hhat : ℝ → ℂ} (hx : 0 < x) :
+    weightedLplus Ξ α β hhat x = (x : ℂ) ^ (-(1 / 2 : ℂ)) * Lplus Ξ α β hhat x := by
+  have hlog : -Real.log (max x (Real.exp (-Ξ))) = min Ξ (-Real.log x) := by
+    by_cases hx' : x ≤ Real.exp (-Ξ)
+    · have hle : Real.log x ≤ -Ξ := (Real.log_le_iff_le_exp hx).2 hx'
+      rw [max_eq_right hx', Real.log_exp, neg_neg, min_eq_left (by linarith)]
+    · have hle : -Ξ ≤ Real.log x := (Real.le_log_iff_exp_le hx).2 (le_of_not_ge hx')
+      rw [max_eq_left (le_of_not_ge hx'), min_eq_right (by linarith)]
+  have hprimitive (f : ℝ → ℂ) (b : ℝ) :
+      (∫ ξ in (-Ξ)..(max (-Ξ) b), f ξ) = ∫ ξ in Set.Icc (-Ξ) b, f ξ := by
+    by_cases hb : -Ξ ≤ b
+    · rw [max_eq_right hb, intervalIntegral.integral_of_le hb, integral_Icc_eq_integral_Ioc]
+    · rw [max_eq_left (le_of_not_ge hb), intervalIntegral.integral_same,
+        Set.Icc_eq_empty_of_lt (lt_of_not_ge hb), setIntegral_empty]
+  have hxC : (x : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
+  have hscale : (x : ℂ) ^ (-(1 / 2 : ℂ)) * (x : ℂ) = (Real.sqrt x : ℂ) := calc
+    _ = (x : ℂ) ^ (-(1 / 2 : ℂ) + 1) := by rw [Complex.cpow_add _ _ hxC, Complex.cpow_one]
+    _ = (x : ℂ) ^ (1 / 2 : ℂ) := by norm_num
+    _ = (Real.sqrt x : ℂ) := by
+      rw [Real.sqrt_eq_rpow, Complex.ofReal_cpow hx.le]
+      push_cast
+      rfl
+  simp only [weightedLplus, Lplus, hlog, hprimitive, ← hscale]
+  ring
+
+/-- The square-root factor and the clipped primitive make the weighted line
+functional continuous, including at the origin and at the support endpoints. -/
+theorem continuous_weightedLplus {Ξ α β : ℝ} {hhat : ℝ → ℂ} (h : AppendixProfile Ξ hhat) :
+    Continuous (weightedLplus Ξ α β hhat) := by
+  have hu : Continuous (fun x : ℝ => max (-Ξ) (-Real.log (max x (Real.exp (-Ξ))))) := by
+    refine continuous_const.max (((continuous_id.max continuous_const).log ?_).neg)
+    intro x
+    exact ((Real.exp_pos _).trans_le (le_max_right x _)).ne'
+  have hprim (σ : ℝ) :
+      Continuous (fun y : ℝ =>
+        ∫ ξ in (-Ξ)..y, hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)) := by
+    have hf : Continuous (fun ξ : ℝ => hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)) :=
+      h.smooth.continuous.mul (by fun_prop)
+    exact intervalIntegral.continuous_primitive (fun a b => hf.intervalIntegrable a b) _
+  unfold weightedLplus
+  exact (continuous_const.mul (Complex.continuous_ofReal.comp Real.continuous_sqrt)).mul
+    (continuous_finsetSum _ fun σ _ => (hprim σ).comp hu)
+
+/-- The weight vanishes whenever its positive scale is beyond the band edge. -/
+theorem weightedLplus_eq_zero_of_exp_le {Ξ α β x : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (hx : Real.exp Ξ ≤ x) : weightedLplus Ξ α β hhat x = 0 := by
+  rw [weightedLplus_eq_cpow_mul ((Real.exp_pos Ξ).trans_le hx), Lplus_eq_zero_of_exp_le hΞ hx,
+    mul_zero]
+
+/-- The weighted line functional has support in the same bounded scale interval. -/
+theorem weightedLplus_hasCompactSupport {Ξ α β : ℝ} {hhat : ℝ → ℂ} (hΞ : 0 ≤ Ξ) :
+    HasCompactSupport (weightedLplus Ξ α β hhat) := by
+  have hs : Function.support (weightedLplus Ξ α β hhat) ⊆ Set.Icc 0 (Real.exp Ξ) := by
+    intro x hx
+    change weightedLplus Ξ α β hhat x ≠ 0 at hx
+    exact ⟨le_of_not_gt fun h => hx (weightedLplus_eq_zero_of_nonpos h.le),
+      le_of_not_gt fun h => hx (weightedLplus_eq_zero_of_exp_le hΞ h.le)⟩
+  exact isCompact_Icc.of_isClosed_subset isClosed_closure (closure_minimal hs isClosed_Icc)
+
+private theorem integrable_conj_weightedLplus_mul {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) {g : ℝ → ℂ} (hg : Continuous g) :
+    Integrable (fun x => starRingEnd ℂ (weightedLplus Ξ α β hhat x) * g x) := by
+  have hs : Function.support (fun x => starRingEnd ℂ (weightedLplus Ξ α β hhat x)) =
+      Function.support (weightedLplus Ξ α β hhat) := by
+    ext x
+    simp [Function.mem_support]
+  have hc : HasCompactSupport (fun x => starRingEnd ℂ (weightedLplus Ξ α β hhat x)) := by
+    simpa only [HasCompactSupport, tsupport, hs] using
+      (weightedLplus_hasCompactSupport (α := α) (β := β) (hhat := hhat) hΞ)
+  have hcont := (Complex.continuous_conj.comp (continuous_weightedLplus (α := α) (β := β) h)).mul hg
+  exact hcont.integrable_of_hasCompactSupport hc.mul_right
+
+private theorem weightedLplus_product {Ξ α β x y : ℝ} {hhat : ℝ → ℂ}
+    (hx : 0 < x) (hy : 0 < y) :
+    starRingEnd ℂ (weightedLplus Ξ α β hhat x) * weightedLplus Ξ α β hhat y =
+      ((x : ℂ) ^ (-(1 / 2 : ℂ)) * (y : ℂ) ^ (-(1 / 2 : ℂ))) *
+        Lminus Ξ α β hhat x * Lplus Ξ α β hhat y := by
+  rw [weightedLplus_eq_cpow_mul hx, weightedLplus_eq_cpow_mul hy, map_mul, star_cpow_neg_half hx,
+    ← Lminus_eq_conj_Lplus]
+  ring
+
+/-- The full integrand of I₁ is integrable for every nonnegative scale shift. -/
+theorem integrableOn_I1_integrand {Ξ α β A : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) (hA : 0 ≤ A) :
+    IntegrableOn (fun x : ℝ =>
+      ((x : ℂ) ^ (-(1 / 2 : ℂ)) * ((x + A : ℝ) : ℂ) ^ (-(1 / 2 : ℂ))) *
+        Lminus Ξ α β hhat x * Lplus Ξ α β hhat (x + A)) (Set.Ioi 0) := by
+  have hg := (continuous_weightedLplus (α := α) (β := β) h).comp
+    (continuous_id.add (continuous_const (y := A)))
+  refine (integrable_conj_weightedLplus_mul (α := α) (β := β) hΞ h hg).integrableOn.congr_fun ?_ measurableSet_Ioi
+  intro x hx
+  exact weightedLplus_product hx (add_pos_of_pos_of_nonneg hx hA)
+
+/-- The full integrand of I₃ is integrable, including both endpoints of the
+positive scale interval where the individual power factors are singular. -/
+theorem integrableOn_I3_integrand {Ξ α β A : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    IntegrableOn (fun x : ℝ =>
+      ((x : ℂ) ^ (-(1 / 2 : ℂ)) * ((A - x : ℝ) : ℂ) ^ (-(1 / 2 : ℂ))) *
+        Lminus Ξ α β hhat x * Lplus Ξ α β hhat (A - x)) (Set.Ioo 0 A) := by
+  have hg := (continuous_weightedLplus (α := α) (β := β) h).comp
+    ((continuous_const (y := A)).sub continuous_id)
+  refine (integrable_conj_weightedLplus_mul (α := α) (β := β) hΞ h hg).integrableOn.congr_fun ?_ measurableSet_Ioo
+  intro x hx
+  exact weightedLplus_product hx.1 (sub_pos.mpr hx.2)
 
 /-- **Reality of I_3**: for A > 0, I_3(A) = conj(I_3(A)).  This uses the symmetry
 x -> A - x of the interval (0,A) and the conjugation identity L^- = conj(L^+). -/
@@ -566,6 +739,498 @@ theorem Fh_conj_profile {Ξ α β : ℝ} (hhat : ℝ → ℂ) {A : ℝ} (hA : 0 
   unfold Fh
   rw [I1_conj_profile hhat (le_of_lt hA), I3_conj_profile hhat hA]
   simp
+
+/-- The shifted product of the weighted profile gives I₁ on nonnegative scales. -/
+theorem I1_eq_integral_weightedLplus {Ξ α β A : ℝ} {hhat : ℝ → ℂ} (hA : 0 ≤ A) :
+    I1 Ξ α β hhat A =
+      ∫ x : ℝ, starRingEnd ℂ (weightedLplus Ξ α β hhat x) * weightedLplus Ξ α β hhat (x + A) := by
+  unfold I1
+  trans ∫ x in Set.Ioi (0 : ℝ),
+    starRingEnd ℂ (weightedLplus Ξ α β hhat x) * weightedLplus Ξ α β hhat (x + A)
+  · exact setIntegral_congr_fun measurableSet_Ioi (fun x hx =>
+      (weightedLplus_product hx (add_pos_of_pos_of_nonneg hx hA)).symm)
+  · apply setIntegral_eq_integral_of_forall_compl_eq_zero
+    intro x hx
+    simp [weightedLplus_eq_zero_of_nonpos (le_of_not_gt hx)]
+
+/-- The reflected shifted product of the weighted profile gives I₃. -/
+theorem I3_eq_integral_weightedLplus {Ξ α β A : ℝ} {hhat : ℝ → ℂ} :
+    I3 Ξ α β hhat A =
+      ∫ x : ℝ, starRingEnd ℂ (weightedLplus Ξ α β hhat x) * weightedLplus Ξ α β hhat (A - x) := by
+  unfold I3
+  trans ∫ x in Set.Ioo (0 : ℝ) A,
+    starRingEnd ℂ (weightedLplus Ξ α β hhat x) * weightedLplus Ξ α β hhat (A - x)
+  · exact setIntegral_congr_fun measurableSet_Ioo (fun x hx =>
+      (weightedLplus_product hx.1 (sub_pos.mpr hx.2)).symm)
+  · apply setIntegral_eq_integral_of_forall_compl_eq_zero
+    intro x hx
+    by_cases hx₀ : 0 < x
+    · have hAx : A ≤ x := le_of_not_gt fun h => hx ⟨hx₀, h⟩
+      simp [weightedLplus_eq_zero_of_nonpos (sub_nonpos.mpr hAx)]
+    · simp [weightedLplus_eq_zero_of_nonpos (le_of_not_gt hx₀)]
+
+private theorem continuous_integral_weightedLplus {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) {g : ℝ → ℝ → ℂ}
+    (hg : Continuous (Function.uncurry g)) :
+    Continuous (fun A : ℝ => ∫ x : ℝ, starRingEnd ℂ (weightedLplus Ξ α β hhat x) * g A x) := by
+  have hcont := continuous_weightedLplus (α := α) (β := β) h
+  have hf : Continuous (Function.uncurry
+      (fun A x => starRingEnd ℂ (weightedLplus Ξ α β hhat x) * g A x)) :=
+    (Complex.continuous_conj.comp (hcont.comp continuous_snd)).mul hg
+  have hparam := continuous_parametric_integral_of_continuous (μ := volume) hf
+    (isCompact_Icc (a := (0 : ℝ)) (b := Real.exp Ξ))
+  refine hparam.congr fun A => setIntegral_eq_integral_of_forall_compl_eq_zero ?_
+  intro x hx
+  by_cases hx₀ : 0 ≤ x
+  · have hxe : Real.exp Ξ ≤ x := (lt_of_not_ge fun hh => hx ⟨hx₀, hh⟩).le
+    simp [weightedLplus_eq_zero_of_exp_le hΞ hxe]
+  · simp [weightedLplus_eq_zero_of_nonpos (le_of_not_ge hx₀)]
+
+/-- I₁ is continuous up to the origin from the right. -/
+theorem continuousOn_I1 {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    ContinuousOn (I1 Ξ α β hhat) (Set.Ici 0) := by
+  have hg : Continuous (Function.uncurry fun (A x : ℝ) => weightedLplus Ξ α β hhat (x + A)) :=
+    (continuous_weightedLplus h).comp (continuous_snd.add continuous_fst)
+  exact (continuous_integral_weightedLplus hΞ h hg).continuousOn.congr fun _ hA =>
+    I1_eq_integral_weightedLplus hA
+
+/-- I₃ is continuous across the origin as well as throughout the positive scales. -/
+theorem continuous_I3 {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    Continuous (I3 Ξ α β hhat) := by
+  have hg : Continuous (Function.uncurry fun (A x : ℝ) => weightedLplus Ξ α β hhat (A - x)) :=
+    (continuous_weightedLplus h).comp (continuous_fst.sub continuous_snd)
+  exact (continuous_integral_weightedLplus hΞ h hg).congr fun _ => I3_eq_integral_weightedLplus.symm
+
+/-- The combined single-scale model is continuous on the nonnegative scales. -/
+theorem continuousOn_Fh {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    ContinuousOn (Fh Ξ α β hhat) (Set.Ici 0) := by
+  exact (continuousOn_const.mul (Complex.continuous_re.comp_continuousOn
+    (continuousOn_I1 hΞ h))).sub (Complex.continuous_re.comp_continuousOn
+      (continuous_I3 hΞ h).continuousOn)
+
+private theorem intervalIntegral_profile_eq_zero {Ξ σ a b : ℝ} {hhat : ℝ → ℂ}
+    (h : AppendixProfile Ξ hhat) (hab : a ≤ b)
+    (hout : ∀ ξ ∈ Set.Ioo a b, Ξ < |ξ|) :
+    (∫ ξ in a..b, hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)) = 0 := by
+  calc
+    _ = ∫ _ in a..b, (0 : ℂ) := intervalIntegral.integral_congr_Ioo_of_le hab
+      (fun ξ hξ => by rw [h.support ξ (hout ξ hξ), zero_mul])
+    _ = 0 := intervalIntegral.integral_zero
+
+/-- The compactly supported profile lets the clipped set integral be written
+as an oriented primitive at the original logarithmic endpoint. -/
+theorem Lplus_eq_log_primitive {Ξ α β x : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    Lplus Ξ α β hhat x = (Real.sqrt (2 * Real.pi) : ℂ) * (x : ℂ) *
+      ∑ σ ∈ ({α, β} : Finset ℝ),
+        ∫ ξ in (-Ξ)..(-Real.log x), hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ) := by
+  unfold Lplus
+  congr 1
+  apply Finset.sum_congr rfl
+  intro σ _
+  let b := -Real.log x
+  let f := fun ξ : ℝ => hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)
+  change (∫ ξ in Set.Icc (-Ξ) (min Ξ b), f ξ) = ∫ ξ in (-Ξ)..b, f ξ
+  by_cases hb : b ≤ Ξ
+  · rw [min_eq_right hb]
+    by_cases hab : -Ξ ≤ b
+    · rw [intervalIntegral.integral_of_le hab, integral_Icc_eq_integral_Ioc]
+    · have hba : b < -Ξ := lt_of_not_ge hab
+      rw [Set.Icc_eq_empty_of_lt hba, setIntegral_empty, intervalIntegral.integral_symm b (-Ξ)]
+      rw [intervalIntegral_profile_eq_zero (σ := σ) h hba.le]
+      · simp
+      · intro ξ hξ
+        have hlt : Ξ < -ξ := by linarith [hξ.2]
+        exact hlt.trans_le (neg_le_abs _)
+  · have hab : -Ξ ≤ Ξ := by linarith
+    have hb' : Ξ ≤ b := le_of_not_ge hb
+    have hcont : Continuous f := h.smooth.continuous.mul (by fun_prop)
+    have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
+      (hcont.intervalIntegrable (-Ξ) Ξ) (hcont.intervalIntegrable Ξ b)
+    have hzero : (∫ ξ in Ξ..b, f ξ) = 0 :=
+      intervalIntegral_profile_eq_zero h hb' (fun ξ hξ => hξ.1.trans_le (le_abs_self ξ))
+    rw [hzero, add_zero] at hadd
+    rw [min_eq_left hb', integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab, hadd]
+
+private theorem hasDerivAt_profile_primitive {Ξ σ y : ℝ} {hhat : ℝ → ℂ}
+    (h : AppendixProfile Ξ hhat) :
+    HasDerivAt (fun b : ℝ => ∫ ξ in (-Ξ)..b, hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ))
+      (hhat y * (Real.exp ((1 + 2 * σ) * y) : ℂ)) y := by
+  have hf : Continuous (fun ξ : ℝ => hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)) :=
+    h.smooth.continuous.mul (by fun_prop)
+  exact intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable _ _)
+    hf.aestronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt
+
+/-- The unclipped primitive shows that L⁺ is smooth at every positive scale,
+including the points at which the endpoints of its clipped integral change. -/
+theorem contDiffOn_Lplus {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (Lplus Ξ α β hhat) (Set.Ioi 0) := by
+  have hlog : ContDiffOn ℝ (⊤ : ℕ∞) (fun x : ℝ => -Real.log x) (Set.Ioi 0) :=
+    (Real.contDiffOn_log.mono (fun x hx => by
+      simpa using (show 0 < x from hx).ne')).neg
+  have hprim (σ : ℝ) : ContDiff ℝ (⊤ : ℕ∞)
+      (fun y : ℝ => ∫ ξ in (-Ξ)..y, hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)) := by
+    rw [contDiff_infty_iff_deriv]
+    have hderiv (y : ℝ) := hasDerivAt_profile_primitive (σ := σ) (y := y) h
+    refine ⟨fun y => (hderiv y).differentiableAt, ?_⟩
+    have heq : deriv (fun y : ℝ => ∫ ξ in (-Ξ)..y, hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)) =
+        fun y => hhat y * (Real.exp ((1 + 2 * σ) * y) : ℂ) :=
+      funext fun y => (hderiv y).deriv
+    rw [heq]
+    exact h.smooth.mul (Complex.ofRealCLM.contDiff.comp
+      (Real.contDiff_exp.comp (contDiff_const.mul contDiff_id)))
+  refine (((contDiffOn_const (c := (Real.sqrt (2 * Real.pi) : ℂ))).mul
+    Complex.ofRealCLM.contDiff.contDiffOn).mul
+    (ContDiffOn.sum (s := ({α, β} : Finset ℝ)) (fun σ _ => (hprim σ).comp_contDiffOn hlog))).congr ?_
+  intro x _
+  exact Lplus_eq_log_primitive hΞ h
+
+/-- The weighted line transform is injective at zero on smooth band profiles. -/
+theorem weightedLplus_exists_ne_zero {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) (hne : hhat ≠ 0) :
+    ∃ x, weightedLplus Ξ α β hhat x ≠ 0 := by
+  by_contra! hzero
+  let P (y : ℝ) : ℂ := ∑ σ ∈ ({α, β} : Finset ℝ),
+    ∫ ξ in (-Ξ)..y, hhat ξ * (Real.exp ((1 + 2 * σ) * ξ) : ℂ)
+  have hP (y : ℝ) : P y = 0 := by
+    have hx := Real.exp_pos (-y)
+    have hxC : (Real.exp (-y) : ℂ) ≠ 0 := by exact_mod_cast hx.ne'
+    have hsqrt : (Real.sqrt (2 * Real.pi) : ℂ) ≠ 0 := by
+      exact_mod_cast (show Real.sqrt (2 * Real.pi) ≠ 0 by positivity)
+    have hw := hzero (Real.exp (-y))
+    rw [weightedLplus_eq_cpow_mul hx, Lplus_eq_log_primitive hΞ h,
+      Real.log_exp, neg_neg] at hw
+    exact (mul_eq_zero.mp ((mul_eq_zero.mp hw).resolve_left
+      (Complex.cpow_ne_zero_iff.mpr (Or.inl hxC)))).resolve_left (mul_ne_zero hsqrt hxC)
+  have hP0 : P = 0 := funext hP
+  apply hne
+  funext y
+  have hderiv : HasDerivAt P
+      (∑ σ ∈ ({α, β} : Finset ℝ), hhat y * (Real.exp ((1 + 2 * σ) * y) : ℂ)) y :=
+    HasDerivAt.fun_sum fun σ _ => hasDerivAt_profile_primitive (σ := σ) h
+  have hsum_zero := hderiv.deriv
+  rw [hP0, show (0 : ℝ → ℂ) = fun _ => 0 from rfl, deriv_const] at hsum_zero
+  rw [← Finset.mul_sum] at hsum_zero
+  have hweight : 0 < ∑ σ ∈ ({α, β} : Finset ℝ), Real.exp ((1 + 2 * σ) * y) := by
+    refine Finset.sum_pos' (fun σ _ => Real.exp_nonneg _) ?_
+    exact ⟨α, by simp, Real.exp_pos _⟩
+  have hweightC :
+      (∑ σ ∈ ({α, β} : Finset ℝ), (Real.exp ((1 + 2 * σ) * y) : ℂ)) ≠ 0 := by
+    rw [← Complex.ofReal_sum]
+    exact_mod_cast hweight.ne'
+  exact (mul_eq_zero.mp hsum_zero.symm).resolve_right hweightC
+
+/-- A nonzero band profile gives strictly positive single-scale mass at zero. -/
+theorem Fh_zero_pos {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) (hne : hhat ≠ 0) :
+    0 < Fh Ξ α β hhat 0 := by
+  let g := weightedLplus Ξ α β hhat
+  obtain ⟨x, hx⟩ := weightedLplus_exists_ne_zero (α := α) (β := β) hΞ h hne
+  have hcont : Continuous g := continuous_weightedLplus h
+  have hint : Integrable (fun t => starRingEnd ℂ (g t) * g t) :=
+    integrable_conj_weightedLplus_mul (α := α) (β := β) hΞ h hcont
+  have hp : 0 < ∫ t : ℝ, (starRingEnd ℂ (g t) * g t).re := by
+    refine integral_pos_of_integrable_nonneg_nonzero (x := x)
+      (Complex.continuous_re.comp ((Complex.continuous_conj.comp hcont).mul hcont)) hint.re ?_ ?_
+    · intro t
+      change 0 ≤ (starRingEnd ℂ (g t) * g t).re
+      rw [← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]
+      exact Complex.normSq_nonneg _
+    · change (starRingEnd ℂ (g x) * g x).re ≠ 0
+      rw [← Complex.normSq_eq_conj_mul_self, Complex.ofReal_re]
+      exact fun hz => hx (Complex.normSq_eq_zero.mp hz)
+  rw [Fh, I3_eq_zero_of_nonpos le_rfl, Complex.zero_re, sub_zero,
+    I1_eq_integral_weightedLplus le_rfl]
+  simp only [add_zero]
+  have hre : (∫ t : ℝ, (starRingEnd ℂ (g t) * g t).re) =
+      (∫ t : ℝ, starRingEnd ℂ (g t) * g t).re := by
+    simpa only [RCLike.re_to_complex] using integral_re hint
+  rw [hre] at hp
+  exact mul_pos (by norm_num) hp
+
+open scoped Convolution
+
+private theorem shifted_product_eq_convolution (g k : ℝ → ℂ) (A : ℝ) :
+    (∫ x : ℝ, starRingEnd ℂ (g x) * k (x + A)) =
+      ((fun x => starRingEnd ℂ (g (-x))) ⋆[ContinuousLinearMap.mul ℝ ℂ, volume] k) A := by
+  rw [convolution_def]
+  simpa [sub_eq_add_neg, add_comm] using
+    (integral_neg_eq_self (fun x : ℝ => starRingEnd ℂ (g x) * k (x + A)) volume).symm
+
+private theorem integral_conj_mul_convolution {g : ℝ → ℂ} (hg : Integrable g) :
+    (∫ A : ℝ, ((fun x => starRingEnd ℂ (g x)) ⋆[ContinuousLinearMap.mul ℝ ℂ, volume] g) A) =
+      (Complex.normSq (∫ x : ℝ, g x) : ℂ) := by
+  have hgc : Integrable (fun x => starRingEnd ℂ (g x)) :=
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrable_comp hg
+  rw [integral_convolution (μ := volume) _ hgc hg, ContinuousLinearMap.mul_apply', integral_conj,
+    Complex.normSq_eq_conj_mul_self]
+
+private theorem integral_shifted_product_re {g : ℝ → ℂ} (hg : Integrable g) :
+    (∫ A in Set.Ioi (0 : ℝ), (∫ x : ℝ, starRingEnd ℂ (g x) * g (x + A)).re) =
+      (1 / 2 : ℝ) * Complex.normSq (∫ x : ℝ, g x) := by
+  let C (A : ℝ) : ℂ := ∫ x : ℝ, starRingEnd ℂ (g x) * g (x + A)
+  have hgc : Integrable (fun x => starRingEnd ℂ (g x)) :=
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrable_comp hg
+  have hC : Integrable C := by
+    have heq : C = ((fun x => starRingEnd ℂ (g (-x))) ⋆[ContinuousLinearMap.mul ℝ ℂ, volume] g) :=
+      funext (shifted_product_eq_convolution g g)
+    rw [heq]
+    exact hgc.comp_neg.integrable_convolution _ hg
+  have hsym (A : ℝ) : C (-A) = starRingEnd ℂ (C A) := by
+    unfold C
+    rw [← integral_conj]
+    calc
+      _ = ∫ x : ℝ, starRingEnd ℂ (g (x + A)) * g x := by
+        simpa using (integral_add_right_eq_self
+          (μ := volume) (fun x : ℝ => starRingEnd ℂ (g x) * g (x + -A)) A).symm
+      _ = _ := by
+        apply integral_congr_ae
+        filter_upwards with x
+        simp [map_mul, mul_comm]
+  have hreal : (∫ A : ℝ, (C A).re) = Complex.normSq (∫ x : ℝ, g x) := by
+    have hInt : (∫ A : ℝ, C A) = (Complex.normSq (∫ x : ℝ, g x) : ℂ) := by
+      simp_rw [show ∀ A, C A = _ from shifted_product_eq_convolution g g]
+      rw [integral_convolution (μ := volume) _ hgc.comp_neg hg, ContinuousLinearMap.mul_apply',
+        integral_neg_eq_self (fun x : ℝ => starRingEnd ℂ (g x)) volume,
+        integral_conj, Complex.normSq_eq_conj_mul_self]
+    simpa only [RCLike.re_to_complex, hInt, Complex.ofReal_re] using integral_re hC
+  have habs : (fun A : ℝ => (C |A|).re) = fun A => (C A).re := by
+    funext A
+    by_cases hA : 0 ≤ A
+    · rw [abs_of_nonneg hA]
+    · rw [abs_of_neg (lt_of_not_ge hA), hsym]
+      simp
+  change (∫ A in Set.Ioi (0 : ℝ), (C A).re) = _
+  have heq := integral_comp_abs (f := fun A : ℝ => (C A).re)
+  change (∫ A : ℝ, (C |A|).re) = _ at heq
+  rw [habs, hreal] at heq
+  linarith
+
+/-- On positive scales the mean of the real part of I₁ is half the squared
+norm of the weighted profile integral. The two halves of the autocorrelation
+are complex conjugates. -/
+theorem integral_I1_re_eq_half_normSq {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    (∫ A in Set.Ioi (0 : ℝ), (I1 Ξ α β hhat A).re) =
+      (1 / 2 : ℝ) * Complex.normSq (∫ x : ℝ, weightedLplus Ξ α β hhat x) := by
+  have hg := (continuous_weightedLplus (α := α) (β := β) h).integrable_of_hasCompactSupport (μ := volume)
+    (weightedLplus_hasCompactSupport hΞ)
+  refine (setIntegral_congr_fun (μ := volume) measurableSet_Ioi ?_).trans
+    (integral_shifted_product_re hg)
+  intro A hA
+  exact congrArg Complex.re (I1_eq_integral_weightedLplus (le_of_lt hA))
+
+/-- I₃ has the full convolution mean, equal to the squared norm of the
+weighted profile integral. -/
+theorem integral_I3_eq_normSq {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    (∫ A in Set.Ioi (0 : ℝ), I3 Ξ α β hhat A) =
+      (Complex.normSq (∫ x : ℝ, weightedLplus Ξ α β hhat x) : ℂ) := by
+  have hg := (continuous_weightedLplus (α := α) (β := β) h).integrable_of_hasCompactSupport (μ := volume)
+    (weightedLplus_hasCompactSupport hΞ)
+  have hzero (A : ℝ) (hA : A ∉ Set.Ioi (0 : ℝ)) : I3 Ξ α β hhat A = 0 :=
+    I3_eq_zero_of_nonpos (le_of_not_gt hA)
+  rw [setIntegral_eq_integral_of_forall_compl_eq_zero hzero]
+  simp_rw [I3_eq_integral_weightedLplus]
+  exact integral_conj_mul_convolution hg
+
+/-- The single-scale model has mean zero on the positive half-line. -/
+theorem integral_Fh_eq_zero {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    (∫ A in Set.Ioi (0 : ℝ), Fh Ξ α β hhat A) = 0 := by
+  let g := weightedLplus Ξ α β hhat
+  have hg : Integrable g := (continuous_weightedLplus h).integrable_of_hasCompactSupport (μ := volume)
+    (weightedLplus_hasCompactSupport hΞ)
+  have hgc : Integrable (fun x => starRingEnd ℂ (g x)) :=
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrable_comp hg
+  have hI1 : IntegrableOn (I1 Ξ α β hhat) (Set.Ioi 0) := by
+    have hc := hgc.comp_neg.integrable_convolution (ContinuousLinearMap.mul ℝ ℂ) hg
+    refine hc.integrableOn.congr_fun ?_ measurableSet_Ioi
+    intro A hA
+    exact (shifted_product_eq_convolution g g A).symm.trans
+      (I1_eq_integral_weightedLplus (le_of_lt hA)).symm
+  have hI3 : Integrable (I3 Ξ α β hhat) := by
+    rw [show I3 Ξ α β hhat =
+      ((fun x => starRingEnd ℂ (g x)) ⋆[ContinuousLinearMap.mul ℝ ℂ, volume] g)
+      from funext fun A => I3_eq_integral_weightedLplus]
+    exact hgc.integrable_convolution _ hg
+  have hI3re : (∫ A in Set.Ioi (0 : ℝ), (I3 Ξ α β hhat A).re) =
+      Complex.normSq (∫ x : ℝ, g x) := by
+    simpa only [RCLike.re_to_complex, integral_I3_eq_normSq hΞ h, Complex.ofReal_re] using
+      integral_re (hI3.integrableOn (s := Set.Ioi (0 : ℝ)))
+  have hI1real : IntegrableOn (fun A => (I1 Ξ α β hhat A).re) (Set.Ioi 0) := hI1.re
+  have hI3real : IntegrableOn (fun A => (I3 Ξ α β hhat A).re) (Set.Ioi 0) :=
+    hI3.re.integrableOn
+  unfold Fh
+  rw [integral_sub (hI1real.const_mul 2) hI3real, integral_const_mul,
+    integral_I1_re_eq_half_normSq hΞ h, hI3re]
+  ring
+
+/-- The weight is smooth at strictly positive scales. -/
+theorem contDiffOn_weightedLplus {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (weightedLplus Ξ α β hhat) (Set.Ioi 0) := by
+  have hpow : ContDiffOn ℝ (⊤ : ℕ∞) (fun x : ℝ => x ^ (-(1 / 2 : ℝ))) (Set.Ioi 0) :=
+    contDiffOn_id.rpow_const_of_ne fun x hx => (show 0 < x from hx).ne'
+  refine ((Complex.ofRealCLM.contDiff.comp_contDiffOn hpow).mul (contDiffOn_Lplus (α := α) (β := β) hΞ h)).congr ?_
+  intro x hx
+  have hx₀ : 0 < x := hx
+  rw [weightedLplus_eq_cpow_mul hx₀]
+  have heq : ((x ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) = (x : ℂ) ^ (-(1 / 2 : ℂ)) := by
+    rw [Complex.ofReal_cpow hx₀.le]
+    push_cast
+    rfl
+  exact congrArg (fun z : ℂ => z * Lplus Ξ α β hhat x) heq.symm
+
+private theorem exists_smooth_weightedLplus_cutoff {Ξ α β a : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) (ha : 0 < a) :
+    ∃ k : ℝ → ℂ, ContDiff ℝ (⊤ : ℕ∞) k ∧ HasCompactSupport k ∧
+      ∀ x, a ≤ x → k x = weightedLplus Ξ α β hhat x := by
+  let R : ℝ := Real.exp Ξ
+  have hR : 0 < R := Real.exp_pos Ξ
+  let b : ContDiffBump (R + a) := ⟨R, R + a / 2, hR, by linarith⟩
+  let g := weightedLplus Ξ α β hhat
+  let k : ℝ → ℂ := fun x => (b x : ℂ) * g x
+  have hk : ContDiff ℝ (⊤ : ℕ∞) k := by
+    rw [contDiff_iff_contDiffAt]
+    intro x
+    by_cases hx : 0 < x
+    · exact (Complex.ofRealCLM.contDiff.contDiffAt.comp x b.contDiffAt).mul
+        ((contDiffOn_weightedLplus hΞ h).contDiffAt (Ioi_mem_nhds hx))
+    · apply (contDiffAt_const (c := (0 : ℂ))).congr_of_eventuallyEq
+      filter_upwards [Iio_mem_nhds (show x < a / 2 by linarith)] with y hy
+      have hy' : y < a / 2 := hy
+      have hby : b y = 0 := by
+        apply b.zero_of_le_dist
+        rw [Real.dist_eq, abs_of_nonpos (show y - (R + a) ≤ 0 by linarith)]
+        change R + a / 2 ≤ _
+        linarith
+      simp [k, hby]
+  have hkc : HasCompactSupport k := (weightedLplus_hasCompactSupport hΞ : HasCompactSupport g).mul_left
+  refine ⟨k, hk, hkc, fun x hx => ?_⟩
+  by_cases hy : R ≤ x
+  · simp [k, g, weightedLplus_eq_zero_of_exp_le hΞ hy]
+  have hb : b x = 1 := by
+    apply b.one_of_mem_closedBall
+    rw [Metric.mem_closedBall, Real.dist_eq, abs_le]
+    change -R ≤ x - (R + a) ∧ x - (R + a) ≤ R
+    exact ⟨by linarith, by linarith⟩
+  simp [k, g, hb]
+
+/-- I₁ is smooth at every positive scale. Locally in the shift, a smooth
+cutoff removes the square-root endpoint from the translated factor. -/
+theorem contDiffOn_I1 {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (I1 Ξ α β hhat) (Set.Ioi 0) := by
+  intro A hA
+  have hA₀ : 0 < A := hA
+  let a : ℝ := A / 2
+  have ha : 0 < a := by dsimp [a]; positivity
+  let g := weightedLplus Ξ α β hhat
+  obtain ⟨k, hk, hkc, hkg⟩ := exists_smooth_weightedLplus_cutoff (α := α) (β := β) hΞ h ha
+  have hg : Integrable g := (continuous_weightedLplus h).integrable_of_hasCompactSupport
+    (weightedLplus_hasCompactSupport hΞ)
+  have hgc : Integrable (fun x => starRingEnd ℂ (g (-x))) :=
+    ((Complex.conjCLE : ℂ →L[ℝ] ℂ).integrable_comp hg).comp_neg
+  have hconv := hkc.contDiff_convolution_right
+    (ContinuousLinearMap.mul ℝ ℂ) hgc.locallyIntegrable hk
+  apply (hconv.contDiffAt.congr_of_eventuallyEq ?_).contDiffWithinAt
+  filter_upwards [Ioi_mem_nhds (show a < A by dsimp [a]; linarith)] with B hB
+  have hB' : a < B := hB
+  rw [I1_eq_integral_weightedLplus (ha.trans hB').le, ← shifted_product_eq_convolution g k]
+  apply integral_congr_ae
+  filter_upwards with x
+  by_cases hx : x ≤ 0
+  · simp [g, weightedLplus_eq_zero_of_nonpos hx]
+  · have hAx : a ≤ x + B := by linarith [lt_of_not_ge hx]
+    rw [hkg _ hAx]
+
+/-- I₃ is smooth at positive scales. The two factors near the origin cannot
+overlap at a shift larger than twice the cutoff scale. -/
+theorem contDiffOn_I3 {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (I3 Ξ α β hhat) (Set.Ioi 0) := by
+  intro A hA
+  have hA₀ : 0 < A := hA
+  let a : ℝ := A / 3
+  have ha : 0 < a := by dsimp [a]; positivity
+  let g := weightedLplus Ξ α β hhat
+  obtain ⟨k, hk, hkc, hkg⟩ := exists_smooth_weightedLplus_cutoff (α := α) (β := β) hΞ h ha
+  let r : ℝ → ℂ := fun x => g x - k x
+  have hCg : Continuous g := continuous_weightedLplus h
+  have hg : Integrable g := hCg.integrable_of_hasCompactSupport (weightedLplus_hasCompactSupport hΞ)
+  have hgc : Integrable (fun x => starRingEnd ℂ (g x)) :=
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).integrable_comp hg
+  have hr : Integrable r := hg.sub (hk.continuous.integrable_of_hasCompactSupport hkc)
+  have hCkc : ContDiff ℝ (⊤ : ℕ∞) (fun x => starRingEnd ℂ (k x)) :=
+    Complex.conjCLE.contDiff.comp hk
+  have hkc' : HasCompactSupport (fun x => starRingEnd ℂ (k x)) := by
+    exact hkc.comp_left (map_zero (starRingEnd ℂ))
+  have hconv₁ := hkc.contDiff_convolution_right
+    (ContinuousLinearMap.mul ℝ ℂ) hgc.locallyIntegrable hk
+  have hconv₂ := hkc'.contDiff_convolution_left
+    (ContinuousLinearMap.mul ℝ ℂ) hCkc hr.locallyIntegrable
+  apply ((hconv₁.add hconv₂).contDiffAt.congr_of_eventuallyEq ?_).contDiffWithinAt
+  filter_upwards [Ioi_mem_nhds (show 2 * a < A by dsimp [a]; linarith)] with B hB
+  have hB' : 2 * a < B := hB
+  have hkB : Continuous (fun x => k (B - x)) := hk.continuous.comp (continuous_const.sub continuous_id)
+  have hi₁ := integrable_conj_weightedLplus_mul (α := α) (β := β) hΞ h hkB
+  have hrB : Continuous (fun x => r (B - x)) :=
+    (hCg.sub hk.continuous).comp (continuous_const.sub continuous_id)
+  have hi₂ : Integrable (fun x => starRingEnd ℂ (k x) * r (B - x)) :=
+    ((Complex.continuous_conj.comp hk.continuous).mul hrB).integrable_of_hasCompactSupport hkc'.mul_right
+  change I3 Ξ α β hhat B =
+    (((fun x => starRingEnd ℂ (g x)) ⋆[ContinuousLinearMap.mul ℝ ℂ, volume] k) B) +
+    (((fun x => starRingEnd ℂ (k x)) ⋆[ContinuousLinearMap.mul ℝ ℂ, volume] r) B)
+  rw [I3_eq_integral_weightedLplus, convolution_def, convolution_def]
+  simp only [ContinuousLinearMap.mul_apply']
+  rw [← integral_add hi₁ hi₂]
+  apply integral_congr_ae
+  filter_upwards with x
+  change starRingEnd ℂ (g x) * g (B - x) =
+    starRingEnd ℂ (g x) * k (B - x) + starRingEnd ℂ (k x) * (g (B - x) - k (B - x))
+  by_cases hx : a ≤ x
+  · rw [hkg x hx]
+    ring
+  · have hy : a ≤ B - x := by linarith
+    rw [hkg (B - x) hy]
+    ring
+
+/-- All derivatives of the single-scale model exist at strictly positive scales. -/
+theorem contDiffOn_Fh {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) :
+    ContDiffOn ℝ (⊤ : ℕ∞) (Fh Ξ α β hhat) (Set.Ioi 0) :=
+  (contDiffOn_const.mul (Complex.reCLM.contDiff.comp_contDiffOn (contDiffOn_I1 hΞ h))).sub
+    (Complex.reCLM.contDiff.comp_contDiffOn (contDiffOn_I3 hΞ h))
+
+/-- Every derivative vanishes at the upper support endpoint. -/
+theorem iteratedDeriv_Fh_eq_zero_at_band_edge {Ξ α β : ℝ} {hhat : ℝ → ℂ}
+    (hΞ : 0 ≤ Ξ) (h : AppendixProfile Ξ hhat) (n : ℕ) :
+    iteratedDeriv n (Fh Ξ α β hhat) (2 * Real.exp Ξ) = 0 := by
+  let b := 2 * Real.exp Ξ
+  have hb : 0 < b := by dsimp [b]; positivity
+  have hd : ContDiffOn ℝ (⊤ : ℕ∞) (Fh Ξ α β hhat) (Set.Ioi 0) := contDiffOn_Fh hΞ h
+  have hc : ContinuousOn (iteratedDeriv n (Fh Ξ α β hhat)) (Set.Ioi 0) := by
+    refine (hd.continuousOn_iteratedDerivWithin (by exact_mod_cast (le_top : (n : ℕ∞) ≤ ⊤)) isOpen_Ioi.uniqueDiffOn).congr ?_
+    intro x hx
+    exact (iteratedDerivWithin_of_isOpen isOpen_Ioi hx).symm
+  have hzero (x : ℝ) (hx : b < x) : iteratedDeriv n (Fh Ξ α β hhat) x = 0 := by
+    have heq : Filter.EventuallyEq (nhds x) (Fh Ξ α β hhat) (fun _ => (0 : ℝ)) := by
+      filter_upwards [Ioi_mem_nhds hx] with y hy
+      exact Fh_eq_zero_of_exp_le hΞ (show b < y from hy).le
+    rw [heq.iteratedDeriv_eq n]
+    simp
+  have hm : b ∈ closure (Set.Ioi b) := by rw [closure_Ioi]; exact Set.mem_Ici.mpr le_rfl
+  have hn : Filter.NeBot (nhdsWithin b (Set.Ioi b)) := mem_closure_iff_nhdsWithin_neBot.mp hm
+  have hl := ((hc b hb).mono (Set.Ioi_subset_Ioi hb.le)).tendsto
+  have heq : Filter.EventuallyEq (nhdsWithin b (Set.Ioi b))
+      (iteratedDeriv n (Fh Ξ α β hhat)) (fun _ => (0 : ℝ)) :=
+    eventually_mem_nhdsWithin.mono fun x hx => hzero x hx
+  exact tendsto_nhds_unique hl (tendsto_const_nhds.congr' heq.symm)
 
 /-! ## Coefficient objects for the eta-scale identity (S2)
 

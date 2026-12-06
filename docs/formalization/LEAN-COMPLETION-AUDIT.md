@@ -5,6 +5,8 @@
 方法：逐项检查 lean/paper/src 中的定理名、模块、构建与 audit_all.log；
 未重写证明，也未对每条定理的论文忠实性做逐字复核（这是另一项工作）。
 
+**Round 207 之后的进展。** 对开 Beta 区域的竖线，`continuous_KkernelC_onLines` 已证明核在两个竖线参数上联合连续；`kernelIntegrable_KkernelC` 已证明带限轮廓数据所需的全部六项可积性。对两条独立的带限 $L^2$ 输入，K 块在 $e^\Xi\le N/2$ 时消失；在 $e^\Xi<N/2$ 时，推论 3.3 的完整剩余二次型消失。两个结论均适用于 $0<\alpha,\beta<1/2$ 且 $\alpha\ne\beta$。下文保留 Round 205–207 的历史状态。核对当前结果请见 [K 块可积性](../../lean/paper/src/ContourIntegrableK.lean)、[带限消失定理](../../lean/paper/src/ContourFourierCollapse.lean) 和 [逐项进度表](../PROGRESS.md)。
+
 ## 0. 当前规模（实测）
 
 - 源文件：216 个 .lean

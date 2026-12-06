@@ -322,24 +322,17 @@ theorem integrable_conj_TapplyKernel_DkernelC_line {N : Nat} {alpha beta sigma C
 
 /-! ## The integrability package for the D block -/
 
-/-- **The D block is in the integrability package.**  For band-limited contour data whose
-two lines lie in the half-plane of holomorphy of D_N, the kernel DkernelC N satisfies all
-six integrability conditions of KernelIntegrable. -/
-theorem kernelIntegrable_DkernelC {N M : Nat} {alpha beta c C_h2 C_h4 K Xi : Real}
-    {Psi : Real -> Complex} {h : ContourFun}
-    (B : BandContour M alpha beta c C_h2 C_h4 K Xi Psi h)
-    (halpha : 0 < alpha) (hbeta : 0 < beta) (halpha_c : alpha <= c) (hbeta_c : beta <= c)
-    (hC2 : 0 <= C_h2) :
-    KernelIntegrable (fun s z => DkernelC N s z) alpha beta h := by
+/-- The six D-block integrals for continuous line data with quadratic decay
+and a uniform bound on the arithmetic contour functional. -/
+theorem kernelIntegrable_DkernelC_of_lines {N : Nat} {alpha beta C_h2 K : Real} {h : ContourFun}
+    (halpha : 0 < alpha) (hbeta : 0 < beta) (hC2 : 0 ≤ C_h2)
+    (hcont1 : Continuous h.1) (hcont2 : Continuous h.2)
+    (hdecay1 : ∀ t : ℝ, ‖h.1 t‖ ≤ C_h2 / (1 + |t|) ^ 2)
+    (hdecay2 : ∀ t : ℝ, ‖h.2 t‖ ≤ C_h2 / (1 + |t|) ^ 2)
+    (hKb : ∀ n : ℕ, ‖KcontourAt h alpha beta n‖ ≤ K) :
+    KernelIntegrable (DkernelC N) alpha beta h := by
   have halpha1 : -1 < alpha := by linarith
   have hbeta1 : -1 < beta := by linarith
-  have hKb : forall n : Nat, ‖KcontourAt h alpha beta n‖ <= K := B.Kbound
-  have hcont1 : Continuous h.1 := bandContour_continuous_line1 B
-  have hcont2 : Continuous h.2 := bandContour_continuous_line2 B
-  have hdecay1 : forall t : Real, ‖h.1 t‖ <= C_h2 / (1 + |t|) ^ 2 :=
-    bandContour_decay_line1 B halpha_c
-  have hdecay2 : forall t : Real, ‖h.2 t‖ <= C_h2 / (1 + |t|) ^ 2 :=
-    bandContour_decay_line2 B hbeta_c
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro t
     exact integrable_DkernelC_mul_line (N := N) (sigma1 := alpha) (sigma2 := alpha)
@@ -365,6 +358,19 @@ theorem kernelIntegrable_DkernelC {N M : Nat} {alpha beta c C_h2 C_h4 K Xi : Rea
       (sigma := beta) (C := C_h2) (K := K)
       halpha hbeta halpha1 hbeta1 hbeta hC2 hcont1 hcont2 hdecay1 hdecay2 hKb
       hcont2 hdecay2
+
+/-- **The D block is in the integrability package.**  For band-limited contour data whose
+two lines lie in the half-plane of holomorphy of D_N, the kernel DkernelC N satisfies all
+six integrability conditions of KernelIntegrable. -/
+theorem kernelIntegrable_DkernelC {N M : Nat} {alpha beta c C_h2 C_h4 K Xi : Real}
+    {Psi : Real -> Complex} {h : ContourFun}
+    (B : BandContour M alpha beta c C_h2 C_h4 K Xi Psi h)
+    (halpha : 0 < alpha) (hbeta : 0 < beta) (halpha_c : alpha <= c) (hbeta_c : beta <= c)
+    (hC2 : 0 <= C_h2) :
+    KernelIntegrable (fun s z => DkernelC N s z) alpha beta h :=
+  kernelIntegrable_DkernelC_of_lines halpha hbeta hC2
+    (bandContour_continuous_line1 B) (bandContour_continuous_line2 B)
+    (bandContour_decay_line1 B halpha_c) (bandContour_decay_line2 B hbeta_c) B.Kbound
 
 /-- **Packaged form.**  The integrability of the D block, quantified over all band-limited
 contour elements; this is the shape of the hypothesis slot in the final assembly of
