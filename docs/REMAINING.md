@@ -389,3 +389,9 @@ $$
 | 90026 | [0.95, 1.002491] | [0.80, 1.000770] | [90026](../lean/paper/src/CertificateEnergyFloor90026.lean) |
 
 第 7 节整数原函数的平方根及有符号除法可以先约去固定的二次幂。Lean 证明重写前后每个单元的两个整数端点相等。在三个原始窗口的全部 740 个带符号位移上，Python 也逐项得到相同端点。本机一次交错运行中，位移积分合计使用 CPU 19.26 秒，先前的原函数实现为 22.88 秒，默认弦线法为 15.93 秒。三项计时均只包含位移积分。[整数端点恒等式](../lean/paper/src/CertificatePrimitiveScale.lean)
+
+### 第 7 节可复核的阈值与积分范围
+
+三个原始窗口的阈值已有双侧 Lean 证明。$N=40022$ 时，$\delta_N$ 属于 $[0.198146934174, 0.198146959688]$；$N=90014$ 时属于 $[0.147566661566, 0.147566680567]$；$N=90026$ 时属于 $[0.147559412480, 0.147559431480]$。[三个阈值定理](../lean/paper/src/CertificateArchiveThresholds.lean)
+
+对每个窗口，Lean 已核验下窗口首个完整物理段及其首个子区间的能量上下界。完整模型求和与下窗口能量求和均已有通用证明；三个窗口的全部逐段实例和论文所列更窄的 $Q$ 端点仍待核验。[首个物理段](../lean/paper/src/CertificateFirstCellMass.lean) · [首个子区间](../lean/paper/src/CertificateFirstSubcellMass.lean) · [能量求和](../lean/paper/src/CertificateLowerMeshSums.lean) · [模型积分求和](../lean/paper/src/CertificateModelEnvelope.lean)
