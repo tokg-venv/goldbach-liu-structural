@@ -1,5 +1,13 @@
 # K 块（定理 3.2）状态报告
 
+## 当前定理（2026-12-07）
+
+在 $0<α,β<1/2$ 上，`kernelIntegrable_KkernelC_L2` 为两条独立的 $L^2$ 输入给出全部六项可积性，允许两条线重合。对 $e^Ξ≤N/2$ 的闭频带，K 块与完整剩余二次型均消失，包括等号端点。[可积性](../lean/paper/src/ContourIntegrableKTwo.lean) · [闭频带消失](../lean/paper/src/ContourClosedBand.lean)
+
+在 Li–Liu 原始 Hardy 空间上，只要求角频率 $τ≥-c$ 即可得到精确阈值。对 $N≥4$ 与 $0<a<1/8$，压缩到该半直线后的剩余算子为零当且仅当 $e^c≤N/2$。Appendix K 第 3 项对任意光滑剖面统一成立的原点正则性是 C¹；在整个闭半轴上光滑当且仅当相应的加权矩为零。[原始算子的半直线定理](../lean/paper/src/LiLiuOneSided.lean) · [K3 判据](../lean/paper/src/KAppendixOriginProfile.lean) · [K1–K15 工作清单](formalization/APPK-CLOUD-HANDOFF.md)
+
+## 2026-12-05 的历史核查
+
 > 2026-12-05。本文件把「K 块（Li–Liu 定理 3.2 / `KNVanishes`）能否完成」的核查结果与
 > 已完成的形式化成果集中记录，供验收与后续研究者使用。结论先行：**定理 3.2 本身仍未证，
 > 且论文证明是 sketch 并存在未闭合处；不得把 K 块记为完成。**

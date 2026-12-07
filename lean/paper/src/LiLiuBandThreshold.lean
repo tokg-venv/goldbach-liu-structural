@@ -20,10 +20,11 @@ instance {a b : ℝ} (hab : a<b) (Ξ : ℝ) : CompleteSpace (originalHardyFourie
 
 /-- A smooth common contour density has these same two boundary traces in
 the Fourier–Laplace realization used to define the original residual operator. -/
-theorem appendixBand_original_trace {a b Ξ : ℝ} {Ψ : ℝ → ℂ} {h : ContourFun}
+theorem appendixBand_original_representation {a b Ξ : ℝ} {Ψ : ℝ → ℂ} {h : ContourFun}
     (hab : a<b) (B : AppendixBand a b Ξ Ψ h) :
     ∃ ψ : ConditionalGoldbach.HardySpace a b, ψ ∈ originalHardyFourierBand hab Ξ ∧
-      ⇑(hardyTraceIsometry hab ψ).ofLp.1 =ᵐ[volume] h.1 ∧ ⇑(hardyTraceIsometry hab ψ).ofLp.2 =ᵐ[volume] h.2 := by
+      ⇑(hardyTraceIsometry hab ψ).ofLp.1 =ᵐ[volume] h.1 ∧ ⇑(hardyTraceIsometry hab ψ).ofLp.2 =ᵐ[volume] h.2 ∧
+      ∀ s ∈ ConditionalGoldbach.strip a b, fourierLaplace ψ s = holBand Ψ s := by
   obtain ⟨C,hC,bound⟩ := holBand_strip_decay (a := a) (b := b) 1 B.compact B.smooth
   have hol : Differentiable ℂ (holBand Ψ) := holBand_differentiableAt B.compact B.smooth
   have major (x : ℝ) (hx : x ∈ Set.Icc a b) (t : ℝ) :
@@ -37,16 +38,24 @@ theorem appendixBand_original_trace {a b Ξ : ℝ} {Ψ : ℝ → ℂ} {h : Conto
         gcongr
         nlinarith [sq_abs t,abs_nonneg t]
       _ ≤ C^2 := by nlinarith only [sq]
-  obtain ⟨ψ,_,e₁,e₂⟩ := hardy_column_of_closedStrip_majorant hab hol.differentiableOn hol.continuous.continuousOn
+  obtain ⟨ψ,hrep,e₁,e₂⟩ := hardy_column_of_closedStrip_majorant hab hol.differentiableOn hol.continuous.continuousOn
     (integrable_inv_one_add_sq.const_mul (C^2)) major
   obtain ⟨v,hv,v₁,v₂⟩ := appendixBand_fourier_representation B
   have l : ⇑(hardyTraceIsometry hab ψ).ofLp.1 =ᵐ[volume] h.1 := B.lineα ▸ e₁
   have r : ⇑(hardyTraceIsometry hab ψ).ofLp.2 =ᵐ[volume] h.2 := B.lineβ ▸ e₂
   have eqv : hardyTraceIsometry hab ψ = v := WithLp.ofLp_injective 2 (Prod.ext
     (Lp.ext (l.trans v₁.symm)) (Lp.ext (r.trans v₂.symm)))
-  refine ⟨ψ,?_,l,r⟩
+  refine ⟨ψ,?_,l,r,hrep⟩
   change hardyTraceIsometry hab ψ ∈ contourFourierBand Ξ
   rwa [eqv]
+
+/-- The boundary traces alone, in the original Hardy Fourier band. -/
+theorem appendixBand_original_trace {a b Ξ : ℝ} {Ψ : ℝ → ℂ} {h : ContourFun}
+    (hab : a<b) (B : AppendixBand a b Ξ Ψ h) :
+    ∃ ψ : ConditionalGoldbach.HardySpace a b, ψ ∈ originalHardyFourierBand hab Ξ ∧
+      ⇑(hardyTraceIsometry hab ψ).ofLp.1 =ᵐ[volume] h.1 ∧ ⇑(hardyTraceIsometry hab ψ).ofLp.2 =ᵐ[volume] h.2 := by
+  obtain ⟨ψ,hψ,l,r,_⟩ := appendixBand_original_representation hab B
+  exact ⟨ψ,hψ,l,r⟩
 
 /-- Matrix-element agreement with the original Li–Liu operator, with all
 kernel growth and representation inputs discharged at the chosen modulus. -/

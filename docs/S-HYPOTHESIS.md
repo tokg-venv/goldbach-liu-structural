@@ -1,5 +1,9 @@
 # 假设 (S)：它到底是什么，缺什么
 
+## 原始算子的检验条件（2026-12-07）
+
+`liLiu_some_S_iff_negative_frequency_tests` 证明，存在使原始 $(S)$ 成立的宽度 $h$，当且仅当对每个 $ε>0$ 和所有充分大的偶数 $N$，每个角频率支撑在 $(-∞,-\log(N/2)]$ 的原始 Hardy 向量 $v$ 均满足 $\|T_Nv\|≤ε\,\mathfrak S(N)\|v\|$。模数门槛对所有这些输入一致，输出使用完整 Hardy 范数。待证的是这个一致衰减估计。[Lean 定理与支撑判据](../lean/paper/src/LiLiuOneSided.lean)
+
 ## 一、Lean 里的定义
 
 `lean/paper/src/Paper.lean`：
