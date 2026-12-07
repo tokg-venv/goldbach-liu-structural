@@ -359,3 +359,5 @@ Hexagon 筛法选取的单个素数连乘模数剩余类，在 $[X,2X]$ 的偶�
 第 7 节位移可从分格原函数精确求出。对相邻单元，两个窗口的乘积在节点连续，内部节点只需其系数跳跃与一个平方根；端点单独保留。[Lean 恒等式](../lean/paper/src/CertificateModelKnotJumps.lean) · 在仓库根目录运行 `python3 n0/check_window_intervals.py --model-method primitive lean/paper/data/*.gbw` 可用此原函数的逐格实现复算三个窗口。省略选项使用原弦线法。
 
 对 N=40022、k=71 的全部 6151 个共同单元，整数原函数检查器给出整线移位区间 [−436805576059002259236,−436805576059002246934]/10²⁷。两端均落在先前有理数版本的区间内，宽度缩小了 500 倍。[整数原函数](../lean/paper/src/CertificateIntegerPrimitive.lean) · [整个位移证书](../lean/paper/src/CertificateIntegerModel40022At71.lean)
+
+对 N=90026 的实际算术项，全部 9002 行和正反方向各 60 个移位给出经 Lean 核验的闭区间 [166842812886321, 166842812970535]/10¹⁵。每个素数幂和零权重均由内核验证。[完整算术证书](../lean/paper/src/CertificateFineRows90026To9002.lean)
