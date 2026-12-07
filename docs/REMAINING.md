@@ -377,3 +377,15 @@ $$
 \sqrt3\,H(N)M_N\le\mathfrak S(N).
 $$
 对任意 $D,\varepsilon>0$，每个充分大的 $[X,2X]$ 中至少有 $X\exp(-(\log X)^\varepsilon)$ 个偶数满足 $H(N)<\sqrt N/(\log N)^D$，同一批模数也具有 Hexagon 定理给出的素数表示个数下界。对固定的 $D$，这个关于 $H$ 的上界本身趋于无穷。沿全部偶数证明 $M_N/\mathfrak S(N)\to0$，仍是判定原始 (S) 的关键一步。[范数界与计数](../lean/paper/src/LiLiuProfileDensity.lean) · [范数衰减判据](../lean/paper/src/SectionSevenNormEquality.lean)
+
+## 第 7 节实际窗口的归一化能量
+
+对原始节点文件，下表区间的两个端点现均有 Lean 证明。下界使用互不重叠的连续单元块；每个块先验证左端权重的有理下界，再累加向下取整的精确多项式矩。其余单元的能量非负。表中的精度足以控制归一化分母，论文列出的更窄小数区间仍由独立整数程序复算。
+
+| 模数 | 下窗口能量 | 上窗口能量 | Lean 下界证书 |
+| ---: | ---: | ---: | --- |
+| 40022 | [0.95, 1.001861] | [0.80, 1.001326] | [40022](../lean/paper/src/CertificateEnergyFloor40022.lean) |
+| 90014 | [0.95, 1.001407] | [0.80, 1.000967] | [90014](../lean/paper/src/CertificateEnergyFloor90014.lean) |
+| 90026 | [0.95, 1.002491] | [0.80, 1.000770] | [90026](../lean/paper/src/CertificateEnergyFloor90026.lean) |
+
+第 7 节整数原函数的平方根及有符号除法可以先约去固定的二次幂。Lean 证明重写前后每个单元的两个整数端点相等。在三个原始窗口的全部 740 个带符号位移上，Python 也逐项得到相同端点。本机一次交错运行中，位移积分合计使用 CPU 19.26 秒，先前的原函数实现为 22.88 秒，默认弦线法为 15.93 秒。三项计时均只包含位移积分。[整数端点恒等式](../lean/paper/src/CertificatePrimitiveScale.lean)

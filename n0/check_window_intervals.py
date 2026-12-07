@@ -342,39 +342,57 @@ def shifted_primitive_integral(n, f, top, k, sign):
     def affine(nodes, samples, i):
         length = nodes[i + 1] - nodes[i]
         rise = samples[i + 1] - samples[i]
-        return samples[i] * length - rise * nodes[i], rise, S * length
+        return samples[i] * length - rise * nodes[i], rise, length
 
-    # At X the affine factors are (c+d*X)/fden and (e+h*X)/gden.
-    # The change of variable y=X/(n*S) supplies the remaining denominator.
-    root_scale = 1 << 160
-    root_square = root_scale**2
+    # With y=X/(n*S), the fixed-point square root is floor(sqrt(X*2^root_shift/n)).
+    root_bits = 160
+    root_shift = 2*root_bits - (S.bit_length()-1)
     scale = 10**27
-    primitive_den = 105 * denominator * root_scale
+    # The two affine factors each contribute S times their cell length.
+    # Together with dy=dX/(n*S) and the root scale this gives S^3 * 2^root_bits.
+    binary_den = S**3 << root_bits
+    common = gcd(scale, binary_den)
+    numerator_scale = scale // common
+    den_shift = (binary_den // common).bit_length()-1
+
+    def floor_scaled(num, den):
+        # An arithmetic right shift rounds down, including for negative num.
+        return ((num * numerator_scale) >> den_shift) // den
+
     lo = hi = 0
     i, j = bisect_right(xs, x) - 1, bisect_right(ys, x) - 1
-    c, d, fden = affine(xs, values, i)
-    e, h, gden = affine(ys, top.v, j)
-    root = isqrt(x * root_square // denominator)
+    c, d, fwidth = affine(xs, values, i)
+    e, h, gwidth = affine(ys, top.v, j)
+    root = isqrt((x << root_shift) // n)
     while x < end:
         right = min(xs[i + 1], ys[j + 1], end)
-        next_root = isqrt(right * root_square // denominator)
+        next_root = isqrt((right << root_shift) // n)
         a, b, z = 35*c*e, 21*(c*h + d*e), 15*d*h
         left_coeff = 2*x*(a + x*(b + x*z))
         right_coeff = 2*right*(a + right*(b + right*z))
         central = right_coeff*next_root - left_coeff*root
-        den = primitive_den * fden * gden
+        den = 105 * n * fwidth * gwidth
         # Each true scaled root lies between the integer root and root+1.
-        lo += scale * (central + min(0, right_coeff) - max(0, left_coeff)) // den
-        hi += ceil_div(scale * (central + max(0, right_coeff) - min(0, left_coeff)), den)
+        lower = upper = central
+        if right_coeff < 0:
+            lower += right_coeff
+        else:
+            upper += right_coeff
+        if left_coeff > 0:
+            lower -= left_coeff
+        else:
+            upper -= left_coeff
+        lo += floor_scaled(lower, den)
+        hi -= floor_scaled(-upper, den)
         x, root = right, next_root
         if x == end:
             break
         if x == xs[i + 1]:
             i += 1
-            c, d, fden = affine(xs, values, i)
+            c, d, fwidth = affine(xs, values, i)
         if x == ys[j + 1]:
             j += 1
-            e, h, gden = affine(ys, top.v, j)
+            e, h, gwidth = affine(ys, top.v, j)
     return Interval(lo*S // scale, ceil_div(hi*S, scale))
 
 
