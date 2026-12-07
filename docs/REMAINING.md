@@ -353,3 +353,5 @@ Hexagon 筛法选取的单个素数连乘模数剩余类，在 $[X,2X]$ 的偶�
 在 $N=90014$，`not_IsS_at_quarter_90014` 还排除了具体选值 $\eta=1/4$。`not_uniform_residual_bound` 排除了从 $\log N>10$ 开始对所有偶数成立的上述残差界。三个有限窗口本身没有决定最终成立的条件 (S)；原文 (R) 的渐近反例另见 `LiLiuSpectral.lean`。 `original_R_fails_40022` 将第三个窗口也落实到 Li–Liu 原始四元数谱函数的零点判据。[第三个反例](../lean/paper/src/CertificateRefutation.lean)。
 
 第 7 节几何权重表的三个实际模数均已核验 96 位初值、14 次开方、乘积递推以及上取整坐标处的权重修正。对每个索引，只需检查计算出的整数除数为正，即可使用实际权重的双侧界。[几何网格证书](../lean/paper/src/CertificateWeightTableOrbit.lean)
+
+对 N=90014 的实际算术项，全部 9000 行和正反方向各 60 个移位给出经 Lean 核验的闭区间 [189786571515580, 189786571655665]/10¹⁵。每个素数幂和零权重均由内核验证。[完整算术证书](../lean/paper/src/CertificateFineRows90014To9000.lean)
