@@ -13,7 +13,7 @@ Everything else (Hurwitz zeta, D_N/K_N/P_N(w), matrix assembly) is imported from
 import sys, os, math, time
 import numpy as np
 
-ROOT = "/Users/vincentcai/ai编程项目/AI编程项目/证明哥德巴赫猜想"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for d in [ROOT, os.path.join(ROOT, "sprint", "C"), os.path.join(ROOT, "r", "n")]:
     if d not in sys.path:
         sys.path.insert(0, d)

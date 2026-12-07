@@ -1,0 +1,45 @@
+{
+  "baseline": "781fa82",
+  "question": "fixed smooth output f supported in (0,1/2), Green-optimal g in (1/2,N), zero model moment",
+  "model": {
+    "f": "bump_b(Nu, N/20, N/10); support [1/20,1/10]",
+    "g": "support [1/2,1] in u units ([N/2,N] physical)",
+    "T": 20.0,
+    "dt": 0.1,
+    "alpha": "1/log N",
+    "beta": 0.125,
+    "normalization": "Q = sup |<T v_g,v_f>|/(||v_g|| ||v_f||); ratio = (Q/S)/s_A"
+  },
+  "rows": [
+    {
+      "N": 90014,
+      "S": 1.320352968959192,
+      "Q": 0.0005324425931291882,
+      "Q_over_S": 0.0004032577694348672,
+      "s_A_discrete": 0.14878395361473498,
+      "Q_over_S_over_s_A": 0.002710357936038407,
+      "natoms": 51,
+      "nf": 0.6132391633601365,
+      "f_support": "[1/20,1/10]",
+      "g_support": "[1/2,1]",
+      "model_moment": "J=0 (Green constraint)",
+      "T": 20.0,
+      "dt": 0.1
+    },
+    {
+      "N": 90026,
+      "S": 1.3203529650485124,
+      "Q": 0.0004636650177670048,
+      "Q_over_S": 0.0003511674756984159,
+      "s_A_discrete": 0.13897073281300593,
+      "Q_over_S_over_s_A": 0.002526916772979346,
+      "natoms": 63,
+      "nf": 0.6132436986867783,
+      "f_support": "[1/20,1/10]",
+      "g_support": "[1/2,1]",
+      "model_moment": "J=0 (Green constraint)",
+      "T": 20.0,
+      "dt": 0.1
+    }
+  ]
+}

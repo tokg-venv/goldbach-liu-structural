@@ -14,38 +14,44 @@
     {
       "N": 2986,
       "path": "h10/data/op_N2986_T20_dt0.1.npz",
-      "source": "cached",
-      "sha256": "21668d4fe1e04721c0d77702aaa8714d44a9d6a8f47a928c297a4ebd9b3e54b7"
+      "source": "local-cache (h10/data)",
+      "file_sha256": "21668d4fe1e04721c0d77702aaa8714d44a9d6a8f47a928c297a4ebd9b3e54b7",
+      "content_sha256": "9c6efd9db0b319f95e122811a763cc05237350e1296793e7953bad3db2c7525d"
     },
     {
       "N": 14002,
       "path": "h10/data/op_N14002_T20_dt0.1.npz",
-      "source": "cached",
-      "sha256": "2223365bb705383eb81283c9d8a728f4fc53b02763ee68cc09856b1c4524bce1"
+      "source": "local-cache (h10/data)",
+      "file_sha256": "2223365bb705383eb81283c9d8a728f4fc53b02763ee68cc09856b1c4524bce1",
+      "content_sha256": "42ed0af86cbe5994e0f7eff44812a596ecc0ebacd01e057d220dc7e75c6e6745"
     },
     {
       "N": 30030,
       "path": "h10/data/op_N30030_T20_dt0.1.npz",
-      "source": "cached",
-      "sha256": "34601f0f449f72f0c28f529cda0e943cb5c07b28a417629bf994653cd11abcc5"
+      "source": "local-cache (h10/data)",
+      "file_sha256": "34601f0f449f72f0c28f529cda0e943cb5c07b28a417629bf994653cd11abcc5",
+      "content_sha256": "6ca7beb83398e1b09f93eac04a16a2bbeac40366e29e2dff03c8e9175a8e3a9b"
     },
     {
       "N": 40022,
       "path": "experiments/joint_d_rank/cache/op_N40022_T20_dt0.1.npz",
-      "source": "cache",
-      "sha256": "f51818889a59898d0b47999c0857bdb9aced6235c51a8fda4853f00c204c3db7"
+      "source": "local-cache (experiments)",
+      "file_sha256": "f51818889a59898d0b47999c0857bdb9aced6235c51a8fda4853f00c204c3db7",
+      "content_sha256": "6ea65211cabc26a0114feac02a9ca13bc369fdf5836a585348feedc641cb3d67"
     },
     {
       "N": 90014,
       "path": "experiments/joint_d_rank/cache/op_N90014_T20_dt0.1.npz",
-      "source": "cache",
-      "sha256": "26ac899fc44f78dd07386b348b72beed771c54e16e1c6bd1cb7760da83e7521e"
+      "source": "local-cache (experiments)",
+      "file_sha256": "26ac899fc44f78dd07386b348b72beed771c54e16e1c6bd1cb7760da83e7521e",
+      "content_sha256": "c948a6acbef7199af89d9581b47d5a5c79c4e2291293c73270f22a9909448afc"
     },
     {
       "N": 90026,
       "path": "experiments/joint_d_rank/cache/op_N90026_T20_dt0.1.npz",
-      "source": "cache",
-      "sha256": "a90af4e9c2876d226928e0d545ae2386eafaa14cdf10cf5b7a6825dc7d913fa5"
+      "source": "local-cache (experiments)",
+      "file_sha256": "a90af4e9c2876d226928e0d545ae2386eafaa14cdf10cf5b7a6825dc7d913fa5",
+      "content_sha256": "12fc1e9cdcbf061fc86d4b28cbbffb98a309320f224272c58a89cc45a23b0e41"
     }
   ],
   "csv": "/Users/vincentcai/ai\u7f16\u7a0b\u9879\u76ee/AI\u7f16\u7a0b\u9879\u76ee/\u8bc1\u660e\u54e5\u5fb7\u5df4\u8d6b\u731c\u60f3/experiments/joint_d_rank/data/joint_d_rank.csv"

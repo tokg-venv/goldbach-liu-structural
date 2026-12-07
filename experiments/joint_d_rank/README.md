@@ -47,20 +47,28 @@ All singular values below are normalized by S(N).
 
 ## Matrix provenance
 
-| N | source | path |
-|---:|---|---|
-| 2986 | cached in repo | h10/data/op_N2986_T20_dt0.1.npz |
-| 14002 | cached in repo | h10/data/op_N14002_T20_dt0.1.npz |
-| 30030 | cached in repo | h10/data/op_N30030_T20_dt0.1.npz |
-| 40022 | generated 2026-12-07 | experiments/joint_d_rank/cache/op_N40022_T20_dt0.1.npz |
-| 90014 | generated 2026-12-07 | experiments/joint_d_rank/cache/op_N90014_T20_dt0.1.npz |
-| 90026 | generated 2026-12-07 | experiments/joint_d_rank/cache/op_N90026_T20_dt0.1.npz |
+All six matrices are local caches; none of the .npz files is tracked by
+git.  The first three happen to sit in h10/data on the reference machine; the
+other three were generated on 2026-12-07 and are stored in the ignored local
+cache/ directory.  A fresh checkout therefore has NONE of the six matrices and
+will rebuild them on the first run (roughly 10-20 minutes total on the reference
+machine; 40022/90014/90026 take about 220-280 s each).
 
-The three generated files are about 38 MB each and are intentionally not
-committed.  The script reads them from cache/ when present, checks the SHA in
-data/summary.json, and otherwise rebuilds them with
-h10.core.build(N,T=20,dt=0.1).  Full hashes are in data/summary.json and
-data/joint_d_rank.csv.
+| N | local cache | path |
+|---:|---|---|
+| 2986 | h10/data | h10/data/op_N2986_T20_dt0.1.npz |
+| 14002 | h10/data | h10/data/op_N14002_T20_dt0.1.npz |
+| 30030 | h10/data | h10/data/op_N30030_T20_dt0.1.npz |
+| 40022 | experiment cache | experiments/joint_d_rank/cache/op_N40022_T20_dt0.1.npz |
+| 90014 | experiment cache | experiments/joint_d_rank/cache/op_N90014_T20_dt0.1.npz |
+| 90026 | experiment cache | experiments/joint_d_rank/cache/op_N90026_T20_dt0.1.npz |
+
+The script validates each cache before use: it checks N, T, dt, and a SHA256
+over the critical arrays (M, MP, MD, MK, ts, alpha, beta, nt, SN) against the
+independent constants in EXPECTED_CONTENT_SHA256 and the published values in
+data/summary.json.  A same-named but wrong cache is rejected, not recorded as a
+new baseline.  If the arrays are absent, h10.core.build(N,T=20,dt=0.1) rebuilds
+them.  File and content hashes are both listed in data/matrices.csv.
 
 Run:
 

@@ -27,7 +27,7 @@ import os, sys, math, json, time, csv, argparse, resource
 import numpy as np
 from scipy.special import gamma as GAM
 
-ROOT = "/Users/vincentcai/ai编程项目/AI编程项目/证明哥德巴赫猜想"
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 HERE = os.path.dirname(os.path.abspath(__file__))
 for _d in (ROOT, os.path.join(ROOT, "s", "c"), os.path.join(ROOT, "r", "n")):
     if _d not in sys.path:

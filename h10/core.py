@@ -9,9 +9,10 @@
   * operator matrix M with dt weights absorbed: ||T_N|| = max|eig(M)| ; blocks use Euclidean norm
 """
 import sys, os, math, json
+from pathlib import Path
 import numpy as np
 
-ROOT = "/Users/vincentcai/ai编程项目/AI编程项目/证明哥德巴赫猜想"
+ROOT = str(Path(__file__).resolve().parents[1])
 for d in [ROOT, os.path.join(ROOT, "sprint", "C"), os.path.join(ROOT, "s", "c")]:
     if d not in sys.path:
         sys.path.insert(0, d)

@@ -14,7 +14,10 @@ bb_j=beta_j sqrt(q_j) (J sources).  Exact, not just a lower bound.
 Cross-checked against direct finite-element discretisation (h2/d/grid_check.py).
 """
 import numpy as np, math, sys, json
-sys.path.insert(0,'.')
+from pathlib import Path as _Path
+ROOT = str(_Path(__file__).resolve().parents[2])
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 from certify.riesz_f import FFun, bump_b, norm_formula
 from scipy.integrate import quad
 

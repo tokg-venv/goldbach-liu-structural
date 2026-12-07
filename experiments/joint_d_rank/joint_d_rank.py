@@ -49,6 +49,19 @@ T = 20.0
 DT = 0.1
 BASE_COMMIT = "bdec80a"
 
+# SHA256 over the critical arrays, independent of the .npz zip timestamps.
+# These are the values published in data/summary.json for the committed
+# baseline; a cache file with a known name but wrong contents is rejected.
+EXPECTED_CONTENT_SHA256 = {
+    2986: "9c6efd9db0b319f95e122811a763cc05237350e1296793e7953bad3db2c7525d",
+    14002: "42ed0af86cbe5994e0f7eff44812a596ecc0ebacd01e057d220dc7e75c6e6745",
+    30030: "6ca7beb83398e1b09f93eac04a16a2bbeac40366e29e2dff03c8e9175a8e3a9b",
+    40022: "6ea65211cabc26a0114feac02a9ca13bc369fdf5836a585348feedc641cb3d67",
+    90014: "c948a6acbef7199af89d9581b47d5a5c79c4e2291293c73270f22a9909448afc",
+    90026: "12fc1e9cdcbf061fc86d4b28cbbffb98a309320f224272c58a89cc45a23b0e41",
+}
+CONTENT_KEYS = ("M", "MP", "MD", "MK", "ts", "alpha", "beta", "nt", "SN")
+
 
 def sha256(path: pathlib.Path) -> str:
     h = hashlib.sha256()
@@ -56,6 +69,32 @@ def sha256(path: pathlib.Path) -> str:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def content_sha256(rec: dict[str, np.ndarray]) -> str:
+    h = hashlib.sha256()
+    for key in CONTENT_KEYS:
+        a = np.asarray(rec[key])
+        h.update(key.encode())
+        h.update(str(a.dtype).encode())
+        h.update(str(a.shape).encode())
+        h.update(np.ascontiguousarray(a).tobytes())
+    return h.hexdigest()
+
+
+def validate_matrix(N: int, rec: dict[str, np.ndarray], path: pathlib.Path) -> str:
+    if int(rec["N"]) != N:
+        raise RuntimeError(f"{path}: cached N={rec['N']} but expected {N}")
+    if float(rec["T"]) != T or float(rec["dt"]) != DT:
+        raise RuntimeError(f"{path}: cached T={rec['T']}, dt={rec['dt']} but expected T={T}, dt={DT}")
+    digest = content_sha256(rec)
+    expected = EXPECTED_CONTENT_SHA256[N]
+    if digest != expected:
+        raise RuntimeError(
+            f"{path}: content SHA256 {digest} does not match published {expected}; "
+            "delete the cache and rerun rather than trusting a same-named file"
+        )
+    return digest
 
 
 def matrix_candidates(N: int) -> list[pathlib.Path]:
@@ -69,7 +108,7 @@ def matrix_candidates(N: int) -> list[pathlib.Path]:
     ]
 
 
-def load_or_build(N: int) -> tuple[dict[str, np.ndarray], str, pathlib.Path]:
+def load_or_build(N: int) -> tuple[dict[str, np.ndarray], str, pathlib.Path, str, str]:
     for path in matrix_candidates(N):
         if path.exists():
             d = np.load(path)
@@ -79,15 +118,17 @@ def load_or_build(N: int) -> tuple[dict[str, np.ndarray], str, pathlib.Path]:
             for key in ("M", "MP", "MD", "MK"):
                 if key not in rec:
                     raise RuntimeError(f"{path} lacks {key}; delete it and rerun to rebuild")
-            source = "cached" if path != CACHE / path.name else "cache"
-            return rec, source, path
+            content = validate_matrix(N, rec, path)
+            source = "local-cache (h10/data)" if path.parent == ROOT / "h10" / "data" else "local-cache (experiments)"
+            return rec, source, path, sha256(path), content
     CACHE.mkdir(parents=True, exist_ok=True)
     print(f"[build] N={N} T={T:g} dt={DT:g}", flush=True)
     rec = core.build(N, T=T, dt=DT, verbose=True)
     path = CACHE / f"op_N{N}_T{T:g}_dt{DT:g}.npz"
     keep = {k: v for k, v in rec.items() if isinstance(v, (np.ndarray, float, int))}
     np.savez_compressed(path, **keep)
-    return rec, "rebuilt", path
+    content = validate_matrix(N, rec, path)
+    return rec, "rebuilt", path, sha256(path), content
 
 
 def joint_block(rec: dict[str, Any], A: float) -> dict[str, Any]:
@@ -188,17 +229,22 @@ def main() -> None:
     rows: list[dict[str, Any]] = []
     manifest: list[dict[str, Any]] = []
     for N in MODULI:
-        rec, source, path = load_or_build(N)
-        digest = sha256(path)
+        rec, source, path, file_digest, content_digest = load_or_build(N)
         try:
             display_path = str(path.relative_to(ROOT))
         except ValueError:
             display_path = str(path)
-        manifest.append({"N": N, "path": display_path, "source": source, "sha256": digest})
+        manifest.append({
+            "N": N,
+            "path": display_path,
+            "source": source,
+            "file_sha256": file_digest,
+            "content_sha256": content_digest,
+        })
         for A in (1.5, 2.0):
             row = joint_block(rec, A)
             row["matrix_source"] = source
-            row["matrix_sha256"] = digest
+            row["matrix_sha256"] = content_digest
             rows.append(row)
             print(
                 "N=%d A=%.1f s_A=%.5f retention_K=%.6f cD=%.2e cP=%.5f cK=%.2e"
