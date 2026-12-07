@@ -54,3 +54,8 @@ theorem IsS_iff_le_tMax (hc : 0 < c) (ht0 : 0 < t) (ht : t ≤ 1/2) :
 论文引用的 Li–Liu 结果从 GRH 和谱条件推出充分大偶数的 Goldbach 表示。固定依赖中的 GRH 声明已经通过公理审计并由 `GRHAvailable.lean` 引入。谱条件还涉及同一个随 $N$ 趋于无穷的函数 $h(N)$ 以及由它确定的 $\eta_N$。
 
 只要 $0<\eta_N<1$，Lean 定理 `IsR.toIsS` 就给出 $(R)_N\Rightarrow(S)_N$。因此在该定义域内，$(S)_N\lor(R)_N$ 与 $(S)_N$ 等价。`liLiu_main_asymptotic` 已给出原始加权渐近式。`liLiu_prime_pairs_of_some_S` 和 `liLiu_eventual_goldbach_of_some_S` 已从一个容许宽度的谱条件推出定量素数对下界及充分大偶数的 Goldbach 表示。无条件结论仍缺上述宽度的存在性，或等价的一致算术估计。[主定理及素数对推论](../lean/paper/src/LiLiuMain.lean)
+
+## 六、数值线索（非证明）
+
+本轮在六个模数上做了联合“固定频带 + $u^\perp$”实验：在 $A=2$、$T=20$、$dt=0.1$ 的离散 Hardy 模型上，跨阈值跨块保留了仅去掉 $u$ 时的 90.2%–98.9%；对完整跨块的最优奇异向量对，$P$ 给出主要带符号贡献，$D$ 的实部配对绝对值至多约 $2.4\times10^{-4}$。精确消去 $K$ 的配对后仍保留 97.5%–99.998% 的信号。这些是数值结果，不是 $S$ 或 $D$ 秩一的 Lean 证明；脚本、CSV 和矩阵哈希见 [联合实验记录](../experiments/joint_d_rank/README.md)。
+
