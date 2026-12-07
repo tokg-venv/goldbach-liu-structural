@@ -311,3 +311,5 @@ K3 原点的光滑性由实际剖面的加权矩完全决定。每个正带宽�
 原定义中的六项 `KernelIntegrable` 对两条开 Beta 竖线上任意独立的 L² 代表函数均成立。前四项对每一个基点成立。证明用同一个 L² 函数的平移控制每一行，再用 Hilbert–Schmidt 配对得到两个外积分。`residual_blocks_integrable_L2` 同时给出 P、D、K 三块的全部可积性，允许竖线重合，也允许数据带外有质量。[任意 L² 数据上的 hIntK](../lean/paper/src/ContourIntegrableKTwo.lean)。
 
 对于真正的 Li–Liu Hardy 空间，取带宽 Ξ = log(N/2)。令 Q 为该闭带子空间的正交补投影。由带内压缩为零和自伴性得到 ‖TQ‖ ≤ ‖T‖ ≤ 2‖TQ‖。`liLiu_some_S_iff_high_frequency_tests` 因而把 (S) 的存在性等价地归约到正交补内的输入向量，输出在整个 Hardy 空间中取范数。仍需证明该界相对奇异级数在全部充分大偶数上一致趋零。[高频测试条件](../lean/paper/src/LiLiuHighFrequency.lean)
+
+在 $N=40022$ 的第 1–76 个移位上，带因子的模型和上界为 $-917486756706/2^{48}$，累计 21,824 个积分小区间已由内核核验。[前 76 项](../lean/paper/src/CertificateModel40022To76.lean)。
