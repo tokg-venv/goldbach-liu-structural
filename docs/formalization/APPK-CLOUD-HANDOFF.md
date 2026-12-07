@@ -20,24 +20,9 @@ Appendix app:K 的完整形式化不是“一个通宵”能做完的。按 docs
 
 ## 1. 环境与命令
 
-### 1.1 依赖（重要）
+### 1.1 依赖与新机器构建
 
-仓库不跟踪第三方 GRH 工件与 Mathlib。lean/paper/lakefile.toml 里写的是：
-
-    require mathlib: path = ../grh-lean/grh/.lake/packages/mathlib
-    require GRH:    path = ../grh-lean/grh-compact
-
-云端初始化（在 lean/ 目录下）：
-
-    git clone https://github.com/lsernau/grh-lean.git grh-lean
-    cd grh-lean/grh && lake exe cache get && lake build
-    cd ../grh-compact && lake build
-    cd ../../paper && lake build
-
-Lean 版本 v4.35.0；Mathlib 需要 grh-lean 固定的提交（项目记录为
-56a005855ea17e0b0958f73ec801ae140b0a1679；以 grh-lean 的 lakefile 为准）。
-如果云端用不同的 Mathlib 路径，改 lean/paper/lakefile.toml 的 require 路径，不要改代码。
-首次完整构建可能需要数小时；之后增量构建通常几分钟。
+按 [Lean 构建交接](../../lean/paper/README.md#build-from-a-fresh-checkout) 安装固定版本的 Elan 工具链、初始化 Goldbach Git submodule，并将 `grh-lean` 克隆到 `lean/grh-lean/` 的指定提交。该指南列出全部 Lake 依赖及固定提交，也提供 `ConditionalGoldbach.Proofs.*` 缺少编译产物时的显式构建命令。
 
 ### 1.2 日常构建
 
