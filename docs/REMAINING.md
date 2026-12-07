@@ -326,3 +326,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 K3 原点的光滑性由实际剖面的加权矩完全决定。每个正带宽都存在一个光滑带限剖面，使所有竖线对的 $F_h$ 在任意右邻域上均非 C²。矩为零时，$F_h$ 在整个闭半轴上光滑。[完整判据和反例](../lean/paper/src/KAppendixOriginProfile.lean)。
 
 对所有合法带限剖面，`Fh_contDiffOn_one_Ici` 证明 $F_h$ 在 $[0,\infty)$ 上是 C¹。平方根项的一阶导数在正半轴由 $1/2$ 一致控制并连续延拓到原点。结合非零加权矩的反例，C¹ 是对所有剖面统一成立的最优整数阶正则性。[无条件 C¹ 定理](../lean/paper/src/KAppendixOriginFirstDerivative.lean)。
+
+在固定依赖自身的 Hardy 空间里，取 $N≥4$、$0<a<1/8$ 及 $Ξ≥0$，Li–Liu 的 `ConditionalGoldbach.residualOperator` 在带限迹子空间上的正交压缩为零，当且仅当 $e^Ξ≤N/2$。证明把光滑见证实现为原始 Fourier–Laplace 空间里的向量，并对齐所有矩阵元。此处只需要固定依赖提供的定理。[原始算子的严格频带阈值](../lean/paper/src/LiLiuBandThreshold.lean)。
