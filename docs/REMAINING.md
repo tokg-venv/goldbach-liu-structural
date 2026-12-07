@@ -329,3 +329,5 @@ Hexagon 筛法选取的单个素数连乘模数剩余类，在 $[X,2X]$ 的偶�
 对每个 N≥4、0<a<1/8，将原算子在频率 −log(N/2) 处分解。算子范数 ≤t（t>0）当且仅当每个负频尾向量 y 满足 ‖P A y‖²+t |Re ⟪A y,y⟫|≤t² ‖y‖²，其中 P 投影到互补半线。该条件分别给出 SpectralR 与每个 0<η<1/2 的 SpectralZeroFree 的等价判据。随 N 的渐近上界仍待证明。[精确范数判据](../lean/paper/src/LiLiuTailThreshold.lean)
 
 在 $N=40022$ 的窗口上，Lean 已逐一核验 27,016 个小区间，并累加 250 个移位的模型积分，得到实际模型项 $M\le-0.00436$。[模型包络](../lean/paper/src/CertificateModel40022.lean)。
+
+在 N=40022 的上窗能量积分中，下标 [131072, 262144) 的 131,072 个单元已通过内核核验，上界为 106509353639602/2⁴⁸。[分段证书](../lean/paper/src/CertificateUpperEnergy40022To262144.lean)
