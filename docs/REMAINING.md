@@ -365,3 +365,5 @@ Hexagon 筛法选取的单个素数连乘模数剩余类，在 $[X,2X]$ 的偶�
 在三个实际下窗口的首个物理子单元，Lean 已核验第 11108–11110 个几何节点、向下取整的弦线和向上取整的外推直线。所得上下界覆盖整个实区间，包括非有理内点。[插值证明](../lean/paper/src/CertificateWeightInterpolation.lean) · [三个首单元](../lean/paper/src/CertificateFirstWeightSubcells.lean)
 
 对于式 (4.2) 的实际正位移，第一项绝对收敛当且仅当 Re(s)<1/2 且 Re(s+z)>0；交换 s,z 给出第二项。固定 s,z 时从 h 变到 rh 只需乘 r^(-(s+z))。有限加权移位和只需计算一次 Beta 值。[可积性与缩放恒等式](../lean/paper/src/BetaShiftScaling.lean)
+
+对 N=40022 的实际算术项，全部 4001 行和正反方向各 250 个移位给出经 Lean 核验的闭区间 [194310369566111, 194310369760623]/10¹⁵。每个素数幂和零权重均由内核验证。[完整算术证书](../lean/paper/src/CertificateFineRows40022To4001.lean)
