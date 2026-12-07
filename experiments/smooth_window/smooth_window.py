@@ -22,6 +22,7 @@ import pathlib
 import sys
 
 import numpy as np
+from scipy.optimize import minimize
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 for p in (ROOT, ROOT / "h10", ROOT / "experiments" / "joint_d_rank", ROOT / "certify", ROOT / "h2" / "d"):
@@ -235,8 +236,8 @@ def main() -> None:
             "Q_green": g["Q"],
             "Q_green_over_S": g["Q"] / OG.S_sing(N),
             "discrete_value": next(r["value_K"] for r in rows if r["window"] == "fitted" and r["N"] == N),
-            "discrete_over_S": next(r["value_K"] for r in rows if r["window"] == "fitted" and r["N"] == N) / OG.S_sing(N),
-            "green_over_discrete": g["Q"] / next(r["value_K"] for r in rows if r["window"] == "fitted" and r["N"] == N),
+            "discrete_over_S": next(r["value_K"] for r in rows if r["window"] == "fitted" and r["N"] == N),
+            "green_over_discrete": (g["Q"] / OG.S_sing(N)) / next(r["value_K"] for r in rows if r["window"] == "fitted" and r["N"] == N),
             "natoms": g["natoms"],
         })
         print("Green N=%d Q=%.6g Q/S=%.6g" % (N, g["Q"], g["Q"] / OG.S_sing(N)), flush=True)

@@ -70,8 +70,8 @@ zero model moment gives:
 
 | N | Q_green / S | discrete fitted / S | Green / discrete |
 |---:|---:|---:|---:|
-| 90014 | 0.0002267 | 0.019953 | 1.14% |
-| 90026 | 0.0006279 | 0.018728 | 3.35% |
+| 90014 | 0.0002267 | 0.026346 | 0.860% |
+| 90026 | 0.0006279 | 0.024728 | 2.539% |
 
 This is much smaller, but it is not an apples-to-apples comparison: Green
 restricts g to [1/2,1] and uses the single-shift arithmetic identity, whereas
