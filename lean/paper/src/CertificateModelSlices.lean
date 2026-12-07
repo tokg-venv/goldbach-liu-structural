@@ -116,7 +116,7 @@ elab "extend_model_sum " result:ident " on " data:ident " with " adm:ident
     if masses.getElems.isEmpty then
       if mesh.getNat > size.getNat then throwError "missing rectangle sums for a long shift"
       elabCommand (← `(private theorem $rowName : ModelBlockBound $data $k 1 $(← signed amount) :=
-        checked_model_entries $data (by decide) $adm $k [($mesh,$(← signed amount))] (by decide +kernel)))
+        check_model_shift (by decide) $adm $mesh $k (by decide) $(← signed amount) (by decide +kernel)))
     else
       elabCommand (← `(check_model_rectangles $rowName on $data with $adm shift $k parts $mesh
         block $size cap $limitTerm using [$masses,*]))
