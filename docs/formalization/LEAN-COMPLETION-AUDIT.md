@@ -1,6 +1,20 @@
-# Lean 完成度复核（2026-12-06）
+# Lean 完成度复核
 
-**2026-12-07 的第 3 节核查。** 六项 K 可积性已覆盖独立的 $L^2$ 数据，闭频带的 $N/2$ 端点与重合竖线均已处理。原始 Hardy 算子允许单侧角频率支撑，并有尖锐阈值。`lemma34_integer_form` 给出原文 Lemma 3.4 的整数枚举和三个公式。下列轮次及计数保留其各自的核查日期。[K 块状态](../K-BLOCK-STATUS.md) · [Lemma 3.4](../LEMMA34-STATUS.md) · [原始谱条件](../S-HYPOTHESIS.md)
+## 2026-12-07 的核验结果
+
+提交 `aeb3b04` 的全量构建通过 10632 个 jobs。审计覆盖 1614 个声明，产生 1617 份报告，异常公理为 0。以下条目按数学陈述区分已证明的结论和仍需证明的条件。[该次提交](https://github.com/tokg-venv/goldbach-liu-structural/commit/aeb3b046a7d46a4ee9ad91fd980e05ceb901fa24)
+
+| 论文位置 | 可核验的结论及其范围 |
+|---|---|
+| Appendix K1–K15 | 交接清单逐项给出顺序、论证路线和验收方式。K3 在一般光滑剖面上给出闭半轴 C¹，原点处光滑等价于一个加权矩为零。[逐项清单](APPK-CLOUD-HANDOFF.md) · [K3 判据](../../lean/paper/src/KAppendixOriginProfile.lean) |
+| 第 3 节 | `kernelIntegrable_KkernelC_L2` 给出独立 L² 线数据的全部六项可积性。`T_Nc_vanishes_on_closed_fourier_band` 给出修正阈值 e^Ξ≤N/2 下的完整剩余二次型消失。原始 Hardy 算子的单侧支撑还有相应的充要条件。[可积性](../../lean/paper/src/ContourIntegrableKTwo.lean) · [闭频带消失](../../lean/paper/src/ContourClosedBand.lean) · [原算子阈值](../../lean/paper/src/LiLiuOneSided.lean) |
+| 第 4 节 | 在两边同时采用有限高度或同时采用完整竖线时，D 核的平方积分各有精确分解。对每个正模数、正竖线实部和有限 T≥0，把有限 Poisson 系数用于全线左端会严格少算正质量。[分解](../../lean/paper/src/DHilbertSchmidt.lean) · [严格不等式](../../lean/paper/src/DHilbertStrictTruncation.lean) |
+| 第 5–6 节 | 修正的 Hardy 能量权使用 β−α。对固定支撑和零模型矩约束，光滑窗口矩阵元有精确变分上确界。原矩阵元的移位公式给出两个算术方向和模型积分。[能量](../../lean/paper/src/RieszDirichletEnergy.lean) · [上确界](../../lean/paper/src/GreenWindowDensity.lean) · [矩阵元公式](../../lean/paper/src/RieszWindowMatrix.lean) |
+| 第 7 节 | 归档窗口在 N=40022、90014、90026 全部满足 Q>δ，三个模数的原始临界线条件均被反例排除。独立整数程序还给出更窄的 Q 区间；这些小数端点的 Lean 核验单独记录。[三点证书](../../lean/paper/src/CertificateRefutation.lean) · [各分量和精度](../REMAINING.md) |
+| Hexagon | 引用原文所给的模数个数下界、素数对和原算子范数下界已组装。附录写出的近 1 相对密度更强；所用单个剩余类在偶数中所占比例趋于零。[原文结论](../../lean/paper/src/HexagonRealBlocks.lean) · [密度界](../../lean/paper/src/HexagonRowDensity.lean) |
+| Li–Liu 主定理 | 已核验的 GRH 依赖消去了原 GRH 输入。原 (S) 的存在性等价于一个明确的逐点最大候选 H 沿偶数趋向无穷。H 的发散性仍待证明；有限窗口的谱反例只排除对应模数上的界。[量词和最大候选](../../lean/paper/src/LiLiuLargestProfile.lean) · [主定理及素数对推论](../../lean/paper/src/LiLiuMain.lean) |
+
+## 2026-12-06 的历史复核
 
 目的：给云端代理一份“哪些已经形式化、哪些没有”的权威清单，避免重复劳动。
 复核基准：commit ce4d030（Round 205）；文档修正提交 781448d 之后。
@@ -9,7 +23,7 @@
 
 **Round 207 之后的进展。** 对开 Beta 区域的竖线，`continuous_KkernelC_onLines` 已证明核在两个竖线参数上联合连续；`kernelIntegrable_KkernelC` 已证明带限轮廓数据所需的全部六项可积性。对两条独立的带限 $L^2$ 输入，K 块在 $e^\Xi\le N/2$ 时消失；在 $e^\Xi<N/2$ 时，推论 3.3 的完整剩余二次型消失。两个结论均适用于 $0<\alpha,\beta<1/2$ 且 $\alpha\ne\beta$。下文保留 Round 205–207 的历史状态。核对当前结果请见 [K 块可积性](../../lean/paper/src/ContourIntegrableK.lean)、[带限消失定理](../../lean/paper/src/ContourFourierCollapse.lean) 和 [逐项进度表](../PROGRESS.md)。
 
-## 0. 当前规模（实测）
+## 0. Round 205 的规模
 
 - 源文件：216 个 .lean
 - 行数：30,458 行
@@ -19,7 +33,7 @@
 - Lean v4.35.0；Mathlib 56a005855ea17e0b0958f73ec801ae140b0a1679
 
 重要：docs/FORMALIZATION.md 和 docs/SUMMARY.md 顶部的“83 个文件 / 6477 行 / 272 条”
-是旧数字；以本节为准。
+是更早的快照。最近一次逐项核验见本页开头。
 
 ## 1. 已在 Lean 中完整形式化（作为定理存在，构建与审计通过）
 
