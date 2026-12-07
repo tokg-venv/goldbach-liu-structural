@@ -313,3 +313,5 @@ K3 原点的光滑性由实际剖面的加权矩完全决定。每个正带宽�
 对于真正的 Li–Liu Hardy 空间，取带宽 Ξ = log(N/2)。令 Q 为该闭带子空间的正交补投影。由带内压缩为零和自伴性得到 ‖TQ‖ ≤ ‖T‖ ≤ 2‖TQ‖。`liLiu_some_S_iff_high_frequency_tests` 因而把 (S) 的存在性等价地归约到正交补内的输入向量，输出在整个 Hardy 空间中取范数。仍需证明该界相对奇异级数在全部充分大偶数上一致趋零。[高频测试条件](../lean/paper/src/LiLiuHighFrequency.lean)
 
 在 $N=40022$ 的第 1–76 个移位上，带因子的模型和上界为 $-917486756706/2^{48}$，累计 21,824 个积分小区间已由内核核验。[前 76 项](../lean/paper/src/CertificateModel40022To76.lean)。
+
+上窗能量检查器支持任意显式起点。各区间按原始节点和逐块整数上界独立核验，所得结论经 `join_energy_sums` 合并。原点前缀仍使用原调用形式。[能量区间检查器](../lean/paper/src/CertificateUpperEnergyPrefix.lean)
