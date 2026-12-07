@@ -335,3 +335,5 @@ Hexagon 筛法选取的单个素数连乘模数剩余类，在 $[X,2X]$ 的偶�
 每个 N≥4、0<a<1/8 的原算子 A 均非零。设 δ 为原谱尺度，w=(1−√(max(0,1−δ²/‖A‖²)))/2。存在实部恰为 1−w 的四元数谱零点，且所有零点实部均不超过 1−w。因此对每个实数 η，开条带 SpectralZeroFree(η) 成立当且仅当 η≤w；η=1/2 等价于原临界线条件 SpectralR。[零点及端点证明](../lean/paper/src/LiLiuExactWidth.lean)
 
 第 4 节中，将完整两线 D 核 Hilbert–Schmidt 范数平方的双级数截在 |log n−log m|≤R，保留的是下界。漏掉的总量至多为 π² exp(−(2+σ+τ)R)/((1+σ)(1+τ)) 乘以 (∑ₙ dHSWeight(N,σ+τ,n))²，对任意正竖线实部 σ,τ 成立。这给出了所有舍弃对的误差和。[Poisson 局部化误差](../lean/paper/src/DHilbertLocalisation.lean)
+
+对 $N=40022$，原始整线移位积分 $J(1)$ 的全部 7,732 个共同网格区间已由内核核验，得到 $-224773391962584595229/10^{24}\le J(1)\le-224773391962584587497/10^{24}$。这里包含正向和反射两个分支。[完整单移位证书](../lean/paper/src/CertificateSignedShift40022.lean)。
