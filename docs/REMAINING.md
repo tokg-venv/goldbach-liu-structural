@@ -361,3 +361,5 @@ Hexagon 筛法选取的单个素数连乘模数剩余类，在 $[X,2X]$ 的偶�
 对 N=40022、k=71 的全部 6151 个共同单元，整数原函数检查器给出整线移位区间 [−436805576059002259236,−436805576059002246934]/10²⁷。两端均落在先前有理数版本的区间内，宽度缩小了 500 倍。[整数原函数](../lean/paper/src/CertificateIntegerPrimitive.lean) · [整个位移证书](../lean/paper/src/CertificateIntegerModel40022At71.lean)
 
 对 N=90026 的实际算术项，全部 9002 行和正反方向各 60 个移位给出经 Lean 核验的闭区间 [166842812886321, 166842812970535]/10¹⁵。每个素数幂和零权重均由内核验证。[完整算术证书](../lean/paper/src/CertificateFineRows90026To9002.lean)
+
+在三个实际下窗口的首个物理子单元，Lean 已核验第 11108–11110 个几何节点、向下取整的弦线和向上取整的外推直线。所得上下界覆盖整个实区间，包括非有理内点。[插值证明](../lean/paper/src/CertificateWeightInterpolation.lean) · [三个首单元](../lean/paper/src/CertificateFirstWeightSubcells.lean)
