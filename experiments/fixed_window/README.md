@@ -25,24 +25,29 @@ Run:
 
 ## Result
 
-| N | Q | Q/S | s_A (discrete) | (Q/S)/s_A |
-|---:|---:|---:|---:|---:|
-| 90014 | 0.000532443 | 0.000403258 | 0.148784 | 0.002710 |
-| 90026 | 0.000463665 | 0.000351167 | 0.138971 | 0.002527 |
+| N | g in [0.5,1] | g in [0.5,1.2] | g in [0.5,1.89] |
+|---:|---:|---:|---:|
+| 90014 Q/S | 0.000403258 | 0.000763730 | 0.001174813 |
+| 90026 Q/S | 0.000351167 | 0.000434424 | 0.000471561 |
 
-The fixed f retains only 0.25%-0.27% of the discrete optimal normalized signal.
-This is a very large loss, not a few percent.
+Relative to the discrete s_A, these are 0.25%-0.27% (g upper 1), 0.31%-0.51%
+(g upper 1.2), and 0.34%-0.79% (g upper 1.89).  Expanding the input support
+raises the signal by a factor 1.34-2.91, but it remains two orders of magnitude
+below s_A.
 
 ## Interpretation
 
-- One fixed smooth output window supported in (0,1/2) does not capture the
-  arithmetic signal: the optimal x_N is strongly N-dependent.
-- The next object to study is therefore the N-dependence of the output window
-  (how x_N changes shape/support with N), not a single fixed-window arithmetic
-  sum.
-- This is consistent with the earlier observation that D is a cancellation
-  direction and the surviving cross-block is P-dominated: the P contribution
-  is not carried by an arbitrary fixed smooth f.
+- The fixed bump f is weak on these tests; the comparison is further affected by
+  the restricted g support [1/2,1] (whereas A=2 allows [1/2,N]), by using the
+  Green/arithmetic-model identity instead of the discrete M, and by imposing
+  J(g)=0.  The table therefore measures "this bump with this restricted g", not
+  a general statement that the optimal output direction is strongly N-dependent.
+- A separate cross-transport experiment (../output_transport/README.md) gives
+  x_90014/x_90026 overlap 0.725 and retains 75% of the signal when one output
+  direction is borrowed by the other.  That points to a common leading output
+  subspace with rotation, not to complete N-dependence.
+- Next: build a smooth output window in that common subspace rather than guessing
+  another isolated bump.
 
 ## Caveats
 
@@ -52,5 +57,8 @@ This is a very large loss, not a few percent.
   support or shape is a different experiment; this result shows that this
   natural fixed choice loses almost everything, not that every conceivable
   fixed f must lose.
+- The g-upper 1.89 value uses the single-shift formula in h2/d/opt_g.py; its
+  validity requires the upper endpoint below 1.9, and extending to u=N would
+  need higher shifts.
 - The model-moment constraint J=0 is imposed through the Green constraint
   basis in h2/d/opt_g.py.

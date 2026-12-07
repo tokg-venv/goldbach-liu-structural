@@ -40,6 +40,7 @@ import opt_g as OG  # noqa: E402
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "data"
 MODULI = (90014, 90026)
+G_INTERVALS = ((0.5, 1.0), (0.5, 1.2), (0.5, 1.89))
 T, DT = 20.0, 0.1
 
 
@@ -60,31 +61,32 @@ def main() -> None:
         beta = 0.125
         M = N / 20.0
         Lam, _ = OG.sieve_Lambda(int(1.2 * N) + 10)
-        # f fixed: bump_b(N u, N/20, N/10); g in [N/2,N].
-        o = OG.q_opt(N, M, alpha, beta, 0.5, 1.0, Lam)
         S = OG.S_sing(N)
         sA = discrete_sA(N)
-        row = {
-            "N": N,
-            "S": S,
-            "Q": o["Q"],
-            "Q_over_S": o["Q"] / S,
-            "s_A_discrete": sA,
-            "Q_over_S_over_s_A": (o["Q"] / S) / sA,
-            "natoms": o["natoms"],
-            "nf": o["nf"],
-            "f_support": "[1/20,1/10]",
-            "g_support": "[1/2,1]",
-            "model_moment": "J=0 (Green constraint)",
-            "T": T,
-            "dt": DT,
-        }
-        rows.append(row)
-        print(
-            "N=%d Q/S=%.6g ratio=%.4g natoms=%d"
-            % (N, row["Q_over_S"], row["Q_over_S_over_s_A"], row["natoms"]),
-            flush=True,
-        )
+        for g_lo, g_hi in G_INTERVALS:
+            # f fixed: bump_b(N u, N/20, N/10); vary only the g support.
+            o = OG.q_opt(N, M, alpha, beta, g_lo, g_hi, Lam)
+            row = {
+                "N": N,
+                "S": S,
+                "Q": o["Q"],
+                "Q_over_S": o["Q"] / S,
+                "s_A_discrete": sA,
+                "Q_over_S_over_s_A": (o["Q"] / S) / sA,
+                "natoms": o["natoms"],
+                "nf": o["nf"],
+                "f_support": "[1/20,1/10]",
+                "g_support": "[%g,%g]" % (g_lo, g_hi),
+                "model_moment": "J=0 (Green constraint)",
+                "T": T,
+                "dt": DT,
+            }
+            rows.append(row)
+            print(
+                "N=%d g=[%g,%g] Q/S=%.6g ratio=%.4g natoms=%d"
+                % (N, g_lo, g_hi, row["Q_over_S"], row["Q_over_S_over_s_A"], row["natoms"]),
+                flush=True,
+            )
 
     csv_path = DATA / "fixed_window.csv"
     with csv_path.open("w", newline="", encoding="utf-8") as f:
