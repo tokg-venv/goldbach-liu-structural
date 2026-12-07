@@ -6,7 +6,7 @@
 本文档是给云端 Codex/其他代理的交接文件；所有路径相对仓库根目录。
 
 > 本文第 3 节保留 Round 205 制定的 K1–K15 任务顺序、证明思路和验收标准。逐项定理与完成状态见[当前进度表](../PROGRESS.md)；K3 的最优原点正则性见[附录 K 路线](K-appendix-plan.md#k3-的原点正则性)。
-> 推论 3.3 的最终装配已经消去 `hIntK`、`hKvan`。对两条不同的开 Beta 竖线及 $N≥2$，整个剩余算子的带内压缩为零当且仅当 $e^Ξ≤N/2$。阈值以内（含等号）的结论允许竖线重合。[六项可积性](../../lean/paper/src/ContourIntegrableK.lean)、[完整二次型](../../lean/paper/src/ContourClosedBand.lean)、[压缩的充要条件](../../lean/paper/src/ContourBandThreshold.lean)。
+> 推论 3.3 的最终装配已经消去 `hIntK`、`hKvan`。对任意两条开 Beta 竖线及 $N≥2$，整个剩余算子的带内压缩为零当且仅当 $e^Ξ≤N/2$。两条线可以重合。阈值以上可让见证的第二分量恒为零。[六项可积性](../../lean/paper/src/ContourIntegrableK.lean)、[完整二次型](../../lean/paper/src/ContourClosedBand.lean)、[压缩的充要条件](../../lean/paper/src/ContourSingleLineThreshold.lean)。
 
 ## 0. 先读这一段：现实预期
 

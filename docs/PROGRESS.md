@@ -34,7 +34,7 @@
 | Thm 3.1 与 Cor 3.3 的光滑带限情形 | 已证 | `PD_formulas_of_densities` 分别求值两块，`PD_cancel_of_densities` 允许两条线的复密度独立。共同剖面情形的 `T_Nc_vanishes_on_appendixBand` 已消去 `hIntK`、`hKvan`、角色全纯性与增长假设。 |
 | Thm 3.1 | 已证 | `PD_diagonal_tsum_on_closed_fourier_band` 在 `exp Ξ ≤ N/2` 上把 P、D 两块化为同一无穷算术和。 |
 | Thm 3.2 | 已证 | `KquadFormBlockC_vanishes_on_closed_fourier_band` 允许两条竖线重合，两条线上可以取独立的 L² 数据。 |
-| Cor 3.3 | 已证 | 两条不同的开 Beta 竖线上，整个剩余算子在带限子空间的正交压缩为零，当且仅当 `exp Ξ ≤ N/2`（`N ≥ 2`）。在阈值以上有光滑见证。闭带上的消失还适用于重合竖线。[严格阈值](../lean/paper/src/ContourBandThreshold.lean) |
+| Cor 3.3 | 已证 | 对任意两条开 Beta 竖线，带内压缩为零当且仅当 `exp Ξ ≤ N/2`（`N ≥ 2`）。两条竖线可重合。阈值以上可以将非零见证完全放在第一条线上。[压缩的精确阈值](../lean/paper/src/ContourSingleLineThreshold.lean) |
 | 第 3 节定量塌缩 | 已证 | `quantitative_collapse_on_fourier_band` 对论文的两条线 L² 范数给出明确的 `2π` 常数。`quantitativeConstant_le_weightedCount` 给出带权配对数上界。 |
 | Prop 4.2 Poisson 局部化 | 已证 | `integral_poissonOsc` 和 `tendsto_truncated_poisson` 证明所有实频率下的整线积分公式与对称截断极限。 |
 | Thm 4.1 的 D 核 Hilbert–Schmidt 分解 | 已证 | `dHS_factor_truncated` 与 `dHS_factor_complete_lines` 分别给出有限截断和整线公式，逐对竖线成立。 |
