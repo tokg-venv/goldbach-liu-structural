@@ -1,18 +1,15 @@
-# Lemma 3.4 当前状态与剩余假设（2026-12-05 更新）
+# Lemma 3.4 的证明与接口（2026-12-07 更新）
 
 > 本文件是「把 Li–Liu Lemma 3.4 形式化完成」目标的验收记录。
 > 每一条都对应仓库里可核查的 Lean 声明；未完成项明确标注，不冒充完成。
 
-## 结论（先行）
+## 当前可用的定理
 
-Lemma 3.4 的三部分 **(3.6)、(3.8)、(3.9) 已全部在 Lean 中形式化**：
+对奇特征和 `0 < Re s`，(3.6) 由 `canonicalZchi_eq_logDeriv` 给出，(3.8) 由 `gchi_eq_lemma34_canonical` 给出。零点按原始 L 函数的解析重数求和，`canonicalZchi_summable_norm` 证明级数绝对收敛，`canonical_zero_strip_count` 给出 (3.5) 的一致条带计数。[零点展开与计数](../lean/paper/src/Lemma34Canonical.lean)
 
-- (3.6) `Zchi_eq_logDeriv`：`Λ′/Λ(1/2+s) − Λ′/Λ(2) = Z_χ(s)`；
-- (3.8) `gchi_eq_lemma34`：显式常数项的完整恒等式；
-- (3.9) `gchi_growth`：**无残余假设**的 `log N · (1+log)` 增长界（本轮新增）。
+对每个紧区间 `[a,b] ⊂ (0,∞)`，`gchi_uniform_log` 给出 `‖gχ(σ+it)‖ ≤ C(a,b) log(N(|t|+2))`，常数对所有非主特征、模数和高度一致。这蕴含 (3.9) 的乘积界。[一致增长界](../lean/paper/src/Lemma34UniformGrowth.lean)
 
-剩余假设只有论文引用的标准结果 `Lemma33Data`（(3.4) Mittag-Leffler + Stirling）
-与 Euler 因子关系 `heuler`，二者均在 §三 逐条记录。
+`logDeriv_eq_primitive_add_echi` 证明 Euler 因子关系。`gammaLogDeriv_strip` 通过拆分绝对收敛的 digamma 级数证明所需的对数界。旧 `ZeroEnumeration` 的字段记录零点的覆盖和条带计数。若整数枚举逐项对应到按解析重数计数的零点，`lemma33Data_of_zeroIndex_equiv` 提供旧接口的两个解析前提。[Gamma 估计](../lean/paper/src/Lemma34GammaStrip.lean)
 
 ## 一、已完成的 Lean 模块（全部 `lake build` + `audit_all.py` 通过）
 
@@ -36,7 +33,7 @@ Lemma 3.4 的三部分 **(3.6)、(3.8)、(3.9) 已全部在 Lean 中形式化**�
 | `Lemma34Region.lean` | 三区点态因子 + dyadic 对数界 |
 | `Lemma34ZeroGrowth.lean` | **`zero_sum_growth_holds`（本轮完成）**、`lemma34_residual_holds`、**`gchi_growth`（(3.9) 无残余）** |
 
-## 二、终装定理（显式假设）
+## 二、旧整数枚举接口的显式参数
 
 1. **(3.6)**：`Zchi_eq_logDeriv`（`Lemma34Zchi.lean`），假设：`Lemma33Data`、`0 < Re s`；
 2. **(3.8)**：`gchi_eq_lemma34`（`Lemma34Identity.lean`），假设：`Lemma33Data`、`χ.Odd`、
@@ -49,21 +46,15 @@ Lemma 3.4 的三部分 **(3.6)、(3.8)、(3.9) 已全部在 Lean 中形式化**�
 `gchi_growth` 直接调用两者即可（实现路径：`gchi_growth_of_residual H hχodd heuler hN
 (lemma34_residual_holds Z)`）。
 
-## 三、剩余假设逐条（精确前置）
+## 三、旧接口的输入及其证明
 
-### A. `Lemma33Data`（论文引用 [7] 的标准结果，非本目标可证）
+### A. Mittag-Leffler 展开与 Gamma 估计
 
-- `mittag_leffler`：completed 原特征 L 的 `(3.4)` 零点展开（Mittag-Leffler/Weierstrass 型）；
-- `gamma_stirling`：`Γ′/Γ(3/4+s/2) − Γ′/Γ(3/2) = O_I(log(|t|+2))`（标准 Stirling）。
+`completedPrimitiveL_logDeriv_difference` 对任意两点 `Re u, Re v > 1/2` 证明项目归一化下的 Hadamard 恒等式。`gammaLogDeriv_strip` 证明旧结构的 Stirling 字段。整数指标和按重数计数的原始零点指标之间的逐项双射把二者组装成 `Lemma33Data`。
 
-两者都是论文的引用内容（原文 “For the following results, see [7]”），形式化它们需要
-Hadamard 因子分解与复 Stirling，Mathlib 均无现成设施（见 `docs/LEMMA34-FEASIBILITY.md`）。
+### B. Euler 因子关系
 
-### B. `heuler`（Euler 因子关系）
-
-`(L′/L)(u,χ) = (L*′/L*)(u) + e_χ(u)`（`Re u > 1/2`）。由
-`L(u,χ)=L*(u,χ*)∏_{p|N,p∤d}(1−χ*(p)p^{-u})` 与解析延拓得到；初等但需
-imprimitive/primitive 的 L 函数恒等（Mathlib 尚无现成桥）。
+`logDeriv_eq_primitive_add_echi` 对 `Re u > 1/2` 的奇特征证明旧接口中 `heuler` 的原式。[Lean 声明](../lean/paper/src/Lemma34Canonical.lean)
 
 ### C. `zero_sum_growth`：已证（R138–R141）
 
