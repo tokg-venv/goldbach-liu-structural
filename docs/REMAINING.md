@@ -99,9 +99,9 @@ Mathlib 有 `riemannZeta_one_sub`、`Complex.Gamma_mul_Gamma_one_sub`（反射�
 
 | 定理 | Lean 里已有的 | 缺口 |
 |---|---|---|
-| Thm 3.1（$P_N$、$D_N$ 坍缩）| `PD_diagonal_tsum_on_fourier_band` 分别求出两条独立竖线上的 P、D 二次型 | 傅里叶截断满足 $e^Ξ<N/2$。 |
-| Thm 3.2（$K_N$ 消失）| `KquadFormBlockC_vanishes_on_fourier_band` 包含 $e^Ξ=N/2$ 的端点。`exists_nonzero_KquadFormBlockC_above_half` 给出阈值以上的见证。 | K 块消失取开 Beta 区域的两条不同竖线。 |
-| Cor 3.3（$T_N$ 坍缩）| `T_Nc_vanishes_on_fourier_band` 对两条独立带限 L² 数据的实际剩余核证明消失 | 实部均在 $(0,1/2)$，两条竖线不同，且 $e^Ξ<N/2$。 |
+| Thm 3.1（$P_N$、$D_N$ 坍缩）| `PD_diagonal_tsum_on_closed_fourier_band` 在端点也得到无穷对角和 | 正竖线，$e^Ξ≤N/2$。 |
+| Thm 3.2（$K_N$ 消失）| `KquadFormBlockC_vanishes_on_closed_fourier_band` 对独立 L² 输入成立 | 开 Beta 竖线可重合，$e^Ξ≤N/2$。 |
+| Cor 3.3（$T_N$ 坍缩）| `residual_fourierBand_compression_eq_zero_iff` 给出实际剩余算子带内压缩为零的精确阈值 | $N≥2$，两条不同开 Beta 竖线时充要条件为 $e^Ξ≤N/2$。充分性也适用于重合竖线。 |
 | Thm 6.1（矩阵元恒等式）| `BandCollapse.riesz_matrix_eq_lambdaSum_sub_modelSum` 证明实际轮廓积分等于正负两类移位算术和减模型和 | 原文的支撑条件给出可能贡献的开区间。区间内某项是否非零还取决于窗口值和 von Mangoldt 权重。 |
 | Thm 7.1（$(R)$ 的认证反例）| `CertificateThresholds.lean` 已证三个具体 $\delta_N$ 的双边包络。实际双线算子及能量窗口下界已证。三个点的脚本已复算。 | 已将光滑窗口和两种插值窗口的下界接到 Hardy 边界压缩。三个具体窗口均已通过 Lean 的可容许性检查。数值内核证书的进展及严格下界见下文。 |
 
@@ -154,7 +154,9 @@ P 核对奇角色求和。每个奇角色都非主，`differentiableOn_gchi_of_n
 
 ## 第 3 节的定性结论
 
-对任意一对 L² 数据取各自的单位傅里叶变换，在频带外几乎处处为零即可。`PD_diagonal_tsum_on_fourier_band` 在严格阈值下证明 P 块等于正对角和，且等于仓库带符号 D 块的相反数。`KquadFormBlockC_vanishes_on_fourier_band` 在含等号的阈值上证明实际 K 核消失。`T_Nc_vanishes_on_fourier_band` 在严格阈值下证明整个解析延拓剩余核消失。三条结论允许两条竖线的数据独立，定理参数中已消去 K 可积性、K 消失性和角色的分析估计。
+两个轮廓分量只需是 L² 函数，各自在带外的傅里叶变换几乎处处为零。对 $e^Ξ≤N/2$，P 块等于正对角和，仓库带符号的 D 块为其相反数。K 块及整个剩余二次型都为零。阈值等号时，算术负同余类唯一可能重合的指标是 $m=n=N/2$。该指标或者与 $N$ 有公共因子，或者等于 1 而 von Mangoldt 权重为零。消失结论允许两条开 Beta 竖线重合。[端点与三个轮廓公式](../lean/paper/src/ContourClosedBand.lean)。
+
+对 $N≥2$ 及两条不同开 Beta 竖线，$e^Ξ>N/2$ 时存在共同光滑剖面使整个剩余二次型非零。证明选取的剖面支撑略过 $N/2$，但低于下一个整数，P 和 D 因而仍精确抵消。复极化将二次型的消失等价为带内正交压缩为零。[带限子空间与压缩](../lean/paper/src/ContourBandCompression.lean)、[严格阈值](../lean/paper/src/ContourBandThreshold.lean)。
 
 
 第 3 节的定量结论在 `QuantitativeContour.lean`。两条线的范数平方相加后，`HKernelBound_Hcontour` 得到 √(2π) 的单系数常数。`quantitative_collapse_on_fourier_band` 给出论文配对和的 2π 常数，`quantitativeConstant_le_weightedCount` 取 κ² = B₁。第 4 节的 `PoissonLocalisation.lean` 从双边指数的傅里叶变换推出每个实频率下的显式 Poisson 系数和对称截断极限。
