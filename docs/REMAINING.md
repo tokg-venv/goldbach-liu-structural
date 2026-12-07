@@ -320,3 +320,5 @@ Hexagon 的行平均已核验。`hexagon_sieve_total_limit` 证明 $H=z^u$、$M=
 三个归档窗口的 $k=1$ 移位已分别从真实首节点起按共同细分核验前 32 个小区间。每个部分积分的双侧界宽 $32\times10^{-24}$。通用定理 `check_full_model_partition` 用首末节点覆盖整个下侧支撑，逐段核对两个有向平移的节点区间；检查成功即得到原始整移位的双侧界。[完整网格验证与三个前缀](../lean/paper/src/CertificateModelPartition.lean)。
 
 对 $N=40022$，前 20 个带符号移位的模型加权和上界为 $-763457475179/2^{48}$，累计 14,336 个积分区间已通过内核核验。[前 20 项](../lean/paper/src/CertificateModel40022To20.lean)。
+
+K3 原点的光滑性由实际剖面的加权矩完全决定。每个正带宽都存在一个光滑带限剖面，使所有竖线对的 $F_h$ 在任意右邻域上均非 C²。矩为零时，$F_h$ 在整个闭半轴上光滑。[完整判据和反例](../lean/paper/src/KAppendixOriginProfile.lean)。

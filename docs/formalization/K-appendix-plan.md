@@ -188,6 +188,8 @@ I3(A)=C² A²∫₀¹√(t(1−t)) dt 在该处无法抵消对数发散。
 因此原路线的 `ContDiffOn ℝ ⊤ Fh (Ici 0)` 对一般剖面不成立。
 后续 Mellin 衰减需要直接处理 A↓0 的加权导数。
 
+Lean 定理 `Fh_contDiffOn_Ici_iff_originMoment_zero` 给出闭半轴光滑性的充要条件。令 $M=\sqrt{2\pi}\sum_{\sigma\in\{\alpha,\beta\}}\int_{-\Xi}^\Xi \widehat h(\xi) e^{(1+2\sigma)\xi}\,d\xi$，则 $F_h$ 在 $[0,\infty)$ 上光滑当且仅当 $M=0$。对每个 $\Xi>0$，`exists_Fh_not_contDiffOn_two_origin` 构造同一个光滑带限剖面，对所有 $\alpha,\beta$ 及 $r>0$，其 $F_h$ 在 $[0,r]$ 上都不是 C²。证明将 $I_1$ 写为平方根积分和一个光滑余项，并在原点附近将 $I_3$ 精确化为二次多项式。[对数下界](../../lean/paper/src/KAppendixOrigin.lean)、[余项与 $I_3$](../../lean/paper/src/KAppendixOriginRemainder.lean)、[等价条件与反例](../../lean/paper/src/KAppendixOriginProfile.lean)。
+
 ## 6. 云端续作与完整剩余清单
 
 给云端代理的完整交接（环境、依赖、逐项任务、验收条件、9 小时排程、已知坑）见

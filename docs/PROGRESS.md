@@ -20,7 +20,7 @@
 | Lemma 7.2 (7.8) 测度论部分 | 完成 | 定义、Fubini、换元、三角交换、内层 Beta |
 | Lemma 7.2 (7.8) 分析部分 | 进行中 | Mellin 分部积分 |
 | Appendix K1–K2、K4–K6 | 完成 | `KAppendix.lean`、`KAppendixScale.lean` |
-| Appendix K3 | 正尺度及上支撑端点已证 | 零点处的一般光滑性不成立，见 [Appendix K 路线](formalization/K-appendix-plan.md#k3-的原点正则性) |
+| Appendix K3 | 正尺度及上支撑端点已证，原点条件已刻画 | 在闭半轴上光滑当且仅当加权矩 `originAmplitudeMoment` 为零。对每个正带宽，都有光滑剖面使 `Fh` 在任何右邻域上均非 C²。[证明及反例](../lean/paper/src/KAppendixOriginProfile.lean) |
 | Appendix K7–K8 | 完成 | `KAppendixEta.lean`、`KAppendixCoeff.lean` |
 | Appendix K9 | 完成 | `KAppendixRegularized.lean`、`KAppendixScale.lean` |
 | Appendix K10（Lemma A） | 完成 | `KNc_quadForm_eq_etaScale`、`summable_norm_etaScale_levels`，见 `KAppendixSeries.lean` |
