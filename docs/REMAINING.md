@@ -355,3 +355,5 @@ Hexagon 筛法选取的单个素数连乘模数剩余类，在 $[X,2X]$ 的偶�
 第 7 节几何权重表的三个实际模数均已核验 96 位初值、14 次开方、乘积递推以及上取整坐标处的权重修正。对每个索引，只需检查计算出的整数除数为正，即可使用实际权重的双侧界。[几何网格证书](../lean/paper/src/CertificateWeightTableOrbit.lean)
 
 对 N=90014 的实际算术项，全部 9000 行和正反方向各 60 个移位给出经 Lean 核验的闭区间 [189786571515580, 189786571655665]/10¹⁵。每个素数幂和零权重均由内核验证。[完整算术证书](../lean/paper/src/CertificateFineRows90014To9000.lean)
+
+第 7 节位移可从分格原函数精确求出。对相邻单元，两个窗口的乘积在节点连续，内部节点只需其系数跳跃与一个平方根；端点单独保留。[Lean 恒等式](../lean/paper/src/CertificateModelKnotJumps.lean) · 在仓库根目录运行 `python3 n0/check_window_intervals.py --model-method primitive lean/paper/data/*.gbw` 可用此原函数的逐格实现复算三个窗口。省略选项使用原弦线法。

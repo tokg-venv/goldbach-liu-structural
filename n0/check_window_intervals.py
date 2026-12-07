@@ -321,6 +321,63 @@ def shifted_integral(n, f, top, k, sign):
     return Interval((value-error)//denom, ceil_div(value+error,denom))
 
 
+def shifted_primitive_integral(n, f, top, k, sign):
+    """Enclose the exact primitive on each segment of one translated branch."""
+    denominator = n * S
+    base = k * denominator
+    if sign == 1:
+        xs, values = [base + t for t in f.x], f.v
+    elif sign == -1:
+        xs, values = [base - t for t in reversed(f.x)], f.v[::-1]
+    else:
+        raise ValueError("shift sign must be 1 or -1")
+    ys = top.x
+    x = max(xs[0], ys[0])
+    end = min(xs[-1], ys[-1])
+    if end <= x:
+        return ZERO
+    if x <= 0:
+        raise ValueError("the model branch requires positive coordinates")
+
+    def affine(nodes, samples, i):
+        length = nodes[i + 1] - nodes[i]
+        rise = samples[i + 1] - samples[i]
+        return samples[i] * length - rise * nodes[i], rise, S * length
+
+    # At X the affine factors are (c+d*X)/fden and (e+h*X)/gden.
+    # The change of variable y=X/(n*S) supplies the remaining denominator.
+    root_scale = 1 << 160
+    root_square = root_scale**2
+    scale = 10**27
+    primitive_den = 105 * denominator * root_scale
+    lo = hi = 0
+    i, j = bisect_right(xs, x) - 1, bisect_right(ys, x) - 1
+    c, d, fden = affine(xs, values, i)
+    e, h, gden = affine(ys, top.v, j)
+    root = isqrt(x * root_square // denominator)
+    while x < end:
+        right = min(xs[i + 1], ys[j + 1], end)
+        next_root = isqrt(right * root_square // denominator)
+        a, b, z = 35*c*e, 21*(c*h + d*e), 15*d*h
+        left_coeff = 2*x*(a + x*(b + x*z))
+        right_coeff = 2*right*(a + right*(b + right*z))
+        central = right_coeff*next_root - left_coeff*root
+        den = primitive_den * fden * gden
+        # Each true scaled root lies between the integer root and root+1.
+        lo += scale * (central + min(0, right_coeff) - max(0, left_coeff)) // den
+        hi += ceil_div(scale * (central + max(0, right_coeff) - min(0, left_coeff)), den)
+        x, root = right, next_root
+        if x == end:
+            break
+        if x == xs[i + 1]:
+            i += 1
+            c, d, fden = affine(xs, values, i)
+        if x == ys[j + 1]:
+            j += 1
+            e, h, gden = affine(ys, top.v, j)
+    return Interval(lo*S // scale, ceil_div(hi*S, scale))
+
+
 def singular_series(n):
     value = TWIN.times_ratio(2)
     rest = n
@@ -337,7 +394,8 @@ def singular_series(n):
     return value
 
 
-def check(path):
+def check(path, *, model_method="chord"):
+    integrate = {"chord": shifted_integral, "primitive": shifted_primitive_integral}[model_method]
     n, (xf,vf,xg,vg) = read_windows(path, S.bit_length()-1)
     f, g = Mesh(xf,vf), Mesh(xg,vg)
     if integer_log(n).lo <= 8*S:
@@ -352,7 +410,7 @@ def check(path):
     top = Mesh([n*x for x in g.x], g.v)
     model = ZERO
     for k in range(1, lm+1):
-        j = shifted_integral(n,f,top,k,1) - shifted_integral(n,f,top,k,-1)
+        j = integrate(n,f,top,k,1) - integrate(n,f,top,k,-1)
         model = model + singular_series(k*n)*j
     q = (arith-model).absolute()/(ef*eg).sqrt()
     logn = integer_log(n)
@@ -367,6 +425,9 @@ def check(path):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('windows', type=Path, nargs='+')
-    cases = [check(path) for path in parser.parse_args().windows]
+    parser.add_argument("--model-method", choices=("chord", "primitive"), default="chord",
+                        help="enclose shifted model integrals by chords or by their exact cell primitive")
+    args = parser.parse_args()
+    cases = [check(path, model_method=args.model_method) for path in args.windows]
     print(json.dumps(cases, indent=2))
     raise SystemExit(0 if all(x['passed'] for x in cases) else 1)
