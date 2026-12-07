@@ -79,8 +79,14 @@ def setup(N: int) -> dict:
     }
 
 
-def transport_column(x: np.ndarray, src: dict, tgt: dict) -> np.ndarray:
-    """Map one output vector in common u = e^{-tau}/N coordinates."""
+def transport_column(
+    x: np.ndarray,
+    src: dict,
+    tgt: dict,
+    pad_zero_endpoints: bool = False,
+    return_metrics: bool = False,
+):
+    """Map an output vector in common u = e^{-tau}/N coordinates."""
     xi = src["xi"]
     a = xi[src["above"]]
     b = xi[tgt["above"]]
@@ -89,7 +95,15 @@ def transport_column(x: np.ndarray, src: dict, tgt: dict) -> np.ndarray:
     delta = math.log(src["N"] / tgt["N"])
     os_ = np.argsort(a)
     ot = np.argsort(b)
-    pt_sorted = np.interp(b[ot] - delta, a[os_], ps[os_], left=0.0, right=0.0)
+    aa = a[os_]
+    pp = ps[os_]
+    if pad_zero_endpoints:
+        da = float(np.median(np.diff(aa)))
+        aa = np.concatenate(([aa[0] - da], aa, [aa[-1] + da]))
+        pp = np.concatenate(([0.0], pp, [0.0]))
+    arg = b[ot] - delta
+    outside = (arg < aa[0]) | (arg > aa[-1])
+    pt_sorted = np.interp(arg, aa, pp, left=0.0, right=0.0)
     pt = np.empty_like(pt_sorted)
     pt[ot] = pt_sorted
     Wt = np.exp(2.0 * tgt["alpha"] * b) + np.exp(2.0 * tgt["beta"] * b)
@@ -97,7 +111,17 @@ def transport_column(x: np.ndarray, src: dict, tgt: dict) -> np.ndarray:
     n = np.linalg.norm(c)
     if n == 0:
         raise RuntimeError("transported vector has zero norm")
-    return c / n
+    c = c / n
+    if not return_metrics:
+        return c
+    padded = transport_column(x, src, tgt, pad_zero_endpoints=True)
+    dropped = 0.0 if not np.any(outside) else float(
+        np.linalg.norm(padded - c) / max(np.linalg.norm(padded), 1e-30)
+    )
+    return c, {
+        "dropped_endpoint_modes": int(np.count_nonzero(outside)),
+        "endpoint_profile_difference": dropped,
+    }
 
 
 def k_eliminated_value(d: dict, x: np.ndarray) -> tuple[float, float, float]:
@@ -128,9 +152,17 @@ def main() -> None:
         _, own_val, own_ret = k_eliminated_value(tgt, tgt["U"][:, 0])
         for src_N in TARGETS:
             src = data[src_N]
-            x = tgt["U"][:, 0] if src_N == tgt_N else transport_column(src["U"][:, 0], src, tgt)
+            if src_N == tgt_N:
+                x = tgt["U"][:, 0]
+                xp = x
+                metrics = {"dropped_endpoint_modes": 0, "endpoint_profile_difference": 0.0}
+            else:
+                x, metrics = transport_column(src["U"][:, 0], src, tgt, return_metrics=True)
+                xp = transport_column(src["U"][:, 0], src, tgt, pad_zero_endpoints=True)
             overlap = float(abs(np.vdot(tgt["U"][:, 0], x)))
             s0, value, ret = k_eliminated_value(tgt, x)
+            s0p, valuep, retp = k_eliminated_value(tgt, xp)
+            overlapp = float(abs(np.vdot(tgt["U"][:, 0], xp)))
             cos = {f"k{k}": subspace_cosines(src, tgt, k) for k in (1, 2, 3, 5)}
             rows.append({
                 "target_N": tgt_N,
@@ -141,6 +173,11 @@ def main() -> None:
                 "own_value": own_val,
                 "ratio_to_own": value / own_val,
                 "retention_K": ret,
+                "dropped_endpoint_modes": metrics["dropped_endpoint_modes"],
+                "endpoint_profile_difference": metrics["endpoint_profile_difference"],
+                "overlap_padded": overlapp,
+                "value_K_padded": valuep,
+                "ratio_to_own_padded": valuep / own_val,
                 "subspace_k1": cos["k1"][0],
                 "subspace_k2_min": min(cos["k2"]),
                 "subspace_k2_mean": sum(cos["k2"]) / len(cos["k2"]),

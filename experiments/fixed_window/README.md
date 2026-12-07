@@ -44,10 +44,15 @@ below s_A.
   a general statement that the optimal output direction is strongly N-dependent.
 - A separate cross-transport experiment (../output_transport/README.md) gives
   x_90014/x_90026 overlap 0.725 and retains 75% of the signal when one output
-  direction is borrowed by the other.  That points to a common leading output
-  subspace with rotation, not to complete N-dependence.
-- Next: build a smooth output window in that common subspace rather than guessing
-  another isolated bump.
+  direction is borrowed by the other.  The leading output spaces have partial
+  overlap; rotation inside a common space is a hypothesis, not established by
+  two adjacent moduli.
+- Direct Riesz-window measurement (../smooth_window/README.md) shows that this
+  old bump has projection only 0.071-0.079 on the leading three output
+  directions; its weakness is explained by near orthogonality, not only by the
+  restricted g support.
+- Next: enlarge the real smooth window family using the smooth_window/ result
+  rather than guessing another isolated bump.
 
 ## Caveats
 
