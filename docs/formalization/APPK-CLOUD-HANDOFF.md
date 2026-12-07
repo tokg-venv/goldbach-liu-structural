@@ -5,8 +5,8 @@
 最新代码提交（写作时）：ce4d030，Round 205，AUDIT PASSED。
 本文档是给云端 Codex/其他代理的交接文件；所有路径相对仓库根目录。
 
-> 先读：[LEAN-COMPLETION-AUDIT.md](LEAN-COMPLETION-AUDIT.md)。这是 2026-12-06 的逐项复核，
-> 明确列出“已形式化、不要重做”的条目，以及文档与代码不一致处。
+> 本文第 3 节保留 Round 205 制定的 K1–K15 任务顺序、证明思路和验收标准。逐项定理与完成状态见[当前进度表](../PROGRESS.md)；K3 的最优原点正则性见[附录 K 路线](K-appendix-plan.md#k3-的原点正则性)。
+> 后续实现已经证明 `hIntK` 要求的六项可积性，并在推论 3.3 中消去了 `hIntK` 和 `hKvan`。[核可积性](../../lean/paper/src/ContourIntegrableK.lean)、[带限推论](../../lean/paper/src/ContourFourierCollapse.lean)、[Round 205 的复核](LEAN-COMPLETION-AUDIT.md)。
 
 ## 0. 先读这一段：现实预期
 
