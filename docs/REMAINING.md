@@ -51,7 +51,7 @@
 
 ## 二、Lemma 3.4 的证明
 
-奇特征在右半平面上的 (3.6) 和 (3.8) 由 `canonicalZchi_eq_logDeriv` 和 `gchi_eq_lemma34_canonical` 证明。零点级数绝对收敛，并按解析重数计数。Euler 因子和 Gamma 对数导数的条带估计均有证明。对数增长界 (3.9) 中的常数只依赖于所选紧区间。整数枚举与旧接口的关系见 [Lemma 3.4 验收记录](LEMMA34-STATUS.md)。
+奇特征在右半平面上的 (3.6) 和 (3.8) 由 `canonicalZchi_eq_logDeriv` 和 `gchi_eq_lemma34_canonical` 证明。零点级数绝对收敛，并按解析重数计数。Euler 因子和 Gamma 对数导数的条带估计均有证明。对数增长界 (3.9) 中的常数只依赖于所选紧区间。`lemma34_integer_form` 构造同一个双向单调整数枚举，给出原项目记号下的全部三个式子。其输入只有奇特征及各式的数学定义域。[整数枚举](../lean/paper/src/Lemma34Enumeration.lean) · [验收记录](LEMMA34-STATUS.md)
 依赖 Lemma 3.4 的项：(7.2)、(7.3)、Prop 7.4 的算子侧、Thm 3.1/3.2/6.1 的围道平移与算子侧；
 其中 Thm 3.1/3.2 的围道平移**部分形式化（截至 Round 158，与 Lemma 3.4 相互独立）**：
 P 块围道求值完成、类限制接口已证（`ContourPBlock.PquadForm_eq_quadForm`、

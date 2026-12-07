@@ -1,9 +1,13 @@
-# Lemma 3.4 的证明与接口（2026-12-07 更新）
+# Lemma 3.4 的证明与整数枚举（2026-12-07 更新）
 
 > 本文件是「把 Li–Liu Lemma 3.4 形式化完成」目标的验收记录。
 > 每一条都对应仓库里可核查的 Lean 声明；未完成项明确标注，不冒充完成。
 
 ## 当前可用的定理
+
+`lemma34_integer_form` 对每个奇特征给出同一个双向单调整数枚举，满足原文 (3.6)、(3.8) 和 (3.9)。`exists_zeroEnumeration_lemma33Data` 构造该枚举以及它与全部零点出现次数之间的双射，同时给出 `Lemma33Data`。[整数枚举与三个原式](../lean/paper/src/Lemma34Enumeration.lean)
+
+证明先在实部为 3 的直线上比较完成 L 函数的对数导数。Gamma 项的实部在正、负两个方向上都趋于无穷，L 函数项有一致界。Hadamard 差分迫使两个方向上都存在任意远的零点。按虚部和重数标签排序后，每个有界区间中只有有限多个元素，整个有序集与整数序同构。[零点高度](../lean/paper/src/Lemma34ZeroHeights.lean)
 
 对奇特征和 `0 < Re s`，(3.6) 由 `canonicalZchi_eq_logDeriv` 给出，(3.8) 由 `gchi_eq_lemma34_canonical` 给出。零点按原始 L 函数的解析重数求和，`canonicalZchi_summable_norm` 证明级数绝对收敛，`canonical_zero_strip_count` 给出 (3.5) 的一致条带计数。[零点展开与计数](../lean/paper/src/Lemma34Canonical.lean)
 
