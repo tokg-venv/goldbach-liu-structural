@@ -20,6 +20,8 @@ At $j=13$, the cross term gains about $1.39\times10^{-9}$ and turns positive, wh
 
 [Summary intervals](data/bump2_shift_cross.csv) and [certified per-shift increments](data/bump2_shift_cross_increments.csv)
 
+The [lag-band breakdown](README_BUMP2_LAG_BANDS.md) separates pairs with two indices at least $\lceil K/2\rceil$ from pairs touching a smaller index.
+
 ## Integer enumeration and certified quadrature
 
 The segmented odd sieve records proper prime-power pairs individually with the two prime bases. Ordinary prime pairs are collected in 4096 cells of the affine bump coordinate $t$. In each cell the sieve records the count and the first two integer moments of $m$ about the first integer in that cell. All moments fit in signed 64-bit integers for $j\le19$. At the largest modulus each cell contains fewer than 35000 consecutive integers, which also bounds the worst possible second moment by $35000^3$.
