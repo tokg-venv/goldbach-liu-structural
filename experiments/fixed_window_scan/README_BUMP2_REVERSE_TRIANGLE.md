@@ -47,6 +47,47 @@ errors enclosed.
 OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/bump2_reverse_triangle.py
 ```
 
+## Extension to j=10,11,12
+
+The output bump, input interval and discretization stay fixed. Scores
+are again divided by the singular series. The floating-point values
+are in units of $10^{-4}$.
+
+| j | N | q1 | q2:8 | q1 - q2:8 | q_full |
+|---:|---:|---:|---:|---:|---:|
+| 10 | 30750720 | 0.177650 | 1.054854 | -0.877204 | 1.099989 |
+| 11 | 61501440 | 0.197092 | 2.201794 | -2.004702 | 2.152098 |
+| 12 | 123002880 | 0.100836 | 2.865190 | -2.764354 | 2.871321 |
+
+The first-shift gap is negative at all three points. The same
+continuous certificate, with 8192 midpoint panels per model branch
+and a prime-product cutoff of 200000, verifies these signs.
+
+| j | Strict lower bound on q1 - q2:8 | Strict upper bound on q1 - q2:8 |
+|---:|---:|---:|
+| 10 | -0.000094520486 | -0.000080787144 |
+| 11 | -0.000207482979 | -0.000193420340 |
+| 12 | -0.000283357157 | -0.000269459233 |
+
+The upper column is the certified upper endpoint for q1 minus the
+certified lower endpoint for q2:8. Its negative gives a strict
+lower bound for the **full** continuous score by the reverse
+triangle inequality with shifts 2–8 as the larger term. These full
+score lower bounds increase over the three new points. The test
+remains finite and covers a single output window.
+
+The P1 scan and the certificate share a Boolean prime sieve and a
+sparse table of nonprime prime powers. This keeps the sieve memory
+below 1 GB at the largest modulus. The P1 scan reproduces the
+previous scores at $j=9$ and the certificate reproduces the previous
+CSV at $j=6,8,9$.
+
+[Extension scan](data/bump2_reverse_triangle_extension.csv) ·
+[Continuous bounds](data/bump2_reverse_triangle_extension_certificate.csv)
+
+    OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/bump2_reverse_triangle.py --from-j 10 --doublings 12 --output experiments/fixed_window_scan/data/bump2_reverse_triangle_extension.csv
+    OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/certify_bump2_reverse_triangle.py --j 10 11 12 --output experiments/fixed_window_scan/data/bump2_reverse_triangle_extension_certificate.csv
+
 ## Exact weighted prime-pair discrepancy
 
 Let `f` be bump 2, `g(u)=sqrt(u) psi(u)`, and set

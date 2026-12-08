@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from functools import cache
 import math
 from pathlib import Path
 
@@ -10,6 +11,7 @@ import numpy as np
 from scipy.linalg import solveh_banded
 
 import joint_output_scan as joint
+from bump2_prime_pairs import prime_pairs, sieve, sieve_limit
 from joint_shift_ablation import BUMP_2
 
 
@@ -24,12 +26,22 @@ def primitive_scores(loads, stiffness, scale):
     return np.linalg.norm((primitive - center[:, None]) * np.sqrt(resistance), axis=1) / scale
 
 
-def scan_point(N, Lam, fine):
+def scan_point(N, prime, powers, fine):
     alpha, beta = 1 / math.log(N), 0.125
     f = joint.BumpWindow(N, joint.SUPPORTS[BUMP_2])
     nodes = joint.input_nodes(fine)
     dof = joint.L2.dof_map(nodes)
-    arithmetic = joint.S.rows_arithmetic(N, nodes, dof, Lam, joint.gap.K, f=f.f)
+    arithmetic = np.zeros((joint.gap.K, len(nodes) - 2))
+
+    @cache
+    def window_mass(m, base):
+        return math.log(base) * float(f.f(m / N)) / N
+
+    for k, side, m, n, base, other_base in prime_pairs(N, prime, powers):
+        u = n / N
+        weight = side * window_mass(m, base) * math.log(other_base) * math.sqrt(u)
+        for node, fraction in joint.L2.pweights(nodes, dof, u):
+            arithmetic[k - 1, node] += weight * fraction
     model = [rows[BUMP_2] for rows in joint.model_loads_by_shift(N, nodes)]
     first = arithmetic[0] + model[0]
     rest = sum(arithmetic[1:]) + sum(model[1:])
@@ -49,19 +61,20 @@ def scan_point(N, Lam, fine):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--from-j", type=int, default=0)
     parser.add_argument("--doublings", type=int, default=9)
     parser.add_argument("--fine", type=int, choices=(4001, 8001), default=4001)
     parser.add_argument("--output", type=Path, default=joint.DATA / "bump2_reverse_triangle.csv")
     args = parser.parse_args()
-    if args.doublings < 0:
-        parser.error("--doublings must be nonnegative")
-    moduli = [joint.gap.DOUBLING_BASE * 2**j for j in range(args.doublings + 1)]
-    sieve_end = int(joint.S.B * moduli[-1]) + 10
-    print(f"Preparing Lambda sieve through {sieve_end:,}", flush=True)
-    Lam = joint.L2.sieve_Lambda(sieve_end)
+    if not 0 <= args.from_j <= args.doublings:
+        parser.error("require 0 <= --from-j <= --doublings")
+    sieve_end = sieve_limit(joint.gap.DOUBLING_BASE * 2**args.doublings)
+    print(f"Preparing prime and prime-power sieve through {sieve_end:,}", flush=True)
+    prime, powers = sieve(sieve_end)
     rows = []
-    for j, N in enumerate(moduli):
-        row = {"j": j, **scan_point(N, Lam, args.fine)}
+    for j in range(args.from_j, args.doublings + 1):
+        N = joint.gap.DOUBLING_BASE * 2**j
+        row = {"j": j, **scan_point(N, prime, powers, args.fine)}
         rows.append(row)
         print(f"j={j} N={N} q1={row['q1']:.9e} q2:8={row['q2_to_8']:.9e} "
               f"difference={row['q1_minus_q2_to_8']:+.9e} q_full={row['q_full']:.9e}",

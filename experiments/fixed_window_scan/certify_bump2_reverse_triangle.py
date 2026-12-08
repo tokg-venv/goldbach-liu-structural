@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Outward-rounded continuous Green bounds for bump 2 at j in {6, 8, 9}."""
+"""Outward-rounded continuous Green bounds for bump 2 along the doubling family."""
 from __future__ import annotations
 
 import argparse
@@ -12,29 +12,14 @@ from pathlib import Path
 from flint import arb, ctx
 import numpy as np
 
+from bump2_prime_pairs import prime_pairs, sieve, sieve_limit
+
 BASE = 30030
-EXPONENTS = (6, 8, 9)
+DEFAULT_EXPONENTS = (6, 8, 9)
 PANELS = 8192
 PRIME_CUTOFF = 200000
 DIGITS = 12
 DATA = Path(__file__).resolve().parent / "data"
-
-
-def sieve(limit):
-    """Enumerate primes and the base prime of every nonprime prime power."""
-    prime = np.ones(limit + 1, dtype=bool)
-    prime[:2] = False
-    root = math.isqrt(limit)
-    for p in range(2, root + 1):
-        if prime[p]:
-            prime[p*p::p] = False
-    powers = {}
-    for p in map(int, np.flatnonzero(prime[:root + 1])):
-        power = p * p
-        while power <= limit:
-            powers[power] = p
-            power *= p
-    return prime, powers
 
 
 def singular_series(prime):
@@ -61,23 +46,12 @@ def bump(t):
 
 def arithmetic_events(N, denominator, series, prime, powers):
     events = [[] for _ in range(8)]
-    left, right = N // 1000 + 1, (N - 1) // 100
-    candidates = [int(i) + left for i in np.flatnonzero(prime[left:right + 1])]
-    candidates.extend(m for m in powers if left <= m <= right)
     grid_scale = denominator // N
-    for m in candidates:
-        if math.gcd(m, N) != 1:
-            continue
-        base = m if prime[m] else powers[m]
+    for k, side, m, n, base, other_base in prime_pairs(N, prime, powers):
         t = arb(1000*m - N) / (9*N)
         mass = log_prime(base) * bump(t) / (N * series)
-        for k in range(1, 9):
-            for side in (1, -1):
-                n = k * N + side * m
-                other_base = n if prime[n] else powers.get(n)
-                if other_base is not None:
-                    weight = side * mass * log_prime(other_base) * (arb(n) / N).sqrt()
-                    events[k - 1].append((n * grid_scale, weight))
+        weight = side * mass * log_prime(other_base) * (arb(n) / N).sqrt()
+        events[k - 1].append((n * grid_scale, weight))
     return events
 
 
@@ -214,21 +188,24 @@ def certify(j, prime, powers, series):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--j", type=int, choices=EXPONENTS, nargs="+", default=EXPONENTS)
+    parser.add_argument("--j", type=int, nargs="+", default=DEFAULT_EXPONENTS)
     parser.add_argument("--output", type=Path,
                         default=DATA / "bump2_reverse_triangle_certificate.csv")
     args = parser.parse_args()
+    if min(args.j) < 0:
+        parser.error("--j must be nonnegative")
     ctx.prec = 128
     last_N = BASE * 2**max(args.j)
-    limit = max(PRIME_CUTOFF, 8*last_N + last_N//100)
+    limit = max(PRIME_CUTOFF, sieve_limit(last_N))
     prime, powers = sieve(limit)
     series = singular_series(prime)
     rows = []
     for j in args.j:
         row = certify(j, prime, powers, series)
         rows.append(row)
-        print(f"j={j} q1 > {row['q1_lo']} q2:8 < {row['q2_to_8_hi']} "
-              f"difference > {row['difference_lo']}", flush=True)
+        difference_hi = Decimal(row["q1_hi"]) - Decimal(row["q2_to_8_lo"])
+        print(f"j={j} q1-q2:8 in ({row['difference_lo']}, {difference_hi:.{DIGITS}f})",
+              flush=True)
     with args.output.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
