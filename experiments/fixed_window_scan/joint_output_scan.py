@@ -38,13 +38,13 @@ class BumpWindow(S.FixedF):
         return RF.bump_bd(u, *self.support)
 
 
-def model_loads(N, nodes):
-    """Integrate the continuous signed model density against each P1 hat."""
-    rows = np.zeros((len(SUPPORTS), len(nodes)))
+def model_loads_by_shift(N, nodes):
+    """Yield the signed model loads integrated against each P1 hat."""
     points, weights = np.polynomial.legendre.leggauss(8)
     points = (points + 1) / 2
     weights = weights / 2
     for k in range(1, gap.K + 1):
+        rows = np.zeros((len(SUPPORTS), len(nodes)))
         series = L2.S_sing(k * N)
         for side in (1, -1):
             support = sorted((k + side * S.W.FA, k + side * S.W.FB))
@@ -58,7 +58,32 @@ def model_loads(N, nodes):
             mass = values * width * weights
             rows[:, edge] += np.sum(mass * (1 - right_hat), axis=-1)
             rows[:, edge + 1] += np.sum(mass * right_hat, axis=-1)
-    return rows[:, 1:-1]
+        yield rows[:, 1:-1]
+
+
+def model_loads(N, nodes):
+    return sum(model_loads_by_shift(N, nodes))
+
+
+def input_nodes(fine=4001):
+    return L2.make_psi_nodes(
+        S.AG, S.B, list(range(1, gap.K + 1)), fine=fine, coarse=161, half=S.BF + 1e-4,
+    )
+
+
+def output_norms_squared(N, alpha, beta):
+    # The basis functions have disjoint interiors, so the output Gram is diagonal.
+    return np.array([
+        RF.norm_formula(BumpWindow(N, support), N, alpha, beta) for support in SUPPORTS
+    ])
+
+
+def optimal_output(gram, output_norm_sq):
+    eigvals, eigvecs = eigh(gram, np.diag(output_norm_sq))
+    coeffs = eigvecs[:, -1]
+    if coeffs[np.argmax(np.abs(coeffs))] < 0:
+        coeffs = -coeffs
+    return float(eigvals[-1]), coeffs
 
 
 def constrained_score(aa, am, mm):
@@ -67,9 +92,7 @@ def constrained_score(aa, am, mm):
 
 def run(N, Lam, *, fine=4001):
     alpha, beta = 1 / math.log(N), 0.125
-    nodes = L2.make_psi_nodes(
-        S.AG, S.B, list(range(1, gap.K + 1)), fine=fine, coarse=161, half=S.BF + 1e-4,
-    )
+    nodes = input_nodes(fine)
     dof = L2.dof_map(nodes)
     ar = sum(S.rows_arithmetic(N, nodes, dof, Lam, gap.K, f=basis_values))
     model = model_loads(N, nodes)
@@ -82,19 +105,13 @@ def run(N, Lam, *, fine=4001):
     gram = loads @ inverse_loads
     gram = (gram + gram.T) / 2
 
-    # The basis functions have disjoint interiors, so the output Gram is diagonal.
-    output_norm_sq = np.array([
-        RF.norm_formula(BumpWindow(N, support), N, alpha, beta) for support in SUPPORTS
-    ])
+    output_norm_sq = output_norms_squared(N, alpha, beta)
     frozen_norm_sq = output_norm_sq @ FROZEN**2
     series = L2.S_sing(N)
     size = len(SUPPORTS)
     full_gram = gram[:size, :size]
-    eigvals, eigvecs = eigh(full_gram, np.diag(output_norm_sq))
-    coeffs = eigvecs[:, -1]
-    if coeffs[np.argmax(np.abs(coeffs))] < 0:
-        coeffs = -coeffs
-    q_joint = math.sqrt(float(eigvals[-1])) / series
+    eigval, coeffs = optimal_output(full_gram, output_norm_sq)
+    q_joint = math.sqrt(eigval) / series
     frozen_scale = math.sqrt(float(frozen_norm_sq)) * series
     frozen_free = math.sqrt(float(FROZEN @ full_gram @ FROZEN)) / frozen_scale
     aa = gram[size, size]

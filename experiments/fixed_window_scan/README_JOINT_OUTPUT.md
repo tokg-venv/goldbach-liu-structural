@@ -56,7 +56,8 @@ fine grid intervals changed the joint score by `6.83e-6` relative at
 `j=5` and `2.64e-6` relative at `j=9`.
 
 [Ten-point comparison CSV](data/joint_output_doubling.csv) ·
-[Rebound diagnostic](README_GAP_LOWER_BOUND.md#rebound-diagnostic)
+[Gap rebound diagnostic](README_GAP_LOWER_BOUND.md#rebound-diagnostic) ·
+[Joint rebound at j=6](README_JOINT_REBOUND.md)
 
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/joint_output_scan.py
