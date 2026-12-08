@@ -1,4 +1,4 @@
-# Extending the inverse-parity test to three larger dyadic points
+# Extending the inverse-parity test through exponent 19
 
 Fix the same bump and shifts $k=2,3,4,5$ as in the
 [inverse-parity experiment](README_BUMP2_INVERSE_PARITY.md), on
@@ -16,10 +16,10 @@ individual term of the high block before summation. Thus
 $|A_N^{\le}|-M_j^{>}$ is the reverse-triangle margin for the full
 double remainder.
 
-## Comparison by exponent parity
+## Comparison by exponent parity through exponent 15
 
 The [comparison CSV](data/bump2_dyadic_parity_comparison.csv) joins
-the archived $j=0,\ldots,12$ and the new $j=13,14,15$ calculations.
+the archived $j=0,\ldots,12$ and the extension through $j=19$.
 The logarithm in $D_j$ is natural.
 
 ### Even exponents
@@ -68,6 +68,38 @@ positive lower bound on $|D_j|$ along an unbounded subset of a
 parity, combined with a margin over the high block on that
 subset. The data leave that condition open.
 
+## Exponents 16 through 19 and cancellation in the high block
+
+Write $H_j$ for the signed net of the $ab>N$ block, including
+the branch sign. The reverse-triangle margin uses $M_j^{>}$,
+whereas the full double remainder is $A_N^{\le}+H_j$.
+
+| $j$ | $D_j$ | $A_N^{\le}$ | $H_j$ | $M_j^{>}$ | $\lvert H_j\rvert/M_j^{>}$ |
+|---:|---:|---:|---:|---:|---:|
+| 16 | $+0.00758638$ | $+8.69141\times10^{-6}$ | $+3.47642\times10^{-10}$ | $3.63249\times10^{-7}$ | $0.0957\%$ |
+| 17 | $-0.01253659$ | $-1.53279\times10^{-5}$ | $-1.99953\times10^{-9}$ | $7.03574\times10^{-7}$ | $0.2842\%$ |
+| 18 | $+0.02380450$ | $+3.09843\times10^{-5}$ | $+2.59063\times10^{-10}$ | $1.26911\times10^{-6}$ | $0.0204\%$ |
+| 19 | $-0.00442965$ | $-6.12473\times10^{-6}$ | $+2.33691\times10^{-9}$ | $2.16499\times10^{-6}$ | $0.1079\%$ |
+
+The odd tail flips sign between $j=15$ and $j=17$ and remains
+negative at $j=19$. Its sampled $|D_j|$ and $|A_N^{\le}|$ still
+decrease at each odd step from $j=9$ to $j=19$. The even
+samples rebound from $j=16$ to $j=18$ in both magnitudes.
+On all twenty samples the reverse-triangle margin is positive.
+The smallest sampled margin is $3.95974\times10^{-6}$ at $j=19$.
+
+The high-block absolute mass increases at every step in the new
+range and reaches $35.35\%$ of $|A_N^{\le}|$ at $j=19$.
+The signed net does not show the same trend. At $j=19$ it is
+only $0.0382\%$ of $|A_N^{\le}|$. Summing the absolute values of
+the eight **branch nets** instead gives $5.09739\times10^{-9}$,
+only $0.2354\%$ of the high-block absolute mass. Thus most of the
+observed high-block cancellation is already present within its
+individual branches. This explains the gap between the numerical
+reverse-triangle margin and the full signed remainder at this
+point. A uniform lower bound on an infinite subsequence, or a
+uniform estimate on the high-block cancellation, remains open.
+
 ## Segmented enumeration and checks
 
 At $j=15$, $N=984023040$ and $kN\pm m$ can exceed the unsigned
@@ -76,7 +108,13 @@ works on intervals of $m$ and $kN\pm m$ with 64-bit arithmetic.
 It factors each interval using the primes up to its square root,
 then enumerates squarefree divisors $\ell,r>R$ at each admissible
 location. The two complementary divisors determine the block by
-the exact test $ab\le N$. Absolute masses and signed sums are
+the exact test $ab\le N$.
+At $j=19$ the largest factorization argument is nearly $7.89\times10^{10}$,
+so the prime table is sized from the maximum argument rather than
+from the cutoff in the singular series. The cutoff check uses
+128-bit integer arithmetic for the inequalities
+$R^5\le N^2<(R+1)^5$.
+Absolute masses and signed sums are
 accumulated separately, with the same window and singular-series
 midpoint as the archived code. The [branch CSV](data/bump2_parity_extension.csv)
 records the raw branches before application of the outer branch
@@ -92,6 +130,15 @@ sign.
   in absolute mass is under $4.0\times10^{-23}$.
 - Rerunning $j=15$ with a segment of 131071 entries instead of
   262144 reproduces all eight rows at the CSV precision.
+- The extended executable reproduces all eight archived $j=15$
+  rows byte for byte. Independent CRT enumeration agrees on the
+  term counts in all 32 high-block branches for $j=16,\ldots,19$;
+  the maximum net and absolute-mass discrepancies are below
+  $8.3\times10^{-25}$ and $5.3\times10^{-23}$, respectively.
+- Independently evaluating $E_R=\Lambda-L_R$ by a segmented
+  prime sieve and short-divisor sums gives the full double remainder
+  in each of the eight $j=19$ branches within $4.8\times10^{-20}$
+  of the sum of the two recorded blocks.
 
 These checks use the existing floating-point normalization. The
 positive margins are numerical, and the infinite-subsequence

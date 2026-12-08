@@ -14,9 +14,10 @@
 namespace {
 using bump2::base;
 using Wide = std::int64_t;
+__extension__ using UInt128 = unsigned __int128;
 
-// Seven distinct primes coprime to 30030 already exceed the scan's maximum.
-constexpr int max_factors = 6;
+// Eight distinct primes coprime to 30030 already exceed the scan's maximum.
+constexpr int max_factors = 7;
 
 std::vector<int> primes_through(int limit) {
     std::vector<bool> composite(limit+1);
@@ -137,8 +138,9 @@ void run(int j, int segment_size, const std::vector<int>& primes, double series,
          const std::array<bool, base>& units) {
     const Wide n = Wide(base)*(1<<j);
     const Wide cutoff = Wide(std::pow(n, 0.4));
-    const auto fifth = [](Wide r) { return r*r*r*r*r; };
-    if (fifth(cutoff) > n*n || fifth(cutoff+1) <= n*n) {
+    const auto fifth = [](UInt128 r) { return r*r*r*r*r; };
+    const auto square = UInt128(n)*n;
+    if (fifth(cutoff) > square || fifth(cutoff+1) <= square) {
         throw std::runtime_error("Incorrect divisor cutoff");
     }
     const Wide right = (n-1)/100;
@@ -167,10 +169,12 @@ int main(int argc, char** argv) {
         return 2;
     }
     const int first = argc == 4 ? std::stoi(argv[1]) : 13;
-    const int last = argc == 4 ? std::stoi(argv[2]) : 15;
+    const int last = argc == 4 ? std::stoi(argv[2]) : 19;
     const int segment = argc == 4 ? std::stoi(argv[3]) : 262144;
-    if (first < 0 || last > 15 || last < first || segment < 1 || segment > 1000000) return 2;
-    const auto primes = primes_through(bump2::series_cutoff);
+    if (first < 0 || last > 19 || last < first || segment < 1 || segment > 1000000) return 2;
+    const Wide largest = Wide(base)*(1<<last);
+    const Wide max_argument = 5*largest+(largest-1)/100;
+    const auto primes = primes_through(std::max(bump2::series_cutoff, int(std::sqrt(max_argument))+1));
     long double product = 2;
     for (int p : primes) bump2::include_series_prime(product, p);
     const double series = bump2::series_midpoint(product);
