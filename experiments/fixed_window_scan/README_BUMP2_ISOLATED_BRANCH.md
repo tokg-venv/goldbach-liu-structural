@@ -84,7 +84,8 @@ cutoff from 200000 to 400000 preserved the branch choice and gave
 overlapping rigorous enclosures at every point.
 
 [Six continuous comparisons](data/bump2_isolated_branch_comparison.csv) ·
-[Fixed-branch backscan](data/bump2_isolated_branch_backscan.csv)
+[Fixed-branch backscan](data/bump2_isolated_branch_backscan.csv) ·
+[Effect of joining the two branches](README_BUMP2_JOINED_BRANCHES.md)
 
 Run the script with NumPy and python-flint 0.8.0 installed.
 

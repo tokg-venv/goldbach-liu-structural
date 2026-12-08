@@ -16,6 +16,11 @@ import certify_bump2_reverse_triangle as cert
 DOMINANT_SHIFTS = {10: 5, 11: 3, 12: 5}
 
 
+def branch_interval(k, side, denominator):
+    """Endpoints of an isolated branch on the common integer grid."""
+    return tuple(sorted(k*denominator + side*(denominator//d) for d in (1000, 100)))
+
+
 def certify_modulus(j, branches, prime, powers, series, *, compare_full=False):
     N = cert.BASE * 2**j
     alpha, beta = 1 / arb(N).log(), arb(1)/8
@@ -44,7 +49,7 @@ def certify_modulus(j, branches, prime, powers, series, *, compare_full=False):
     rows = []
     for k, side in branches:
         # The two images of [1/1000, 1/100] lie on this exact integer grid.
-        left, right = sorted(k*denominator + side*(denominator//d) for d in (1000, 100))
+        left, right = branch_interval(k, side, denominator)
         events = [atom for atom in arithmetic[k - 1] + model[k - 1]
                   if left <= atom[0] <= right]
         weight = weight_tail(arb(left)/denominator) - weight_tail(arb(right)/denominator)

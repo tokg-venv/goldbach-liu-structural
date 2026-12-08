@@ -95,8 +95,8 @@ def output_norm_sq(N, alpha, beta):
     return integral * length / (2 * arb.pi() * PANELS)
 
 
-def step_norm(events, denominator, weight_tail, weight_total, *, interval=None):
-    """Integrate the centered step primitive at every exact jump position."""
+def step_moments(events, denominator, weight_tail, *, interval=None):
+    """Integrate the step primitive and its square at exact jump positions."""
     start, end = interval if interval is not None else (denominator // 2, 41*denominator // 5)
     last_position = start
     last_weight = weight_tail(arb(start) / denominator)
@@ -112,10 +112,19 @@ def step_norm(events, denominator, weight_tail, weight_total, *, interval=None):
             last_weight = weight
             last_position = position
         cumulative += mass
+    return first, second
+
+
+def centered_step_norm(first, second, weight_total):
     variance = second - first**2 / weight_total
     if not variance > 0:
         raise ArithmeticError("The centered step variance was not enclosed away from zero")
     return variance.sqrt()
+
+
+def step_norm(events, denominator, weight_tail, weight_total, *, interval=None):
+    first, second = step_moments(events, denominator, weight_tail, interval=interval)
+    return centered_step_norm(first, second, weight_total)
 
 
 def model_errors(shifts, weight_tail, weight_total):
