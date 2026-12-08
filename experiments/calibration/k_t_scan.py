@@ -74,12 +74,11 @@ def toeplitz_direct(x, y, h):
 
 
 def toeplitz_fft(x, y, h):
+    # h is indexed by lags -(M-1)..M-1.  A full linear convolution places the
+    # k-th diagonal at index M-1+k; slicing once counts every diagonal once.
     M = len(x)
-    c = h[M - 1:]
-    r = h[M - 1::-1]
-    z = fftconvolve(c, y)[:M]
-    w = fftconvolve(r, y[::-1])
-    return complex(np.dot(x, z + w[M - 1::-1]))
+    conv = fftconvolve(h, y)
+    return complex(np.dot(x, conv[M - 1:2 * M - 1]))
 
 
 def pn_batch(w, X):
@@ -125,8 +124,13 @@ def main():
         Xscan = X_DEFAULT if T <= 40.0 else X_SMALL
         K = k_value(vf, vg, T, DT, Xscan, fft=(T > 40.0), s_grid=s)
         Kdirect = None
+        Kfft = None
         if T <= 40.0:
             Kdirect = k_value(vf, vg, T, DT, X_DEFAULT, fft=False, s_grid=s)
+            Kfft = k_value(vf, vg, T, DT, X_DEFAULT, fft=True, s_grid=s)
+            diff = abs(Kfft - Kdirect)
+            assert diff < 1e-12, "FFT/direct Toeplitz mismatch at T=40: %g" % diff
+            print("T=%g FFT-vs-direct complex difference %.3e" % (T, diff), flush=True)
         rows.append({
             "N": N,
             "T": T,
@@ -135,7 +139,7 @@ def main():
             "K": K.real,
             "K_imag": K.imag,
             "K_direct": "" if Kdirect is None else Kdirect.real,
-            "fft_minus_direct": "" if Kdirect is None else (K - Kdirect).real,
+            "fft_minus_direct": "" if Kdirect is None else (Kfft - Kdirect).real,
         })
         print("T=%g X=%g K=%.12e direct=%s" % (
             T, Xscan, K.real, "" if Kdirect is None else "%.12e" % Kdirect.real), flush=True)

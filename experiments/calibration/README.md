@@ -95,9 +95,9 @@ direct and FFT values agree exactly.
 | T | K_T (X=3e4 for T>=320) |
 |---:|---:|
 | 40 | +5.664780757e-06 |
-| 320 | -4.881499136e-06 |
-| 480 | +5.550569717e-07 |
-| 640 | +2.463590289e-09 |
+| 320 | -4.881949120e-06 |
+| 480 | +5.546069879e-07 |
+| 640 | +2.013606463e-09 |
 
 The T=40 value is the independent small-T regression: the old h6 K and the
 factor formula agree to 1.2e-12.  At T=320 the X variation 1e4 -> 3e4 changes K
@@ -113,7 +113,7 @@ model target.
 - The high-frequency Hurwitz prefix and Riesz panel count are now controlled;
   T=1280 is not needed yet for the P block.
 - K is now evaluated by the stable (2.12) factor formula:
-  T=640 gives K=2.5e-9, and the X variation at T=320 is 1.7e-12.
+  T=640 gives K=2.0e-9, and the X variation at T=320 is 3.5e-17.
 - Next is D, using the same high-T vectors and checking that its absolute
   residual goes to zero.
 - The exact g definition, c, J_f(g), and the high-T scans are recorded in
