@@ -6,6 +6,8 @@
 
 在物理坐标 $u=e^{-\tau}/N$ 下，$P_I$ 表示坐标区间 $I$ 的 Hardy 投影。对所有充分大的偶数 $N$、$1/2<B\le N$、$0<\rho\le1/8$，有小坐标输出界 $\|P_{(0,\rho]}T_NP_{[1/2,B]}\|/\mathfrak S(N)\ll\sqrt B\bigl(\sqrt\rho+N^{-1/4}(\log N)^2\bigr)$。证明使用已有的矩阵元恒等式和半模数零压缩，再用上界筛统一估计素数对。[小坐标输出估计](S-SMALL-OUTPUT.md)
 
+小坐标输出与任意大坐标输入的配对也有精确的累计源范数公式。它给出扩展到第 64 个移位的连续认证，并在 Dirichlet GRH 下统一控制这一输出块见到的极远输入。[累计源与大坐标输入](S-OUTER-GAPS.md)
+
 ## 一、Lean 里的定义
 
 `lean/paper/src/Paper.lean`：

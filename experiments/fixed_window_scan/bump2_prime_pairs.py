@@ -27,6 +27,26 @@ def sieve_limit(N):
     return 8*N + (N - 1)//100
 
 
+def segment_prime_bases(left, right, primes):
+    """Return p at each prime power p^e and zero elsewhere on [left, right]."""
+    bases = np.arange(left, right + 1, dtype=np.int64)
+    bases[bases < 2] = 0
+    for p in primes:
+        p = int(p)
+        square = p * p
+        if square > right:
+            break
+        first = max(square, ((left + p - 1) // p) * p)
+        bases[first - left::p] = 0
+        power = square
+        while power < left:
+            power *= p
+        while power <= right:
+            bases[power - left] = p
+            power *= p
+    return bases
+
+
 def prime_pairs(N, prime, powers, branches=BRANCHES):
     """Yield (shift, sign, m, n, prime base of m, prime base of n)."""
     left, right = N//1000 + 1, (N - 1)//100
