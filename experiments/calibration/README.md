@@ -80,6 +80,31 @@ The T=40 table in the earlier note was dominated by g-tail truncation.  At
 T=40, halving dt from 0.0125 to 0.00625 changes P-Theta only from 3.5405e-6 to
 3.5083e-6, so the dt step is not the main cause at that T.
 
+## K block with the (2.12) factor formula
+
+The K contribution is computed from
+
+    K_N(s, zbar) = S(N) (pi/N)^w P_N(w) zeta(1-w) X1(s) X1(zbar),
+    w = s + zbar,
+    X1(u) = Gamma(3/4-u/2)/Gamma(3/4+u/2),
+
+with X1 evaluated from a loggamma difference, P_N from num_core.logPN_batch
+(the exp1 tail), and the Toeplitz product FFT-based at large T.  The T=40
+direct and FFT values agree exactly.
+
+| T | K_T (X=3e4 for T>=320) |
+|---:|---:|
+| 40 | +5.664780757e-06 |
+| 320 | -4.881499136e-06 |
+| 480 | +5.550569717e-07 |
+| 640 | +2.463590289e-09 |
+
+The T=40 value is the independent small-T regression: the old h6 K and the
+factor formula agree to 1.2e-12.  At T=320 the X variation 1e4 -> 3e4 changes K
+by only 1.7e-12, so the exp1 prime-tail model is not the limiting error there.
+K_T decreases to 2.5e-9 at T=640, consistent with the separated-support/zero-
+model target.
+
 ## Status
 
 - The arithmetic Theta_P and the two surviving shifts are confirmed.
@@ -87,12 +112,12 @@ T=40, halving dt from 0.0125 to 0.00625 changes P-Theta only from 3.5405e-6 to
   particular g; the corrected high-T value is 1.02e-8.
 - The high-frequency Hurwitz prefix and Riesz panel count are now controlled;
   T=1280 is not needed yet for the P block.
-- Next is D,K, but the K block needs a stable treatment of the Gamma factor:
-  h6 currently computes baseW/GAM(1-w) separately and GAM(1-w) underflows at
-  Re w=0.12, Im w=640.  The cancelling Gamma factors must be combined before
-  comparing D,K.
-- The exact g definition, c, J_f(g), and the high-T scan are recorded in
-  [high_t_p_scan.py](high_t_p_scan.py) and
-  [high_t_p_scan.csv](data/high_t_p_scan.csv).
+- K is now evaluated by the stable (2.12) factor formula:
+  T=640 gives K=2.5e-9, and the X variation at T=320 is 1.7e-12.
+- Next is D, using the same high-T vectors and checking that its absolute
+  residual goes to zero.
+- The exact g definition, c, J_f(g), and the high-T scans are recorded in
+  [high_t_p_scan.py](high_t_p_scan.py), [k_t_scan.py](k_t_scan.py), and their
+  CSV files.
 
 This is a numerical calibration record, not a Lean proof.
