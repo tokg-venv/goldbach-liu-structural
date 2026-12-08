@@ -77,3 +77,7 @@ model is subtracted. The prefix estimate discussed in the
 [reverse-triangle analysis](README_BUMP2_REVERSE_TRIANGLE.md#what-the-infinite-subsequence-argument-requires)
 would force this fixed-window witness to decay if the normalized
 prefix errors tend uniformly to zero.
+
+The [isolated-branch scan](README_BUMP2_ISOLATED_BRANCH.md) directly
+optimizes the continuous norm for these restricted inputs and
+certifies the resulting bounds.

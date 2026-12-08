@@ -3,6 +3,8 @@ import math
 
 import numpy as np
 
+BRANCHES = tuple((k, side) for k in range(1, 9) for side in (1, -1))
+
 
 def sieve(limit):
     """Enumerate primes and the base prime of every nonprime prime power."""
@@ -25,7 +27,7 @@ def sieve_limit(N):
     return 8*N + (N - 1)//100
 
 
-def prime_pairs(N, prime, powers):
+def prime_pairs(N, prime, powers, branches=BRANCHES):
     """Yield (shift, sign, m, n, prime base of m, prime base of n)."""
     left, right = N//1000 + 1, (N - 1)//100
     candidates = [int(i) + left for i in np.flatnonzero(prime[left:right + 1])]
@@ -34,9 +36,8 @@ def prime_pairs(N, prime, powers):
         if math.gcd(m, N) != 1:
             continue
         base = m if prime[m] else powers[m]
-        for k in range(1, 9):
-            for side in (1, -1):
-                n = k*N + side*m
-                other_base = n if prime[n] else powers.get(n)
-                if other_base is not None:
-                    yield k, side, m, n, base, other_base
+        for k, side in branches:
+            n = k*N + side*m
+            other_base = n if prime[n] else powers.get(n)
+            if other_base is not None:
+                yield k, side, m, n, base, other_base

@@ -12,7 +12,7 @@ from pathlib import Path
 from flint import arb, ctx
 import numpy as np
 
-from bump2_prime_pairs import prime_pairs, sieve, sieve_limit
+from bump2_prime_pairs import BRANCHES, prime_pairs, sieve, sieve_limit
 
 BASE = 30030
 DEFAULT_EXPONENTS = (6, 8, 9)
@@ -44,10 +44,10 @@ def bump(t):
     return (4 - 1 / (t * (1 - t))).exp()
 
 
-def arithmetic_events(N, denominator, series, prime, powers):
+def arithmetic_events(N, denominator, series, prime, powers, branches=BRANCHES):
     events = [[] for _ in range(8)]
     grid_scale = denominator // N
-    for k, side, m, n, base, other_base in prime_pairs(N, prime, powers):
+    for k, side, m, n, base, other_base in prime_pairs(N, prime, powers, branches):
         t = arb(1000*m - N) / (9*N)
         mass = log_prime(base) * bump(t) / (N * series)
         weight = side * mass * log_prime(other_base) * (arb(n) / N).sqrt()
@@ -55,7 +55,7 @@ def arithmetic_events(N, denominator, series, prime, powers):
     return events
 
 
-def model_events(denominator):
+def model_events(denominator, branches=BRANCHES):
     """Use midpoint masses for the normalized model density."""
     events = [[] for _ in range(8)]
     cell_denominator = 2000 * PANELS
@@ -65,11 +65,10 @@ def model_events(denominator):
         odd = 2*i + 1
         x_numerator = 2*PANELS + 9*odd
         mass = cell_width * bump(arb(odd) / (2 * PANELS))
-        for k in range(1, 9):
-            for side in (1, -1):
-                u_num = k*cell_denominator + side*x_numerator
-                weight = -side * mass * (arb(u_num) / cell_denominator).sqrt()
-                events[k - 1].append((u_num * grid_scale, weight))
+        for k, side in branches:
+            u_num = k*cell_denominator + side*x_numerator
+            weight = -side * mass * (arb(u_num) / cell_denominator).sqrt()
+            events[k - 1].append((u_num * grid_scale, weight))
     return events
 
 
@@ -96,13 +95,15 @@ def output_norm_sq(N, alpha, beta):
     return integral * length / (2 * arb.pi() * PANELS)
 
 
-def step_norm(events, denominator, weight_tail, weight_total):
+def step_norm(events, denominator, weight_tail, weight_total, *, interval=None):
     """Integrate the centered step primitive at every exact jump position."""
-    last_position = denominator // 2
-    last_weight = weight_tail(arb(1)/2)
+    start, end = interval if interval is not None else (denominator // 2, 41*denominator // 5)
+    last_position = start
+    last_weight = weight_tail(arb(start) / denominator)
     cumulative, first, second = arb(0), arb(0), arb(0)
-    end = 41 * denominator // 5
     for position, mass in sorted(events + [(end, arb(0))], key=lambda event: event[0]):
+        if not start <= position <= end:
+            raise ValueError("Step atom lies outside the Dirichlet interval")
         if position != last_position:
             weight = weight_tail(arb(position) / denominator)
             cell_weight = last_weight - weight
@@ -143,18 +144,23 @@ def decimal_endpoint(value, upper):
     return f"{'-' if integer < 0 else ''}{whole}.{fraction:0{DIGITS}d}"
 
 
-def certify(j, prime, powers, series, *, comparison=("q2_to_8", tuple(range(2, 9)))):
-    N = BASE * 2**j
-    alpha, beta = 1 / arb(N).log(), arb(1)/8
-    denominator = math.lcm(N, 2000*PANELS, 10)
-    arithmetic = arithmetic_events(N, denominator, series, prime, powers)
-    model = model_events(denominator)
+def inverse_weight_tail(N, alpha, beta):
     exponents = (2 + 2*alpha, 2 + 2*beta)
     factors = (arb(N)**(-2*alpha) / exponents[0], arb(N)**(-2*beta) / exponents[1])
 
     def weight_tail(u):
         return factors[0] * u**(-exponents[0]) + factors[1] * u**(-exponents[1])
 
+    return weight_tail
+
+
+def certify(j, prime, powers, series, *, comparison=("q2_to_8", tuple(range(2, 9)))):
+    N = BASE * 2**j
+    alpha, beta = 1 / arb(N).log(), arb(1)/8
+    denominator = math.lcm(N, 2000*PANELS, 10)
+    arithmetic = arithmetic_events(N, denominator, series, prime, powers)
+    model = model_events(denominator)
+    weight_tail = inverse_weight_tail(N, alpha, beta)
     weight_total = weight_tail(arb(1)/2) - weight_tail(arb(41)/5)
     f_norm_sq = output_norm_sq(N, alpha, beta)
     if not f_norm_sq > 0:
