@@ -80,7 +80,8 @@ The plateau values identify particular signed cumulative shift
 masses for further analytic estimates.
 
 [Summary and energy fractions](data/bump2_cross_shift_gap_comparison.csv) ·
-[Certified means and squared contributions by region](data/bump2_cross_shift_gap_regions.csv)
+[Certified means and squared contributions by region](data/bump2_cross_shift_gap_regions.csv) ·
+[Gap-only derivative and fixed-pair witnesses](README_BUMP2_GAP_PAIR.md)
 
 Run with NumPy and python-flint 0.8.0 installed.
 
