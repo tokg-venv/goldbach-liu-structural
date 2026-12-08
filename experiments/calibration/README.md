@@ -60,28 +60,39 @@ continuous identity.
 The P block is computed directly from the 48 odd characters; no dense_M is
 used.
 
-| T | P | P - Theta_P |
-|---:|---:|---:|
-| 20 | -1.3852868e-05 | -1.0932114e-05 |
-| 40 | +6.1974427e-07 | +3.5404987e-06 |
-| 80 | +1.2614444e-04 | +1.2906520e-04 |
-| 160 | +1.5467173e-05 | +1.8387928e-05 |
-| 320 | -1.1855113e-06 | +1.7352431e-06 |
-| 640 | -2.3849909e-06 | +5.3576350e-07 |
+The first rows above used the old default Hurwitz prefix 64.  At t=640 that
+prefix is not accurate: the pointwise L'/L error reaches O(24) on the same
+grid.  The corrected scan uses prefix 384 and 768, Riesz quadrature with 1600
+panels, T=320/480/640:
 
-The T=40 table in the earlier note was therefore dominated by g-tail
-truncation.  At T=640, where g keeps 99.987% of its norm, P-Theta has fallen to
-5.36e-7 and is still moving.  At T=40, halving dt from 0.0125 to 0.00625 changes
-P-Theta only from 3.5405e-6 to 3.5083e-6, so the dt step is not the main cause
-at that T.
+| T | P (prefix 768) | P - Theta_P | prefix 384 vs 768 | g retention |
+|---:|---:|---:|---:|---:|
+| 320 | -1.185511689e-06 | +1.735242735e-06 | 7.6e-18 | 99.020% |
+| 480 | -2.720523591e-06 | +2.002308338e-07 | 2.2e-18 | 99.910% |
+| 640 | -2.910553876e-06 | **+1.020054837e-08** | 8.3e-18 | 99.987% |
+
+At T=640, prefix 384/768 and panel 400/1600 give differences of 8.3e-18 and
+2.5e-14 respectively, so the high-frequency evaluation is stable.  The
+corrected P640 residual is 1.02e-8, not the previous 5.36e-7; the previous value
+was contaminated by the short Hurwitz prefix.
+
+The T=40 table in the earlier note was dominated by g-tail truncation.  At
+T=40, halving dt from 0.0125 to 0.00625 changes P-Theta only from 3.5405e-6 to
+3.5083e-6, so the dt step is not the main cause at that T.
 
 ## Status
 
 - The arithmetic Theta_P and the two surviving shifts are confirmed.
 - The P-block disagreement at T=40 is explained by the finite-t tail of this
-  particular g; it is not yet evidence against the continuous identity.
-- A larger T (or an analytic tail correction) is required before interpreting
-  D and K residuals.
-- The exact g definition, c, J_f(g), and norm-retention script are now recorded.
+  particular g; the corrected high-T value is 1.02e-8.
+- The high-frequency Hurwitz prefix and Riesz panel count are now controlled;
+  T=1280 is not needed yet for the P block.
+- Next is D,K, but the K block needs a stable treatment of the Gamma factor:
+  h6 currently computes baseW/GAM(1-w) separately and GAM(1-w) underflows at
+  Re w=0.12, Im w=640.  The cancelling Gamma factors must be combined before
+  comparing D,K.
+- The exact g definition, c, J_f(g), and the high-T scan are recorded in
+  [high_t_p_scan.py](high_t_p_scan.py) and
+  [high_t_p_scan.csv](data/high_t_p_scan.csv).
 
 This is a numerical calibration record, not a Lean proof.

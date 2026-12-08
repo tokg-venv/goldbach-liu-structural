@@ -97,11 +97,14 @@ def next_prime_near(x, primes_sieve):
 # Hurwitz ζ(u, a) 与 ∂_u ζ(u, a)：与 ll_core.hurwitz / ncore.hurwitz_z_zd 同一
 # Euler–Maclaurin 展开 (Nn=64, K=20)，但预算 LOG[n]=log(a+n)，按 u 逐点流式。
 # ---------------------------------------------------------------------------
-def make_hz(shifts):
+def make_hz(shifts, nn=None):
     """预算与 shifts 数组绑定的静态量。shifts = a/N ∈ (0,1)，长度 = φ(N)。"""
+    nn = NN if nn is None else int(nn)
+    if nn < 2:
+        raise ValueError("Hurwitz prefix must be at least 2")
     a = np.ascontiguousarray(shifts, dtype=np.float64)
-    LOG = np.log(a[None, :] + np.arange(NN, dtype=np.float64)[:, None])   # (NN, M)
-    W = a + NN
+    LOG = np.log(a[None, :] + np.arange(nn, dtype=np.float64)[:, None])   # (nn, M)
+    W = a + nn
     LW = np.log(W)
     Wk = np.empty((KK, len(a)), dtype=np.float64)
     # W^{-(2k-1)}，用递推避免多次幂
@@ -118,7 +121,8 @@ def zeta_zd(u, LOG, W, LW, Wk, chunk=8):
     M = W.shape[0]
     Z = np.zeros(M, dtype=np.complex128)
     Zd = np.zeros(M, dtype=np.complex128)
-    for n0 in range(0, NN, chunk):
+    prefix = LOG.shape[0]
+    for n0 in range(0, prefix, chunk):
         L = LOG[n0:n0 + chunk]
         E = np.exp(-u * L)                       # (chunk, M)
         Z += E.sum(axis=0)
@@ -238,7 +242,7 @@ def _dft_odd_ratio(Z, Zd, dims, odd_mask, phase=None):
         Fd = np.fft.ifftn(Zd.reshape(dims))
         return (Fd.ravel() / F.ravel())[odd_mask]
 
-def g_matrix(N, s_arr, charinfo=None, verbose=False, direct=False):
+def g_matrix(N, s_arr, charinfo=None, verbose=False, direct=False, nn=None):
     """(ns, nch) 全部奇特征的论文口径 g_chi(s_i)。
 
     s_arr 顺序固定为 [α+i·ts, β+i·ts]；对 t 网格用复乘递推
@@ -249,7 +253,8 @@ def g_matrix(N, s_arr, charinfo=None, verbose=False, direct=False):
     t0 = time.time()
     s_arr = np.asarray(s_arr, dtype=np.complex128)
     dims, shift_flat, odd_mask, phiN = charinfo or char_data(N)
-    LOG, W, LW, Wk = make_hz(shift_flat)
+    prefix = NN if nn is None else int(nn)
+    LOG, W, LW, Wk = make_hz(shift_flat, nn=prefix)
     ns = len(s_arr)
     nt = ns // 2
     ts = s_arr[:nt].imag.copy()
@@ -281,7 +286,7 @@ def g_matrix(N, s_arr, charinfo=None, verbose=False, direct=False):
             u = a_real + 1j * ts[j]
             Z = np.zeros(W.shape[0], dtype=np.complex128)
             Zd = np.zeros(W.shape[0], dtype=np.complex128)
-            for n0 in range(0, NN, 16):
+            for n0 in range(0, prefix, 16):
                 C = CUR[n0:n0 + 16]
                 Lg = LOG[n0:n0 + 16]
                 Z += C.sum(axis=0)

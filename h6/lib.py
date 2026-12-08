@@ -219,11 +219,11 @@ def make_grid(alpha, beta, T, dt):
     return s, ts, M
 
 _GCACHE = {}
-def g_chi_mat(N, s, verbose=False):
-    key = (N, len(s), s[0].real, s[0].imag, s[len(s)//2].real, s[len(s)//2].imag, s[1].imag - s[0].imag)
+def g_chi_mat(N, s, verbose=False, hurwitz_prefix=64):
+    key = (N, int(hurwitz_prefix), len(s), s[0].real, s[0].imag, s[len(s)//2].real, s[len(s)//2].imag, s[1].imag - s[0].imag)
     if key in _GCACHE: return _GCACHE[key]
     ci = SC.char_data(N)
-    g, phiN = SC.g_matrix(N, s, charinfo=ci, verbose=verbose)
+    g, phiN = SC.g_matrix(N, s, charinfo=ci, verbose=verbose, nn=int(hurwitz_prefix))
     _GCACHE[key] = (g, phiN)
     return g, phiN
 
