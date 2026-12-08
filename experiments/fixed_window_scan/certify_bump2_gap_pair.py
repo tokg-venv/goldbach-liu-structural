@@ -71,9 +71,8 @@ def uniform_pair_coefficient(i, j):
     ).sqrt()
 
 
-def fixed_pair_channels(j, fixed, prime, powers, series, model_masses):
-    """Split the exact plateau difference into antisymmetric and common counts."""
-    N = cert.BASE * 2**j
+def fixed_pair_arithmetic(N, fixed, prime, powers, series):
+    """Split the prime-pair counts into antisymmetric and common parts."""
     first, last = fixed
     shifts = range(first + 1, last + 1)
     branches = tuple((k, side) for k in shifts for side in (1, -1))
@@ -86,7 +85,14 @@ def fixed_pair_channels(j, fixed, prime, powers, series, model_masses):
         ) / (N*series)
         signed += side * mass * root_sum/2
         common += mass * x/root_sum
+    return signed, common
 
+
+def fixed_pair_channels(j, fixed, prime, powers, series, model_masses):
+    """Split the exact plateau difference into antisymmetric and common counts."""
+    N = cert.BASE * 2**j
+    signed, common = fixed_pair_arithmetic(N, fixed, prime, powers, series)
+    shifts = range(fixed[0] + 1, fixed[1] + 1)
     # The two equal model densities cancel in the signed counts. Their
     # common correction is exactly the net two-branch model mass.
     common += sum(model_masses[k - 1] for k in shifts)

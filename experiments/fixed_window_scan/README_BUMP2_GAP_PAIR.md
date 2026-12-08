@@ -136,7 +136,8 @@ certificates do not determine that estimate or the truth of S.
 
 [Scores and backscan](data/bump2_gap_derivative_scores.csv) ·
 [All 21 pair terms per modulus](data/bump2_gap_derivative_pairs.csv) ·
-[Signed and common count terms](data/bump2_gap_fixed_pair_channels.csv)
+[Signed and common count terms](data/bump2_gap_fixed_pair_channels.csv) ·
+[Fixed symmetric input with exact model cancellation](README_BUMP2_SYMMETRIC_WITNESS.md)
 
 Run with NumPy and python-flint 0.8.0 installed.
 

@@ -72,7 +72,7 @@ def model_events(denominator, branches=BRANCHES):
     return events
 
 
-def output_norm_sq(N, alpha, beta):
+def bump2_norm_sq(weight):
     """Integral of the Hardy norm density using interval ranges on panels."""
     a, length = arb(1) / 1000, arb(9) / 1000
     endpoint_bump = (arb(4) - PANELS).exp()
@@ -81,8 +81,7 @@ def output_norm_sq(N, alpha, beta):
     for i in range(PANELS):
         t = (arb(i) / PANELS).union(arb(i + 1) / PANELS)
         u = a + length*t
-        x = N*u
-        kappa = 1 / (x**(-2*alpha) + x**(-2*beta))
+        kappa = weight(u)
         if i in (0, PANELS - 1):
             v_max = endpoint_bump/2 + u*endpoint_slope/length
             integrand = arb(0).union(kappa * v_max**2)
@@ -93,6 +92,10 @@ def output_norm_sq(N, alpha, beta):
             integrand = kappa * (f/2 - u*df_dt/length)**2
         integral += integrand
     return integral * length / (2 * arb.pi() * PANELS)
+
+
+def output_norm_sq(N, alpha, beta):
+    return bump2_norm_sq(lambda u: 1 / ((N*u)**(-2*alpha) + (N*u)**(-2*beta)))
 
 
 def step_moments(events, denominator, weight_tail, *, interval=None):
