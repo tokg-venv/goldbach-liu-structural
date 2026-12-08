@@ -138,3 +138,7 @@ nonvanishing of a signed weighted two-prime discrepancy on a
 sparse prescribed family. The fixed-residue calculations above
 give neither that nonvanishing nor a limit for the full signed
 sum. Both parity lower-bound questions remain open for this route.
+
+The [late-block second-moment analysis](README_BUMP2_DYADIC_SECOND_MOMENT.md)
+separates the negligible shared-coordinate terms and controls the
+high block at a slightly higher divisor cutoff.
