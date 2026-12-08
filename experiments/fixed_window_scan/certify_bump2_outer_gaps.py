@@ -20,8 +20,7 @@ LAST_SHIFT = 64
 BANDS = ((50, 820), (820, 1620), (1620, 3220), (3220, 6420))  # endpoints in hundredths
 
 
-def model_mass(k, base_primes):
-    """Get the normalized model mass, with plus minus minus combined."""
+def model_series_ratio(k, base_primes):
     ratio = arb(1)
     for p in base_primes:
         p = int(p)
@@ -29,7 +28,11 @@ def model_mass(k, base_primes):
             break
         if k % p == 0 and cert.BASE % p != 0:
             ratio *= arb(p - 1) / (p - 2)
+    return ratio
 
+
+def model_mass(k, base_primes):
+    """Get the normalized model mass, with plus minus minus combined."""
     length = arb(9)/1000
     step = length/MODEL_PANELS
     total = arb(0)
@@ -41,19 +44,26 @@ def model_mass(k, base_primes):
     total *= step
     # The second t derivative of the combined integrand is bounded by 6.
     error = length*6/(24*MODEL_PANELS**2)
-    return ratio * ((total - error).union(total + error))
+    return model_series_ratio(k, base_primes) * ((total - error).union(total + error))
 
 
-def branch_mass(N, k, side, left, right, m, weights, base_primes):
+def branch_mass(N, k, side, left, right, m, weights, base_primes, cells=None):
     start, end = sorted((k*N + side*left, k*N + side*right))
     bases = segment_prime_bases(start, end, base_primes)
     partners = k*N + side*m
     bases = bases[partners - start]
-    return sum((weights[i]*arb(int(bases[i])).log() * (arb(int(partners[i]))/N).sqrt()
-                for i in np.flatnonzero(bases)), arb(0))
+    masses = ((i, weights[i]*arb(int(bases[i])).log() * (arb(int(partners[i]))/N).sqrt())
+              for i in np.flatnonzero(bases))
+    if cells is None:
+        return sum((mass for _, mass in masses), arb(0)), None
+    cell_indices, count = cells
+    bins = [arb(0) for _ in range(count)]
+    for i, mass in masses:
+        bins[cell_indices[i]] += mass
+    return sum(bins, arb(0)), bins
 
 
-def prefix_masses(N, base_primes, series, model):
+def prefix_masses(N, base_primes, series, model, *, branch_profiles=None):
     left, right = N//1000 + 1, (N-1)//100
     bases = segment_prime_bases(left, right, base_primes)
     m = np.arange(left, right + 1, dtype=np.int64)
@@ -61,9 +71,20 @@ def prefix_masses(N, base_primes, series, model):
     m, bases = m[mask], bases[mask]
     weights = [cert.log_prime(int(base)) * cert.bump(arb(1000*int(n)-N)/(9*N))/(N*series)
                for n, base in zip(m, bases, strict=True)]
+    if branch_profiles is not None:
+        first, count, profiles = branch_profiles
+        # All m are strictly between the bump endpoints. Integer positions
+        # on a cell boundary are assigned to the cell on the right.
+        cell_indices = np.fromiter((((1000*int(n) - N)*count)//(9*N) for n in m),
+                                   dtype=np.intp, count=len(m))
     full, fresh = [arb(0)], [arb(0)]
     for k, model_k in enumerate(model, start=1):
-        plus, minus = (branch_mass(N, k, s, left, right, m, weights, base_primes) for s in (1, -1))
+        cells = (cell_indices, count) if branch_profiles is not None and k >= first else None
+        (plus, plus_bins), (minus, minus_bins) = (
+            branch_mass(N, k, s, left, right, m, weights, base_primes, cells) for s in (1, -1)
+        )
+        if cells is not None:
+            profiles[k] = (plus_bins, minus_bins)
         mass = plus - minus - model_k
         full.append(full[-1] + mass)
         fresh.append(fresh[-1] + mass if k > 8 else arb(0))
