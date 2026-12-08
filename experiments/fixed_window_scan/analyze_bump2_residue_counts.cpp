@@ -120,16 +120,20 @@ struct Bucket {
     long double actual = 0, density = 0;
 };
 
-std::array<Bucket, 6> occupied(int n, int k, int side, int cutoff,
-                              const std::vector<double>& weights, const Window& window,
-                              const Lists& left_divisors) {
+struct Occupied {
+    Bucket total;
+    std::array<Bucket, 2> by_mobius{};
+};
+
+Occupied occupied(int n, int k, int side, int cutoff, const std::vector<double>& weights,
+                  const Window& window, const Lists& left_divisors, bool parity) {
     const int lo = n/1000+1, hi = (n-1)/100, center = k*n;
     const int first = center + (side == 1 ? lo : -hi);
     const int last = center + (side == 1 ? hi : -lo);
     const auto right_divisors = divisor_lists(first, last, cutoff, weights);
     std::vector<double> window_values(hi-lo+1);
     for (int m = lo; m <= hi; ++m) window_values[m-lo] = window.weight(double(m)/n);
-    std::array<Bucket, 6> buckets{};
+    Occupied result{};
     for (int m = lo; m <= hi; ++m) {
         const int other = center+side*m;
         for (int ell : left_divisors[m-lo]) {
@@ -138,18 +142,26 @@ std::array<Bucket, 6> occupied(int n, int k, int side, int cutoff,
                 const Wide period = Wide(ell)*r;
                 // The low-block inequality gives m < ell*r since other > n.
                 // This is the only possible positive representative in the period.
-                auto& bucket = buckets[1];
-                ++bucket.pairs;
                 const double product_weight = weights[ell]*weights[r];
-                bucket.actual += product_weight*period*window_values[m-lo];
+                const double actual = product_weight*period*window_values[m-lo];
                 const auto bounds = full_interval(n, k, side, ell, r);
                 const double top = boundary(bounds.hi, k, side, double(period)/n);
-                bucket.density += product_weight*(window.integral_to(top)
-                                                 - window.integral_to(bounds.lo));
+                const double density = product_weight*(window.integral_to(top)
+                                                       - window.integral_to(bounds.lo));
+                if (parity) {
+                    const int t = side == 1 ? r - m/ell : m/ell;
+                    if (t <= 0 || t >= r || t % 2 != (side == -1)) {
+                        throw std::runtime_error("Occupied pair has inconsistent inverse parity");
+                    }
+                }
+                auto& bucket = parity ? result.by_mobius[product_weight < 0] : result.total;
+                ++bucket.pairs;
+                bucket.actual += actual;
+                bucket.density += density;
             }
         }
     }
-    return buckets;
+    return result;
 }
 
 // Full continuous density before the ab cutoff, summed by gcd inversion.
@@ -220,7 +232,7 @@ long double large_density(int n, int k, int side, int cutoff,
     return result;
 }
 
-void run(int j, int panels, const Arithmetic& arithmetic) {
+void run(int j, int panels, const Arithmetic& arithmetic, bool parity) {
     const int n = base*(1<<j);
     const int cutoff = int(std::pow(n, 0.4));
     const auto fifth = [](Wide r) { return r*r*r*r*r; };
@@ -235,12 +247,26 @@ void run(int j, int panels, const Arithmetic& arithmetic) {
     }
     std::vector<Window> windows;
     for (int k = 2; k <= 5; ++k) windows.emplace_back(k, panels);
-    const auto all = whole_density(n, cutoff, arithmetic, weights, windows);
+    const auto all = parity ? std::array<long double, 8>{}
+                            : whole_density(n, cutoff, arithmetic, weights, windows);
     const auto left = divisor_lists(lo, hi, cutoff, weights);
     for (const auto& window : windows) {
         const int k = window.k;
         for (int side : {1, -1}) {
-            auto buckets = occupied(n, k, side, cutoff, weights, window, left);
+            const auto branch = occupied(n, k, side, cutoff, weights, window, left, parity);
+            if (parity) {
+                for (int negative : {0, 1}) {
+                    const auto& bucket = branch.by_mobius[negative];
+                    const auto actual = side*bucket.actual/(n*arithmetic.series);
+                    const auto density = side*bucket.density*units/(base*arithmetic.series);
+                    std::cout << j << ',' << n << ',' << cutoff << ',' << k << ',' << (side == -1)
+                              << ',' << (negative ? -1 : 1) << ',' << bucket.pairs << ','
+                              << actual << ',' << density << ',' << actual-density << '\n';
+                }
+                continue;
+            }
+            std::array<Bucket, 6> buckets{};
+            buckets[1] = branch.total;
             const auto total = all[2*(k-2)+(side == -1)]
                                - large_density(n, k, side, cutoff, weights, window);
             buckets[0].density = total;
@@ -261,17 +287,25 @@ void run(int j, int panels, const Arithmetic& arithmetic) {
 } // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 1 && argc != 4) {
-        std::cerr << "Usage: analyze_bump2_residue_counts [FIRST_J LAST_J PANELS]\n";
+    const bool parity = argc > 1 && std::string(argv[1]) == "--parity";
+    const int start = parity ? 2 : 1;
+    const int parameters = argc-start;
+    if (parameters != 0 && parameters != 3) {
+        std::cerr << "Usage: analyze_bump2_residue_counts [--parity] [FIRST_J LAST_J PANELS]\n";
         return 2;
     }
-    const int first = argc == 4 ? std::stoi(argv[1]) : 0;
-    const int last = argc == 4 ? std::stoi(argv[2]) : 12;
-    const int panels = argc == 4 ? std::stoi(argv[3]) : 8192;
+    const int first = parameters ? std::stoi(argv[start]) : 0;
+    const int last = parameters ? std::stoi(argv[start+1]) : 12;
+    const int panels = parameters ? std::stoi(argv[start+2]) : 8192;
     if (first < 0 || last > 12 || last < first || panels < 2) return 2;
     const int n = base*(1<<last);
     const auto arithmetic = arithmetic_table(std::max(series_cutoff, 5*n+(n-1)/100));
-    std::cout << "j,N,R,k,side,points,occupied_pairs,actual,density,discrepancy\n"
-              << std::scientific << std::setprecision(12);
-    for (int j = first; j <= last; ++j) run(j, panels, arithmetic);
+    if (parity) {
+        std::cout << "j,N,R,k,t_parity,mobius_product,occupied_pairs,signed_actual,"
+                     "signed_density,signed_discrepancy\n";
+    } else {
+        std::cout << "j,N,R,k,side,points,occupied_pairs,actual,density,discrepancy\n";
+    }
+    std::cout << std::scientific << std::setprecision(12);
+    for (int j = first; j <= last; ++j) run(j, panels, arithmetic, parity);
 }

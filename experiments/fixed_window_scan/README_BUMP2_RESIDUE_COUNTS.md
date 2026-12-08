@@ -145,3 +145,5 @@ one-sample parity statistic, summing both density buckets together.
 Then a lower bound for the statistic with a margin over $ab>N$
 would suffice, without a separate estimate for the zero-sample
 bucket. The sampled ratios do not supply these asymptotic bounds.
+The [four-cell decomposition](README_BUMP2_INVERSE_PARITY.md)
+measures the joint imbalance and bounds its absolute weight scale.
