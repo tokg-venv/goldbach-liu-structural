@@ -121,3 +121,6 @@ changed each of the 18 scores by less than `1.76e-4` relative.
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/joint_shift_ablation.py
 ```
+
+The [fixed-bump reverse-triangle scan](README_BUMP2_REVERSE_TRIANGLE.md)
+tracks the signed norm difference across the entire doubling sequence.
