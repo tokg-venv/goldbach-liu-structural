@@ -61,21 +61,31 @@ class GFun:
     def __init__(self):
         self.lo0, self.lo1, self.hi0, self.hi1 = 0.8, 0.9, 1.1, 1.2
     @staticmethod
-    def _step(x):   # 0->1 on [0,1], C^inf, flat ends
-        x = np.clip(x, 0.0, 1.0)
+    def _step(x):   # 0->1 on [0,1], flat at both endpoints
+        # Use the normalized cumulative integral of the smooth bump, so the
+        # endpoint values are exactly 0 and 1 and gd represents no jump.
+        from scipy.integrate import quad
+        x = np.clip(np.asarray(x, dtype=float), 0.0, 1.0)
         out = np.zeros_like(x)
-        nz = (x > 0) & (x < 1)
-        out[nz] = np.exp(-1.0/(x[nz]*(1.0-x[nz])))
-        nrm = math.exp(-4.0)   # value at x=1/2: exp(-4)
-        return out/nrm
+        for i, v in enumerate(x):
+            if v <= 0.0:
+                out[i] = 0.0
+            elif v >= 1.0:
+                out[i] = 1.0
+            else:
+                num = quad(lambda t: math.exp(-1.0/(t*(1.0-t))), 0.0, float(v), epsabs=1e-14, epsrel=1e-13)[0]
+                den = quad(lambda t: math.exp(-1.0/(t*(1.0-t))), 0.0, 1.0, epsabs=1e-14, epsrel=1e-13)[0]
+                out[i] = num/den
+        return out
     @staticmethod
     def _stepd(x):
-        x = np.clip(x, 0.0, 1.0)
+        from scipy.integrate import quad
+        x = np.clip(np.asarray(x, dtype=float), 0.0, 1.0)
+        den = quad(lambda t: math.exp(-1.0/(t*(1.0-t))), 0.0, 1.0, epsabs=1e-14, epsrel=1e-13)[0]
         out = np.zeros_like(x)
         nz = (x > 0) & (x < 1)
-        out[nz] = np.exp(-1.0/(x[nz]*(1.0-x[nz])))*((1.0-2*x[nz])/(x[nz]**2*(1.0-x[nz])**2))
-        nrm = math.exp(-4.0)
-        return out/nrm
+        out[nz] = np.exp(-1.0/(x[nz]*(1.0-x[nz])))/den
+        return out
     def g(self, u):
         u = np.asarray(u, dtype=float); out = np.zeros_like(u)
         m1 = (u > self.lo0) & (u < self.lo1); out[m1] = self._step((u[m1]-self.lo0)/(self.lo1-self.lo0))
