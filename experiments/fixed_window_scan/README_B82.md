@@ -57,8 +57,9 @@ beats the B=4.2 joint five-bump upper bound on all three; 90026 has only a
   moduli and several independent ones, but k=1, k=4 and k=6 take over
   elsewhere.  This favors a target stated as a signed sum over shifts, not a
   single fixed k.
-- The free/K-elim ratio at B=8.2 is 0.9997 or better except for 90026
-  (0.9995); the single K constraint is essentially free once B is this wide.
+- The K-elim/free ratio at B=8.2 is at least 0.99904 over the nine moduli
+  (minimum at 40022), i.e. all retain at least 99.90%; the single K constraint
+  is essentially free once B is this wide.
 - The next arithmetic object should therefore be the signed cumulative sum
   over k, with the dominant k list recorded per modulus.
 

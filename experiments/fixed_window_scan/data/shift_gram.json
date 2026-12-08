@@ -1,0 +1,11 @@
+{
+  "baseline": "ed35e1e",
+  "MODULI": [
+    30030,
+    60060,
+    40022,
+    100002
+  ],
+  "B": 8.2,
+  "note": "eight shift groups; pre/post single K-constraint projection"
+}
