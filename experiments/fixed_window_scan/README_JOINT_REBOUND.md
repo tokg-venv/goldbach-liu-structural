@@ -72,3 +72,52 @@ totals was `1.60e-8`.
 ```sh
 OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/joint_rebound.py
 ```
+
+## First-shift ablation
+
+The ablation uses the same `B=8.2` problem at `j=5,6,7`. Each selected
+shift contributes its arithmetic and signed model rows together. For
+each selection the script optimizes the input separately with the
+second bump fixed and with all five bumps available. The input uses
+the full interval and the output and input norms match the joint scan.
+
+Scores below are in units of `1e-3` after division by the singular series.
+
+| j | Selection | Fixed bump 2 | Five-bump optimum |
+|---:|---|---:|---:|
+| 5 | All shifts | 0.953998 | 1.947090 |
+| 5 | Only k=1 | 0.344951 | 0.969191 |
+| 5 | Shifts 2–8 | 0.967291 | 1.762935 |
+| 6 | All shifts | 2.954784 | 3.062964 |
+| 6 | Only k=1 | 2.436668 | 2.516107 |
+| 6 | Shifts 2–8 | 1.327017 | 1.431189 |
+| 7 | All shifts | 0.937587 | 1.395444 |
+| 7 | Only k=1 | 0.364245 | 0.754555 |
+| 7 | Shifts 2–8 | 0.994323 | 1.199724 |
+
+At `j=6`, bump 2 with only `k=1` reaches 79.6% of the all-shift
+five-bump score and 96.8% of the first-shift five-bump score. With
+shifts 2–8, the five-bump score falls by 18.8% from `j=5` to `j=6`.
+The fixed second bump still has a smaller local peak at `j=6`.
+
+For fixed bump 2, the all-shift input Riesz vector is the sum of the
+first-shift vector and the vector for shifts 2–8. Their cosine from the
+three independently optimized norms is `-0.217`, `+0.160`, and
+`-0.334` at `j=5,6,7`. At `j=6` the two vectors therefore also have
+a positive cross term. The reverse triangle inequality gives a
+full-score lower bound of `2.436668e-3 - 1.327017e-3 = 1.109650e-3` there
+within the computed model. An asymptotic lower bound by this argument
+would require a uniform positive gap on an infinite family and a
+connection to the continuous Hardy operator.
+
+The all-shift results reproduce the preceding scan. All retained
+arithmetic and model contributions were evaluated on the optimum
+for their own selection and sum to its score. Doubling the fine mesh
+changed each of the 18 scores by less than `1.76e-4` relative.
+
+[Scores and coefficients](data/j6_shift_ablation.csv) ·
+[Signed contributions for each selection](data/j6_shift_ablation_contributions.csv)
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/joint_shift_ablation.py
+```

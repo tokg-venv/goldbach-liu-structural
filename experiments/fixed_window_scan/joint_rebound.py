@@ -32,8 +32,8 @@ class OutputFit:
         return math.sqrt(float(value_sq / output_energy)) / self.singular_series
 
 
-def fit(j, Lam, fine):
-    N = joint.gap.DOUBLING_BASE * 2**j
+def shift_problem(N, Lam, fine):
+    """Build the arithmetic and signed model rows with the two Hardy norms."""
     alpha, beta = 1 / math.log(N), 0.125
     nodes = joint.input_nodes(fine)
     dof = joint.L2.dof_map(nodes)
@@ -41,12 +41,18 @@ def fit(j, Lam, fine):
         N, nodes, dof, Lam, joint.gap.K, f=joint.basis_values,
     ))
     model = np.array(list(joint.model_loads_by_shift(N, nodes)))
-    full_load = arithmetic.sum(axis=0) + model.sum(axis=0)
     stiffness, _ = joint.L2.build_Mg(nodes, N, alpha, beta)
+    norm_sq = joint.output_norms_squared(N, alpha, beta)
+    return arithmetic, model, stiffness, norm_sq
+
+
+def fit(j, Lam, fine):
+    N = joint.gap.DOUBLING_BASE * 2**j
+    arithmetic, model, stiffness, norm_sq = shift_problem(N, Lam, fine)
+    full_load = arithmetic.sum(axis=0) + model.sum(axis=0)
     inverse_loads = solveh_banded(stiffness, full_load.T, lower=True)
     gram = full_load @ inverse_loads
     gram = (gram + gram.T) / 2
-    norm_sq = joint.output_norms_squared(N, alpha, beta)
     eigenvalue, coefficients = joint.optimal_output(gram, norm_sq)
     singular_series = joint.L2.S_sing(N)
     output = OutputFit(j, N, singular_series, norm_sq, gram, coefficients)
