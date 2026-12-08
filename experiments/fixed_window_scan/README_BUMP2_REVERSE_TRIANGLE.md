@@ -36,6 +36,10 @@ bound on the first score and a certified upper bound on the remaining
 score would suffice. The tabulated difference is a floating-point
 difference of P1 dual norms.
 
+The [continuous certificate at j=6,8,9](README_BUMP2_CONTINUOUS_CERTIFICATE.md)
+gives strict one-sided score bounds with model integration and rounding
+errors enclosed.
+
 [Full-precision CSV](data/bump2_reverse_triangle.csv) ·
 [Scan script](bump2_reverse_triangle.py)
 
