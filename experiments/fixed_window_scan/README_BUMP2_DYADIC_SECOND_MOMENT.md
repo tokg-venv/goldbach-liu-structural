@@ -216,3 +216,7 @@ $B_N(R_\eta)$ would therefore suffice for an infinite subsequence
 in at least one parity. The diagonal and shared-coordinate
 estimates leave the signed off-diagonal correlation to control.
 They provide no positive lower bound for it.
+
+The [low-block localization](README_BUMP2_DYADIC_LOW_LOCALIZATION.md)
+further restricts the complementary divisors and proves a
+zero second moment for the corresponding dense shift average.
