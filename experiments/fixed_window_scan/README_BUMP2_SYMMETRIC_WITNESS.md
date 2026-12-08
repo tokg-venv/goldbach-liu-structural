@@ -78,6 +78,9 @@ difference on the specified family. For example, a positive
 limsup of the means $J^{-1}\sum_{j<J}|\mathcal A_{30030\cdot2^j}|^2$
 would suffice, since finitely many exceptional values contribute
 zero in the limit. That arithmetic step remains open.
+The [circle-method reduction](README_BUMP2_CIRCLE_METHOD.md) isolates
+the signed minor-arc correlation and gives the ranges where the
+major-arc contribution tends to zero.
 
 ## Norm certificates and thirteen-point results
 
