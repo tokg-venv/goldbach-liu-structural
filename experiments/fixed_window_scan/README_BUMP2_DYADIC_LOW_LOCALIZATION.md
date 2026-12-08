@@ -196,3 +196,7 @@ many of those blocks. This follows by expanding the square,
 subtracting the canceling main terms and using the pigeonhole
 principle on the 64 branch pairs. The needed positive late-block
 second moment for $B_{N_j}^\psi$ remains unproved.
+
+The [complementary-divisor reweighting](README_BUMP2_COFACTOR_REWEIGHTING.md)
+removes the cofactor-one rows from an equivalent signed sum
+and bounds the tails of its complementary-pair diagonal.
