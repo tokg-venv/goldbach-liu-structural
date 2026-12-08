@@ -53,22 +53,23 @@ class FixedF:
         return np.sqrt(u) * (self.f(u) / 2.0 - u * self.fd(u))
 
 
-def rows_arithmetic(N, un, dof, Lam, Kmax):
+def rows_arithmetic(N, un, dof, Lam, Kmax, *, f=W.fitted_f):
     ng = len(un) - 2
-    rows = [np.zeros(ng) for _ in range(Kmax)]
     R = int(math.floor(BF * N))
     bgN = B * N
     agN = AG * N
     Lmax = int(math.floor(B)) + 2
-    fvals = W.fitted_f(np.arange(1, R + 1) / N)
+    # Leading axes allow several output windows on the same source grid.
+    fvals = f(np.arange(1, R + 1) / N)
+    rows = [np.zeros((*fvals.shape[:-1], ng)) for _ in range(Kmax)]
     for m in range(2, R + 1):
         if math.gcd(m, N) != 1:
             continue
         lm = Lam[m]
         if lm == 0.0:
             continue
-        fm = float(fvals[m - 1])
-        if fm == 0.0:
+        fm = fvals[..., m - 1]
+        if not np.any(fm):
             continue
         for l in range(1, Lmax + 1):
             n = m + l * N
@@ -82,7 +83,7 @@ def rows_arithmetic(N, un, dof, Lam, Kmax):
             u = n / N
             gam = lm * ln * fm * math.sqrt(u) / N
             for j, wt in L2.pweights(un, dof, u):
-                rows[min(l, Kmax) - 1][j] += gam * wt
+                rows[min(l, Kmax) - 1][..., j] += gam * wt
         for l in range(1, Lmax + 2):
             n = l * N - m
             if n <= 0 or n > bgN:
@@ -95,7 +96,7 @@ def rows_arithmetic(N, un, dof, Lam, Kmax):
             u = n / N
             gam = -lm * ln * fm * math.sqrt(u) / N
             for j, wt in L2.pweights(un, dof, u):
-                rows[min(l, Kmax) - 1][j] += gam * wt
+                rows[min(l, Kmax) - 1][..., j] += gam * wt
     return rows
 
 
