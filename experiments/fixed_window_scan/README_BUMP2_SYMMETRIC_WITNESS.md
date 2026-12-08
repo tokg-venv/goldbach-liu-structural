@@ -81,6 +81,9 @@ zero in the limit. That arithmetic step remains open.
 The [circle-method reduction](README_BUMP2_CIRCLE_METHOD.md) isolates
 the signed minor-arc correlation and gives the ranges where the
 major-arc contribution tends to zero.
+The [divisor reduction](README_BUMP2_DIVISOR_REDUCTION.md) removes
+truncated divisor terms from either prime variable using
+Bombieri–Vinogradov and identifies the remaining Möbius correlation.
 
 ## Norm certificates and thirteen-point results
 
