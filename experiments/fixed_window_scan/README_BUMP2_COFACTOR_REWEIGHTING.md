@@ -180,3 +180,7 @@ absolute-weight bound. A positive diagonal in the complementary
 labels does not supply a lower bound unless the cross products
 are controlled. The conversion to complement logs and the
 uniform diagonal tail leave those correlations open.
+
+The [fixed-pair scan](README_BUMP2_FIXED_COFACTOR_SCAN.md)
+ranks small complementary pairs and measures their projection
+against the rest of the full sum on held-out exponents.
