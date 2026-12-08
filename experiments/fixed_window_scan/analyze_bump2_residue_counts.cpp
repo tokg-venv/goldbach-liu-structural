@@ -11,11 +11,11 @@
 #include <utility>
 #include <vector>
 
+#include "bump2_divisor_model.hpp"
+
 namespace {
-constexpr int base = 30030;
+using bump2::base, bump2::series_cutoff, bump2::lower, bump2::upper;
 constexpr int units = 5760;
-constexpr int series_cutoff = 200000;
-constexpr double lower = 0.001, upper = 0.01;
 using Wide = std::int64_t;
 
 struct Arithmetic {
@@ -34,11 +34,7 @@ Arithmetic arithmetic_table(int limit) {
         if (mu[n] == 2) {
             mu[n] = -1;
             if (n <= prime_limit) primes.push_back(n);
-            if (n > 2 && n <= series_cutoff) {
-                const long double p = n;
-                series *= 1 - 1 / ((p - 1) * (p - 1));
-                if (base % n == 0) series *= (p - 1) / (p - 2);
-            }
+            bump2::include_series_prime(series, n);
         }
         for (int p : primes) {
             const Wide multiple = Wide(n)*p;
@@ -53,7 +49,7 @@ Arithmetic arithmetic_table(int limit) {
     for (int p : {2, 3, 5, 7, 11, 13}) {
         for (int n = p; n <= limit; n += p) mu[n] = 0;
     }
-    return {std::move(mu), double(series*(1 - 0.5L/(series_cutoff - 1)))};
+    return {std::move(mu), bump2::series_midpoint(series)};
 }
 
 struct Window {
@@ -62,9 +58,7 @@ struct Window {
     std::vector<double> nodes, cumulative;
 
     double weight(double x) const {
-        if (x <= lower || x >= upper) return 0;
-        const double t = (x - lower)/(upper - lower);
-        return std::exp(4 - 1/(t*(1 - t)))*(std::sqrt(k+x) + std::sqrt(k-x))/2;
+        return bump2::window_weight(k, x);
     }
 
     Window(int shift, int panels) : k(shift), step((upper-lower)/panels),

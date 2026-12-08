@@ -132,6 +132,10 @@ signal forward by retaining the same pairs. A bound for the signed
 correlation of the changing pairs along the prescribed family
 remains open.
 
+The [dyadic extension](README_BUMP2_DYADIC_PARITY_EXTENSION.md)
+continues the scaled correlation and reverse-triangle test to
+$j=13,14,15$ and compares the two exponent parities.
+
 ## Reproduction
 
 ```sh
