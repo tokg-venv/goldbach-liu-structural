@@ -1,0 +1,16 @@
+{
+  "baseline": "0491291",
+  "MODULI": [
+    40022,
+    90014,
+    90026
+  ],
+  "BS": [
+    1.0,
+    1.2,
+    1.89,
+    2.2,
+    4.2
+  ],
+  "note": "fixed fitted f; free and one-constraint K-eliminated Green optimum"
+}
