@@ -135,6 +135,9 @@ remains open.
 The [dyadic extension](README_BUMP2_DYADIC_PARITY_EXTENSION.md)
 continues the scaled correlation and reverse-triangle test through
 $j=19$ and records the signed cancellation in the high block.
+The [parity lower-bound analysis](README_BUMP2_DYADIC_LOWER_BOUND.md)
+checks which inverse cycles can reflect and whether reflected
+phases can both occupy the actual bump window.
 
 ## Reproduction
 
