@@ -88,6 +88,11 @@ the direct projection bound is $3.70712\times10^{-11}$.
 Thus the finite sign of the cross term depends on whether
 the asymptotic replacement error is included in the remainder.
 
+The [frozen small-group comparison](README_BUMP2_COFACTOR_PROJECTION.md)
+uses the training shortlist to select a three-pair direction
+and measures its direct holdout projection against this
+single-pair result.
+
 ## What remains for a fixed pair
 
 For any fixed admissible $a,b$, the long-divisor conditions
