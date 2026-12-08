@@ -1,42 +1,56 @@
-# Provisional gap-only lower bound for q_cont
+# Green lower bound on the gaps between shift supports
 
-Status: calibration not yet matched to the supplied 62.1/83.1/54.2/72.9
-percentages.  This file records the exact conventions used by the current
-prototype so the discrepancy is reproducible.
+Freeze the five-bump output window and take the input interval to be
+`[0.5, 8.2]`. The arithmetic and model loads act on
+`psi(u) = g(u) / sqrt(u)`. Each shift group `k` has support in
+`[k-0.1, k+0.1]`, so its cumulative source is constant on the gaps.
+The cumulative masses `F_ar` and `F_md` start at zero and increase by the
+signed sum of the entries of each load row.
 
-## Current conventions
+The regression uses nine gaps. These are `[0.5, 0.9]`,
+`[k+0.1, k+0.9]` for `k=1,...,7`, and `[8.1, 8.2]`.
+The weight `w_I` of gap `I` is the integral of `1/W_N` over `I`, evaluated
+with its elementary antiderivative. The normalized bound is
 
-- source functionals act on psi (the P1 variable of build_Mg);
-- F_ar and F_md are cumulative total masses C_k @ 1;
-- gaps are [k+0.1, k+0.9] for k=1..7, plus [8.1,8.2];
-- weight is du/W_fun(u);
-- q_cont^2 = 2 pi/(||v_f||^2 S(N)^2) * min_{a,b} int |F_ar-a-bF_md|^2 du/W.
+```text
+q_gap^2 = 2*pi / (||v_f||^2 * S(N)^2)
+        * min_{a,b} sum_I w_I * (F_ar(I) - a - b*F_md(I))^2.
+```
 
-Data: [gap_lower_bound.csv](data/gap_lower_bound.csv).
+The first gap contributes `w_I * a^2` because both cumulative masses are
+zero there. Restricting the continuous residual integral to the gaps gives
+a lower bound for the fixed-window optimum. The numerical evaluation
+uses floating-point arithmetic and the same model quadrature as the
+finite-element scan.
 
-## Current numbers
+## Calibration
 
-| N | q_cont | q_fe | q_cont/q_fe |
+| N | q_gap | q_fe | q_gap / q_fe |
 |---:|---:|---:|---:|
-| 30030 | 5.19354e-3 | 9.00146e-3 | 0.5770 |
-| 60060 | 3.67008e-3 | 5.71173e-3 | 0.6426 |
-| 40022 | 6.57698e-3 | 3.26179e-2 | 0.2016 |
-| 100002 | 3.32350e-3 | 5.41231e-3 | 0.6141 |
+| 40022 | 0.01766304946808 | 0.03261790942725 | 54.15% |
+| 30030 | 0.00558936062004 | 0.00900145523470 | 62.09% |
+| 60060 | 0.00474443518840 | 0.00571173379767 | 83.06% |
+| 100002 | 0.00394289571542 | 0.00541231040378 | 72.85% |
 
-The supplied values are 0.621, 0.831, 0.542, 0.729.  The discrepancy is
-largest for 40022, where the gap-cumulative cancellation is strong.
+The CSV contains the calibration scores. The JSON also records the gap
+weights, cumulative masses and fitted coefficients.
+[Calibration CSV](data/gap_lower_bound.csv) ·
+[Calibration JSON](data/gap_lower_bound.json)
 
-## Calibration variants tried
+## Doubling scan
 
-- mass vector on g=1 (1/sqrt(u)): ratios 0.378 for 30030;
-- mass vector on psi=1 (ones): 0.577;
-- mass vector sqrt(u): 0.969;
-- including the full interval with cumulative jumps at group centres: 0.701
-  for 30030; support-only intervals: 0.381;
-- W inverted: ratios of order 10^2, clearly the wrong normalization.
+The scan uses `N = 30030 * 2^j` for `j = 0,...,9`. The singular series
+`S(N)` is constant along this sequence because the odd prime divisors
+stay fixed. The script reuses one von Mangoldt sieve up to the largest
+argument in the scan. [Doubling CSV](data/gap_doubling.csv)
 
-No single tested variant reproduces all four supplied percentages.  The next
-step is to build F_ar,F_md from the actual source density and endpoint terms,
-not from the total group mass only, and to check the 40022 case first.
+The bound falls from `5.58936e-3` at `N=30030` to `1.86392e-4` at
+`N=15375360`, about a factor of 30. It increases at `j=3,5,7` relative to
+the preceding point. These ten values describe the fixed-window lower
+bound over the sampled range. The asymptotic question for (S) remains open.
 
-This is provisional numerical evidence, not a proof.
+```sh
+OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/gap_lower_bound.py --doublings 9
+```
+
+Omit `--doublings` to regenerate only the calibration CSV and JSON.
