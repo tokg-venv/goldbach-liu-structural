@@ -121,3 +121,11 @@ model target.
   CSV files.
 
 This is a numerical calibration record, not a Lean proof.
+
+## Regression baseline
+
+The N=194 frozen-window calibration is now a regression target.
+[dk_regression_baseline.csv](data/dk_regression_baseline.csv) records the
+independent D scan and the corrected-FFT K values at T=40/320/480/640.  At
+T=640 the total residual is 1.1233e-8, i.e. 0.385% of |Theta_P|.
+
