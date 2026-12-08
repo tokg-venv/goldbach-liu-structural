@@ -107,7 +107,9 @@ def row_model(N, B, un, dof, Kmax, ngl=240):
     wt = 0.5 * (W.FB - W.FA) * wg
     fw = W.fitted_f(w)
     for k in range(1, Kmax + 1):
-        coef = -L2.S_sing(k * N) / N
+        # The quadrature variable is physical u, so the integer-scale 1/N is
+        # already absorbed by the change of variables.
+        coef = -L2.S_sing(k * N)
         for q in range(ngl):
             base = coef * wt[q] * float(fw[q])
             for u, sgn in ((k + float(w[q]), 1.0), (k - float(w[q]), -1.0)):
@@ -133,12 +135,14 @@ def run_case(N, B):
     Car = row_arithmetic(N, B, un, dof, Lam)
     Cmd = row_model(N, B, un, dof, Kmax)
     Mg, _ = L2.build_Mg(un, N, al, be)
+    Ctot = Car + Cmd
+    x_tot = L2.band_solve(Mg, Ctot)
+    free2 = float(Ctot @ x_tot)
     x = L2.band_solve(Mg, Car)
     q = L2.band_solve(Mg, Cmd)
-    free2 = float(Car @ x)
     cross = float(Car @ q)
     q2 = float(Cmd @ q)
-    con2 = free2 - cross * cross / q2 if q2 > 1e-30 else 0.0
+    con2 = float(Car @ x) - cross * cross / q2 if q2 > 1e-30 else 0.0
     F = FixedF(N)
     vf2 = RF.norm_formula(F, N, al, be)
     S = L2.S_sing(N)

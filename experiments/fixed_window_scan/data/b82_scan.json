@@ -1,0 +1,16 @@
+{
+  "baseline": "a26775b",
+  "B": 8.2,
+  "MODULI": [
+    20010,
+    30030,
+    40022,
+    50050,
+    60060,
+    75000,
+    100002,
+    90014,
+    90026
+  ],
+  "note": "frozen f, single K constraint, per-shift signed contributions"
+}
