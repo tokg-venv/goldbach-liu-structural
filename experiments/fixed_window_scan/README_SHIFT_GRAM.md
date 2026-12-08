@@ -8,8 +8,16 @@ q=Q_N/S(N), q^2 = 1^T G 1.
 
 - cross_pre: sum_{i != j} of the Gram entries before imposing the constraint.
 - cross_correction: the change from projecting onto the constraint subspace.
-- cross_post: value after projection; the reported fraction is
-  (q^2-tr G)/q^2 = cross_post/q^2.
+- cross_post: raw Gram-scale value after projection.
+
+The table's cross entries are raw Gram values, while q^2 is normalized.  The
+fraction is therefore
+
+    cross_fraction = cross_post / (q^2 * ||v_f||^2 * S(N)^2),
+
+not cross_post/q^2 with q^2 as a bare raw number.  Equivalently, the normalized
+cross posts are +1.129e-5 (30030), -2.249e-5 (60060), +5.44e-4 (40022) and
+-2.45e-5 (100002), and the listed percentages are those normalized ratios.
 
 Data: [shift_gram.csv](data/shift_gram.csv).
 
@@ -86,3 +94,28 @@ carry most of the sign.  These are the first analytic objects to estimate.
 
 This is finite-element/frozen-window evidence, not a proof of the asymptotic
 S hypothesis.  No high-T matrix was rebuilt.
+
+## Prefix sums T_j
+
+The pair sum can be collected by its right endpoint.  In raw Gram units
+(4*pi times the formula_pre scale),
+
+    T_j = 4 pi B_j sum_{i<j} A_i / H(B).
+
+| N | T2 | T3 | T4 | T5 | T6 | T7 | T8 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 30030 | -1.814e-7 | -1.011e-7 | +2.780e-7 | -5.079e-9 | +1.103e-7 | +9.108e-8 | -2.020e-8 |
+| 60060 | -1.995e-7 | +2.962e-8 | +8.102e-8 | -2.657e-7 | -2.458e-8 | -6.765e-9 | +1.564e-9 |
+| 40022 | +2.151e-8 | +2.279e-7 | -6.379e-8 | +1.546e-7 | +2.491e-7 | -3.242e-8 | +2.079e-8 |
+| 100002 | -1.073e-7 | -3.169e-8 | +2.203e-8 | -3.522e-8 | -9.199e-9 | -2.625e-9 | -1.039e-8 |
+
+Grouped summaries reproduce the supplied numbers:
+
+- 30030: j=2,3 = -2.825e-7; j=4 = +2.780e-7; j=6,7 = +2.014e-7.
+- 60060: j=2,5 = -4.652e-7; all other j = +8.11e-8.
+- 40022: j=2,3 = +2.494e-7; j=4 = -6.379e-8; j=6,7 = +2.167e-7.
+- 100002: j=2,3 = -1.390e-7; all later j = +1.7e-9 approximately.
+
+For the 30030 -> 60060 sign change, the primary objects are therefore
+(2,3),(3,4),(6,7) on 30030 and (2,5) plus the rest on 60060.
+
