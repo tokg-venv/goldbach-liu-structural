@@ -75,3 +75,5 @@ $$
 这个上界适用于所有充分大的偶数，也适用于扫描的倍增族。它仍未给出有界常数或衰减。要证明这一段消失，需要对奇字符和式的整体相关再取得节省，或者直接证明带符号素数对前缀的均方趋零。这一估计及归约是经典推导，尚未形式化为 Lean。
 
 显式公式与局部零点数的标准形式见 Davenport, *Multiplicative Number Theory*, 3rd ed.。区间证书与复跑说明见 [移动带实验](../experiments/fixed_window_scan/README_BUMP2_MOVING_BAND.md)。
+
+第八个移位之后的均方已进一步拆成对角和跨移位项，并认证到 $j=19$。交叉项可以归约为滞后相关，GRH 下接触较早移位的一部分交叉项一致趋零。[跨移位推导](S-MOVING-BAND-CROSS.md)

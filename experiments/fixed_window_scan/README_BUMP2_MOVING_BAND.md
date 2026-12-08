@@ -31,6 +31,8 @@ The fifth-root boundary cases and arithmetic prefix at $j=0,2$ were checked agai
 
 [Interval results and component breakdown](data/bump2_moving_band.csv)
 
+The [later shift-cross scan](README_BUMP2_SHIFT_CROSS.md) continues through $j=19$ and splits the post-eight contribution into its diagonal and signed cross terms.
+
 With NumPy and python-flint installed, run
 
 ```sh

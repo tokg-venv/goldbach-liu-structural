@@ -87,13 +87,17 @@ def strip_energy(K, prefix, branches, strip_models, measure):
 def evaluate(j, base_primes, series, model, strip_models):
     N = cert.BASE * 2**j
     K = floor_fifth_root(N)
-    alpha, beta = 1/arb(N).log(), arb(1)/8
-    inverse_tail = cert.inverse_weight_tail(N, alpha, beta)
-    scale = (2*arb.pi()/cert.output_norm_sq(N, alpha, beta)).sqrt()
     branches = {}
     full, fresh = prefix_masses(N, base_primes, series, model[:2*K],
                                 branch_profiles=(K, STRIP_CELLS, branches))
     cert.log_prime.cache_clear()
+    return certify_band(j, N, K, full, fresh, branches, strip_models)
+
+
+def certify_band(j, N, K, full, fresh, branches, strip_models):
+    alpha, beta = 1/arb(N).log(), arb(1)/8
+    inverse_tail = cert.inverse_weight_tail(N, alpha, beta)
+    scale = (2*arb.pi()/cert.output_norm_sq(N, alpha, beta)).sqrt()
 
     def measure(lo, hi):
         return inverse_tail(lo) - inverse_tail(hi)
