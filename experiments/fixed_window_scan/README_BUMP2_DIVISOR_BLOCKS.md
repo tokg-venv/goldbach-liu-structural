@@ -135,12 +135,12 @@ proves the stated logarithmic saving.
 Consequently a nonvanishing limit superior must come from the
 discrepancy between actual residue-class samples and these
 continuous densities. In the observed leading block $ab\le N$,
-each fixed $(\ell,r)$ has $\ell r\ge0.001(2-0.001)N$, since
-$x\ge0.001$ and $k\ge2$. There are at most five eligible sample
-locations in a window of length $0.009N$ before enforcing the
-coprimality filter. Averaging in one residue class therefore
-cannot replace a bound on the sum of the discrepancies across
-the growing set of pairs.
+each fixed $(\ell,r)$ has at most one sample. Indeed
+$m(kN+s m)\le N\ell r$ and $kN+s m>N$ give $0<m<\ell r$,
+with residue period $\ell r$. The
+[sample-count decomposition](README_BUMP2_RESIDUE_COUNTS.md)
+computes the zero- and one-sample discrepancies and gives the
+resulting modular-inverse criterion.
 
 A sufficient remaining estimate is a lower bound $\delta>0$ for
 $|\sum_k(B^{\le}_{k,+}-B^{\le}_{k,-})|$ along an unbounded
