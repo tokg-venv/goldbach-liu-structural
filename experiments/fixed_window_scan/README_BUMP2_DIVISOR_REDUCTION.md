@@ -151,6 +151,9 @@ This reduction gives an equivalent asymptotic target for this
 particular witness. A positive absolute limsup for the remaining
 Möbius sum would transmit through the $0.33750$ Hardy norm bound.
 The progression estimates above give no such lower bound.
+The [complementary-divisor split](README_BUMP2_DIVISOR_BLOCKS.md)
+breaks down the remaining correlation by $ab\le N$ versus $ab>N$
+and isolates its discrete residue-class discrepancy.
 
 ## Finite check on the original doubling family
 
