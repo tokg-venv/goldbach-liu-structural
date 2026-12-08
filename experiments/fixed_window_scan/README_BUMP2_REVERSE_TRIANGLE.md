@@ -83,7 +83,8 @@ previous scores at $j=9$ and the certificate reproduces the previous
 CSV at $j=6,8,9$.
 
 [Extension scan](data/bump2_reverse_triangle_extension.csv) ·
-[Continuous bounds](data/bump2_reverse_triangle_extension_certificate.csv)
+[Continuous bounds](data/bump2_reverse_triangle_extension_certificate.csv) ·
+[Higher-shift contributions and certified deletion](README_BUMP2_REST_ABLATION.md)
 
     OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/bump2_reverse_triangle.py --from-j 10 --doublings 12 --output experiments/fixed_window_scan/data/bump2_reverse_triangle_extension.csv
     OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/certify_bump2_reverse_triangle.py --j 10 11 12 --output experiments/fixed_window_scan/data/bump2_reverse_triangle_extension_certificate.csv

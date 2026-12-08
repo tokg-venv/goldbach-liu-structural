@@ -143,7 +143,7 @@ def decimal_endpoint(value, upper):
     return f"{'-' if integer < 0 else ''}{whole}.{fraction:0{DIGITS}d}"
 
 
-def certify(j, prime, powers, series):
+def certify(j, prime, powers, series, *, comparison=("q2_to_8", tuple(range(2, 9)))):
     N = BASE * 2**j
     alpha, beta = 1 / arb(N).log(), arb(1)/8
     denominator = math.lcm(N, 2000*PANELS, 10)
@@ -161,7 +161,7 @@ def certify(j, prime, powers, series):
         raise ArithmeticError("The output Hardy norm was not enclosed away from zero")
     normalization = (2 * arb.pi() / f_norm_sq).sqrt()
     row = {"j": j, "N": N, "panels_per_branch": PANELS, "prime_product_cutoff": PRIME_CUTOFF}
-    for label, shifts in (("q1", (1,)), ("q2_to_8", tuple(range(2, 9)))):
+    for label, shifts in (("q1", (1,)), comparison):
         events = []
         for k in shifts:
             events.extend(arithmetic[k - 1])
@@ -177,7 +177,7 @@ def certify(j, prime, powers, series):
         row[f"{label}_transport_error_hi"] = decimal_endpoint(transport, upper=True)
         row[f"{label}_midpoint_error_hi"] = decimal_endpoint(midpoint, upper=True)
     row["difference_lo"] = format(
-        Decimal(row["q1_lo"]) - Decimal(row["q2_to_8_hi"]), f".{DIGITS}f",
+        Decimal(row["q1_lo"]) - Decimal(row[f"{comparison[0]}_hi"]), f".{DIGITS}f",
     )
     row["f_norm_sq_lo"] = decimal_endpoint(f_norm_sq, upper=False)
     row["f_norm_sq_hi"] = decimal_endpoint(f_norm_sq, upper=True)

@@ -26,7 +26,7 @@ def primitive_scores(loads, stiffness, scale):
     return np.linalg.norm((primitive - center[:, None]) * np.sqrt(resistance), axis=1) / scale
 
 
-def scan_point(N, prime, powers, fine):
+def fixed_bump_problem(N, prime, powers, fine):
     alpha, beta = 1 / math.log(N), 0.125
     f = joint.BumpWindow(N, joint.SUPPORTS[BUMP_2])
     nodes = joint.input_nodes(fine)
@@ -42,12 +42,17 @@ def scan_point(N, prime, powers, fine):
         weight = side * window_mass(m, base) * math.log(other_base) * math.sqrt(u)
         for node, fraction in joint.L2.pweights(nodes, dof, u):
             arithmetic[k - 1, node] += weight * fraction
-    model = [rows[BUMP_2] for rows in joint.model_loads_by_shift(N, nodes)]
+    model = np.array([rows[BUMP_2] for rows in joint.model_loads_by_shift(N, nodes)])
+    stiffness, _ = joint.L2.build_Mg(nodes, N, alpha, beta)
+    scale = math.sqrt(joint.RF.norm_formula(f, N, alpha, beta)) * joint.L2.S_sing(N)
+    return arithmetic, model, stiffness, scale
+
+
+def scan_point(N, prime, powers, fine):
+    arithmetic, model, stiffness, scale = fixed_bump_problem(N, prime, powers, fine)
     first = arithmetic[0] + model[0]
     rest = sum(arithmetic[1:]) + sum(model[1:])
     loads = np.array([first, rest, first + rest])
-    stiffness, _ = joint.L2.build_Mg(nodes, N, alpha, beta)
-    scale = math.sqrt(joint.RF.norm_formula(f, N, alpha, beta)) * joint.L2.S_sing(N)
 
     scores = primitive_scores(loads, stiffness, scale)
     inverse_loads = solveh_banded(stiffness, loads.T, lower=True)
