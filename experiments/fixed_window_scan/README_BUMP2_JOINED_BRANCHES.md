@@ -87,6 +87,9 @@ sequence.
 
 [Certified comparisons and error bounds](data/bump2_joined_branch_comparison.csv)
 
+The [cross-shift comparison](README_BUMP2_CROSS_SHIFT_GAPS.md) joins
+the eight shift windows and measures the gain from their larger gaps.
+
 Run with NumPy and python-flint 0.8.0 installed.
 
     OPENBLAS_NUM_THREADS=1 python3 experiments/fixed_window_scan/certify_bump2_joined_branches.py
