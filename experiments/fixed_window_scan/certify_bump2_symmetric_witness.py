@@ -81,13 +81,20 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path,
                         default=cert.DATA / "bump2_symmetric_witness.csv")
+    parser.add_argument(
+        "--data-dir", type=Path, default=None,
+        help="directory holding bump2_gap_derivative_scores.csv and "
+             "bump2_gap_fixed_pair_channels.csv; default: committed data",
+    )
     args = parser.parse_args()
+    data_dir = cert.DATA if args.data_dir is None else args.data_dir
+    cert.DATA = data_dir
     ctx.prec = 128
     cert.DIGITS = 16
     previous = {int(row["j"]): row for row in
-                read_csv(cert.DATA / "bump2_gap_derivative_scores.csv")}
+                read_csv(data_dir / "bump2_gap_derivative_scores.csv")}
     archived = {int(row["j"]): stored_interval(row, "signed_counts") for row in
-                read_csv(cert.DATA / "bump2_gap_fixed_pair_channels.csv")}
+                read_csv(data_dir / "bump2_gap_fixed_pair_channels.csv")}
 
     limit = sieve_limit(cert.BASE * 2**LAST_EXPONENT)
     print(f"Preparing prime and prime-power sieve through {limit:,}", flush=True)
