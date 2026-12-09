@@ -122,3 +122,5 @@ $$
 这里积分宽度给出 $B_0/X$，两个长和的乘积给出 $qX B_0^{1+\varepsilon}$，两个短和在分子及调制上给出 $\varphi(q)N(\log(2N))^C$，再用 $\sum_{q\le P_M}\varphi(q)q\ll P_M^3$。最高阶 $M=N/2$ 时，$P_M=\lfloor N^{8/25}\rfloor$。对其他高阶层级取相应的 $P_M$，$\sum M/N$ 有界，故所有这些主弧的带符号贡献加总后仍有同一幂节省。Taylor 余项每层为 $O_\varepsilon(N^\varepsilon/K)$，加总也有幂节省。
 
 尚待证明的是 (3) 在 $\mathbb T\setminus\mathfrak A_M$ 上的积分加总趋零。这个范围包含分母更大、离开窄主弧以及低层级二进导子不足以覆盖的有理频率。高导子投影已经把 (5) 直接用于奇偶差；最高阶和总的加权趋零仍未闭合。以上推导尚未形式化为 Lean。
+
+对弧偏移取均方可扩大这段主弧。对于余下的弧，也可在 Fourier 展开中剔除短变量或长变量重合的项。[扩宽高导子弧与去掉弧外对角项](S-FOUR-PRIME-ARC-MEAN.md)
