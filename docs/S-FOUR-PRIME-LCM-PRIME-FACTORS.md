@@ -103,4 +103,77 @@ $$
 
 在 $L\ge N^{7/5}$ 的块上，(4) 至多为 $O_\varepsilon(N^{-1/50+\varepsilon})$。它统一适用于最高阶和其他高阶层级。对两个小因子端同时出现的项，(4) 不依赖于任何一侧的互补因子是否单独小于 $T$。
 
-剩余块仍需控制 $td=n+sabc$ 等约束下的长 Möbius 权与短变量双线性权的带符号相关。式 (3) 消去了小互补因子一侧的短素数小因子项，式 (4) 消去了大合并模数块中两侧同时为小因子的项。含至少一个短变量双线性权的其余相关尚未给出加权趋零。以上推导尚未形式化为 Lean。
+## 公因子较大时的 Type I–II 块
+
+继续在 Dirichlet GRH 下工作，保持 $U=V=\lfloor N^{1/50}\rfloor$。记短变量上的两个分量为
+
+$$
+I(m)=(A*\log-A*\mathbf1*C)(m),\qquad
+II(m)=((\mu-A)*\mathbf1*(\Lambda-C))(m).
+$$
+
+在 $m\asymp N$ 上有 $\Lambda(m)=I(m)+II(m)$。令 $x=n+sm=td$、$x'=n+sm'=ue$ 和 $g=(d,e)$。保持原来的 $d,e>D$、$L<[d,e]\le2L$、$J<|m-m'|\le2J$ 及调制核。可以对 $g,t,u$ 分别限定任意区间，以下用到的界是 $g\ge G_0\ge1$、$t\le T_0$ 和 $u\ge U_0\ge1$。记保留 $I(m)II(m')$ 的归一化带符号块为 $\Delta^{I,II}_{M,L,J}$，即在固定 $n=Mh$ 的除数和中用 $I(m)II(m')$，再乘 $M(-1)^h\psi(h/Y)/(N^3\mathfrak S(N)^2)$ 并对 $h$ 求和。若从两侧真实素数权开始，可先换回奇数上的 $\Lambda$。素数幂误差在该块上至多为 $O_\varepsilon(KN^{-1/2+\varepsilon})$，因为每侧的真素数幂只有 $O(\sqrt N(\log N)^C)$ 个，且固定短整数后长除数重数为 $O_\varepsilon(N^\varepsilon)$。
+
+在这些截断下，有一致估计
+
+$$
+\boxed{
+|\Delta^{I,II}_{M,L,J}|
+\ll_{f,\psi,\varepsilon}
+N^\varepsilon\,\frac{KUV\sqrt X}{N}
+\min\left\{\sqrt{\frac{T_0}{G_0}},\,
+\frac{X}{G_0\sqrt{L U_0}}\right\}.
+}
+\tag{5}
+$$
+
+**内层估计。** 固定 $n,m',e$ 后，$u=x'/e$ 固定，可先检查它所在的区间。将 $I(m)$ 展开为至多 $O(UV)$ 个 $q\mid m$ 的项，系数和可分到光滑权中的 $\log(m/q)$ 至多为对数次幂。固定 $t$ 和 $g\mid e$，写 $d=gk$，保留 $(k,2e)=1$。限制 $q\mid m$ 变为 $tgk\equiv n\pmod q$。令 $q_1=q/(q,tg)$，在相容时得到一个 $k$ 模 $q_1$ 的类。设 $c$ 为该类与 $q_1$ 的最大公因子。若 $(c,2e)>1$ 或 $\mu(c)=0$，该类无贡献。其余类写成 $k=cj$，在 $j$ 的既约类上展开字符，并用主字符保留 $(j,2ec)=1$。于是 $\mu(d)=\mu(g)\mu(c)\mu(j)$。将硬间距、长除数范围和 $L<ek\le2L$ 与调制核合并，仍得到前面式 (2) 所用的离散 Fourier 系数界 $\ll\log(2N)/(1+|\ell|)$。对硬间距，固定 $m'$ 后至多需要两个区间。
+
+在式 (2) 中，短坐标是 $s(tgcj-n)/N$，Mellin 中心是 $n/(tgc)$。取 $\ell$ 上的加权 Cauchy–Schwarz，故固定这组参数的内和为
+
+$$
+\ll_{f,\varepsilon}N^\varepsilon\sqrt{\frac{X}{tgc}}
+\le O_{f,\varepsilon}\!\left(N^\varepsilon\sqrt{\frac{X}{tg}}\right).
+$$
+
+这里保留了 $g^{-1/2}$。式 (2) 的模数和调制一致性适用于这一范围，理由是所有模数和有贡献的 $tgc$ 都至多为 $N$ 的固定次幂，且 $\log d=\log((n+sm)/t)$ 在短坐标中的导数一致受控。若有整数落点，则 Mellin 中心 $\gg1$。由 $u\ge U_0$ 和 $[d,e]>L$，
+
+$$
+tug[d,e]=xx'\ll_f X^2
+\quad\Longrightarrow\quad
+t\ll_f\frac{X^2}{L gU_0}.
+$$
+
+于是对 $t$ 先求和，用 $\sum_{t\le B}t^{-1/2}\ll\sqrt B$，再对 $g\mid e$ 求和。由于 $g\ge G_0$，每个 $g$ 给出的界至多为
+
+$$
+N^\varepsilon\sqrt X
+\min\left\{\sqrt{\frac{T_0}{G_0}},\,
+\frac{X}{G_0\sqrt{L U_0}}\right\}.
+$$
+
+**外层估计。** $II(m')$ 的绝对值至多为 $O_\varepsilon(N^\varepsilon)$，由三因子除数重数和 von Mangoldt 权上界得到。固定 $n$ 后，$m'\ll N$，每个 $m'$ 的 $e$ 只能取 $x'$ 的除数，故外层带 $\log e$ 的绝对质量至多为 $O_\varepsilon(N^{1+\varepsilon})$。计入 $O(UV)$ 个 Type I 项、$N^{-2}\mathfrak S(N)^{-2}$ 和 $(M/N)\sum_h|\psi(h/Y)|\ll_\psi K$，得到 (5)。整个内外层估计均在固定 $n$ 下完成，故保留真实的 $(-1)^h$ 采样权。它允许任意一致有界的采样权，也适用于其他高阶层级。交换两侧后得到 $II(m)I(m')$ 的对应估计。
+
+式 (5) 先估计完整的同落点块。若沿用此前对[大二进因子](S-FOUR-PRIME-ARC-MISMATCH.md#匹配项中可剔除的短素数间距)和[完整长变量公因子](S-FOUR-PRIME-COMPLEMENTARY-DIVISORS.md#剩余的相关)的删除，删去的部分对各 Vaughan 分量也有幂节省。两处都是整数配对的绝对计数，用 $|I(m)|+|II(m)|\ll_\varepsilon N^\varepsilon$ 即可。
+
+## 新覆盖的最高阶范围
+
+式 (5) 的第一个上界在 $T_0=N^\tau$、$G_0=N^\gamma$ 时给出
+
+$$
+|\Delta^{I,II}_{M,L,J}|\ll_\varepsilon
+N^{-4/25+(\tau-\gamma)/2+\varepsilon}.
+\tag{6}
+$$
+
+例如取最高阶 $M=N/2$，固定主距离块 $N/1000<|m-m'|\le2N/1000$，并保留
+
+$$
+t,u\asymp N^{9/25},\qquad g\asymp N^{2/25}.
+$$
+
+此时 $d,e\asymp N^{21/25}$，故合并模数落在 $[d,e]\asymp N^{8/5}$ 的块。可以取覆盖这一范围的有限个二进合并模数块。两种混合方向均由 (6) 得到 $O_\varepsilon(N^{-1/50+\varepsilon})$。原式 (3) 对 $t,u\asymp N^{9/25}$ 只给出 $O_\varepsilon(N^{1/50+\varepsilon})$，而原式 (4) 控制的是 $I(m)I(m')$。因此在这个参数块，Vaughan 展开后只剩 $II(m)II(m')$。这里的幂节省来自公因子在 Möbius 均方中的增益。
+
+更一般地，在按 $t,g$ 分块后，对任意固定 $\delta>0$，Type I 所在一侧满足 $T_0/G_0\le N^{8/25-2\delta}$ 即有 $O_\varepsilon(N^{-\delta+\varepsilon})$。利用 (5) 的第二个上界，在 $L U_0G_0^2\ge N^{52/25+2\delta}$ 时也有同样的界。这两个范围的估计对 $M$ 和间距块一致，可在对数多个分块和 $2M>N^{9/50}$ 的层级上加总。
+
+其余混合项仍需在两条条件均失去固定幂裕量的块上估计。例如在 $g\asymp1$ 且 Type I 一侧的互补因子超过 $N^{8/25}$ 时，(6) 本身不再节省。纯 Type II–II 项仍保留 $td=n+sabc$ 等约束下的长 Möbius 相关，即使在上述新覆盖的最高阶块里也未控制。完整最高阶和及所有高阶层级的加权趋零尚未闭合。以上是 Dirichlet GRH 下的经典推导，尚未形式化为 Lean。
