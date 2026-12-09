@@ -119,13 +119,19 @@ def run(N):
     S = L2.S_sing(N)
     bands = []
     total = 0.0
+    F = np.cumsum(mar + mmd)
+    handoff_total = 0.0
     for K in (1, 2, 4, 8, 16, 32, 64):
         q2, coef, ng = band_score(N, K, mar, mmd, vf2, S, al, be)
+        # Handoff-style uncentered diagnostic: (1/K) sum |F_k/k|^2.
+        handoff_band = float(np.mean([(F[k] / k) ** 2 for k in range(K, 2 * K)]))
+        handoff_total += handoff_band
         bands.append({"K": K, "q2": q2, "q": math.sqrt(max(q2, 0.0)), "gaps": ng,
-                      "a": float(coef[0]), "b": float(coef[1])})
+                      "a": float(coef[0]), "b": float(coef[1]),
+                      "handoff_band": handoff_band})
         total += q2
     return {"N": N, "KMAX": KMAX, "q_multiband": math.sqrt(total),
-            "q2_multiband": total, "bands": bands,
+            "q2_multiband": total, "handoff_M": handoff_total, "bands": bands,
             "mar": mar.tolist(), "mmd": mmd.tolist()}
 
 
@@ -136,14 +142,15 @@ def main():
     for N in MODULI:
         r = run(N)
         out.append(r)
-        print("N=%d q_multiband=%.8e bands=%s" % (
-            N, r["q_multiband"], " ".join("%.2e" % b["q"] for b in r["bands"])), flush=True)
+        print("N=%d q_multiband=%.8e handoff_M=%.8e bands=%s" % (
+            N, r["q_multiband"], r["handoff_M"],
+            " ".join("%.2e" % b["q"] for b in r["bands"])), flush=True)
     with (data / "multiband_accumulation.csv").open("w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
-        w.writerow(["N", "K", "q_band", "q2_band", "gaps", "a", "b"])
+        w.writerow(["N", "K", "q_band", "q2_band", "gaps", "a", "b", "handoff_band"])
         for r in out:
             for b in r["bands"]:
-                w.writerow([r["N"], b["K"], b["q"], b["q2"], b["gaps"], b["a"], b["b"]])
+                w.writerow([r["N"], b["K"], b["q"], b["q2"], b["gaps"], b["a"], b["b"], b["handoff_band"]])
     with (data / "multiband_accumulation.json").open("w", encoding="utf-8") as f:
         json.dump(out, f, indent=2)
     print("wrote multiband_accumulation.csv")
