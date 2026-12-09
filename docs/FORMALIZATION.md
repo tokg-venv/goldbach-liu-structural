@@ -73,7 +73,7 @@ cd lean && python3 audit_all.py
 | Lemma 3.4（零点计数） | `Lemma34Hyp/Zchi/Identity/ZeroGrowth` 等 21 模块 | **已完成 (3.6)/(3.8)/(3.9)**（2026-12-03；余论文引用 `Lemma33Data`/`heuler`，见 `docs/LEMMA34-STATUS.md`） |
 | Lemma 7.2 的 (7.8)（H̃0 的单轮廓表示） | `Htilde0_eq_contourRHS_complete`（MellinPow35）、`Htilde0_eq_contourRHS_model`（MellinBundle） | **完整**（仅论文模型假设）|
 | Lemma 7.2 的 (7.9)(7.12) 与 Lemma 7.1 | — | **未形式化** |
-| 命题 7.4（精确平方范数） | — | **未形式化** |
+| 命题 7.4（精确平方范数） | `RieszDirichletEnergy.riesz_contour_norm_eq_energy` 给出边界范数恒等式；`RieszEnergyBound.riesz_contour_norm_le_exp_two` 给出 (7.15) 的上界 `Q_N <= e^2/(2 pi) * ∫ u^3 (d/du)(phi/sqrt u)^2` | **部分**：恒等式已有，(7.15) 的上界已形式化；两个积分可积性目前作为显式假设，尚未从光滑紧支撑自动推出 |
 | Hexagon 定理 6.1 | `MatrixElementIdentity` | **只是陈述的定义，不是定理** |
 | Lemma 7.2 (7.4)(7.11)(7.10)(7.7 第一式) | `Beta5.lean` | **已完成 22 条定理** |
 | Lemma 7.2 (7.7) 第二式 | — | 缺 Mathlib 半直线 Beta 积分，协议已写（`lean/BLOCKERS.md`）|
