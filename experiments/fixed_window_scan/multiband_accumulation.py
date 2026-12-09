@@ -122,7 +122,8 @@ def run(N):
     S = L2.S_sing(N)
     bands = []
     total = 0.0
-    F = np.cumsum(mar + mmd)
+    # F_k is the normalized cumulative arithmetic-minus-model mass.
+    F = np.cumsum(mar + mmd) / S
     handoff_total = 0.0
     for K in (0, 1, 2, 4, 8, 16, 32, 64):
         q2, coef, ng = band_score(N, K, mar, mmd, vf2, S, al, be)

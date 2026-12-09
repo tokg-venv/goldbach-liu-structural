@@ -14,27 +14,34 @@ constant cumulative source.  The larger bands are the informative ones.
 
 ## Current output
 
+F_k is the normalized cumulative arithmetic-minus-model mass (divided by
+S(N)); the handoff-style column is
+`sum_b (1/K_b) sum_{K_b<=k<2K_b} |F_k/k|^2`.
+
 | N | q_multiband | handoff-style M |
 |---:|---:|---:|
-| 30030 | 4.0237e-3 | 7.7037e-6 |
-| 60060 | 3.0769e-3 | 1.9631e-6 |
-| 120120 | 1.7807e-3 | 5.1911e-6 |
-| 240240 | 1.6908e-3 | 2.1146e-6 |
-
-The handoff column is the uncentered diagnostic
-`sum_b (1/K_b) sum_{K_b<=k<2K_b} |F_k/k|^2`, with the same cumulative
-masses.  It is not yet normalized by S(N), so it is only a shape diagnostic.
+| 30030 | 4.0237e-3 | 2.9373e-7 |
+| 60060 | 3.0769e-3 | 7.4849e-8 |
+| 120120 | 1.7807e-3 | 1.9793e-7 |
+| 240240 | 1.6908e-3 | 8.0626e-8 |
 
 Per-band values are in [multiband_accumulation.csv](data/multiband_accumulation.csv).
-The run does not prove a positive limsup and does not include the full
-normalization of the handoff inequality.
+
+## Reading
+
+- All four sampled values are positive, but the sequence is not monotone:
+  it drops at 60060, rebounds at 120120, and drops again at 240240.
+- The K=4,8,16,32,64 bands dominate; K=0,1,2 are essentially zero.
+- With only four moduli, this neither establishes a uniform positive
+  subsequence nor proves decay.  It is a finite diagnostic, not the handoff
+  inequality.
 
 ## Next corrections
 
-1. Include the [0.5,1) initial gap / zero prefix so the first band is not
-   absorbed by the constant.
-2. Match the handoff normalization and constant in
-   `(1/K_b) sum |F_k/k|^2`, including the singular-series normalization.
-3. Extend the band grid to the `N^A` range used in the handoff.
+1. Add the exact handoff normalization and constant for
+   `(1/K_b) sum |F_k/k|^2`, including the singular-series factor.
+2. Extend the band grid to the `N^A` range used in the handoff.
+3. Add more moduli on a predeclared doubling family before drawing any
+   asymptotic conclusion.
 
 This is a numerical prototype, not a proof.

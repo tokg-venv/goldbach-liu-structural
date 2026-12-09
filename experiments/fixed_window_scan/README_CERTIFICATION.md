@@ -40,11 +40,23 @@ The second command should report the same 13 rows and the same
 `uniform_conversion_lo = 0.337507...` as the committed
 `data/bump2_symmetric_witness.csv`.
 
+The symmetric-witness script now accepts `--last-exponent`.  Extending to
+j=13 (N=246005760) and j=14 (N=492011520) was run successfully; the extra rows
+are in `data/bump2_symmetric_witness_extension.csv`.  The archived ratio
+column is blank for those rows because the upstream gap-pair inputs stop at
+j=12.  At j=14 the normalized witness is in
+[1.3799e-6, 1.5175e-6].
+
 ## Other certificate scripts
 
 ```sh
 OPENBLAS_NUM_THREADS=1 .venv/bin/python experiments/fixed_window_scan/certify_bump2_outer_gaps.py
 OPENBLAS_NUM_THREADS=1 .venv/bin/python experiments/fixed_window_scan/certify_bump2_reverse_triangle.py
+OPENBLAS_NUM_THREADS=1 .venv/bin/python experiments/fixed_window_scan/certify_bump2_outer_gaps.py --j 0 10 15 --output /tmp/bump2-outer.csv
+
+The outer-gap j=0,10,15 run was checked against
+`data/bump2_outer_gaps.csv`; all compared q_gap/q_incoming/q_fresh
+endpoints agreed exactly.
 OPENBLAS_NUM_THREADS=1 .venv/bin/python experiments/fixed_window_scan/certify_bump2_gap_pair.py
 ```
 

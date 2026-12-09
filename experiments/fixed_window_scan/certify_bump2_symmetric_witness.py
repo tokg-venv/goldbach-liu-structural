@@ -86,6 +86,10 @@ def main():
         help="directory holding bump2_gap_derivative_scores.csv and "
              "bump2_gap_fixed_pair_channels.csv; default: committed data",
     )
+    parser.add_argument(
+        "--last-exponent", type=int, default=LAST_EXPONENT,
+        help="last doubling exponent j to certify (default: 12)",
+    )
     args = parser.parse_args()
     data_dir = cert.DATA if args.data_dir is None else args.data_dir
     cert.DATA = data_dir
@@ -96,14 +100,14 @@ def main():
     archived = {int(row["j"]): stored_interval(row, "signed_counts") for row in
                 read_csv(data_dir / "bump2_gap_fixed_pair_channels.csv")}
 
-    limit = sieve_limit(cert.BASE * 2**LAST_EXPONENT)
+    limit = sieve_limit(cert.BASE * 2**args.last_exponent)
     print(f"Preparing prime and prime-power sieve through {limit:,}", flush=True)
     prime, powers = sieve(limit)
     series = cert.singular_series(prime)
     pieces = witness_pieces()
     floor = cert.decimal_endpoint(uniform_conversion(pieces), upper=False)
     rows = []
-    for j in range(LAST_EXPONENT + 1):
+    for j in range(args.last_exponent + 1):
         N = cert.BASE * 2**j
         alpha, beta = 1/arb(N).log(), arb(1)/8
 
@@ -120,13 +124,18 @@ def main():
             raise ArithmeticError("The Hardy norm intervals must be positive")
         absolute_count = signed.abs_lower().union(signed.abs_upper())
         score = absolute_count / (f_sq*g_sq).sqrt()
-        previous_score = stored_interval(previous[j], "q_fixed_pair_only")
         row = dict(j=j, N=N, uniform_conversion_lo=floor)
         for label, value in (
             ("signed_counts", signed), ("f_norm_sq", f_sq), ("g_norm_sq", g_sq),
-            ("q_fixed_symmetric", score), ("ratio_to_two_gap_score", score/previous_score),
+            ("q_fixed_symmetric", score),
         ):
             emit_bounds(row, label, value)
+        if j in previous:
+            previous_score = stored_interval(previous[j], "q_fixed_pair_only")
+            emit_bounds(row, "ratio_to_two_gap_score", score/previous_score)
+        else:
+            row["ratio_to_two_gap_score_lo"] = ""
+            row["ratio_to_two_gap_score_hi"] = ""
         rows.append(row)
         print(f"j={j} signed count ({row['signed_counts_lo']}, {row['signed_counts_hi']}), "
               f"normalized witness ({row['q_fixed_symmetric_lo']}, {row['q_fixed_symmetric_hi']})",
