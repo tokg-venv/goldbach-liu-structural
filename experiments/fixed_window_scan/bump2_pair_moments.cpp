@@ -4,7 +4,10 @@
 #include <cmath>
 #include <cstdint>
 #include <iostream>
+#include <fstream>
+#include <limits>
 #include <numeric>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -88,8 +91,9 @@ std::vector<Candidate> left_primes(Int N, Int lo, Int hi, const std::vector<int>
     return result;
 }
 
-void count_branch(Int center, int side, Int lo, Int hi, const std::vector<int>& primes,
-                  const std::vector<Power>& powers, const std::vector<Candidate>& left, Branch& result) {
+template <class Visit>
+void visit_branch(Int center, int side, Int lo, Int hi, const std::vector<int>& primes,
+                  const std::vector<Power>& powers, const std::vector<Candidate>& left, Visit visit) {
     std::vector<unsigned char> composite;
     auto first = left.begin();
     for (Int start = lo; start <= hi; start += 2*segment_odds) {
@@ -102,28 +106,39 @@ void count_branch(Int center, int side, Int lo, Int hi, const std::vector<int>& 
             const auto& [m, p, cell, offset] = *last;
             const Int n = center + side*m;
             if (composite[(n - nlo)/2]) continue;
-            if (p == m) {
-                auto& moment = result.moments[cell];
-                ++moment.count;
-                moment.first += offset;
-                moment.second += Int(offset)*offset;
-            } else {
-                result.exceptions.push_back({m, p, n});
-            }
+            visit(last - left.begin(), *last, n);
         }
         for (auto power = find_power(powers, nlo); power != powers.end() && power->value <= nhi; ++power) {
             const Int m = side*(power->value - center);
             auto hit = std::lower_bound(first, last, m,
                                         [](Candidate r, Int value) { return r.value < value; });
-            if (hit != last && hit->value == m) result.exceptions.push_back({m, hit->prime, power->prime});
+            if (hit != last && hit->value == m) visit(hit - left.begin(), *hit, power->prime);
         }
         first = last;
     }
 }
+
+void count_branch(Int center, int side, Int lo, Int hi, const std::vector<int>& primes,
+                  const std::vector<Power>& powers, const std::vector<Candidate>& left, Branch& result) {
+    visit_branch(center, side, lo, hi, primes, powers, left,
+                 [&](Int, const Candidate& candidate, Int q) {
+        const auto& [m, p, cell, offset] = candidate;
+        if (m == p && q == center + side*m) {
+            auto& moment = result.moments[cell];
+            ++moment.count;
+            moment.first += offset;
+            moment.second += Int(offset)*offset;
+        } else {
+            result.exceptions.push_back({m, p, q});
+        }
+    });
+}
+
+#include "bump2_distance_scan.hpp"
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc != 2) return 2;
+    if (argc != 2 && argc != 3) return 2;
     const int j = std::stoi(argv[1]);
     if (j < 0 || j > 19) return 2;
     const Int N = Int(base) << j;
@@ -138,6 +153,10 @@ int main(int argc, char** argv) {
     const auto primes = primes_to(root);
     const auto powers = proper_powers(limit, primes);
     const auto left = left_primes(N, lower, upper, primes, powers);
+    if (argc == 3) {
+        scan_distances(j, N, K, lower, upper, primes, powers, left, argv[2]);
+        return 0;
+    }
     std::vector<Branch> branches(4*K);
 
     #pragma omp parallel for schedule(dynamic)
