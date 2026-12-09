@@ -7,9 +7,10 @@ between supports; the same two-parameter least-squares bound as in the
 calibrated gap bound is applied.
 
 This is a first numerical implementation of disproof route 3.  It is not yet
-the sharp multi-band inequality from the handoff, and the K=1,2 bands are
-nearly zero because the free constant a can absorb an almost constant
-cumulative source.  The larger bands are the informative ones.
+the sharp multi-band inequality from the handoff.  The initial K=0 band
+[0.5,1) contributes zero by itself (its only gap has F=0), and the K=1,2
+bands are nearly zero because the free constant a can absorb an almost
+constant cumulative source.  The larger bands are the informative ones.
 
 ## Current output
 

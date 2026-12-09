@@ -87,13 +87,16 @@ def masses(N):
 
 
 def band_score(N, K, mar, mmd, vf2, S, al, be):
-    # band [K,2K): gaps after k=K,...,2K-1, ending at 2K-0.1
+    # K=0 is the initial zero-prefix band [0.5,1); its only gap is [0.5,0.9].
     gaps = []
-    for k in range(K, 2 * K):
-        lo = k + BF
-        hi = (k + 1) - BF
-        if hi > lo:
-            gaps.append((lo, hi, k))
+    if K == 0:
+        gaps.append((AG, 1.0 - BF, 0))
+    else:
+        for k in range(K, 2 * K):
+            lo = k + BF
+            hi = (k + 1) - BF
+            if hi > lo:
+                gaps.append((lo, hi, k))
     rows = []
     rhs = []
     for lo, hi, k in gaps:
@@ -121,10 +124,14 @@ def run(N):
     total = 0.0
     F = np.cumsum(mar + mmd)
     handoff_total = 0.0
-    for K in (1, 2, 4, 8, 16, 32, 64):
+    for K in (0, 1, 2, 4, 8, 16, 32, 64):
         q2, coef, ng = band_score(N, K, mar, mmd, vf2, S, al, be)
         # Handoff-style uncentered diagnostic: (1/K) sum |F_k/k|^2.
-        handoff_band = float(np.mean([(F[k] / k) ** 2 for k in range(K, 2 * K)]))
+        # The initial K=0 band is excluded from this diagnostic.
+        if K == 0:
+            handoff_band = 0.0
+        else:
+            handoff_band = float(np.mean([(F[k] / k) ** 2 for k in range(K, 2 * K)]))
         handoff_total += handoff_band
         bands.append({"K": K, "q2": q2, "q": math.sqrt(max(q2, 0.0)), "gaps": ng,
                       "a": float(coef[0]), "b": float(coef[1]),
